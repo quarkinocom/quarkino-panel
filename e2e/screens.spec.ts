@@ -701,8 +701,9 @@ test("a draft is started, and written on from the version it was read with", asy
   await passesAxe(page);
   await page.getByRole("tab", { name: "Delivery and codes" }).click();
   await passesAxe(page);
-  await page.getByRole("button", { name: "Choose" }).click();
-  await page.getByLabel(/^Method/).selectOption({ label: "Standard post" });
+  // The address has one too, above the courier's.
+  await page.getByRole("button", { name: "Change", exact: true }).last().click();
+  await page.getByLabel(/^Method/).selectOption("mth_post");
   await passesAxe(page);
   const sent = page.waitForRequest((request) => request.method() === "PUT");
   await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
@@ -798,7 +799,10 @@ test("a webhook is opened from the list", async ({ page, consoleErrors }) => {
 test("a return is opened from the queue", async ({ page, consoleErrors }) => {
   await page.goto("/commerce/claims");
   await passesAxe(page);
-  await page.getByRole("link", { name: "RT-2041" }).click();
+  await page
+    .getByRole("row", { name: /RT-2041/ })
+    .getByRole("link")
+    .click();
   await expect(page).toHaveURL(/\/commerce\/claims\/clm_2041/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await passesAxe(page);
@@ -1034,9 +1038,10 @@ test("a customer's wallets are found by their owner, and one is opened with its 
 }) => {
   // The customer is chosen in the picker, which keeps them as the list's own filter.
   await page.goto("/commerce/wallets?f.userId=usr_negar");
-  await expect(page.getByRole("link", { name: /^Euro wallet/ })).toBeVisible();
+  const euros = page.getByRole("row", { name: /Euro wallet/ }).getByRole("link");
+  await expect(euros).toBeVisible();
   await passesAxe(page);
-  await page.getByRole("link", { name: /^Euro wallet/ }).click();
+  await euros.click();
   await expect(page).toHaveURL(/\/commerce\/wallets\/wal_eur(\?.*)?$/);
   await expect(page.getByRole("heading", { level: 1, name: "Euro wallet" })).toBeVisible();
   await expect(page.getByText("+€45.00").first()).toBeVisible();
@@ -1144,7 +1149,8 @@ test("storage is read, a location tested and a migration followed", async ({
 
 test("an audit entry is opened, and a support visit is read", async ({ page, consoleErrors }) => {
   await page.goto("/system/audit");
-  await page.getByRole("button", { name: "Negar Rezaei" }).click();
+  // The newest is first, and somebody may have several.
+  await page.getByRole("button", { name: "Negar Rezaei" }).first().click();
   await expect(page.getByRole("dialog").getByText("aud_1")).toBeVisible();
   await passesAxe(page);
   await page.keyboard.press("Escape");
@@ -1152,7 +1158,7 @@ test("an audit entry is opened, and a support visit is read", async ({ page, con
   await page.goto("/system/audit/visits");
   await page.getByRole("link", { name: "Maryam Hosseini" }).first().click();
   await expect(page).toHaveURL(/\/system\/audit\/visits\/vis_/);
-  await expect(page.getByText("reads are not recorded").first()).toBeVisible();
+  await expect(page.getByText(/reads are only counted/).first()).toBeVisible();
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });

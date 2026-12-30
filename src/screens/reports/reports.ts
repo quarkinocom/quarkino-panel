@@ -1,4 +1,3 @@
-import { knownWords } from "@/lib/pages/known-words";
 import {
   daysInCalendarMonth,
   fromCalendarDate,
@@ -498,28 +497,6 @@ export function scheduleValues(schedule: Schedule | undefined): FormValues {
     abovePercent: rule?.band.abovePercent ?? null,
   };
 }
-
-/** The reports the panel names in both languages. */
-export const reportWords = knownWords("report", [
-  "commerce.sales_by_period",
-  "commerce.best_sellers",
-  "commerce.revenue_over_time",
-  "commerce.returns_by_reason",
-  "commerce.returns_by_product",
-  "commerce.margin",
-  "catalog.block_usage",
-  "catalog.unsold_stock",
-  "catalog.unmet_demand",
-  "catalog.price_history",
-  "people.customer_value",
-  "people.cohort_retention",
-  "people.membership",
-  "tax.vat_by_period",
-  "notifications.provider_cost",
-  "notifications.delivery_analytics",
-  "content.reading_depth",
-  "links.short_link_campaigns",
-]);
 
 /** The filters the panel names in both languages, by the key a report declares them under. */
 const NAMED_FILTERS = new Set([

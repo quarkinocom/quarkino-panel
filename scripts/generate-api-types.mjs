@@ -56,6 +56,7 @@ const SPECS = [
     shell: {
       out: "src/lib/api/generated/quarkino-shell-operations.ts",
       ids: [
+        "getAuthConfig",
         "getNavigation",
         "listMyNotifications",
         "markMyNotificationsRead",
@@ -109,9 +110,11 @@ function coverageOf(specPath) {
 
 /**
  * The operations a signed-in operator's panel can call: its own, and the
- * reference data (countries and their provinces) a form picks places from.
+ * reference data (countries and their provinces) a form picks places from. And
+ * the two public answers that say what the instance has: its push key, and its
+ * password's length.
  */
-const PANEL_PATH = /^\/(?:admin|me|reference)(?:\/|$)/;
+const PANEL_PATH = /^\/(?:(?:admin|me|reference)(?:\/|$)|config\/$|auth\/config$)/;
 
 /**
  * Where the records are, for a list whose answer holds more than one array.
@@ -235,7 +238,10 @@ function listOf(path, operation, deref) {
 
   // `name` and `-name` are one field in two directions.
   const sortable = [...new Set((query.get("sort")?.enum ?? []).map((v) => v.replace(/^-/, "")))];
-  const range = rangeOf([...query.keys()]);
+  const days = rangeOf([...query.keys()]);
+  // A range of instants, not of days: a bare day is refused.
+  const range =
+    days && query.get(days.from)?.format === "date-time" ? { ...days, instants: true } : days;
   return {
     pagination,
     itemsKey,

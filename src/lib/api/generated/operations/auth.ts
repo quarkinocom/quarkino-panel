@@ -3,6 +3,7 @@ import type { Operation } from "../../operations.ts";
 
 export const completeAdminPasswordReset = {"id":"completeAdminPasswordReset","method":"POST","path":"/admin/auth/password-reset/complete","access":{"kind":"public"}} as const satisfies Operation;
 export const getAdminAccount = {"id":"getAdminAccount","method":"GET","path":"/admin/auth/me","access":{"kind":"session"}} as const satisfies Operation;
+export const getAuthConfig = {"id":"getAuthConfig","method":"GET","path":"/auth/config"} as const satisfies Operation;
 export const requestAdminPasswordReset = {"id":"requestAdminPasswordReset","method":"POST","path":"/admin/auth/password-reset","access":{"kind":"public"}} as const satisfies Operation;
 export const signInAdmin = {"id":"signInAdmin","method":"POST","path":"/admin/auth/login","access":{"kind":"public"}} as const satisfies Operation;
 export const signOutAdmin = {"id":"signOutAdmin","method":"POST","path":"/admin/auth/logout","access":{"kind":"public"}} as const satisfies Operation;

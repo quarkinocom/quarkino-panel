@@ -12,7 +12,6 @@ import type { NoteSubject } from "./Notes";
 import {
   abilitiesOf,
   categoryName,
-  reportWords,
   GRANULARITIES,
   NOTHING_ASKED,
   periodName,
@@ -31,16 +30,16 @@ const list: ListBinding<Report> = {
   operation: listReports,
   pick: ({ reports }: Answer<"listReports">) => reports ?? [],
   rowId: ({ key }) => key ?? "",
-  rowName: ({ key, label }, { words }) => reportWords.label(key, label, words),
+  rowName: ({ key, label }, { words }) => label ?? key ?? "",
   rowParams: ({ key }) => ({ key: key ?? "" }),
   searchText: ({ key, label, description }, { words }) =>
-    [key, label, description, reportWords.label(key, label, words)].join(" "),
+    [key, label, description, label ?? key ?? ""].join(" "),
   counts: [{ words: "count-total" }],
   columns: {
     name: {
       value: ({ key, label, description }, { words }) => ({
-        title: reportWords.label(key, label, words),
-        subtitle: reportWords.description(key, description, words),
+        title: label ?? key ?? "",
+        subtitle: description,
         brief: true,
       }),
     },
@@ -85,7 +84,7 @@ const exportDialog: FormDialogBinding<Exported> = {
   kind: "form",
   values: (about, { words }) => {
     const { label, key } = exported(about).report;
-    return { name: reportWords.label(key, label, words) };
+    return { name: label ?? key ?? "" };
   },
   fields: {
     format: { name: "format", values: { csv: "csv", xlsx: "xlsx" } },
@@ -215,7 +214,24 @@ export const binding: PageBinding = {
   views: {
     list,
     report: { kind: "custom", Component: ReportView },
-    schedules: { ...schedules, counts: [{ words: "count-schedules" }] },
+    schedules: {
+      ...schedules,
+      counts: [{ words: "count-schedules" }],
+      figures: [
+        {
+          name: "on",
+          words: "figure-on",
+          filter: { key: "enabled", value: "true" },
+          tone: "success",
+        },
+        {
+          name: "off",
+          words: "figure-off",
+          filter: { key: "enabled", value: "false" },
+          tone: "neutral",
+        },
+      ],
+    },
     schedule,
     schedForm,
     schedEdit: { kind: "custom", Component: ScheduleEdit },

@@ -13,6 +13,7 @@ export {
 export {
   completeAdminPasswordReset,
   getAdminAccount,
+  getAuthConfig,
   requestAdminPasswordReset,
   signInAdmin,
   signOutAdmin,
@@ -106,6 +107,9 @@ export {
   updateCustomerGroup,
   updatePriceList,
 } from "./operations/commerce.ts";
+export {
+  getPublicConfig,
+} from "./operations/config.ts";
 export {
   createContentField,
   deactivateContentField,

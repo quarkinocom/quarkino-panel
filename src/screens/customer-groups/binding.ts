@@ -30,7 +30,7 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
-import { instantOf } from "@/lib/pages/instant";
+import { instantOf } from "@/lib/instant";
 import { perAnswer } from "@/lib/pages/per-answer";
 
 import { pickUser } from "../users/pick";
@@ -248,6 +248,27 @@ const priceLists: ListBinding<PriceList> = {
   rowName: (priceList) => priceList.name,
   rowParams: ({ id }) => ({ id }),
   counts: [{ words: "count-price-lists" }],
+  figures: [
+    {
+      name: "running",
+      words: "figure-running",
+      filter: { key: "state", value: "running" },
+      tone: "success",
+    },
+    {
+      name: "scheduled",
+      words: "figure-scheduled",
+      filter: { key: "state", value: "scheduled" },
+      tone: "info",
+    },
+    {
+      name: "ended",
+      words: "figure-ended",
+      filter: { key: "state", value: "ended" },
+      tone: "neutral",
+    },
+    { name: "off", words: "figure-off", filter: { key: "state", value: "off" }, tone: "neutral" },
+  ],
   filters: {
     group: { key: "groupId", choices: groups },
     currency: { key: "currencyCode", choices: currencies },

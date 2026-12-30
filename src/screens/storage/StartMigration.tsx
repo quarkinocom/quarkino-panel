@@ -51,7 +51,9 @@ export function StartMigration() {
       <SkeletonText lines={6} />
     );
   }
-  const names = status.record.locations.map(({ name }) => name);
+  const names = status.record.locations
+    .filter(({ configured }) => configured)
+    .map(({ name }) => name);
   const from = source || status.record.activeLocation;
   const unrecorded = unrecordedRows(status.record);
 

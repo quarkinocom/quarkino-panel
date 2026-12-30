@@ -1,21 +1,28 @@
 import {
   applyLabelToRecord,
   confirmTimelineNode,
+  createAutomationProvider,
   createLabel,
   createRemark,
+  deleteAutomationProvider,
   deleteLabel,
   deleteRemark,
   getRecordHistory,
   getRemarkThread,
+  getSuggestionQuality,
   getTimeline,
+  listAssistActions,
+  listAutomationProviders,
   listLabelOperators,
   listLabels,
   listLabelsOnRecord,
   listRemarks,
+  recordTimelineNode,
   removeLabelFromRecord,
   restoreHistoryValue,
   searchChangeHistory,
   setLabelOperators,
+  updateAutomationProvider,
   updateLabel,
   updateRemark,
 } from "../generated/quarkino-operations.ts";
@@ -29,6 +36,7 @@ type Remark = Row<"listRemarks", "remarks">;
 type Node = Row<"getTimeline", "nodes">;
 type Change = Row<"getRecordHistory", "changes">;
 type Hit = Answer<"searchChangeHistory">["hits"][number];
+type Vendor = Row<"listAutomationProviders", "providers">;
 type Actor = NonNullable<Remark["author"]>;
 
 const NOW = "2026-12-21T09:58:00.000Z";
@@ -127,6 +135,22 @@ const HITS: Hit[] = [
   },
 ];
 
+const vendor = (id: string, more: Partial<Vendor>): Vendor => ({
+  id,
+  key: id,
+  name: id,
+  providerKey: "http_json",
+  purpose: "translation",
+  enabled: false,
+  position: 0,
+  settings: { endpoint: "https://models.example.com/v1" },
+  credentialFields: [],
+  requiredCredentialFields: ["apiKey"],
+  createdAt: "2026-11-02T08:00:00.000Z",
+  updatedAt: "2026-11-02T08:00:00.000Z",
+  ...more,
+});
+
 const missing = (key: string) => refuse(404, "NOT_FOUND", key, "Not found.");
 
 /** Every kind of record that can carry a label. */
@@ -201,6 +225,44 @@ export function platformAnswers(): FixtureAnswer[] {
     }),
   ];
   let history: Change[] = [SETTING];
+  let vendors: Vendor[] = [
+    vendor("apr_1", {
+      key: "translation-main",
+      name: "Translation model",
+      enabled: true,
+      credentialFields: ["apiKey"],
+      settings: {
+        endpoint: "https://models.example.com/v1",
+        model: "sample-1",
+        timeoutMs: 30_000,
+        pricePerMillionMinor: 200,
+        region: "eu",
+      },
+    }),
+    vendor("apr_2", { key: "vision-main", name: "Vision model", purpose: "vision" }),
+  ];
+  /** Why the server would not keep it: on, without every credential it needs. */
+  const incomplete = ({ enabled, credentialFields, requiredCredentialFields }: Vendor) =>
+    enabled && requiredCredentialFields.some((field) => !credentialFields.includes(field))
+      ? refuse(
+          400,
+          "VALIDATION_ERROR",
+          "automation.provider_credentials_missing",
+          "This vendor cannot be switched on without: apiKey.",
+        )
+      : null;
+  const written = (body: Readonly<Record<string, unknown>>, before: Vendor): Vendor => {
+    const { credentials, ...rest } = body;
+    const typed = Object.entries((credentials ?? {}) as Record<string, string>)
+      .filter(([, value]) => value !== "")
+      .map(([field]) => field);
+    return {
+      ...before,
+      ...(rest as Partial<Vendor>),
+      credentialFields: [...new Set([...before.credentialFields, ...typed])],
+      updatedAt: NOW,
+    };
+  };
 
   return [
     [
@@ -289,6 +351,76 @@ export function platformAnswers(): FixtureAnswer[] {
       ({ params, body }) => {
         operators.set(params.id!, body.userIds as string[]);
         return ok({ userIds: body.userIds });
+      },
+    ],
+    [listAutomationProviders, () => ok({ providers: vendors })],
+    [
+      createAutomationProvider,
+      ({ body }) => {
+        if (vendors.some(({ key }) => key === body.key)) {
+          const key = "automation.provider_key_exists";
+          return refuse(409, "CONFLICT", key, "This key is taken.");
+        }
+        const made = written(body, vendor(`apr_${vendors.length + 1}`, {}));
+        const refused = incomplete(made);
+        if (refused) return refused;
+        vendors = [...vendors, made];
+        return ok({ provider: made }, 201);
+      },
+    ],
+    [
+      updateAutomationProvider,
+      ({ params, body }) => {
+        const found = vendors.find(({ id }) => id === params.id);
+        if (!found) return missing("automation.provider_not_found");
+        const next = written(body, found);
+        const refused = incomplete(next);
+        if (refused) return refused;
+        vendors = vendors.map((one) => (one === found ? next : one));
+        return ok({ provider: next });
+      },
+    ],
+    [
+      deleteAutomationProvider,
+      ({ params }) => {
+        vendors = vendors.filter(({ id }) => id !== params.id);
+        return ok(null, 204);
+      },
+    ],
+    [
+      getSuggestionQuality,
+      () =>
+        ok({
+          actions: [
+            {
+              actionKey: "entry.summarise",
+              calls: 41,
+              accepted: 18,
+              edited: 9,
+              discarded: 6,
+              unknown: 8,
+              costMinorTotal: 82,
+              costMinorPerKept: 4,
+              meanEditedSimilarity: 71,
+            },
+          ],
+        }),
+    ],
+    [
+      listAssistActions,
+      () => ok({ actions: [{ key: "entry.summarise", label: "Summarise this entry" }] }),
+    ],
+    [
+      recordTimelineNode,
+      ({ params, body }) => {
+        const made = node(`tln_${nodes.length + 1}`, String(body.type), NOW, {
+          kind: String(body.kind),
+          type: String(body.type),
+          confirmable: body.kind !== "note",
+          actor: OPERATOR,
+        });
+        if (params.targetId === "ord_1") nodes = [made, ...nodes];
+        return ok(made, 201);
       },
     ],
     [

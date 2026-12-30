@@ -29,7 +29,7 @@ test("one group is open, and only what changed is sent", async () => {
   const name = await screen.findByLabelText(/^Site name/);
   assert.ok(screen.queryByLabelText(/^Contact email/) === null);
   assert.equal(screen.getByRole("link", { name: "General" }).getAttribute("aria-current"), "page");
-  // A project's own group has no name here, and is shown by its key.
+  // A project's own group is named as the server names it.
   assert.ok(screen.getByRole("link", { name: "loyalty" }));
 
   fill(name, "New shop");
@@ -144,7 +144,74 @@ test("a value somebody saved meanwhile is not gone over without a word", async (
   });
   fill(await screen.findByLabelText(/^Site name/), "Mine");
   save();
-  assert.ok(await screen.findByText("Somebody saved this after you opened it."));
+  assert.ok(
+    await screen.findByText(/Somebody saved this after you opened it\. Their value: Fixture shop/),
+  );
+  assert.equal((screen.getByLabelText(/^Site name/) as HTMLInputElement).value, "Mine");
+});
+
+test("a stored secret can be emptied, and one the instance made cannot", async () => {
+  const { sent } = show("page", { search: "?group=security" });
+  const secret = await screen.findByLabelText(/^Captcha secret/);
+  assert.match(secret.getAttribute("placeholder")!, /^Set/);
+  assert.equal(screen.queryByRole("switch", { name: /Clear “Preview secret”/ }), null);
+  fireEvent.click(screen.getByRole("switch", { name: /Clear “Captcha secret”/ }));
+  save();
+  await waitFor(() =>
+    assert.deepEqual(writes(sent), [
+      ["PATCH", "security_captcha_secret", { value: "", version: READ }],
+    ]),
+  );
+});
+
+test("a number says what it may be, also where 0 stands apart", async () => {
+  const { unmount } = show("page", { search: "?group=commerce" });
+  assert.ok(await screen.findByText(/1 to 365 · a whole number/));
+  unmount();
+  show("page", { search: "?group=security" });
+  assert.ok(await screen.findByText(/0, or 30 to 300/));
+});
+
+test("the chat push says it needs the instance too, and how that stands", async () => {
+  show("page", { search: "?group=helpdesk" });
+  assert.ok(await screen.findByText("This switch does nothing alone"));
+  assert.ok(screen.getByText(/For the instance now: No/));
+});
+
+test("an image is chosen from the library and kept by its id", async () => {
+  const { sent } = show("page", {
+    search: "?group=branding",
+    permissions: ["settings.*", "media.*"],
+  });
+  const box = await screen.findByRole("combobox", { name: /^Logo/ });
+  fireEvent.focus(box);
+  fireEvent.change(box, { target: { value: "a" } });
+  const [option] = await screen.findAllByRole("option");
+  fireEvent.pointerDown(option!);
+  save();
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const [, key, body] = writes(sent)[0]!;
+  assert.equal(key, "logo");
+  assert.notEqual((body as { value: string }).value, "ast_logo");
+});
+
+test("the way to the model vendors is offered to whoever may read them", async () => {
+  show("page");
+  const link = await screen.findByRole("link", { name: "Assistant’s model vendors" });
+  assert.equal(link.getAttribute("href"), "/system/assistant");
+});
+
+test("deleting a key asks for its name", async () => {
+  const { sent } = show("keys");
+  const row = await screen.findByRole("row", { name: /loyalty_season/ });
+  fireEvent.keyDown(within(row).getByRole("button", { expanded: false }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+  const dialog = await screen.findByRole("alertdialog");
+  const button = within(dialog).getByRole("button", { name: "Delete" }) as HTMLButtonElement;
+  assert.equal(button.disabled, true);
+  fill(within(dialog).getByRole("textbox"), "loyalty_season");
+  fireEvent.click(button);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
 });
 
 test("another group does not throw away what was typed without asking", async () => {
@@ -168,7 +235,12 @@ test("an override goes back to the instance's value", async () => {
   await waitFor(() =>
     assert.deepEqual(writes(sent), [["DELETE", "site_name/override", undefined]]),
   );
-  await waitFor(() => assert.ok(screen.queryByText("This organisation’s overrides") === null));
+  await waitFor(() =>
+    assert.equal(
+      screen.queryByRole("button", { name: "Back to the instance value: Site name" }),
+      null,
+    ),
+  );
 });
 
 test("who may only read gets no way to save", async () => {
@@ -191,7 +263,7 @@ test("the list of keys hides a secret and opens a key's properties", async () =>
       [
         "PATCH",
         "loyalty_season",
-        { label: "This season", isPublic: false, version: READ, sortOrder: 10 },
+        { label: "This season", isPublic: false, version: READ, sortOrder: 13 },
       ],
     ]),
   );

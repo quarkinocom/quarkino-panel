@@ -25,15 +25,7 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
-import {
-  collectable,
-  directionChip,
-  exporterWords,
-  nameOf,
-  running,
-  stateChip,
-  type Listed,
-} from "./jobs";
+import { collectable, directionChip, nameOf, running, stateChip, type Listed } from "./jobs";
 import { JobPage } from "./JobPage";
 import {
   BeforeYouOpenIt,
@@ -96,9 +88,7 @@ const exporters = {
   operation: listExporters,
   pick: (answer: Answer<"listExporters">) => answer.exporters ?? [],
   choice: (exporter: Exporter, _page: PageParams, _about: never, { words }: Reading) =>
-    exporter.key
-      ? { value: exporter.key, label: exporterWords.label(exporter.key, exporter.label, words) }
-      : null,
+    exporter.key ? { value: exporter.key, label: exporter.label ?? exporter.key ?? "" } : null,
 };
 
 const presets = {

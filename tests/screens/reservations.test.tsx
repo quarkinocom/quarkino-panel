@@ -62,7 +62,7 @@ test("releasing names the piece and the holder, needs a reason, and is sent once
   await openRowMenu("Linen coat");
   fireEvent.click(await screen.findByRole("menuitem", { name: "Release" }));
   const dialog = await screen.findByRole("dialog");
-  assert.ok(within(dialog).getByText("Release the hold on Linen coat, M by negar@example.test?"));
+  assert.ok(within(dialog).getByText("Release the hold on Linen coat, M by Negar Rezaei?"));
   fireEvent.change(within(dialog).getByLabelText(/^Reason/), {
     target: { value: "The customer left" },
   });
@@ -187,6 +187,59 @@ test("a hold that is over offers neither", async () => {
   assert.ok(screen.queryByRole("menuitem", { name: "Extend" }) === null);
   assert.ok(screen.queryByRole("menuitem", { name: "Release" }) === null);
   assert.ok(screen.queryByRole("menuitem", { name: "Move onto a draft order" }) === null);
+});
+
+test("an unpaid order's hold has no end, and leads to its order", async () => {
+  renderScreen(list, { permissions: ["order_desk.*", "orders.*"] });
+  const row = await screen.findByRole("row", { name: /Brass lamp/ });
+  assert.match(row.textContent!, /Hossein Moradi/);
+  assert.match(row.textContent!, /No end/);
+  assert.match(row.textContent!, /Ends with the order/);
+  fireEvent.keyDown(within(row).getByRole("button", { name: /^Actions for/ }), { key: "Enter" });
+  assert.ok(await screen.findByRole("menuitem", { name: "Release" }));
+  assert.ok(screen.getByRole("menuitem", { name: "Open the order" }));
+  for (const name of ["Extend", "Move onto a draft order", "Open the draft"])
+    assert.equal(screen.queryByRole("menuitem", { name }), null);
+});
+
+test("extending says the new end as the hours are typed", async () => {
+  renderScreen(list, as);
+  await openRowMenu("Clay vase");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Extend" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.change(within(dialog).getByLabelText(/^Hours/), { target: { value: "24" } });
+  assert.match((await within(dialog).findByText(/^New end:/)).textContent!, /23.*Dec|Dec.*23/);
+});
+
+test("a hold an order took meanwhile says whose it is, and offers nothing to send", async () => {
+  renderScreen(list, {
+    ...desk,
+    answer: ({ method }) =>
+      method === "POST"
+        ? {
+            ok: false,
+            status: 409,
+            body: {
+              error: {
+                code: "CONFLICT",
+                key: "order_desk.hold_belongs_to_order",
+                message: "REF-1050 is held by QK-10483.",
+              },
+            },
+          }
+        : null,
+  });
+  const dialog = await openMove("Clay vase");
+  await within(dialog).findAllByText(/DRAFT-2041/);
+  fireEvent.submit(dialog.querySelector("form")!);
+  assert.ok(await screen.findByText("REF-1050 is held by QK-10483."));
+  assert.equal(screen.getByRole("dialog").querySelector("form"), null);
+});
+
+test("moving a hold onto somebody else's draft is warned of", async () => {
+  renderScreen(list, desk);
+  const dialog = await openMove("Linen coat");
+  assert.ok(await within(dialog).findByText(/the hold is Negar Rezaei’s and the draft is Reza/));
 });
 
 test("a refused list is refused, with no way to try again", async () => {

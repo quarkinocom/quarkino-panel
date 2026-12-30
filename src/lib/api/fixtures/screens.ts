@@ -10,6 +10,8 @@
  */
 import type { RawResponse, RequestSpec } from "../transport.ts";
 import type { FixtureAnswer } from "./screen-answers.ts";
+import { inLanguage } from "./core-words.ts";
+import { withFigures } from "./list-figures.ts";
 import { accountAnswers } from "./screen-account.ts";
 import { contentTypeAnswers } from "./screen-content-types.ts";
 import { broadcastAnswers } from "./screen-broadcasts.ts";
@@ -171,7 +173,7 @@ export function createScreenFixtures(): (spec: RequestSpec, locale: string) => R
       // An address may carry a query of its own, as `fetch` would send it.
       const own = new URLSearchParams(spec.path.split("?")[1]);
       const query = { ...Object.fromEntries(own), ...spec.query };
-      return answer({ params, query, body, locale });
+      return inLanguage(withFigures(operation, { params, query, body, locale }, answer), locale);
     }
     return null;
   };

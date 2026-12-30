@@ -177,6 +177,13 @@ export const config: PageConfig = {
           to: "dialog:delete",
         },
       ],
+      callout: {
+        id: "callout",
+        type: "callout",
+        title: "views.detail.callout.title",
+        tone: "danger",
+        body: "views.detail.callout.body",
+      },
       tabs: [
         {
           id: "overview",
@@ -236,6 +243,11 @@ export const config: PageConfig = {
               title: "views.detail.tabs.overview.side.what-the-receiver-must-do.title",
               tone: "info",
               body: "views.detail.tabs.overview.side.what-the-receiver-must-do.body",
+            },
+            {
+              id: "history",
+              type: "timeline",
+              title: "views.detail.tabs.overview.side.history.title",
             },
           ],
         },
@@ -300,6 +312,45 @@ export const config: PageConfig = {
             },
           ],
         },
+        {
+          id: "events",
+          label: "views.detail.tabs.events.label",
+          main: [
+            {
+              id: "events-of-this-subscription",
+              type: "list",
+              title: "views.detail.tabs.events.main.events-of-this-subscription.title",
+              actions: [
+                {
+                  id: "change",
+                  label:
+                    "views.detail.tabs.events.main.events-of-this-subscription.actions.change.label",
+                  icon: "edit",
+                  operation: updateWebhookSubscription,
+                  to: "dialog:edit",
+                },
+              ],
+              items: [
+                {
+                  id: "kernel-user-registered",
+                  label:
+                    "views.detail.tabs.events.main.events-of-this-subscription.items.kernel-user-registered.label",
+                  description:
+                    "views.detail.tabs.events.main.events-of-this-subscription.items.kernel-user-registered.description",
+                  icon: "webhook",
+                },
+                {
+                  id: "kernel-user-absorbed",
+                  label:
+                    "views.detail.tabs.events.main.events-of-this-subscription.items.kernel-user-absorbed.label",
+                  description:
+                    "views.detail.tabs.events.main.events-of-this-subscription.items.kernel-user-absorbed.description",
+                  icon: "webhook",
+                },
+              ],
+            },
+          ],
+        },
       ],
     },
     form: {
@@ -356,11 +407,18 @@ export const config: PageConfig = {
           tone: "warning",
           body: "views.form.side.every-organisation.body",
         },
+        {
+          id: "callout",
+          type: "callout",
+          tone: "info",
+          body: "views.form.side.callout.body",
+        },
       ],
       submit: {
         id: "submit",
         label: "views.form.submit.label",
         operation: createWebhookSubscription,
+        to: "dialog:secret",
         toast: "views.form.submit.toast",
       },
     },
@@ -465,6 +523,7 @@ export const config: PageConfig = {
         id: "confirm",
         label: "dialogs.rotate.confirm.label",
         operation: rotateWebhookSecret,
+        to: "dialog:secret",
       },
       toast: "dialogs.rotate.toast",
     },

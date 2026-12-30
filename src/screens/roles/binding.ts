@@ -12,13 +12,14 @@ import type {
   RecordSource,
 } from "@/lib/pages/binding";
 
-import type { Role } from "./capabilities";
+import type { Capabilities, Role } from "./capabilities";
 import { CapabilityEditor } from "./CapabilityEditor";
 import { CompareRoles } from "./CompareRoles";
 import { DeleteRoleDialog } from "./DeleteRoleDialog";
 import { ExplainDialog } from "./ExplainDialog";
 import { PermissionCatalogue } from "./PermissionCatalogue";
 import { RoleCapabilities } from "./RoleCapabilities";
+import { RoleHistory } from "./RoleHistory";
 import { roleDescription, roleName } from "./system-roles";
 
 const source: RecordSource<Role> = {
@@ -41,6 +42,20 @@ const list: ListBinding<Role> = {
   rowName: (role, { words }) => roleName(role, words),
   rowParams: ({ id }) => ({ id }),
   counts: [{ words: "count-total" }],
+  figures: [
+    {
+      name: "system",
+      words: "figure-system",
+      filter: { key: "isSystem", value: "true" },
+      tone: "neutral",
+    },
+    {
+      name: "custom",
+      words: "figure-custom",
+      filter: { key: "isSystem", value: "false" },
+      tone: "progress",
+    },
+  ],
   columns: {
     name: {
       value: (role, { words }) => ({ title: roleName(role, words), subtitle: role.key }),
@@ -65,6 +80,7 @@ const detail: RecordBinding<Role> = {
     { label: reading.words("holders", { count: role.userCount }), tone: "info" },
   ],
   blocks: {
+    "history.capability-changes": { kind: "custom", Component: RoleHistory },
     "capabilities.what-and-how-far": { kind: "custom", Component: RoleCapabilities },
     "capabilities.stats": {
       kind: "stats",
@@ -112,24 +128,54 @@ const form: FormBinding<Role> = {
       errors: ["role.key_already_exists"],
     },
   },
-  request: (values) => ({
-    body: { ...changes(values), key: String(values.key).trim() } satisfies Body<"createRole">,
+  request: (values, _page, from) => ({
+    body: {
+      ...changes(values),
+      key: String(values.key).trim(),
+      ...(from && { capabilities: from.capabilities as Capabilities }),
+    } satisfies Body<"createRole">,
   }),
-  // It can do nothing yet, so the next thing is what it may do.
+  // `?from=` is the role it is made from: its rank and what it may do come along.
+  from: ({ from }) => (from ? { ...source, params: () => ({ id: from }) } : undefined),
+  initialFrom: (from) =>
+    from
+      ? {
+          description: from.description,
+          level: from.level,
+          sortOrder: from.sortOrder,
+        }
+      : {},
+  // The next thing is what it may do.
   after: ({ role }: Answer<"createRole">, tools) => tools.go("grants", { id: role.id }),
 };
 
+/** The instance ranks its own roles: only what a system role is called can change. */
+const ranked = ({ isSystem }: FormValues) => isSystem !== true;
+
 const edit: FormBinding<Role> = {
   kind: "form",
-  fields: { ...fields, key: { name: "key" } },
+  fields: {
+    ...fields,
+    level: { ...fields.level, when: ranked },
+    order: { ...fields.order, when: ranked },
+    key: { name: "key" },
+  },
   edit: {
     source,
     operation: updateRole,
     name: ({ name }) => name,
     initial: (role) => ({ ...role }),
-    request: (values, _page, { version }) => ({
-      body: { ...changes(values), version } satisfies Body<"updateRole">,
-    }),
+    request: (values, _page, { isSystem, version }) => {
+      const { name, description, ...rank } = changes(values);
+      return {
+        body: {
+          name,
+          description,
+          ...(isSystem ? {} : rank),
+          version,
+        } satisfies Body<"updateRole">,
+      };
+    },
   },
 };
 
@@ -147,6 +193,9 @@ export const binding: PageBinding = {
   actions: {
     "change-capabilities": { when: custom },
     change: { when: custom },
+    "name-and-level": { when: custom },
+    "name-and-description": { when: ({ isSystem }: Role) => isSystem },
+    "make-a-new-role-from-this-one": { query: ({ id }: Role) => ({ from: id }) },
     delete: { when: custom },
     "delete-role": { when: custom },
   },

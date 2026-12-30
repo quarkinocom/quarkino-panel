@@ -125,6 +125,20 @@ export function bindingProblems(config: PageConfig, binding: PageBinding): strin
   }
 
   const actions = Object.values(config.views).flatMap(actionsOf);
+  // A block drawn by hand draws its own items, and what each of them offers.
+  const byHand = new Set(
+    Object.entries(config.views).flatMap(([id, view]) => {
+      const bound = binding.views[id];
+      if (!("tabs" in view) || bound?.kind !== "record") return [];
+      return view.tabs.flatMap((tab) =>
+        [...tab.main, ...(tab.side ?? [])].flatMap((one) =>
+          one.type === "list" && bound.blocks[`${tab.id}.${one.id}`]?.kind === "custom"
+            ? one.items.flatMap(({ action }) => action ?? [])
+            : [],
+        ),
+      );
+    }),
+  );
   const calls = (action: PageAction) =>
     !action.to && action.operation !== undefined && action.operation.method !== "GET";
   const submits = new Set(
@@ -134,6 +148,7 @@ export function bindingProblems(config: PageConfig, binding: PageBinding): strin
     ]),
   );
   for (const action of actions) {
+    if (byHand.has(action)) continue;
     if (
       calls(action) &&
       !submits.has(action) &&
@@ -142,11 +157,12 @@ export function bindingProblems(config: PageConfig, binding: PageBinding): strin
     )
       problems.push(`actions.${action.id} calls ${action.operation!.id} with nothing to send`);
     const own = binding.actions?.[action.id];
-    if (!action.to && !action.operation && !own?.href && !submits.has(action))
+    if (!action.to && !action.operation && !own?.href && !own?.copies && !submits.has(action))
       problems.push(`actions.${action.id} does nothing when it is pressed`);
   }
   for (const id of Object.keys(binding.actions ?? {}))
-    if (!actions.some((action) => action.id === id)) problems.push(`actions.${id} is not drawn`);
+    if (!actions.some((action) => action.id === id) && !binding.drawsItself?.includes(id))
+      problems.push(`actions.${id} is not drawn`);
 
   return problems;
 }

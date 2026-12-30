@@ -16,7 +16,9 @@ async function tabStops(page: Page, limit = 80) {
   const seen = new Set<string>();
   for (let i = 0; i < limit; i++) {
     await page.keyboard.press("Tab");
-    const stop = await page.evaluate(() => {
+    const stop = await page.evaluate(async () => {
+      // WebKit scrolls to what took focus a frame after it says who has it.
+      await new Promise((next) => requestAnimationFrame(() => requestAnimationFrame(next)));
       const el = document.activeElement as HTMLElement | null;
       if (!el || el === document.body) return null;
       el.dataset.tabProbe ??= String(Math.random());

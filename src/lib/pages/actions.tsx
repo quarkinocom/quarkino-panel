@@ -20,6 +20,15 @@ import type { PageAction, PageConfig } from "./schema";
 const isRefresh = (action: PageAction) =>
   !action.to && action.operation?.method === "GET" && !action.operation.file;
 
+/** Whether an address is outside the panel: a phone number, a map. */
+const isOutside = (href: string) => !href.startsWith("/");
+
+/** Leaves the panel open: a page opens beside it, and a number is handed to the phone. */
+const leave = (href: string) => {
+  if (/^https?:/.test(href)) window.open(href, "_blank", "noopener,noreferrer");
+  else window.location.assign(href);
+};
+
 /** The confirmation an action leads to, where that is all its dialog is. */
 function confirmationOf(config: PageConfig, binding: PageBinding, action: PageAction) {
   const id = action.to?.startsWith("dialog:") ? action.to.slice("dialog:".length) : null;
@@ -42,10 +51,24 @@ export function usePageActions() {
     (!action.to?.startsWith("dialog:") ||
       offered(operationOf(config, { ...action, operation: undefined }))) &&
     (binding.actions?.[action.id]?.when?.(subject.record) ?? true) &&
+    binding.actions?.[action.id]?.copies?.(subject.record, reading) !== null &&
     // One that opens another screen, for a record that has nothing there; or a
     // page of this one that the record has none of.
     ((!binding.actions?.[action.id]?.href && !action.to?.startsWith("view:")) ||
       hrefOf(action, subject) !== null);
+
+  /** Puts what an action copies on the clipboard, and says so. */
+  const copy = async (action: PageAction, subject: Subject): Promise<void> => {
+    const value = binding.actions?.[action.id]?.copies?.(subject.record, reading);
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      toast({ title: tPages("not-copied"), variant: "error" });
+      return;
+    }
+    if (action.toast) toast({ title: t(action.toast), variant: "success" });
+  };
 
   /** Sends an action that calls its operation itself. */
   const call = async (action: PageAction, subject: Subject): Promise<void> => {
@@ -126,13 +149,15 @@ export function usePageActions() {
       await call(action, subject);
     } catch (error) {
       if (!isAppError(error)) throw error;
+      if (error.told) return;
       toast({ title: error.message, variant: "error", requestId: error.requestId });
     }
   };
 
   /** What a button or a menu entry does when it is not a link. */
   const start = (action: PageAction, subject: Subject): void => {
-    if (action.to) setOpened({ dialog: action.to.slice("dialog:".length), subject });
+    if (binding.actions?.[action.id]?.copies) void copy(action, subject);
+    else if (action.to) setOpened({ dialog: action.to.slice("dialog:".length), subject });
     else if (isRefresh(action)) tools.refresh();
     // One that can be undone is done at once; every other write from a bare button asks first.
     else if (binding.actions?.[action.id]?.undo)
@@ -145,7 +170,7 @@ export function usePageActions() {
     else setOpened({ action, subject });
   };
 
-  return { available, call, confirm, dialogValues, download, start, typedFor };
+  return { available, call, confirm, copy, dialogValues, download, start, typedFor };
 }
 
 /** One action as a button, or as a link where it goes somewhere. */
@@ -184,10 +209,20 @@ export function ActionButton({
   if (href !== null) {
     return (
       <Button asChild size={size} variant={variant} className={tone}>
-        <Link href={href}>
-          <PageIcon name={action.icon} />
-          {words}
-        </Link>
+        {isOutside(href) ? (
+          <a
+            href={href}
+            {...(/^https?:/.test(href) && { target: "_blank", rel: "noopener noreferrer" })}
+          >
+            <PageIcon name={action.icon} />
+            {words}
+          </a>
+        ) : (
+          <Link href={href}>
+            <PageIcon name={action.icon} />
+            {words}
+          </Link>
+        )}
       </Button>
     );
   }
@@ -289,7 +324,8 @@ export function ActionMenu({
   const { config, binding, t, hrefOf } = usePage();
   const tPages = useTranslations("pages");
   const router = useRouter();
-  const { available, call, confirm, dialogValues, download, start, typedFor } = usePageActions();
+  const { available, call, confirm, copy, dialogValues, download, start, typedFor } =
+    usePageActions();
 
   const entries = actions
     .filter((action) => available(action, subject))
@@ -301,7 +337,10 @@ export function ActionMenu({
         icon: action.icon && <PageIcon name={action.icon} />,
       };
       const href = hrefOf(action, subject);
-      if (href !== null) return { ...base, onSelect: () => router.push(href) };
+      if (href !== null)
+        return { ...base, onSelect: () => (isOutside(href) ? leave(href) : router.push(href)) };
+      if (binding.actions?.[action.id]?.copies)
+        return { ...base, onSelect: () => copy(action, subject) };
 
       const asked = confirmationOf(config, binding, action);
       if (asked) {

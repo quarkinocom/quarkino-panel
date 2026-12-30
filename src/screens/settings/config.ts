@@ -4,6 +4,7 @@ import {
   deleteSetting,
   deleteSettingOverride,
   getSetting,
+  listAutomationProviders,
   listSettings,
   updateSetting,
 } from "@/lib/api/generated/quarkino-operations";
@@ -18,6 +19,7 @@ export const config: PageConfig = {
     deleteSetting,
     deleteSettingOverride,
     getSetting,
+    listAutomationProviders,
     listSettings,
     updateSetting,
   ],
@@ -28,6 +30,12 @@ export const config: PageConfig = {
       subtitle: "views.page.subtitle",
       path: "/system/settings",
       actions: [
+        {
+          id: "assistant-s-model-vendors",
+          label: "views.page.actions.assistant-s-model-vendors.label",
+          icon: "sparkles",
+          operation: listAutomationProviders,
+        },
         {
           id: "all-keys",
           label: "views.page.actions.all-keys.label",
@@ -251,6 +259,7 @@ export const config: PageConfig = {
       tone: "danger",
       title: "dialogs.delete.title",
       body: "dialogs.delete.body",
+      typed: true,
       confirm: {
         id: "confirm",
         label: "dialogs.delete.confirm.label",

@@ -30,6 +30,12 @@ export interface AppError {
    */
   fields?: Record<string, string>;
   /**
+   * What the backend said beside the refusal, for a screen that knows this
+   * `key` and reads one member of it. Never drawn whole: it can carry internal
+   * names.
+   */
+  details?: Readonly<Record<string, unknown>>;
+  /**
    * A request id, where the backend sends one. It correlates the response
    * with a server log line, so it is shown, not swallowed.
    */
@@ -58,13 +64,29 @@ export interface AppError {
    * sending the same thing twice.
    */
   changedSinceRead?: boolean;
+  /**
+   * What was asked for is shared by every organisation and run from the
+   * instance's own, and the operator is acting in another. Not a missing
+   * permission: the same operator may do it from there.
+   */
+  runElsewhere?: boolean;
+  /** When `retryAfterSeconds` is over, in epoch milliseconds. Set by the client. */
+  retryAt?: number;
+  /**
+   * Opening a file or a value had to be written down first and could not be, so
+   * nothing was opened. Asking again is safe, and is all there is to do.
+   */
+  notRecorded?: boolean;
+  /** The operator was already told, in a dialog of its own, and chose to stop. */
+  told?: boolean;
 }
 
 /** Which of `ErrorState`'s kinds an error is. */
 export function errorKindOf(
-  error: Pick<AppError, "status" | "switchedOff">,
-): "error" | "not-found" | "forbidden" | "switched-off" {
+  error: Pick<AppError, "status" | "switchedOff" | "runElsewhere">,
+): "error" | "not-found" | "forbidden" | "switched-off" | "run-elsewhere" {
   if (error.switchedOff) return "switched-off";
+  if (error.runElsewhere) return "run-elsewhere";
   if (error.status === 403) return "forbidden";
   if (error.status === 404) return "not-found";
   return "error";

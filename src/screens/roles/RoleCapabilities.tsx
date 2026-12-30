@@ -36,7 +36,7 @@ export function RoleCapabilities() {
   return (
     <div className="flex flex-col gap-4">
       {role.isSystem && (
-        <Alert variant="warning" title={words("system-title")} message={words("system-body")} />
+        <Alert variant="info" title={words("system-title")} message={words("system-body")} />
       )}
       {role.capabilities.length === 0 ? (
         <p className="text-theme-sm text-foreground-muted">{words("no-capabilities")}</p>
@@ -58,7 +58,7 @@ export function RoleCapabilities() {
                 return (
                   <TableRow key={capability}>
                     <TableHead scope="row">
-                      <CapabilityName capability={key} reading={reading} />
+                      <CapabilityName capability={key} />
                     </TableHead>
                     {REACHES.map((one) => (
                       <TableCell key={one}>

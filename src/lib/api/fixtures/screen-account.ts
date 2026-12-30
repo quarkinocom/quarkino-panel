@@ -1,21 +1,31 @@
 import {
   beginMyPasskeyRegistration,
   beginMyTwoFactorSetup,
+  cancelMyEmailChange,
+  cancelMyPhoneChange,
+  confirmMyPhoneChange,
   deleteMyPasskey,
+  deleteMyPushDevice,
   disableMyTwoFactor,
   enableMyTwoFactor,
   finishMyPasskeyRegistration,
   getAdminAccount,
   getMyAccountSecurity,
+  getAuthConfig,
+  getMyProfile,
+  getPublicConfig,
   getMyTwoFactorStatus,
   listMyLoginHistory,
   listMyNotificationPreferences,
   listMyPasskeys,
   listMyPreferences,
+  listMyPushDevices,
   listMySecurityActivity,
   listMySessions,
   listMyTrustedDevices,
   regenerateMyRecoveryCodes,
+  registerMyPushDevice,
+  requestMyPhoneCode,
   revokeAllMyTrustedDevices,
   revokeMyOtherSessions,
   revokeMySession,
@@ -23,6 +33,7 @@ import {
   updateAdminAccount,
   updateMyNotificationPreferences,
   updateMyPreferences,
+  updateMyProfile,
 } from "../generated/quarkino-operations.ts";
 import type { Answer, Body, NotificationChanges, Row } from "../shapes.ts";
 import { ok, paged, refuse, type FixtureAnswer, type FixtureRequest } from "./screen-answers.ts";
@@ -80,9 +91,10 @@ const groups = (fa: boolean): Group[] => [
   },
   {
     key: "case_progress",
-    // As stage answers: in English, whatever language was asked for.
-    label: "Case progress",
-    description: "Your case moving forward, and documents we have reviewed.",
+    label: fa ? "پیشرفت پرونده" : "Case progress",
+    description: fa
+      ? "پیشرفت پرونده و مدارکی که بررسی شده‌اند."
+      : "Your case moving forward, and documents we have reviewed.",
     mandatory: false,
     marketing: false,
     channels: [channel("email", true, "daily"), channel("inbox", true), channel("sms", false)],
@@ -116,6 +128,30 @@ export function accountAnswers(): FixtureAnswer[] {
     pendingEmailExpiresAt: null,
     twoFactor: { enabled: false, hasPasskey: false, policy: "optional" },
   };
+  let phone: { number: string | null; verified: boolean; pending: string | null } = {
+    number: "+989120000001",
+    verified: false,
+    pending: null,
+  };
+  const own = (): NonNullable<Answer<"getMyProfile">["profile"]> => ({
+    id: account.id,
+    email: account.email,
+    firstName: account.firstName,
+    lastName: account.lastName,
+    phone: phone.number,
+    phoneVerified: phone.verified,
+    pendingPhone: phone.pending,
+    pendingPhoneExpiresAt: phone.pending && ago(-0.25),
+  });
+  let devices: Row<"listMyPushDevices", "devices">[] = [
+    {
+      id: "psh_1",
+      label: "Home laptop",
+      transport: "webpush",
+      createdAt: ago(200),
+      lastSuccessAt: ago(5),
+    },
+  ];
   let app: { enabledAt: string; codes: number } | null = null;
   let passkeys: Passkey[] = [
     {
@@ -261,6 +297,132 @@ export function accountAnswers(): FixtureAnswer[] {
           ...(email && { pendingEmail: email, pendingEmailExpiresAt: ago(-24) }),
         };
         return ok(read(locale));
+      },
+    ],
+    [
+      getAuthConfig,
+      () =>
+        ok({
+          antiAutomation: { captchaProvider: null, powAfterFailures: 5 },
+          identifiers: [{ key: "email", enabled: true }],
+          methods: [{ key: "password", enabled: true }],
+          passwordPolicy: { minLength: 10 },
+          registrationOpen: false,
+        } satisfies Answer<"getAuthConfig">),
+    ],
+    [
+      getPublicConfig,
+      () =>
+        ok({
+          branding: {
+            defaultLocale: "en",
+            favicon: null,
+            fontFamily: null,
+            logo: null,
+            primaryColor: null,
+            secondaryColor: null,
+            siteTitle: "Sample Store",
+            textDirection: "ltr",
+          },
+          client: null,
+          commerce: { defaultCurrency: null, currencies: [] },
+          features: ["web_push_notifications"],
+          maintenance: null,
+          push: { vapidPublicKey: "BPublicKeyOfTheSampleStore" },
+          settings: {},
+        } satisfies Answer<"getPublicConfig">),
+    ],
+    [getMyProfile, () => ok({ profile: own() })],
+    [
+      updateMyProfile,
+      ({ body }) => {
+        const { firstName, lastName, phone: next } = body as Body<"updateMyProfile">;
+        account = {
+          ...account,
+          ...(firstName !== undefined && { firstName }),
+          ...(lastName !== undefined && { lastName }),
+        };
+        if (next === null) phone = { number: null, verified: false, pending: null };
+        else if (next !== undefined && next !== phone.number) phone = { ...phone, pending: next };
+        return ok({ profile: own() });
+      },
+    ],
+    [
+      requestMyPhoneCode,
+      () => {
+        if (phone.number === null)
+          return refuse(422, "VALIDATION_ERROR", "account.phone_not_set", "There is no number.");
+        if (phone.verified)
+          return refuse(
+            409,
+            "CONFLICT",
+            "account.phone_already_verified",
+            "This number is already verified.",
+          );
+        phone = { ...phone, pending: phone.number };
+        return ok({ pending: { phone: phone.number, expiresAt: ago(-0.25) } });
+      },
+    ],
+    [
+      confirmMyPhoneChange,
+      ({ body }) => {
+        if ((body as Body<"confirmMyPhoneChange">).code !== CODE || phone.pending === null)
+          return refuse(
+            422,
+            "VALIDATION_ERROR",
+            "account.phone_code_invalid",
+            "That code is not valid. Check it and try again.",
+          );
+        phone = { number: phone.pending, verified: true, pending: null };
+        return ok({ outcome: "changed", phone: phone.number });
+      },
+    ],
+    [
+      cancelMyPhoneChange,
+      () => {
+        phone = { ...phone, pending: null };
+        return ok({ pending: null });
+      },
+    ],
+    [
+      cancelMyEmailChange,
+      () => {
+        account = { ...account, pendingEmail: null, pendingEmailExpiresAt: null };
+        return ok({ pending: null });
+      },
+    ],
+    [listMyPushDevices, () => ok({ devices })],
+    [
+      registerMyPushDevice,
+      ({ body }) => {
+        const { label } = body as { label?: string };
+        const id = `psh_${devices.length + 1}`;
+        devices = [
+          ...devices,
+          {
+            id,
+            label: label ?? null,
+            transport: "webpush",
+            createdAt: ago(0),
+            lastSuccessAt: null,
+          },
+        ];
+        return ok({ id }, 201);
+      },
+    ],
+    [
+      deleteMyPushDevice,
+      ({ params }) => {
+        const left = devices.filter(({ id }) => id !== params.id);
+        if (left.length === devices.length)
+          return refuse(
+            404,
+            "NOT_FOUND",
+            "notification.push_subscription_not_found",
+            "This device is not registered.",
+          );
+        devices = left;
+        return ok(null, 204);
       },
     ],
     [getMyTwoFactorStatus, () => ok(status())],

@@ -1,11 +1,12 @@
-import { listLabels } from "@/lib/api/generated/quarkino-operations";
-import type { Body } from "@/lib/api/shapes";
+import { listLabels, listAutomationProviders } from "@/lib/api/generated/quarkino-operations";
+import type { Answer, Body } from "@/lib/api/shapes";
 import { toTranslations } from "@/lib/forms/translations";
 import type {
   ConfirmDialogBinding,
   FormDialogBinding,
   ListBinding,
   PageBinding,
+  RecordBinding,
 } from "@/lib/pages/binding";
 
 import { HistorySearch } from "./HistorySearch";
@@ -13,6 +14,7 @@ import { OperatorsDialog } from "./OperatorsDialog";
 import {
   OWNERS,
   ownerName,
+  STEPS,
   type Label,
   type LabelTarget,
   type Node,
@@ -21,6 +23,16 @@ import {
 } from "./records";
 import { RecordTools } from "./RecordTools";
 import { ThreadDialog } from "./ThreadDialog";
+import { VendorNeeds } from "./VendorNeeds";
+import {
+  deleteVendor,
+  editVendor,
+  newVendor,
+  quality,
+  switching,
+  vendors,
+  type Vendor,
+} from "./vendors";
 
 const labels: ListBinding<Label> = {
   kind: "list",
@@ -103,8 +115,13 @@ const renameLabel: FormDialogBinding<Label> = {
   fields: {
     name: { name: "name", rules: { maxLength: 200 } },
     translations: { name: "translations", config: () => ({ maxLength: 200 }) },
+    key: { name: "key" },
   },
-  initial: ({ name, translations }) => ({ name, translations: toTranslations(translations) }),
+  initial: ({ name, key, translations }) => ({
+    name,
+    key,
+    translations: toTranslations(translations),
+  }),
   request: ({ name, translations }, _page, { id }) => {
     const named = Object.entries(toTranslations(translations))
       .map(([locale, text]) => [locale, text.trim()] as const)
@@ -155,6 +172,38 @@ const deleteRemark: ConfirmDialogBinding<Remark> = {
   request: ({ id }) => ({ params: { id } }),
 };
 
+/** Which steps there are depends on the kind of record, which the dialog is opened with. */
+const recordNode: FormDialogBinding<string> = {
+  kind: "form",
+  fields: {
+    kind: {
+      name: "step",
+      // The design's are an order's; the record's own take their place.
+      values: {
+        packed: "fulfilment.packed",
+        "handed-to-the-courier": "fulfilment.handed_to_courier",
+        "note-recorded": "note.recorded",
+      },
+      config: ({ words }, targetType: string) => ({
+        options: (STEPS[targetType] ?? []).map((step) => ({
+          value: step,
+          label: words(`step.${step}`),
+        })),
+      }),
+      errors: ["kind", "type"],
+    },
+    note: { name: "note", rules: { maxLength: 1000 } },
+  },
+  initial: (targetType) => ({ step: STEPS[targetType]?.[0] }),
+  request: ({ step, note }) => {
+    const [kind = "", type = ""] = String(step).split(".");
+    const said = String(note ?? "").trim();
+    return {
+      body: { kind, type, ...(said && { note: said }) } satisfies Body<"recordTimelineNode">,
+    };
+  },
+};
+
 const confirmNode: ConfirmDialogBinding<Node> = {
   kind: "confirm",
   values: ({ label }) => ({ name: label }),
@@ -172,18 +221,37 @@ const restore: ConfirmDialogBinding<Restorable> = {
   }),
 };
 
+const vendorsPage: RecordBinding<readonly Vendor[]> = {
+  kind: "record",
+  source: {
+    operation: listAutomationProviders,
+    pick: ({ providers }: Answer<"listAutomationProviders">) => providers,
+  },
+  blocks: {
+    "vendors.what-the-assistant-needs": { kind: "custom", Component: VendorNeeds },
+    "vendors.vendors": vendors,
+    "suggestion-quality.how-much-of-each-action-was-kept": quality,
+  },
+};
+
 export const binding: PageBinding = {
   views: {
     record: { kind: "custom", Component: RecordTools },
     labels,
     history: { kind: "custom", Component: HistorySearch },
+    vendors: vendorsPage,
   },
+  actions: switching,
   dialogs: {
     remark,
     editRemark,
     deleteRemark,
     thread: { kind: "custom", Component: ThreadDialog },
+    recordNode,
     confirmNode,
+    vendorNew: newVendor,
+    vendorEdit: editVendor,
+    vendorDelete: deleteVendor,
     newLabel,
     applyLabel,
     renameLabel,

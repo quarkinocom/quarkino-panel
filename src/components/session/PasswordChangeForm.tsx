@@ -20,6 +20,8 @@ import { signInFailureMessage } from "@/lib/api/react/useSignIn";
 export interface PasswordChangeFormProps {
   /** Sends the change. Rejects with an `AppError`. */
   onChangePassword: (change: { currentPassword: string; newPassword: string }) => Promise<void>;
+  /** The least a password may have, once the backend said it. */
+  minLength?: number;
   /** The password was replaced and the panel is open. */
   onDone: () => void;
   onSignOut: () => void;
@@ -35,6 +37,7 @@ export default function PasswordChangeForm({
   onChangePassword,
   onDone,
   onSignOut,
+  minLength,
 }: PasswordChangeFormProps) {
   const t = useTranslations("auth.password");
   const tSignIn = useTranslations("auth.signinform");
@@ -113,6 +116,7 @@ export default function PasswordChangeForm({
           <NewPasswordFields
             value={password}
             onChange={setPassword}
+            minLength={minLength}
             errors={{ next: refusedNew ?? local.next, repeat: local.repeat }}
           />
           <Button className="w-full" size="sm" type="submit" loading={pending}>

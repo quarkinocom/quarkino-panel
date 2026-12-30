@@ -13,12 +13,35 @@ export const config: PageConfig = {
       title: "title",
       subtitle: "views.list.subtitle",
       path: "/commerce/refund-attempts",
+      actions: [
+        {
+          id: "how-to-decide",
+          label: "views.list.actions.how-to-decide.label",
+          icon: "fileText",
+          to: "dialog:howto",
+        },
+      ],
       search: "views.list.search",
+      filters: [
+        {
+          id: "pending-older-than",
+          label: "views.list.filters.pending-older-than.label",
+        },
+        {
+          id: "requested",
+          label: "views.list.filters.requested.label",
+        },
+      ],
       columns: [
         {
           id: "order",
           label: "views.list.columns.order.label",
           kind: "code",
+        },
+        {
+          id: "prov",
+          label: "views.list.columns.prov.label",
+          kind: "text",
         },
         {
           id: "amount",
@@ -43,6 +66,7 @@ export const config: PageConfig = {
       ],
       card: {
         title: "order",
+        sub: "prov",
         chips: ["status"],
         meta: ["age"],
         end: "amount",
@@ -119,6 +143,15 @@ export const config: PageConfig = {
         operation: resolveRefundAttempt,
       },
       toast: "dialogs.resolve.toast",
+    },
+    howto: {
+      kind: "confirm",
+      icon: "fileText",
+      title: "dialogs.howto.title",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.howto.confirm.label",
+      },
     },
   },
 };

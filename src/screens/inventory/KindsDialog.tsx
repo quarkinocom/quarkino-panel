@@ -18,7 +18,7 @@ import { Chips } from "@/lib/pages/cells";
 import { DialogHeading } from "@/lib/pages/PageDialogs";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
-import { everyKind, kindName, wayChip, type Kind } from "./stock";
+import { everyKind, wayChip, type Kind } from "./stock";
 
 /** The kinds a reason can have, and which way each moves the stock. */
 export function KindsDialog({ onClose }: CustomDialogProps) {
@@ -34,9 +34,9 @@ export function KindsDialog({ onClose }: CustomDialogProps) {
             {record.map((kind) => (
               <Item key={kind.key}>
                 <ItemContent>
-                  <ItemTitle>{kindName(kind.key, reading)}</ItemTitle>
+                  <ItemTitle>{kind.label}</ItemTitle>
                   <ItemDescription>
-                    <bdi>{kind.key}</bdi>
+                    {kind.meaning} <bdi>{kind.key}</bdi>
                   </ItemDescription>
                 </ItemContent>
                 <ItemActions>

@@ -29,7 +29,7 @@ export default function SignInForm() {
   const [localErrors, setLocalErrors] = React.useState<Record<string, string>>({});
   const signIn = useSignIn();
   // Read after mounting: the server cannot know, and the first paint must match it.
-  const [ended, setEnded] = React.useState(false);
+  const [ended, setEnded] = React.useState<string | boolean>(false);
   // Deferred and cancelled on unmount, so a double-run effect reads the note once.
   React.useEffect(() => {
     const timer = window.setTimeout(() => setEnded(takeSessionEnded()));
@@ -115,7 +115,7 @@ export default function SignInForm() {
               <Alert
                 variant="info"
                 title={t("session-ended-title")}
-                message={t("session-ended-body")}
+                message={typeof ended === "string" ? ended : t("session-ended-body")}
               />
             ))}
           {/* FormField owns the label, the error association and aria-invalid,

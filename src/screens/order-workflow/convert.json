@@ -48,7 +48,7 @@
   ],
   "text": {
     "views.graph.subtitle": [
-      "وضعیت‌های سفارش و حرکت‌های میان آن‌ها. یک گردش‌کار برای کل نمونه است.",
+      "وضعیت‌های سفارش و حرکت‌های میان آن‌ها. یک گردش‌کار برای کل سامانه است.",
       "The states of an order and the moves between them. There is one workflow for the whole instance."
     ],
     "views.graph.tabs.graph.label": ["نمودار", "Graph"],
@@ -66,7 +66,7 @@
       "What a move can do"
     ],
     "views.graph.tabs.effects.main.effect-registry-from-the-code.note": [
-      "این فهرست را کد نمونه تعیین می‌کند. حرکت فقط از میان همین‌ها نام می‌برد.",
+      "این فهرست را کد سامانه تعیین می‌کند. حرکت فقط از میان همین‌ها نام می‌برد.",
       "The instance’s code sets this list. A move only names things on it."
     ],
     "views.state.title": ["وضعیت گردش‌کار", "Workflow state"],
@@ -235,7 +235,7 @@
     ],
     "handler.effect-count_coupon_usage": ["شمردن استفاده از کد تخفیف", "Count the coupon use"],
     "handler.effect-create_shipment": ["ساختن مرسوله", "Create a shipment"],
-    "handler.effect-credit_cashback": ["واریز بازگشت وجه", "Credit the cashback"],
+    "handler.effect-credit_cashback": ["واریز بازگشت نقدی", "Credit the cashback"],
     "handler.effect-issue_invoice": ["صدور فاکتور", "Issue the invoice"],
     "handler.effect-mark_paid": ["ثبت پرداخت", "Record the payment"],
     "handler.effect-mark_pieces_sold": ["فروخته‌شده کردن کالاها", "Mark the pieces sold"],
@@ -295,7 +295,7 @@
       "Creates a shipment for the order’s physical lines through its carrier."
     ],
     "handler-help.effect-credit_cashback": [
-      "بازگشت وجه را یک بار برای هر سفارش، روی مبلغ پرداخت‌شده بیرون از کیف پول، واریز می‌کند.",
+      "بازگشت نقدی را یک بار برای هر سفارش، روی مبلغ پرداخت‌شده بیرون از کیف پول، واریز می‌کند.",
       "Credits cashback once per order, on the amount paid outside the wallet."
     ],
     "handler-help.effect-issue_invoice": [
@@ -413,7 +413,7 @@
     "states-in-order": ["وضعیت‌ها به ترتیب", "The states, in order"],
     "moves-between": ["حرکت‌ها از یک وضعیت به دیگری", "The moves from one state to another"],
     "subtitle-version": [
-      "وضعیت‌های سفارش و حرکت‌های میان آن‌ها. یک گردش‌کار برای کل نمونه است. نسخهٔ {version, number}",
+      "وضعیت‌های سفارش و حرکت‌های میان آن‌ها. یک گردش‌کار برای کل سامانه است. نسخهٔ {version, number}",
       "The states of an order and the moves between them. There is one workflow for the whole instance. Version {version, number}"
     ]
   },

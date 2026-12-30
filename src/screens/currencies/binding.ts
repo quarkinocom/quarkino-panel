@@ -65,6 +65,20 @@ const list: ListBinding<Currency> = {
   rowName: (currency) => currency.name,
   rowParams: ({ code }) => ({ code }),
   counts: [{ words: "count-total" }],
+  figures: [
+    {
+      name: "active",
+      words: "figure-active",
+      filter: { key: "isActive", value: "true" },
+      tone: "success",
+    },
+    {
+      name: "inactive",
+      words: "figure-inactive",
+      filter: { key: "isActive", value: "false" },
+      tone: "neutral",
+    },
+  ],
   columns: {
     c: { value: (currency) => currency.code, sort: "code" },
     n: {

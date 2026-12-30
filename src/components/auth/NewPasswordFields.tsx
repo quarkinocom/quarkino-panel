@@ -30,21 +30,29 @@ export const newPasswordRefusal = (error: AppError | null): string | undefined =
  * A new password, typed twice.
  *
  * There is no strength readout: what a password must have is a setting of the
- * backend, and it says what is missing in its own words.
+ * backend, and it says what is missing in its own words. Its length is the one
+ * thing said beforehand, where the backend told it.
  */
 export function NewPasswordFields({
   value,
   onChange,
   errors,
+  minLength,
 }: {
   value: NewPassword;
   onChange: (value: NewPassword) => void;
   errors: Partial<Record<keyof NewPassword, string>>;
+  minLength?: number;
 }) {
   const t = useTranslations("auth.password");
   return (
     <>
-      <FormField label={t("new-password")} error={errors.next} required>
+      <FormField
+        label={t("new-password")}
+        description={minLength && t("at-least", { count: minLength })}
+        error={errors.next}
+        required
+      >
         <PasswordInput
           name="new-password"
           autoComplete="new-password"

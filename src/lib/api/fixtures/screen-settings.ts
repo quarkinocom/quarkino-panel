@@ -39,6 +39,23 @@ const ROWS: Seed[] = [
   ["contact_phone", "Contact phone", "contact", "PHONE", "+982112345678", { isPublic: true }],
   ["commerce_low_stock_threshold", "Low stock from", "commerce", "NUMBER", 5],
   [
+    "best_selling_window_days",
+    "Days the best-selling sort counts",
+    "commerce",
+    "NUMBER",
+    90,
+    { config: { min: 1, max: 365, integer: true } },
+  ],
+  ["auth_otp_resend_after_seconds", "Wait before another code (seconds)", "security", "NUMBER", 60],
+  [
+    "helpdesk_push_preview",
+    "Show the first words of a chat message in a push",
+    "helpdesk",
+    "BOOLEAN",
+    true,
+    { overridable: true, overridden: true, instanceValue: false },
+  ],
+  [
     "commerce_stock_display",
     "Stock on the product page",
     "commerce",

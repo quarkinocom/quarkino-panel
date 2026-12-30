@@ -21,7 +21,17 @@ export function stateOf(
     : { label: words("on"), tone: "success" };
 }
 
-export function statusOf({ status }: Pick<Delivery, "status">, { words }: Reading): Chip {
+export function statusOf(
+  { status, resends }: Pick<Delivery, "status" | "resends">,
+  reading: Reading,
+): Chip {
+  const chip = statusChip(status, reading);
+  return resends > 0
+    ? { ...chip, label: reading.words("resent", { status: chip.label, count: resends }) }
+    : chip;
+}
+
+export function statusChip(status: Delivery["status"], { words }: Reading): Chip {
   return status === "DELIVERED"
     ? { label: words("delivered"), tone: "success" }
     : status === "FAILED"

@@ -4,7 +4,7 @@ import type { FormDialogBinding, ListBinding, PageBinding } from "@/lib/pages/bi
 
 import { ApplyDialog } from "./ApplyDialog";
 import { ImportPage } from "./ImportPage";
-import { importerWords, type Importer } from "./imports";
+import { type Importer } from "./imports";
 import { PickDialog } from "./PickDialog";
 import { UploadPage } from "./UploadPage";
 
@@ -14,16 +14,14 @@ const list: ListBinding<Importer> = {
   // The server answers every importer the caller may write, at once.
   pick: (answer: Answer<"listImporters">) => answer.importers ?? [],
   rowId: (importer) => importer.key!,
-  rowName: (importer, { words }) => importerWords.label(importer.key, importer.label, words),
+  rowName: (importer, { words }) => importer.label ?? importer.key ?? "",
   rowParams: (importer) => ({ key: importer.key! }),
   searchText: (importer, { words }) =>
-    [importerWords.label(importer.key, importer.label, words), importer.label, importer.key].join(
-      " ",
-    ),
+    [importer.label ?? importer.key ?? "", importer.label, importer.key].join(" "),
   counts: [{ words: "count-total" }],
   columns: {
     name: {
-      value: (importer, { words }) => importerWords.label(importer.key, importer.label, words),
+      value: (importer, { words }) => importer.label ?? importer.key ?? "",
     },
     key: { value: (importer) => importer.key },
     match: { value: (importer) => importer.matchColumns?.join(", ") },

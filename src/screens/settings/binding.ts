@@ -1,8 +1,8 @@
 import { listSettings } from "@/lib/api/generated/quarkino-operations";
-import type { Body } from "@/lib/api/shapes";
+import type { Answer, Body } from "@/lib/api/shapes";
 import type { FormDialogBinding, ListBinding, PageBinding, Reading } from "@/lib/pages/binding";
 
-import { GROUPS, groupName, shown, type Setting } from "./settings";
+import { shown, type Group, type Setting } from "./settings";
 import { SettingsPage, SettingsSubtitle } from "./SettingsPage";
 
 type SettingType = Setting["type"];
@@ -18,8 +18,11 @@ const keys: ListBinding<Setting> = {
   filters: {
     group: {
       key: "group",
-      options: (reading) =>
-        GROUPS.map((group) => ({ value: group, label: groupName(group, reading) })),
+      choices: {
+        operation: listSettings,
+        pick: ({ groups }: Answer<"listSettings">) => groups,
+        choice: ({ key, label }: Group) => ({ value: key, label }),
+      },
     },
   },
   columns: {
@@ -133,6 +136,7 @@ const define: FormDialogBinding<undefined> = {
 export const binding: PageBinding = {
   views: { page: { kind: "custom", Component: SettingsPage, Subtitle: SettingsSubtitle }, keys },
   actions: {
+    "assistant-s-model-vendors": { href: () => "/system/assistant" },
     "back-to-the-instance-value": { when: ({ overridden }: Setting) => overridden },
   },
   dialogs: {
@@ -140,12 +144,16 @@ export const binding: PageBinding = {
     define,
     override: {
       kind: "confirm",
-      values: (one: Setting, reading) => ({ value: shown(one, one.instanceValue, reading) }),
+      values: (one: Setting, reading) => ({
+        now: shown(one, one.value, reading),
+        value: shown(one, one.instanceValue, reading),
+      }),
       request: ({ key }: Setting) => ({ params: { key } }),
     },
     delete: {
       kind: "confirm",
       values: ({ key }: Setting) => ({ key }),
+      typed: ({ key }: Setting) => key,
       request: ({ key }: Setting) => ({ params: { key } }),
     },
   },

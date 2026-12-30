@@ -1,4 +1,5 @@
 import {
+  absorbUser,
   activateUser,
   changeUserEmail,
   changeUserRole,
@@ -15,6 +16,8 @@ import {
   listUserRoles,
   listUsers,
   listUserSessions,
+  overrideUserPhone,
+  removeUserSecondFactor,
   replaceUserRoles,
   revokeAllUserSessions,
   revokeUserSession,
@@ -60,7 +63,12 @@ const user = (
   ...more,
 });
 
-const address = (id: string, label: string, isDefault: boolean): User["addresses"][number] => ({
+const address = (
+  id: string,
+  label: string,
+  isDefault: boolean,
+  more: Partial<User["addresses"][number]> = {},
+): User["addresses"][number] => ({
   id,
   label,
   isDefault,
@@ -68,6 +76,7 @@ const address = (id: string, label: string, isDefault: boolean): User["addresses
   city: "Tehran",
   countryCode: "IR",
   zip: "1234567890",
+  ...more,
 });
 
 const seed = (): User[] => [
@@ -75,7 +84,19 @@ const seed = (): User[] => [
     phone: "+989120000000",
     marketingConsent: true,
     lastLoginAt: "2026-12-20T09:10:00.000Z",
-    addresses: [address("adr_1", "Home", true), address("adr_2", "Work", false)],
+    phoneVerifiedAt: "2025-10-07T08:00:00.000Z",
+    pendingPhone: { phone: "+989120000009", expiresAt: "2026-12-22T07:10:00.000Z" },
+    addresses: [
+      address("adr_1", "Home", true, {
+        cityName: "Tehran",
+        provinceName: "Tehran province",
+        phone: "+989120000001",
+        secondPhone: "+982100000000",
+        latitude: 35.7,
+        longitude: 51.4,
+      }),
+      address("adr_2", "Work", false),
+    ],
     counts: { addresses: 2, submissions: 1 },
     identities: [
       {
@@ -118,7 +139,29 @@ const listed = ({
   status,
   createdAt,
   lastLoginAt,
+  summaries: summariesOf(id),
 });
+
+/** What the shop and the wallets say of somebody: nothing of whoever never bought. */
+const summariesOf = (id: string) =>
+  id === "usr_negar"
+    ? {
+        "commerce.orders": {
+          count: 7,
+          lastPaidAt: "2026-12-20T09:00:00.000Z",
+          spend: [
+            { currency: "IRT", orders: 6, totalMinor: 12_400_000, refundedMinor: 640_000 },
+            { currency: "EUR", orders: 1, totalMinor: 8600, refundedMinor: 0 },
+          ],
+        },
+        "wallet.balances": {
+          balances: [
+            { currency: "IRT", balanceMinor: 350_000 },
+            { currency: "EUR", balanceMinor: 2000 },
+          ],
+        },
+      }
+    : {};
 
 const actor = (id: string, displayName: string) => ({
   id,
@@ -332,11 +375,60 @@ export function userAnswers(): FixtureAnswer[] {
       getUser,
       ({ params }) => {
         const found = find(params.id);
-        return found ? ok({ user: found }) : missing();
+        if (params.id === "usr_merged") {
+          return refuse(410, "GONE", "user.merged", "This account was merged into another.", {
+            mergedIntoId: "usr_negar",
+          });
+        }
+        return found ? ok({ user: found, summaries: summariesOf(found.id) }) : missing();
+      },
+    ],
+    [
+      absorbUser,
+      ({ params, body }) => {
+        const from = find(body.fromUserId as string);
+        if (!find(params.id) || !from) return missing();
+        const dryRun = body.dryRun === true;
+        if (!dryRun) users = users.filter(({ id }) => id !== from.id);
+        return ok({
+          absorbed: !dryRun,
+          dryRun,
+          fromUserId: from.id,
+          intoUserId: params.id!,
+          moved: { Order: 2, UserNotification: 3, SomethingNewer: 4 },
+          steps: { "kernel.contact_details": { addressesMoved: 1 } },
+        } satisfies Answer<"absorbUser">);
+      },
+    ],
+    [
+      overrideUserPhone,
+      change(({ phone }) => ({
+        phone: phone as string,
+        phoneVerifiedAt: null,
+        pendingPhone: null,
+      })),
+    ],
+    [
+      removeUserSecondFactor,
+      ({ params }) => {
+        const found = find(params.id);
+        if (!found) return missing();
+        const changed = found.role === "ADMIN";
+        return ok({
+          user: found,
+          changed,
+          removed: { authenticator: changed, codes: changed ? 10 : 0, passkeys: 0 },
+        });
       },
     ],
     [updateUser, change((body) => body as Partial<User>)],
-    [changeUserEmail, change(({ email }) => ({ email: email as string, emailVerifiedAt: null }))],
+    [
+      changeUserEmail,
+      change(({ email, markVerified }) => ({
+        email: email as string,
+        emailVerifiedAt: markVerified === true ? "2026-12-21T08:00:00.000Z" : null,
+      })),
+    ],
     [changeUserRole, change(({ role }) => ({ role: role as User["role"] }), { roleKeys: [] })],
     [activateUser, change(() => ({ status: "ACTIVE" }))],
     [deactivateUser, change(() => ({ status: "DISABLED" }))],

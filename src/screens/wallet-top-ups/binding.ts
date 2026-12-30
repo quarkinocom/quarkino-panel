@@ -17,11 +17,14 @@ import type {
   RecordBinding,
 } from "@/lib/pages/binding";
 
+import { ProductHistory } from "./ProductHistory";
+
 type Listed = Row<"listWalletTopUpProducts", "products">;
 type Product = Answer<"getWalletTopUpProduct">;
 type Created = Body<"createWalletTopUpProduct">;
 type Changes = Body<"updateWalletTopUpProduct">;
 type Currency = Row<"listCurrencies", "currencies">;
+type Store = Answer<"listWalletTopUpProducts">["receiptProviders"][number];
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 const optional = (value: unknown) => text(value) || undefined;
@@ -63,6 +66,15 @@ const list: ListBinding<Listed> = {
   rowName: ({ key, title }) => title || key || "",
   rowParams: ({ key }): Record<string, string> => (key ? { key } : {}),
   counts: [{ words: "count-total" }],
+  figures: [
+    { name: "on", words: "figure-on", filter: { key: "enabled", value: "true" }, tone: "success" },
+    {
+      name: "off",
+      words: "figure-off",
+      filter: { key: "enabled", value: "false" },
+      tone: "neutral",
+    },
+  ],
   columns: {
     name: {
       value: ({ key, title }) => ({ title: title || key || "", subtitle: title ? key : null }),
@@ -100,6 +112,11 @@ const detail: RecordBinding<Product> = {
       : []),
   ],
   blocks: {
+    callout: {
+      kind: "callout",
+      when: (product: Product) => product.enabled && !sellable(product),
+    },
+    "history.the-amounts-after-each-change": { kind: "custom", Component: ProductHistory },
     "overview.fields": {
       kind: "fields",
       rows: {
@@ -159,12 +176,35 @@ const create: FormBinding<Product> = {
     desc: { name: "description", rules: { maxLength: 2000 } },
     cur: { name: "currencyCode", choices: currencies },
     pcur: { name: "priceCurrencyCode", required: false, choices: currencies },
-    prov: { name: "providerKey", rules: { maxLength: 64 } },
-    pid: { name: "providerProductId", rules: { maxLength: 200 } },
+    prov: {
+      name: "providerKey",
+      required: false,
+      values: { none: NO_STORE },
+      choices: {
+        operation: listWalletTopUpProducts,
+        pick: ({ receiptProviders }: Answer<"listWalletTopUpProducts">) => receiptProviders,
+        choice: ({ key, label, ready }: Store, _page, _about, { words }) => ({
+          value: key,
+          label: ready ? label : words("not-connected", { store: label }),
+        }),
+      },
+    },
+    // A store sells it by the store's own id, so the two are given together.
+    pid: {
+      name: "providerProductId",
+      rules: { maxLength: 200 },
+      when: ({ providerKey }) => Boolean(text(providerKey)) && providerKey !== NO_STORE,
+    },
     vis: { name: "visibility", values: { listed: "listed", unlisted: "unlisted" } },
     order: { name: "sortOrder", rules: { min: 0, max: 100000 } },
   },
-  initial: { visibility: "listed", soldByPayment: true, enabled: false, sortOrder: 0 },
+  initial: {
+    providerKey: NO_STORE,
+    visibility: "listed",
+    soldByPayment: true,
+    enabled: false,
+    sortOrder: 0,
+  },
   request: (values: FormValues) => {
     const currency = text(values.currencyCode);
     const pricedIn = text(values.priceCurrencyCode);
@@ -180,9 +220,11 @@ const create: FormBinding<Product> = {
         ...(optional(values.title) ? { title: optional(values.title) } : {}),
         ...(optional(values.description) ? { description: optional(values.description) } : {}),
         soldByPayment: values.soldByPayment === true,
-        ...(optional(values.providerKey) ? { providerKey: optional(values.providerKey) } : {}),
-        ...(optional(values.providerProductId)
-          ? { providerProductId: optional(values.providerProductId) }
+        ...(text(values.providerKey) !== NO_STORE && optional(values.providerKey)
+          ? {
+              providerKey: optional(values.providerKey),
+              providerProductId: text(values.providerProductId),
+            }
           : {}),
         visibility: values.visibility === "unlisted" ? "unlisted" : "listed",
         ...(typeof values.sortOrder === "number" ? { sortOrder: values.sortOrder } : {}),

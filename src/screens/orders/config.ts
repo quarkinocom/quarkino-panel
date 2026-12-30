@@ -20,15 +20,20 @@ import {
   handoverOrder,
   listDeskCustomerAddresses,
   listFiscalDocuments,
+  listOrderDeliveries,
+  listOrderDraftShippingOptions,
   listOrderPaymentLinks,
   listOrderReopens,
   listOrders,
+  listRefundAttempts,
   lookupDeskCustomers,
   lookupDeskPieces,
   mintOrderPaymentLink,
   overrideOrderDraftLinePrice,
   recordOrderPayment,
+  recordOrderPaymentReturn,
   refundOrder,
+  refundOrderExcess,
   releaseOrderCoupon,
   removeOrderDraftAdjustment,
   removeOrderDraftLine,
@@ -71,15 +76,20 @@ export const config: PageConfig = {
     handoverOrder,
     listDeskCustomerAddresses,
     listFiscalDocuments,
+    listOrderDeliveries,
+    listOrderDraftShippingOptions,
     listOrderPaymentLinks,
     listOrderReopens,
     listOrders,
+    listRefundAttempts,
     lookupDeskCustomers,
     lookupDeskPieces,
     mintOrderPaymentLink,
     overrideOrderDraftLinePrice,
     recordOrderPayment,
+    recordOrderPaymentReturn,
     refundOrder,
+    refundOrderExcess,
     releaseOrderCoupon,
     removeOrderDraftAdjustment,
     removeOrderDraftLine,
@@ -99,8 +109,16 @@ export const config: PageConfig = {
     list: {
       kind: "list",
       title: "title",
+      subtitle: "views.list.subtitle",
       path: "/commerce/orders",
       actions: [
+        {
+          id: "deliveries",
+          label: "views.list.actions.deliveries.label",
+          icon: "calendar",
+          operation: listOrderDeliveries,
+          to: "view:deliveries",
+        },
         {
           id: "invoices-and-credit-notes",
           label: "views.list.actions.invoices-and-credit-notes.label",
@@ -160,6 +178,11 @@ export const config: PageConfig = {
           kind: "num",
         },
         {
+          id: "slot",
+          label: "views.list.columns.slot.label",
+          kind: "text",
+        },
+        {
           id: "when",
           label: "views.list.columns.when.label",
           kind: "date",
@@ -209,6 +232,13 @@ export const config: PageConfig = {
           to: "view:draft",
         },
       ],
+      bulk: [
+        {
+          id: "move-forward",
+          label: "views.list.bulk.move-forward.label",
+          icon: "chevFwd",
+        },
+      ],
       open: "view:detail",
       empty: {
         title: "views.list.empty.title",
@@ -220,6 +250,104 @@ export const config: PageConfig = {
           icon: "plus",
           to: "view:newDraft",
         },
+      },
+    },
+    deliveries: {
+      kind: "list",
+      title: "views.deliveries.title",
+      subtitle: "views.deliveries.subtitle",
+      path: "/commerce/orders/deliveries",
+      back: "list",
+      filters: [
+        {
+          id: "days",
+          label: "views.deliveries.filters.days.label",
+        },
+        {
+          id: "method",
+          label: "views.deliveries.filters.method.label",
+        },
+      ],
+      columns: [
+        {
+          id: "when",
+          label: "views.deliveries.columns.when.label",
+          kind: "title",
+        },
+        {
+          id: "who",
+          label: "views.deliveries.columns.who.label",
+          kind: "person",
+        },
+        {
+          id: "where",
+          label: "views.deliveries.columns.where.label",
+          kind: "text",
+        },
+        {
+          id: "phone",
+          label: "views.deliveries.columns.phone.label",
+          kind: "code",
+        },
+        {
+          id: "no",
+          label: "views.deliveries.columns.no.label",
+          kind: "code",
+        },
+        {
+          id: "state",
+          label: "views.deliveries.columns.state.label",
+          kind: "chip",
+        },
+        {
+          id: "pay",
+          label: "views.deliveries.columns.pay.label",
+          kind: "chip",
+        },
+      ],
+      card: {
+        title: "who",
+        sub: "where",
+        chips: ["pay"],
+        meta: ["when", "phone", "no"],
+      },
+      rowActions: [
+        {
+          id: "call",
+          label: "views.deliveries.rowActions.call.label",
+          icon: "phone",
+          toast: "views.deliveries.rowActions.call.toast",
+        },
+        {
+          id: "call-the-second-phone",
+          label: "views.deliveries.rowActions.call-the-second-phone.label",
+          icon: "phone",
+          toast: "views.deliveries.rowActions.call-the-second-phone.toast",
+        },
+        {
+          id: "show-on-map",
+          label: "views.deliveries.rowActions.show-on-map.label",
+          icon: "map",
+          toast: "views.deliveries.rowActions.show-on-map.toast",
+        },
+        {
+          id: "copy-the-address",
+          label: "views.deliveries.rowActions.copy-the-address.label",
+          icon: "copy",
+          toast: "views.deliveries.rowActions.copy-the-address.toast",
+        },
+        {
+          id: "open-the-order",
+          label: "views.deliveries.rowActions.open-the-order.label",
+          icon: "eye",
+          operation: getOrder,
+          to: "view:detail",
+        },
+      ],
+      empty: {
+        title: "views.deliveries.empty.title",
+        body: "views.deliveries.empty.body",
+        icon: "calendar",
       },
     },
     detail: {
@@ -243,6 +371,20 @@ export const config: PageConfig = {
           primary: true,
           operation: updateOrderStatus,
           to: "dialog:status",
+        },
+        {
+          id: "record-money-given-back",
+          label: "views.detail.actions.record-money-given-back.label",
+          icon: "coins",
+          operation: recordOrderPaymentReturn,
+          to: "dialog:recordReturn",
+        },
+        {
+          id: "give-back-the-excess",
+          label: "views.detail.actions.give-back-the-excess.label",
+          icon: "undo",
+          operation: refundOrderExcess,
+          to: "dialog:excessRefund",
         },
       ],
       more: [
@@ -268,13 +410,6 @@ export const config: PageConfig = {
           to: "dialog:recordPayment",
         },
         {
-          id: "payment-link",
-          label: "views.detail.more.payment-link.label",
-          icon: "link",
-          operation: mintOrderPaymentLink,
-          to: "dialog:mintLink",
-        },
-        {
           id: "close-the-order",
           label: "views.detail.more.close-the-order.label",
           icon: "lock",
@@ -289,12 +424,32 @@ export const config: PageConfig = {
           to: "dialog:reopen",
         },
         {
+          id: "cancel-the-order",
+          label: "views.detail.more.cancel-the-order.label",
+          icon: "x",
+          tone: "danger",
+          operation: updateOrderStatus,
+          to: "dialog:cancel",
+        },
+        {
           id: "open-the-customer-s-account",
           label: "views.detail.more.open-the-customer-s-account.label",
           icon: "external",
           operation: getUser,
         },
+        {
+          id: "payment-link",
+          label: "views.detail.more.payment-link.label",
+          icon: "link",
+          operation: mintOrderPaymentLink,
+          to: "dialog:mintLink",
+        },
       ],
+      callout: {
+        id: "callout",
+        type: "callout",
+        tone: "warning",
+      },
       tabs: [
         {
           id: "overview",
@@ -330,17 +485,35 @@ export const config: PageConfig = {
                   label: "views.detail.tabs.overview.main.items.columns.unit.label",
                   kind: "money",
                 },
+                {
+                  id: "net",
+                  label: "views.detail.tabs.overview.main.items.columns.net.label",
+                  kind: "text",
+                },
+                {
+                  id: "sum",
+                  label: "views.detail.tabs.overview.main.items.columns.sum.label",
+                  kind: "money",
+                },
               ],
+            },
+            {
+              id: "this-order-s-lines-can-no-longer-change",
+              type: "callout",
+              title:
+                "views.detail.tabs.overview.main.this-order-s-lines-can-no-longer-change.title",
+              tone: "info",
+              body: "views.detail.tabs.overview.main.this-order-s-lines-can-no-longer-change.body",
             },
             {
               id: "money",
               type: "fields",
               title: "views.detail.tabs.overview.main.money.title",
+              note: "views.detail.tabs.overview.main.money.note",
               actions: [
                 {
-                  id: "release-coupon",
-                  label: "views.detail.tabs.overview.main.money.actions.release-coupon.label",
-                  icon: "ticket",
+                  id: "give-the-code-back",
+                  label: "views.detail.tabs.overview.main.money.actions.give-the-code-back.label",
                   operation: releaseOrderCoupon,
                   to: "dialog:releaseCoupon",
                 },
@@ -362,9 +535,9 @@ export const config: PageConfig = {
                   kind: "text",
                 },
                 {
-                  id: "tax",
-                  label: "views.detail.tabs.overview.main.money.rows.tax.label",
-                  kind: "text",
+                  id: "tax-included",
+                  label: "views.detail.tabs.overview.main.money.rows.tax-included.label",
+                  kind: "money",
                 },
                 {
                   id: "total",
@@ -410,6 +583,11 @@ export const config: PageConfig = {
                   label: "views.detail.tabs.overview.side.customer.rows.order-language.label",
                   kind: "text",
                 },
+                {
+                  id: "agreed-terms",
+                  label: "views.detail.tabs.overview.side.customer.rows.agreed-terms.label",
+                  kind: "text",
+                },
               ],
             },
             {
@@ -418,14 +596,35 @@ export const config: PageConfig = {
               title: "views.detail.tabs.overview.side.delivery.title",
               actions: [
                 {
-                  id: "correct-address",
-                  label: "views.detail.tabs.overview.side.delivery.actions.correct-address.label",
+                  id: "map",
+                  label: "views.detail.tabs.overview.side.delivery.actions.map.label",
+                  icon: "map",
+                  toast: "views.detail.tabs.overview.side.delivery.actions.map.toast",
+                },
+                {
+                  id: "correct",
+                  label: "views.detail.tabs.overview.side.delivery.actions.correct.label",
                   icon: "edit",
                   operation: correctOrderAddress,
                   to: "dialog:address",
                 },
               ],
               rows: [
+                {
+                  id: "recipient",
+                  label: "views.detail.tabs.overview.side.delivery.rows.recipient.label",
+                  kind: "text",
+                },
+                {
+                  id: "recipient-s-phone",
+                  label: "views.detail.tabs.overview.side.delivery.rows.recipient-s-phone.label",
+                  kind: "code",
+                },
+                {
+                  id: "second-phone",
+                  label: "views.detail.tabs.overview.side.delivery.rows.second-phone.label",
+                  kind: "code",
+                },
                 {
                   id: "address",
                   label: "views.detail.tabs.overview.side.delivery.rows.address.label",
@@ -445,6 +644,30 @@ export const config: PageConfig = {
                   id: "estimated-delivery",
                   label: "views.detail.tabs.overview.side.delivery.rows.estimated-delivery.label",
                   kind: "text",
+                },
+                {
+                  id: "delivery-slot",
+                  label: "views.detail.tabs.overview.side.delivery.rows.delivery-slot.label",
+                  kind: "text",
+                },
+              ],
+            },
+            {
+              id: "delivery-form-answers",
+              type: "fields",
+              title: "views.detail.tabs.overview.side.delivery-form-answers.title",
+              rows: [
+                {
+                  id: "if-you-are-out-who-may-take-it",
+                  label:
+                    "views.detail.tabs.overview.side.delivery-form-answers.rows.if-you-are-out-who-may-take-it.label",
+                  kind: "text",
+                },
+                {
+                  id: "shall-we-ring",
+                  label:
+                    "views.detail.tabs.overview.side.delivery-form-answers.rows.shall-we-ring.label",
+                  kind: "bool",
                 },
               ],
             },
@@ -488,6 +711,55 @@ export const config: PageConfig = {
           id: "payments",
           label: "views.detail.tabs.payments.label",
           main: [
+            {
+              id: "what-came-back",
+              type: "table",
+              title: "views.detail.tabs.payments.main.what-came-back.title",
+              columns: [
+                {
+                  id: "to",
+                  label: "views.detail.tabs.payments.main.what-came-back.columns.to.label",
+                  kind: "title",
+                },
+                {
+                  id: "when",
+                  label: "views.detail.tabs.payments.main.what-came-back.columns.when.label",
+                  kind: "date",
+                },
+                {
+                  id: "amt",
+                  label: "views.detail.tabs.payments.main.what-came-back.columns.amt.label",
+                  kind: "money",
+                },
+                {
+                  id: "st",
+                  label: "views.detail.tabs.payments.main.what-came-back.columns.st.label",
+                  kind: "chip",
+                },
+                {
+                  id: "how",
+                  label: "views.detail.tabs.payments.main.what-came-back.columns.how.label",
+                  kind: "text",
+                },
+              ],
+              rowActions: [
+                {
+                  id: "copy-the-gateway-s-reference",
+                  label:
+                    "views.detail.tabs.payments.main.what-came-back.rowActions.copy-the-gateway-s-reference.label",
+                  icon: "copy",
+                  toast:
+                    "views.detail.tabs.payments.main.what-came-back.rowActions.copy-the-gateway-s-reference.toast",
+                },
+                {
+                  id: "settle-it",
+                  label:
+                    "views.detail.tabs.payments.main.what-came-back.rowActions.settle-it.label",
+                  icon: "external",
+                  operation: listRefundAttempts,
+                },
+              ],
+            },
             {
               id: "payments",
               type: "table",
@@ -794,6 +1066,11 @@ export const config: PageConfig = {
           label: "views.draft.tabs.lines-and-prices.label",
           main: [
             {
+              id: "callout",
+              type: "callout",
+              tone: "warning",
+            },
+            {
               id: "lines",
               type: "table",
               title: "views.draft.tabs.lines-and-prices.main.lines.title",
@@ -832,6 +1109,11 @@ export const config: PageConfig = {
                 {
                   id: "agreed",
                   label: "views.draft.tabs.lines-and-prices.main.lines.columns.agreed.label",
+                  kind: "money",
+                },
+                {
+                  id: "sum",
+                  label: "views.draft.tabs.lines-and-prices.main.lines.columns.sum.label",
                   kind: "money",
                 },
                 {
@@ -927,9 +1209,15 @@ export const config: PageConfig = {
               title: "views.draft.tabs.delivery-and-codes.main.address.title",
               actions: [
                 {
+                  id: "map",
+                  label: "views.draft.tabs.delivery-and-codes.main.address.actions.map.label",
+                  icon: "map",
+                  toast: "views.draft.tabs.delivery-and-codes.main.address.actions.map.toast",
+                },
+                {
                   id: "change",
                   label: "views.draft.tabs.delivery-and-codes.main.address.actions.change.label",
-                  icon: "map",
+                  icon: "edit",
                   operation: setOrderDraftAddress,
                   to: "dialog:draftAddress",
                 },
@@ -939,6 +1227,17 @@ export const config: PageConfig = {
                   id: "recipient",
                   label: "views.draft.tabs.delivery-and-codes.main.address.rows.recipient.label",
                   kind: "text",
+                },
+                {
+                  id: "recipient-s-phone",
+                  label:
+                    "views.draft.tabs.delivery-and-codes.main.address.rows.recipient-s-phone.label",
+                  kind: "code",
+                },
+                {
+                  id: "second-phone",
+                  label: "views.draft.tabs.delivery-and-codes.main.address.rows.second-phone.label",
+                  kind: "code",
                 },
                 {
                   id: "address",
@@ -959,9 +1258,9 @@ export const config: PageConfig = {
               note: "views.draft.tabs.delivery-and-codes.main.courier-and-slot.note",
               actions: [
                 {
-                  id: "choose",
+                  id: "change",
                   label:
-                    "views.draft.tabs.delivery-and-codes.main.courier-and-slot.actions.choose.label",
+                    "views.draft.tabs.delivery-and-codes.main.courier-and-slot.actions.change.label",
                   icon: "truck",
                   operation: setOrderDraftShipping,
                   to: "dialog:shipping",
@@ -969,9 +1268,15 @@ export const config: PageConfig = {
               ],
               rows: [
                 {
-                  id: "method",
+                  id: "current-method",
                   label:
-                    "views.draft.tabs.delivery-and-codes.main.courier-and-slot.rows.method.label",
+                    "views.draft.tabs.delivery-and-codes.main.courier-and-slot.rows.current-method.label",
+                  kind: "text",
+                },
+                {
+                  id: "day-and-hour",
+                  label:
+                    "views.draft.tabs.delivery-and-codes.main.courier-and-slot.rows.day-and-hour.label",
                   kind: "text",
                 },
                 {
@@ -994,7 +1299,30 @@ export const config: PageConfig = {
                   to: "dialog:coupon",
                 },
               ],
-              items: [],
+              items: [
+                {
+                  id: "gift5",
+                  label: "views.draft.tabs.delivery-and-codes.main.codes.items.gift5.label",
+                  description:
+                    "views.draft.tabs.delivery-and-codes.main.codes.items.gift5.description",
+                  icon: "ticket",
+                  action: {
+                    id: "remove",
+                    label:
+                      "views.draft.tabs.delivery-and-codes.main.codes.items.gift5.action.label",
+                    tone: "danger",
+                    operation: detachOrderDraftCoupon,
+                    toast:
+                      "views.draft.tabs.delivery-and-codes.main.codes.items.gift5.action.toast",
+                  },
+                },
+              ],
+            },
+            {
+              id: "callout",
+              type: "callout",
+              tone: "info",
+              body: "views.draft.tabs.delivery-and-codes.main.callout.body",
             },
           ],
         },
@@ -1187,6 +1515,12 @@ export const config: PageConfig = {
                   kind: "text",
                 },
                 {
+                  id: "buyer-s-email-or-phone",
+                  label:
+                    "views.invoice.tabs.document.main.seller-and-buyer-as-printed.rows.buyer-s-email-or-phone.label",
+                  kind: "code",
+                },
+                {
                   id: "due",
                   label:
                     "views.invoice.tabs.document.main.seller-and-buyer-as-printed.rows.due.label",
@@ -1324,6 +1658,55 @@ export const config: PageConfig = {
       },
       toast: "dialogs.status.toast",
     },
+    cancel: {
+      kind: "form",
+      tone: "danger",
+      title: "dialogs.cancel.title",
+      body: "dialogs.cancel.body",
+      fields: [
+        {
+          id: "key",
+          label: "dialogs.cancel.fields.key.label",
+          kind: "radio",
+          help: "dialogs.cancel.fields.key.help",
+          options: [
+            {
+              id: "the-customer-asked",
+              label: "dialogs.cancel.fields.key.options.the-customer-asked.label",
+            },
+            {
+              id: "out-of-stock",
+              label: "dialogs.cancel.fields.key.options.out-of-stock.label",
+            },
+            {
+              id: "payment-not-received",
+              label: "dialogs.cancel.fields.key.options.payment-not-received.label",
+            },
+            {
+              id: "replaced-by-another-order",
+              label: "dialogs.cancel.fields.key.options.replaced-by-another-order.label",
+            },
+            {
+              id: "the-shop-s-decision",
+              label: "dialogs.cancel.fields.key.options.the-shop-s-decision.label",
+            },
+          ],
+        },
+        {
+          id: "reason",
+          label: "dialogs.cancel.fields.reason.label",
+          kind: "textarea",
+          required: true,
+          help: "dialogs.cancel.fields.reason.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.cancel.confirm.label",
+        operation: updateOrderStatus,
+      },
+      toast: "dialogs.cancel.toast",
+    },
     handover: {
       kind: "form",
       icon: "user",
@@ -1367,6 +1750,18 @@ export const config: PageConfig = {
         operation: refundOrder,
       },
       toast: "dialogs.refund.toast",
+    },
+    excessRefund: {
+      kind: "confirm",
+      icon: "undo",
+      title: "dialogs.excessRefund.title",
+      body: "dialogs.excessRefund.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.excessRefund.confirm.label",
+        operation: refundOrderExcess,
+      },
+      toast: "dialogs.excessRefund.toast",
     },
     close: {
       kind: "confirm",
@@ -1436,6 +1831,7 @@ export const config: PageConfig = {
           kind: "money",
           required: true,
           width: "half",
+          help: "dialogs.addLine.fields.price.help",
         },
         {
           id: "qty",
@@ -1476,6 +1872,10 @@ export const config: PageConfig = {
       tone: "danger",
       title: "dialogs.removeLine.title",
       body: "dialogs.removeLine.body",
+      callout: {
+        tone: "info",
+        body: "dialogs.removeLine.callout.body",
+      },
       confirm: {
         id: "confirm",
         label: "dialogs.removeLine.confirm.label",
@@ -1500,7 +1900,7 @@ export const config: PageConfig = {
       icon: "link",
       title: "dialogs.mintLink.title",
       callout: {
-        tone: "warning",
+        tone: "info",
         body: "dialogs.mintLink.callout.body",
       },
       fields: [
@@ -1566,12 +1966,12 @@ export const config: PageConfig = {
               label: "dialogs.recordPayment.fields.method.options.cash.label",
             },
             {
-              id: "bank-transfer",
-              label: "dialogs.recordPayment.fields.method.options.bank-transfer.label",
+              id: "card-to-card",
+              label: "dialogs.recordPayment.fields.method.options.card-to-card.label",
             },
             {
-              id: "card-reader",
-              label: "dialogs.recordPayment.fields.method.options.card-reader.label",
+              id: "bank-transfer",
+              label: "dialogs.recordPayment.fields.method.options.bank-transfer.label",
             },
           ],
         },
@@ -1595,6 +1995,69 @@ export const config: PageConfig = {
         operation: recordOrderPayment,
       },
       toast: "dialogs.recordPayment.toast",
+    },
+    recordReturn: {
+      kind: "form",
+      icon: "coins",
+      title: "dialogs.recordReturn.title",
+      body: "dialogs.recordReturn.body",
+      fields: [
+        {
+          id: "amount",
+          label: "dialogs.recordReturn.fields.amount.label",
+          kind: "money",
+          required: true,
+          width: "half",
+          help: "dialogs.recordReturn.fields.amount.help",
+        },
+        {
+          id: "method",
+          label: "dialogs.recordReturn.fields.method.label",
+          kind: "select",
+          required: true,
+          width: "half",
+          options: [
+            {
+              id: "cash",
+              label: "dialogs.recordReturn.fields.method.options.cash.label",
+            },
+            {
+              id: "card-to-card",
+              label: "dialogs.recordReturn.fields.method.options.card-to-card.label",
+            },
+            {
+              id: "bank-transfer",
+              label: "dialogs.recordReturn.fields.method.options.bank-transfer.label",
+            },
+          ],
+        },
+        {
+          id: "reason",
+          label: "dialogs.recordReturn.fields.reason.label",
+          kind: "textarea",
+          required: true,
+        },
+        {
+          id: "bankRef",
+          label: "dialogs.recordReturn.fields.bankRef.label",
+          kind: "text",
+          ltr: true,
+          width: "half",
+          help: "dialogs.recordReturn.fields.bankRef.help",
+        },
+        {
+          id: "at",
+          label: "dialogs.recordReturn.fields.at.label",
+          kind: "date",
+          width: "half",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.recordReturn.confirm.label",
+        operation: recordOrderPaymentReturn,
+      },
+      toast: "dialogs.recordReturn.toast",
     },
     newCustomer: {
       kind: "form",
@@ -1620,16 +2083,17 @@ export const config: PageConfig = {
           width: "half",
         },
         {
-          id: "email",
-          label: "dialogs.newCustomer.fields.email.label",
-          kind: "email",
-          required: true,
-          ltr: true,
-        },
-        {
           id: "phone",
           label: "dialogs.newCustomer.fields.phone.label",
           kind: "text",
+          required: true,
+          ltr: true,
+          help: "dialogs.newCustomer.fields.phone.help",
+        },
+        {
+          id: "email",
+          label: "dialogs.newCustomer.fields.email.label",
+          kind: "email",
           ltr: true,
           width: "half",
         },
@@ -1817,9 +2281,10 @@ export const config: PageConfig = {
       toast: "dialogs.draftAddress.toast",
     },
     shipping: {
-      kind: "confirm",
+      kind: "form",
       icon: "truck",
       title: "dialogs.shipping.title",
+      design: ["fields"],
       confirm: {
         id: "confirm",
         label: "dialogs.shipping.confirm.label",
@@ -1946,7 +2411,6 @@ export const config: PageConfig = {
           id: "doc",
           label: "dialogs.finalise.fields.doc.label",
           kind: "text",
-          required: true,
           ltr: true,
         },
       ],

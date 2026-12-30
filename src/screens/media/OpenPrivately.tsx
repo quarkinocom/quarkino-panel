@@ -23,7 +23,14 @@ import { privateLinkHref, type Asset } from "./media";
  * never written on the page. A refusal closes the tab and is said as the server
  * words it: a public file, or a file opened from the record it belongs to.
  */
-export function OpenPrivately({ asset }: { asset: Pick<Asset, "id"> }) {
+export function OpenPrivately({
+  asset,
+  label,
+}: {
+  asset: Pick<Asset, "id">;
+  /** Which file it opens, where there is more than one beside it. */
+  label?: string;
+}) {
   const api = useApi();
   const backend = useBackendAddress();
   const { offered, reading } = usePage();
@@ -62,7 +69,7 @@ export function OpenPrivately({ asset }: { asset: Pick<Asset, "id"> }) {
   return (
     <>
       <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void open()}>
-        {words("private-open")}
+        {label ?? words("private-open")}
       </Button>
       {failure && (
         <Alert

@@ -17,6 +17,7 @@ import { PageTable, useRows } from "@/lib/pages/PageTable";
 import { perAnswer } from "@/lib/pages/per-answer";
 import { blocksOf } from "@/lib/pages/schema";
 
+import { useProviderName } from "./providers";
 import {
   ADD_STEP,
   ORDER_STEPS,
@@ -24,6 +25,7 @@ import {
   routesOf,
   stepColumns,
   stepName,
+  TEST_ROUTE,
   type Channel,
   type NotificationEvent,
   type Route,
@@ -40,6 +42,7 @@ export function Routes({ record: event }: { record: NotificationEvent }) {
     pick: (answer: Answer<"listNotificationChannels">) => answer.channels,
   });
   const channels = read.record ?? NONE;
+  const providerName = useProviderName();
   const routes = routesOf(event, channels, reading);
 
   if (routes.length === 0) {
@@ -55,6 +58,7 @@ export function Routes({ record: event }: { record: NotificationEvent }) {
           key={`${route.kind}:${route.audience}`}
           route={route}
           channels={channels}
+          providerName={providerName}
           // Said only once the channels are read: before that, none is not known.
           unserved={
             read.record !== undefined &&
@@ -69,10 +73,12 @@ export function Routes({ record: event }: { record: NotificationEvent }) {
 function RouteSteps({
   route,
   channels,
+  providerName,
   unserved,
 }: {
   route: Route;
   channels: readonly Channel[];
+  providerName: (type: string) => string;
   /** No active channel of the route's kind exists, so nothing goes out on it. */
   unserved: boolean;
 }) {
@@ -97,6 +103,15 @@ function RouteSteps({
     [audience, channels, kind, reading],
   );
   const rows = useRows(source as RowSource<unknown>, query);
+  const bindings: ColumnBindings<Step> = {
+    ...stepColumns,
+    ch: {
+      value: ({ channelName, channelType }) => ({
+        title: channelName,
+        subtitle: channelType && providerName(channelType),
+      }),
+    },
+  };
 
   const block = blocksOf(config.views.event!).find(({ id }) => id === "routes");
   if (block?.type !== "table") return null;
@@ -108,7 +123,11 @@ function RouteSteps({
         <Heading className="text-foreground font-semibold">{name}</Heading>
         <div className="flex flex-wrap items-center gap-2">
           <ActionButtons
-            actions={movable ? [ORDER_STEPS, ADD_STEP] : [ADD_STEP]}
+            actions={[
+              ...(route.steps.some(({ isEnabled }) => isEnabled) ? [TEST_ROUTE] : []),
+              ...(movable ? [ORDER_STEPS] : []),
+              ADD_STEP,
+            ]}
             subject={{ record: route, name }}
           />
         </div>
@@ -123,7 +142,7 @@ function RouteSteps({
       <PageTable
         source={source as RowSource<unknown>}
         columns={block.columns}
-        bindings={stepColumns as ColumnBindings<unknown>}
+        bindings={bindings as ColumnBindings<unknown>}
         rowActions={block.rowActions}
         label={name}
         rows={rows}

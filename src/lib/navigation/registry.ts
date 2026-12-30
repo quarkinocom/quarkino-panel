@@ -67,6 +67,12 @@ export interface NavEntry {
   badge?: number;
   /** The session may create one of these, by the server's own answer. */
   creatable?: boolean;
+  /**
+   * Every organisation shares what the screen shows, and it is changed from the
+   * instance's own: the screen is read here and offers no change. By the
+   * server's own answer, so no list of such screens is kept.
+   */
+  readOnly?: boolean;
   /** One level. Groups contain items, and the spec nests no deeper. */
   items?: NavEntry[];
 }
@@ -134,6 +140,7 @@ interface ServerNavigationItem {
   path: string;
   badge?: number;
   creatable?: boolean;
+  readOnly?: boolean;
 }
 
 /** Quarkino's `GET /admin/navigation/` response, as much of it as this reads. */
@@ -157,6 +164,7 @@ function fromServerItems(items: unknown): NavEntry[] {
       path: item.path,
       badge: typeof item.badge === "number" ? item.badge : undefined,
       creatable: item.creatable === true ? true : undefined,
+      readOnly: item.readOnly === true ? true : undefined,
     }));
 }
 

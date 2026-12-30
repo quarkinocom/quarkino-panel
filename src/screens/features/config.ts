@@ -100,6 +100,16 @@ export const config: PageConfig = {
           icon: "alert",
           to: "dialog:refused",
         },
+        {
+          id: "assistant-s-model-vendors",
+          label: "views.list.rowActions.assistant-s-model-vendors.label",
+          icon: "sparkles",
+        },
+        {
+          id: "where-its-account-is-entered",
+          label: "views.list.rowActions.where-its-account-is-entered.label",
+          icon: "key",
+        },
       ],
       bulk: [
         {

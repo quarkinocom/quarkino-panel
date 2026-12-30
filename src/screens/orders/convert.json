@@ -6,16 +6,13 @@
     "newDraft": "/commerce/orders/new",
     "draft": "/commerce/orders/drafts/[id]",
     "invoices": "/commerce/orders/invoices",
-    "invoice": "/commerce/orders/invoices/[id]"
+    "invoice": "/commerce/orders/invoices/[id]",
+    "deliveries": "/commerce/orders/deliveries"
   },
   "omit": [
     {
       "at": "views.list.views",
       "why": "The design's fixed tabs would repeat the state filter and carry counts the contract does not give; the operator's own saved views are offered instead."
-    },
-    {
-      "at": "views.list.bulk",
-      "why": "The operations of this screen move one order at a time."
     },
     {
       "at": "views.list.filters.written-by",
@@ -28,22 +25,6 @@
     {
       "at": "views.list.filters.updated",
       "why": "The list has one span of dates to ask for, and it is the day an order was placed."
-    },
-    {
-      "at": "views.detail.more.cancel-the-order",
-      "why": "A cancellation is one of the moves the workflow allows, and is offered among them when it does."
-    },
-    {
-      "at": "views.detail.tabs.overview.main.items.actions.add-a-line",
-      "why": "The edit page has it, beside what the server says may still change."
-    },
-    {
-      "at": "views.detail.tabs.overview.main.items.rowActions.remove-line",
-      "why": "The edit page has it, beside what the server says may still change."
-    },
-    {
-      "at": "views.detail.tabs.overview.main.items.columns.sum",
-      "why": "The server gives no total for a line, and the panel does not work one out."
     },
     {
       "at": "views.detail.tabs.overview.main.items.note",
@@ -74,10 +55,6 @@
       "why": "The list is read again after every change, and when it fails it offers to try again."
     },
     {
-      "at": "dialogs.cancel",
-      "why": "A cancellation is one of the moves the workflow allows, and asks for itself there."
-    },
-    {
       "at": "dialogs.stale",
       "why": "Each dialog of the draft says itself that somebody was faster, and reads the draft again."
     },
@@ -87,10 +64,6 @@
     },
     {
       "at": "dialogs.status.fields.to.options.handed-to-courier",
-      "why": "A sample. The moves are read from the workflow."
-    },
-    {
-      "at": "dialogs.status.fields.to.options.refunded",
       "why": "A sample. The moves are read from the workflow."
     },
     {
@@ -110,16 +83,8 @@
       "why": "Whether the order has an invoice differs from order to order, and the invoices have a tab."
     },
     {
-      "at": "dialogs.mintLink.blocks",
-      "why": "The link's token is shown once by the dialog that follows. The contract has no address to put it in."
-    },
-    {
       "at": "dialogs.recordPayment.fields.receipt",
       "why": "A receipt is an asset of the media library, and nothing uploads one from a dialog yet."
-    },
-    {
-      "at": "views.draft.callout",
-      "why": "The server answers the draft as it is now, not what changed in it since somebody last looked."
     },
     {
       "at": "views.draft.tabs.lines-and-prices.main.steps",
@@ -136,10 +101,6 @@
     {
       "at": "views.draft.tabs.lines-and-prices.side.callout",
       "why": "Who may set a price is the server's to say, and its refusal says it."
-    },
-    {
-      "at": "views.draft.tabs.delivery-and-codes.main.courier-and-slot.rows.day-and-hour",
-      "why": "An order's read has no delivery slot."
     },
     {
       "at": "views.draft.tabs.delivery-and-codes.main.codes.items.welcome",
@@ -236,6 +197,258 @@
     {
       "at": "views.invoice.tabs.files.main.callout",
       "why": "The contract now tells a page that failed from one that is being made."
+    },
+    {
+      "at": "views.moneyBack",
+      "why": "A state of the order’s own page, which draws it from what the server says of the money."
+    },
+    {
+      "at": "views.cancelledPaid",
+      "why": "A state of the order’s own page, which draws it from what the server says of the money."
+    },
+    {
+      "at": "views.owesAgain",
+      "why": "A state of the order’s own page, which draws it from what the server says of the money."
+    },
+    {
+      "at": "views.overpaid",
+      "why": "A state of the order’s own page, which draws it from what the server says of the money."
+    },
+    {
+      "at": "views.excessBack",
+      "why": "A state of the order’s own page, which draws it from what the server says of the money."
+    },
+    {
+      "at": "views.excessSilent",
+      "why": "A state of the order’s own page, which draws it from what the server says of the money."
+    },
+    {
+      "at": "views.halfRefund",
+      "why": "A state of the order’s own page, which draws it from what the server says of the money."
+    },
+    {
+      "at": "views.overpaidHand",
+      "why": "A state of the order’s own page, which draws it from what the server says of the money."
+    },
+    {
+      "at": "views.draftProblems",
+      "why": "The draft’s own page draws what the server says is wrong with it."
+    },
+    {
+      "at": "views.deliveries.callout",
+      "why": "The callout’s words come from the draft’s and the list’s own answer."
+    },
+    {
+      "at": "dialogs.cancelHeld",
+      "why": "The same dialog, with what the server says of this order."
+    },
+    {
+      "at": "dialogs.cancelReceipt",
+      "why": "The same dialog, with what the server says of this order."
+    },
+    {
+      "at": "dialogs.cancelByHand",
+      "why": "The same dialog, with what the server says of this order."
+    },
+    {
+      "at": "dialogs.recordReturnExcess",
+      "why": "The same dialog, with what the server says of this order."
+    },
+    {
+      "at": "dialogs.recordReturnAll",
+      "why": "The same dialog, with what the server says of this order."
+    },
+    {
+      "at": "dialogs.recordReturnDeposit",
+      "why": "The same dialog, with what the server says of this order."
+    },
+    {
+      "at": "dialogs.recordReturnGateway",
+      "why": "The same dialog, with what the server says of this order."
+    },
+    {
+      "at": "dialogs.recordReturnWhole",
+      "why": "The same dialog, with what the server says of this order."
+    },
+    {
+      "at": "dialogs.recordReturnCash",
+      "why": "The same dialog, with what the server says of this order."
+    },
+    {
+      "at": "dialogs.recordBalance",
+      "why": "The same dialog, with what the server says of this order."
+    },
+    {
+      "at": "dialogs.mintLinkBalance",
+      "why": "The same dialog, with what the server says of this order."
+    },
+    {
+      "at": "dialogs.linkReadyBalance",
+      "why": "The same dialog, with what the server says of this order."
+    },
+    {
+      "at": "dialogs.refundRest",
+      "why": "The same dialog, with what the server says of this order."
+    },
+    {
+      "at": "dialogs.addressHalf",
+      "why": "The same dialog, with what the server says of this order."
+    },
+    {
+      "at": "dialogs.deliveryDaysLong",
+      "why": "The same dialog, with what the server says of this order."
+    },
+    {
+      "at": "dialogs.addLineFixed",
+      "why": "The same dialog, with what the server says of this order."
+    },
+    {
+      "at": "dialogs.finaliseZero",
+      "why": "The same dialog, with what the server says of this order."
+    },
+    {
+      "at": "dialogs.excessGone",
+      "why": "A refusal is said in the server’s own sentence, in the dialog it was asked in."
+    },
+    {
+      "at": "dialogs.excessRefused",
+      "why": "A refusal is said in the server’s own sentence, in the dialog it was asked in."
+    },
+    {
+      "at": "dialogs.paidMeanwhile",
+      "why": "A refusal is said in the server’s own sentence, in the dialog it was asked in."
+    },
+    {
+      "at": "dialogs.refundWaiting",
+      "why": "A refusal is said in the server’s own sentence, in the dialog it was asked in."
+    },
+    {
+      "at": "dialogs.refundUnanswered",
+      "why": "A refusal is said in the server’s own sentence, in the dialog it was asked in."
+    },
+    {
+      "at": "dialogs.linkRefused",
+      "why": "A refusal is said in the server’s own sentence, in the dialog it was asked in."
+    },
+    {
+      "at": "dialogs.linkEnded",
+      "why": "A refusal is said in the server’s own sentence, in the dialog it was asked in."
+    },
+    {
+      "at": "dialogs.phoneExists",
+      "why": "A refusal is said in the server’s own sentence, in the dialog it was asked in."
+    },
+    {
+      "at": "dialogs.phoneHasAccount",
+      "why": "A refusal is said in the server’s own sentence, in the dialog it was asked in."
+    },
+    {
+      "at": "dialogs.finaliseTaken",
+      "why": "A refusal is said in the server’s own sentence, in the dialog it was asked in."
+    },
+    {
+      "at": "dialogs.finaliseExpired",
+      "why": "A refusal is said in the server’s own sentence, in the dialog it was asked in."
+    },
+    {
+      "at": "dialogs.refundByHand",
+      "why": "A refusal is said in the server’s own sentence, in the dialog it was asked in."
+    },
+    {
+      "at": "dialogs.excessWaiting",
+      "why": "A refusal is said in the server’s own sentence, in the dialog it was asked in."
+    },
+    {
+      "at": "dialogs.linkReady",
+      "why": "The dialog that makes a link shows it, and says where the address is set when it has none."
+    },
+    {
+      "at": "dialogs.linkNoPath",
+      "why": "The dialog that makes a link shows it, and says where the address is set when it has none."
+    },
+    {
+      "at": "dialogs.deliveryDays",
+      "why": "The days are chosen above the list."
+    },
+    {
+      "at": "views.deliveries.actions.choose-days",
+      "why": "The days are chosen above the list."
+    },
+    {
+      "at": "views.list.rowActions.what-came-back",
+      "why": "The page of the order says it, where the operator can act on it."
+    },
+    {
+      "at": "views.list.rowActions.owed-after-an-edit",
+      "why": "The page of the order says it, where the operator can act on it."
+    },
+    {
+      "at": "views.list.rowActions.overpaid-after-an-edit",
+      "why": "The page of the order says it, where the operator can act on it."
+    },
+    {
+      "at": "views.list.rowActions.half-done-refund",
+      "why": "The page of the order says it, where the operator can act on it."
+    },
+    {
+      "at": "views.list.rowActions.money-to-give-back",
+      "why": "The page of the order says it, where the operator can act on it."
+    },
+    {
+      "at": "views.list.rowActions.payment-link-for-the-balance",
+      "why": "The page of the order says it, where the operator can act on it."
+    },
+    {
+      "at": "views.list.rowActions.cancel-the-order",
+      "why": "The page of the order says it, where the operator can act on it."
+    },
+    {
+      "at": "views.list.rowActions.cancel-the-order-2",
+      "why": "The page of the order says it, where the operator can act on it."
+    },
+    {
+      "at": "dialogs.recordReturn.fields.receipt",
+      "why": "A receipt is an asset of the media library, and nothing uploads one from a dialog yet."
+    },
+    {
+      "at": "views.deliveries.empty.action",
+      "why": "The days are chosen above the list."
+    },
+    {
+      "at": "dialogs.excessRefund.confirm.to",
+      "why": "The order’s own page is where it was asked, and it is read again."
+    },
+    {
+      "at": "dialogs.mintLink.confirm.to",
+      "why": "The dialog that makes a link shows it."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.customer.actions.open-the-customer",
+      "why": "The page's menu opens the customer, for whoever may read a person."
+    },
+    {
+      "at": "dialogs.refundInfo",
+      "why": "Its row says each of these, and its menu copies the reference and leads to the decision."
+    },
+    {
+      "at": "dialogs.stop",
+      "why": "The row's own menu calls, shows the map, copies the address and opens the order."
+    },
+    {
+      "at": "views.list.bulk.export",
+      "why": "The exports have a page of their own, where a selection is asked for by its filters."
+    },
+    {
+      "at": "views.draft.tabs.delivery-and-codes.main.courier-and-slot.rows.if-you-are-out-who-may-take-it",
+      "why": "A sample answer. What the customer answered is on the order itself."
+    },
+    {
+      "at": "views.draft.callout",
+      "why": "The first block of the draft's page says what changed and what is wrong, in the server's words."
+    },
+    {
+      "at": "views.deliveries.open",
+      "why": "The row's menu does what the drawer offered."
     }
   ],
   "text": {
@@ -257,10 +470,6 @@
       "Closing freezes the lines, the prices and the address. A refund still works."
     ],
     "views.detail.actions.move-to.label": ["تغییر وضعیت", "Move to…"],
-    "views.detail.tabs.overview.main.money.actions.release-coupon.label": [
-      "پس دادن کد",
-      "Give the code back"
-    ],
     "dialogs.status.title": ["تغییر وضعیت سفارش {name}", "Move order {name}"],
     "dialogs.status.callout.body": [
       "این‌ها حرکت‌هایی است که گردش‌کار از «{state}» اجازه می‌دهد و در اختیار شماست.",
@@ -310,8 +519,8 @@
     ],
     "dialogs.mintLink.title": ["پیوند پرداخت برای سفارش {name}", "Payment link for order {name}"],
     "dialogs.mintLink.callout.body": [
-      "چیزی برای مشتری فرستاده نمی‌شود. توکن پیوند فقط یک بار نشان داده می‌شود و خودتان باید آن را بفرستید.",
-      "Nothing is sent to the customer. The link’s token is shown once, and it is yours to send."
+      "سامانه چیزی نمی‌فرستد. پیوند یک بار نشان داده می‌شود؛ آن را کپی کنید و خودتان بفرستید.",
+      "The system sends nothing. The link is shown once; copy it and send it yourself."
     ],
     "dialogs.mintLink.toast": ["پیوند پرداخت ساخته شد", "The payment link was made"],
     "dialogs.revokeLink.confirm.label": ["باطل کردن", "Revoke"],
@@ -450,7 +659,7 @@
     "dialogs.abandon.confirm.label": ["رها کردن", "Give up"],
     "dialogs.finalise.confirm.label": ["نهایی کردن", "Finalise"],
     "views.invoices.empty.body": [
-      "فاکتور پس از پرداخت سفارش و اعلامیه‌ی بستانکاری برای اصلاح آن صادر می‌شود.",
+      "فاکتور پس از پرداخت سفارش و اعلامیه‌ی بستانکار برای اصلاح آن صادر می‌شود.",
       "An invoice is issued once an order is paid, and a credit note to correct one."
     ],
     "views.invoice.title": ["سند مالی", "Fiscal document"],
@@ -462,7 +671,18 @@
       "ساخت دوباره",
       "Make it again"
     ],
-    "dialogs.finalise.fields.channel.options.email.label": ["ایمیل", "Email"]
+    "dialogs.finalise.fields.channel.options.email.label": ["ایمیل", "Email"],
+    "views.deliveries.empty.body": [
+      "هیچ سفارشی برای این روزها زمان تحویل ندارد. سفارش لغوشده هم اینجا نمی‌آید.",
+      "No order has a delivery time on these days. A cancelled order is not listed."
+    ],
+    "dialogs.cancel.title": ["لغو سفارش {name}؟", "Cancel order {name}?"],
+    "dialogs.cancel.body": [
+      "کالاها به انبار برمی‌گردند. این کار برگشت ندارد.",
+      "The goods go back into stock. This cannot be undone."
+    ],
+    "dialogs.cancel.toast": ["سفارش لغو شد", "Order cancelled"],
+    "dialogs.excessRefund.title": ["بازگرداندن {amount} مازاد؟", "Give back the {amount} excess?"]
   },
   "words": {
     "state.draft": ["پیش‌نویس", "Draft"],
@@ -487,7 +707,7 @@
     "link.expired": ["منقضی", "Expired"],
     "link.amount_changed": ["مبلغ عوض شده", "Amount changed"],
     "document.INVOICE": ["فاکتور", "Invoice"],
-    "document.CREDIT_NOTE": ["اعلامیه‌ی بستانکاری", "Credit note"],
+    "document.CREDIT_NOTE": ["اعلامیه‌ی بستانکار", "Credit note"],
     "language.fa": ["فارسی", "Persian"],
     "language.en": ["انگلیسی", "English"],
     "closed": ["بسته", "Closed"],
@@ -679,7 +899,7 @@
     "document-sub-alone": ["صدور {date}؛ مبلغ {amount}", "Issued {date}, {amount}"],
     "reverses": ["اصلاح {number}", "Corrects {number}"],
     "no-credit-notes": [
-      "اعلامیه‌ی بستانکاری ندارد. سند صادرشده فقط با سند دیگری اصلاح می‌شود.",
+      "اعلامیه‌ی بستانکار ندارد. سند صادرشده فقط با سند دیگری اصلاح می‌شود.",
       "There is no credit note. A document that was issued is only ever corrected by another."
     ],
     "no-document-lines": ["این سند قلمی ندارد", "This document has no lines"],
@@ -749,10 +969,6 @@
       "{count, plural, other {# سفارش}}",
       "{count, plural, one {# order} other {# orders}}"
     ],
-    "count-drafts": [
-      "{count, plural, other {# پیش‌نویس باز}}",
-      "{count, plural, one {# open draft} other {# open drafts}}"
-    ],
     "count-documents": [
       "{count, plural, other {# سند}}",
       "{count, plural, one {# document} other {# documents}}"
@@ -774,17 +990,151 @@
     "address.degrees": [
       "یک عدد بر حسب درجه بنویسید، مانند 35.7.",
       "Write a number of degrees, like 35.7."
-    ]
+    ],
+    "figure-needs-work": ["منتظر کار", "Need work"],
+    "figure-drafts": ["پیش‌نویس", "Drafts"],
+    "cancel-gateway": [
+      "اول {amount} از درگاه برمی‌گردد، بعد کالاها به انبار برمی‌گردند. این کار برگشت ندارد.",
+      "First {amount} goes back through the gateway, then the goods go back into stock. This cannot be undone."
+    ],
+    "cancel-gateway-rest": [
+      "اول آنچه با درگاه پرداخت شده برمی‌گردد، بعد کالاها به انبار برمی‌گردند. این کار برگشت ندارد.",
+      "First what was paid through the gateway goes back, then the goods go back into stock. This cannot be undone."
+    ],
+    "cancel-hand": [
+      "کالاها به انبار برمی‌گردند، ولی درگاه {amount} را برنمی‌گرداند: بعد از لغو خودتان آن را پس بدهید و ثبت کنید. لغو برگشت ندارد.",
+      "The goods go back into stock, but no gateway gives {amount} back: after the cancel, give it back yourself and record it. A cancel cannot be undone."
+    ],
+    "money.owed-title": ["{amount} مانده است", "{amount} is owed"],
+    "money.owed-body": [
+      "مبلغ سفارش پس از پرداخت بیشتر شده و سفارش در همان وضعیت مانده است. پیوند پرداخت بفرستید، یا پولی را که خودتان گرفته‌اید ثبت کنید. مشتری از صفحهٔ سفارش خودش هم می‌تواند بپردازد.",
+      "The order came to cost more after it was paid, and stays in the state it was in. Send a payment link, or record the money you took yourself. The customer can also pay from their own order."
+    ],
+    "money.over-title": [
+      "{amount} بیش از مبلغ سفارش پرداخت شده است",
+      "{amount} more was paid than the order costs"
+    ],
+    "money.over-both": [
+      "{gateway} از درگاه برمی‌گردد و {hand} را باید دستی پس بدهید.",
+      "{gateway} goes back through the gateway, and {hand} is yours to give back by hand."
+    ],
+    "money.over-gateway": [
+      "همهٔ آن از درگاه برمی‌گردد.",
+      "All of it goes back through the gateway."
+    ],
+    "money.over-hand": [
+      "درگاه آن را برنمی‌گرداند. خودتان آن را به مشتری پس بدهید و بعد همین‌جا ثبت کنید.",
+      "No gateway gives it back. Give it back to the customer yourself, then record it here."
+    ],
+    "money.due-title": ["{amount} هنوز باید پس داده شود", "{amount} is still to be given back"],
+    "money.due-body": [
+      "درگاه این پول را برنمی‌گرداند. خودتان آن را به مشتری برگردانید و بعد همین‌جا ثبت کنید؛ سامانه پولی نمی‌فرستد.",
+      "No gateway gives this money back. Give it back to the customer yourself, then record it here; the system sends no money."
+    ],
+    "money.silent-title": [
+      "درگاه به بازپرداخت {amount} جواب نداده است",
+      "The gateway never answered a refund of {amount}"
+    ],
+    "money.silent-body": [
+      "معلوم نیست پول رفته یا نه. تا کسی نتیجه را روشن نکند، بازپرداخت دیگری فرستاده نمی‌شود. مشتری آن را «در راه» می‌بیند.",
+      "Nobody knows whether the money left. No other refund can be sent until somebody settles it. The customer reads it as on its way."
+    ],
+    "money.settle": ["روشن کردن نتیجه", "Settle it"],
+    "money.half-title": ["{amount} برگشت؛ بقیه نه", "{amount} went back; the rest did not"],
+    "money.half-body": [
+      "درگاه بخشی از پول را برگرداند و بقیه را نپذیرفت. آنچه برگشته دوباره فرستاده نمی‌شود.",
+      "The gateway gave part of the money back and refused the rest. What went back is not sent again."
+    ],
+    "money.rest": ["برگرداندن بقیه", "Give back the rest"],
+    "money.back": ["برگشته به مشتری", "Back to the customer"],
+    "money.silent": ["بی‌جواب از درگاه", "Unanswered by the gateway"],
+    "money.held": ["دستی برمی‌گردد، هنوز نزد شما", "Goes back by hand, still held"],
+    "money.due": ["باید پس داده شود", "To be given back now"],
+    "money.over": ["مازاد", "Paid above the total"],
+    "by-hand-first": [
+      "{amount} از این پرداخت را فقط می‌توان دستی پس داد. نخست آن را پس بدهید و ثبت کنید.",
+      "{amount} of this payment can only be given back by hand. Give it back and record that first."
+    ],
+    "return-unanswered": [
+      "پاسخی نرسید. فرستادن دوباره همین برگشت را می‌پرسد و برگشت دومی ثبت نمی‌کند.",
+      "No answer came. Sending again asks about this same return and does not record a second one."
+    ],
+    "back.wallet": ["کیف پول", "Wallet"],
+    "back.other": ["روش دیگر", "Another method"],
+    "back.original": ["همان روش پرداخت", "The way it was paid"],
+    "back.succeeded": ["برگشت", "Given back"],
+    "back.pending": ["در راه", "On its way"],
+    "back.silent": ["بی‌جواب", "No answer"],
+    "back.failed": ["رد شد", "Refused"],
+    "back.failed-note": ["مشتری این ردیف را نمی‌بیند", "The customer is not shown this one"],
+    "back.GATEWAY": ["درگاه تأیید کرد", "The gateway said yes"],
+    "back.NONE": ["درگاه تأیید کرد و مرجعی نداد", "The gateway said yes and gave no reference"],
+    "back.NOTICE": ["در سایت خود درگاه انجام شده", "Made at the gateway’s own site"],
+    "back.OPERATOR": ["یک همکار نتیجه را روشن کرد", "A colleague settled it"],
+    "back.BY_HAND": ["با دست پس داده شد", "Given back by hand"],
+    "back.waiting": ["منتظر تصمیم", "Waiting for a decision"],
+    "back.reference": ["مرجع: {reference}", "Reference: {reference}"],
+    "no-refunds": ["پولی برنگشته است", "No money has gone back"],
+    "link-title": [
+      "پیوند پرداخت سفارش {number}: {amount}، تا {date}",
+      "The payment link of order {number}: {amount}, until {date}"
+    ],
+    "link-no-path": ["پیوند نشانی ندارد", "The link has no address"],
+    "link-no-path-body": [
+      "پیوند ساخته شد، ولی سامانه نمی‌داند در کدام صفحهٔ سایت باز می‌شود؛ پس چیزی برای فرستادن نیست. در «تنظیمات»، بخش «سئو»، «صفحه‌ای از سایت فروشگاه که لینک پرداخت در آن باز می‌شود» را پر کنید و بعد پیوند تازه بسازید.",
+      "The link was made, but the system does not know which page of the shop opens it, so there is nothing to send. In Settings, under SEO, fill in “Page of the shop’s site that takes a payment link”, then make a new link."
+    ],
+    "open-settings": ["باز کردن تنظیمات", "Open Settings"],
+    "no-answers": ["مشتری پاسخی نداده است", "The customer gave no answers"],
+    "answer-yes": ["بله", "Yes"],
+    "answer-no": ["خیر", "No"],
+    "net-tax": ["{net} + {tax} مالیات", "{net} + {tax} tax"],
+    "terms": ["{key} · نسخهٔ {version, number}", "{key} · version {version, number}"],
+    "team-note": ["یادداشت همکاران: {note}", "Team’s note: {note}"],
+    "no-recipient": ["بی‌نشانی", "No address"],
+    "no-recipient-where": ["این سفارش نشانی ندارد", "This order has no address"],
+    "deliveries-note": [
+      "سفارش پرداخت‌نشده هم اینجا هست؛ پیش از فرستادن، ستون پرداخت را ببینید. سفارشی که روش ارسالش روز و ساعت ندارد اینجا نیست.",
+      "Unpaid orders are here too, so check the Payment column before sending. An order whose method has no day and hour is not here."
+    ],
+    "deliveries-days": ["روزها را انتخاب کنید", "Choose the days"],
+    "bulk-status": ["به وضعیت", "To state"],
+    "bulk-note": ["یادداشت برای همکاران", "Note for the team"],
+    "bulk-orders": [
+      "{count, plural, other {# سفارش}}",
+      "{count, plural, one {# order} other {# orders}}"
+    ],
+    "problems-title": ["هنوز نمی‌شود نهایی کرد", "It cannot be finalised yet"],
+    "dropped": ["کد {code} برداشته شد: {reason}", "Code {code} was dropped: {reason}"],
+    "dropped-discount": ["تخفیف برداشته شد: {reason}", "The discount was dropped: {reason}"],
+    "coupon-which": ["کدام کد", "Which code"],
+    "ship.free": ["رایگان", "Free"],
+    "ship.no-address": [
+      "اول نشانی را بنویسید؛ روش‌های ارسال به نشانی بستگی دارند.",
+      "Write the address first; the methods depend on it."
+    ],
+    "ship.not-needed": [
+      "هیچ قلمی از این پیش‌نویس فرستادنی نیست.",
+      "Nothing on this draft is sent."
+    ],
+    "ship.nothing": [
+      "هیچ روشی این پیش‌نویس را به این نشانی نمی‌رساند.",
+      "No method takes this draft to this address."
+    ],
+    "dropped-title": ["از آخرین بار عوض شد", "Changed since you last looked"],
+    "dropped-total": [
+      "مبلغ کل عوض شده؛ به مشتری بگویید.",
+      "The total has changed; tell the customer."
+    ],
+    "return-action": ["ثبت برگشت دستی", "Record money given back"]
   },
   "ids": {
-    "views.detail.tabs.overview.main.money.rows.code-welcome": "discount",
     "views.detail.actions.hand-to-courier": "move-to",
     "views.detail.tabs.overview.side.handover.actions.record": "record-a-handover",
     "views.detail.tabs.closing.main.closure.actions.close": "close-the-order",
-    "views.detail.tabs.overview.main.money.actions.give-back-code-welcome": "release-coupon",
-    "views.detail.tabs.payments.main.payment-links.actions.new-link": "payment-link",
     "views.draft.tabs.lines-and-prices.side.totals.rows.operator-discount-10": "discount",
-    "dialogs.finalise.fields.channel.options.message": "email"
+    "dialogs.finalise.fields.channel.options.message": "email",
+    "views.detail.tabs.overview.main.money.rows.codes-welcome-and-gift5": "discount"
   },
   "custom": [
     {
@@ -805,6 +1155,129 @@
         "op": "getUser"
       },
       "why": "The order says whose it is, and the customer's own page has their other orders, wallet and history. A guest's order has no account to open."
+    },
+    {
+      "to": "views.detail.tabs.0.main.3.actions",
+      "index": 0,
+      "entry": {
+        "label": ["پس دادن کد", "Give the code back"],
+        "op": "releaseOrderCoupon",
+        "to": "dialog:releaseCoupon"
+      },
+      "why": "The design gives a code back on the edit page; the order’s money is where the code is read."
+    },
+    {
+      "to": "views.detail.tabs.1.main.1.actions",
+      "entry": {
+        "label": ["پیوند پرداخت", "Payment link"],
+        "icon": "link",
+        "op": "mintOrderPaymentLink",
+        "to": "dialog:mintLink"
+      },
+      "why": "The links’ own table is where one is made."
+    },
+    {
+      "to": "views.detail.actions",
+      "entry": {
+        "label": ["ثبت برگشت دستی", "Record money given back"],
+        "icon": "coins",
+        "op": "recordOrderPaymentReturn",
+        "to": "dialog:recordReturn"
+      },
+      "why": "The design draws it on the pages of an order that owes money back, which are this page."
+    },
+    {
+      "to": "views.detail.actions",
+      "entry": {
+        "label": ["بازگرداندن مازاد", "Give back the excess"],
+        "icon": "undo",
+        "op": "refundOrderExcess",
+        "to": "dialog:excessRefund"
+      },
+      "why": "The design draws it on the page of an order that was paid too much, which is this page."
+    },
+    {
+      "to": "views.detail.tabs.1.main",
+      "index": 0,
+      "entry": {
+        "type": "table",
+        "title": ["پول برگشتی", "What came back"],
+        "cols": [
+          {
+            "k": "to",
+            "label": ["به کجا", "Went to"],
+            "type": "title"
+          },
+          {
+            "k": "when",
+            "label": ["زمان", "When"],
+            "type": "date"
+          },
+          {
+            "k": "amt",
+            "label": ["مبلغ", "Amount"],
+            "type": "money"
+          },
+          {
+            "k": "st",
+            "label": ["وضعیت", "Status"],
+            "type": "chip"
+          },
+          {
+            "k": "how",
+            "label": ["از کجا می‌دانیم (فقط فروشگاه)", "How it is known (shop only)"]
+          }
+        ],
+        "rowActions": [
+          {
+            "label": ["کپی مرجع درگاه", "Copy the gateway’s reference"],
+            "icon": "copy",
+            "toast": ["مرجع کپی شد", "Reference copied"]
+          },
+          {
+            "label": ["روشن کردن نتیجه", "Settle it"],
+            "icon": "external",
+            "op": "listRefundAttempts"
+          }
+        ]
+      },
+      "why": "The design draws it on the page of an order that money went back from, which is this page."
+    },
+    {
+      "to": "views.detail",
+      "key": "callout",
+      "entry": {
+        "type": "callout",
+        "tone": "warn"
+      },
+      "why": "The design says above the tabs what is owed, overpaid or to be given back, on a page for each; it is one page."
+    },
+    {
+      "to": "views.draft.tabs.0.main",
+      "index": 0,
+      "entry": {
+        "type": "callout",
+        "tone": "warn"
+      },
+      "why": "What the server says is wrong with the draft, or fell off it, comes before its lines."
+    },
+    {
+      "to": "views.detail.more",
+      "entry": {
+        "label": ["پیوند پرداخت", "Payment link"],
+        "icon": "link",
+        "op": "mintOrderPaymentLink",
+        "to": "dialog:mintLink"
+      },
+      "why": "The design has it in the heading of an order that owes again, which is this page."
+    }
+  ],
+  "kinds": [
+    {
+      "at": "dialogs.finalise.fields.doc",
+      "kind": "text",
+      "ltr": true,
+      "why": "The contract does not say which version of the terms is current, so it is typed."
     }
   ]
 }

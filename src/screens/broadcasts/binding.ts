@@ -49,6 +49,38 @@ const list: ListBinding<Listed> = {
   rowName: ({ title }) => title,
   rowParams: ({ id }) => ({ id }),
   counts: [{ words: "count-total" }],
+  figures: [
+    {
+      name: "drafts",
+      words: "figure-drafts",
+      filter: { key: "status", value: "DRAFT" },
+      tone: "neutral",
+    },
+    {
+      name: "queued",
+      words: "figure-queued",
+      filter: { key: "status", value: "QUEUED" },
+      tone: "warning",
+    },
+    {
+      name: "sending",
+      words: "figure-sending",
+      filter: { key: "status", value: "SENDING" },
+      tone: "progress",
+    },
+    {
+      name: "sent",
+      words: "figure-sent",
+      filter: { key: "status", value: "SENT" },
+      tone: "success",
+    },
+    {
+      name: "failed",
+      words: "figure-failed",
+      filter: { key: "status", value: "FAILED" },
+      tone: "danger",
+    },
+  ],
   columns: {
     title: { value: ({ title }) => title, sort: "title" },
     status: { value: (broadcast, reading) => statusChip(broadcast, reading), sort: "status" },

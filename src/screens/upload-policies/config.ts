@@ -134,7 +134,7 @@ export const config: PageConfig = {
           icon: "edit",
           primary: true,
           operation: updateUploadPolicy,
-          to: "view:form",
+          to: "view:edit",
         },
       ],
       more: [
@@ -211,15 +211,47 @@ export const config: PageConfig = {
                   label: "views.detail.tabs.rules.main.renditions.columns.s.label",
                   kind: "text",
                 },
+                {
+                  id: "fit",
+                  label: "views.detail.tabs.rules.main.renditions.columns.fit.label",
+                  kind: "text",
+                },
+                {
+                  id: "f",
+                  label: "views.detail.tabs.rules.main.renditions.columns.f.label",
+                  kind: "code",
+                },
               ],
             },
           ],
           side: [
             {
+              id: "stats",
+              type: "stats",
+              items: [
+                {
+                  id: "assets-accepted-in-every-organisation",
+                  label:
+                    "views.detail.tabs.rules.side.stats.items.assets-accepted-in-every-organisation.label",
+                  kind: "text",
+                },
+              ],
+            },
+            {
               id: "callout",
               type: "callout",
               tone: "info",
               body: "views.detail.tabs.rules.side.callout.body",
+            },
+          ],
+        },
+        {
+          id: "history",
+          label: "views.detail.tabs.history.label",
+          main: [
+            {
+              id: "timeline",
+              type: "timeline",
             },
           ],
         },
@@ -231,7 +263,6 @@ export const config: PageConfig = {
       subtitle: "views.form.subtitle",
       path: "/system/upload-policies/new",
       back: "list",
-      editPath: "/system/upload-policies/[id]/edit",
       sections: [
         {
           id: "identity",
@@ -304,10 +335,28 @@ export const config: PageConfig = {
               help: "views.form.sections.what-is-accepted.fields.size.help",
             },
             {
-              id: "kmax",
-              label: "views.form.sections.what-is-accepted.fields.kmax.label",
-              kind: "keyvalue",
-              help: "views.form.sections.what-is-accepted.fields.kmax.help",
+              id: "max-image",
+              label: "views.form.sections.what-is-accepted.fields.max-image.label",
+              kind: "number",
+              width: "half",
+            },
+            {
+              id: "max-video",
+              label: "views.form.sections.what-is-accepted.fields.max-video.label",
+              kind: "number",
+              width: "half",
+            },
+            {
+              id: "max-raw",
+              label: "views.form.sections.what-is-accepted.fields.max-raw.label",
+              kind: "number",
+              width: "half",
+            },
+            {
+              id: "max-svg",
+              label: "views.form.sections.what-is-accepted.fields.max-svg.label",
+              kind: "number",
+              width: "half",
             },
             {
               id: "files",
@@ -327,11 +376,17 @@ export const config: PageConfig = {
               help: "views.form.sections.storage-and-renditions.fields.priv.help",
             },
             {
-              id: "store",
-              label: "views.form.sections.storage-and-renditions.fields.store.label",
-              kind: "text",
-              ltr: true,
-              placeholder: "views.form.sections.storage-and-renditions.fields.store.placeholder",
+              id: "location",
+              label: "views.form.sections.storage-and-renditions.fields.location.label",
+              kind: "select",
+              help: "views.form.sections.storage-and-renditions.fields.location.help",
+              options: [
+                {
+                  id: "default",
+                  label:
+                    "views.form.sections.storage-and-renditions.fields.location.options.default.label",
+                },
+              ],
             },
             {
               id: "renditions",
@@ -388,6 +443,184 @@ export const config: PageConfig = {
         label: "views.form.submit.label",
         operation: createUploadPolicy,
         toast: "views.form.submit.toast",
+      },
+    },
+    edit: {
+      kind: "form",
+      title: "views.edit.title",
+      subtitle: "views.edit.subtitle",
+      path: "/system/upload-policies/[id]/edit",
+      back: "detail",
+      sections: [
+        {
+          id: "identity",
+          title: "views.edit.sections.identity.title",
+          fields: [
+            {
+              id: "name",
+              label: "views.edit.sections.identity.fields.name.label",
+              kind: "text",
+              required: true,
+              width: "half",
+            },
+            {
+              id: "key",
+              label: "views.edit.sections.identity.fields.key.label",
+              kind: "readonly",
+              width: "half",
+              help: "views.edit.sections.identity.fields.key.help",
+            },
+            {
+              id: "desc",
+              label: "views.edit.sections.identity.fields.desc.label",
+              kind: "textarea",
+            },
+          ],
+        },
+        {
+          id: "what-is-accepted",
+          title: "views.edit.sections.what-is-accepted.title",
+          fields: [
+            {
+              id: "kinds",
+              label: "views.edit.sections.what-is-accepted.fields.kinds.label",
+              kind: "checks",
+              options: [
+                {
+                  id: "image",
+                  label: "views.edit.sections.what-is-accepted.fields.kinds.options.image.label",
+                },
+                {
+                  id: "video",
+                  label: "views.edit.sections.what-is-accepted.fields.kinds.options.video.label",
+                },
+                {
+                  id: "raw",
+                  label: "views.edit.sections.what-is-accepted.fields.kinds.options.raw.label",
+                },
+                {
+                  id: "svg",
+                  label: "views.edit.sections.what-is-accepted.fields.kinds.options.svg.label",
+                },
+              ],
+            },
+            {
+              id: "ext",
+              label: "views.edit.sections.what-is-accepted.fields.ext.label",
+              kind: "tags",
+            },
+            {
+              id: "mime",
+              label: "views.edit.sections.what-is-accepted.fields.mime.label",
+              kind: "tags",
+            },
+            {
+              id: "size",
+              label: "views.edit.sections.what-is-accepted.fields.size.label",
+              kind: "range",
+              help: "views.edit.sections.what-is-accepted.fields.size.help",
+            },
+            {
+              id: "max-image",
+              label: "views.edit.sections.what-is-accepted.fields.max-image.label",
+              kind: "number",
+              width: "half",
+            },
+            {
+              id: "max-video",
+              label: "views.edit.sections.what-is-accepted.fields.max-video.label",
+              kind: "number",
+              width: "half",
+            },
+            {
+              id: "max-raw",
+              label: "views.edit.sections.what-is-accepted.fields.max-raw.label",
+              kind: "number",
+              width: "half",
+            },
+            {
+              id: "max-svg",
+              label: "views.edit.sections.what-is-accepted.fields.max-svg.label",
+              kind: "number",
+              width: "half",
+            },
+            {
+              id: "files",
+              label: "views.edit.sections.what-is-accepted.fields.files.label",
+              kind: "range",
+            },
+          ],
+        },
+        {
+          id: "storage-and-renditions",
+          title: "views.edit.sections.storage-and-renditions.title",
+          fields: [
+            {
+              id: "priv",
+              label: "views.edit.sections.storage-and-renditions.fields.priv.label",
+              kind: "toggle",
+              help: "views.edit.sections.storage-and-renditions.fields.priv.help",
+            },
+            {
+              id: "location",
+              label: "views.edit.sections.storage-and-renditions.fields.location.label",
+              kind: "select",
+              help: "views.edit.sections.storage-and-renditions.fields.location.help",
+              options: [
+                {
+                  id: "default",
+                  label:
+                    "views.edit.sections.storage-and-renditions.fields.location.options.default.label",
+                },
+              ],
+            },
+            {
+              id: "renditions",
+              label: "views.edit.sections.storage-and-renditions.fields.renditions.label",
+              kind: "repeater",
+              help: "views.edit.sections.storage-and-renditions.fields.renditions.help",
+              columns: [
+                {
+                  id: "rendition",
+                  label:
+                    "views.edit.sections.storage-and-renditions.fields.renditions.columns.rendition.label",
+                },
+                {
+                  id: "width-px",
+                  label:
+                    "views.edit.sections.storage-and-renditions.fields.renditions.columns.width-px.label",
+                },
+                {
+                  id: "height-px",
+                  label:
+                    "views.edit.sections.storage-and-renditions.fields.renditions.columns.height-px.label",
+                },
+                {
+                  id: "video-second",
+                  label:
+                    "views.edit.sections.storage-and-renditions.fields.renditions.columns.video-second.label",
+                },
+                {
+                  id: "fit",
+                  label:
+                    "views.edit.sections.storage-and-renditions.fields.renditions.columns.fit.label",
+                },
+                {
+                  id: "format",
+                  label:
+                    "views.edit.sections.storage-and-renditions.fields.renditions.columns.format.label",
+                },
+              ],
+              add: "views.edit.sections.storage-and-renditions.fields.renditions.add",
+            },
+          ],
+        },
+      ],
+      submit: {
+        id: "submit",
+        label: "views.edit.submit.label",
+        operation: updateUploadPolicy,
+        toast: "views.edit.submit.toast",
       },
     },
   },

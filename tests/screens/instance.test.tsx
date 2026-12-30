@@ -225,3 +225,20 @@ test("a queue read without its counts keeps its row, with a dash for each count"
     console.error = log;
   }
 });
+
+test("queues that do not answer are said to be unreadable, never empty", async () => {
+  const said = "The queues do not answer right now.";
+  const answer = ({ path }: { path: string }) =>
+    path.startsWith("/admin/system/queues") ? refusal(503, "SERVICE_UNAVAILABLE", said) : null;
+  const list = renderScreen(<InstanceScreen view="failed" params={{ queue: "exports" }} />, {
+    ...developer,
+    answer,
+  });
+  await screen.findByText(said);
+  assert.equal(screen.queryByText("No failed jobs"), null);
+  list.unmount();
+  renderScreen(<InstanceScreen view="overview" />, { ...developer, answer });
+  await openTab("Queues");
+  await screen.findByText(said);
+  assert.equal(screen.queryByText("No queues"), null);
+});

@@ -14,23 +14,7 @@
   "omit": [
     {
       "at": "views.list.views",
-      "why": "The saved views are filters on the state, and the contract does not list the states: they are rows of a workflow an operator may change."
-    },
-    {
-      "at": "views.detail.callout",
-      "why": "Its advice depends on the items' decisions and on the workflow's guards, which the answer does not say. The items table shows each outcome, and a refused move says why."
-    },
-    {
-      "at": "views.detail.tabs.items.side.the-return.rows.refund-if-accepted",
-      "why": "The server says what was refunded, not what would be: a figure worked out here from the decisions would be the panel's guess. The refunded row shows what was."
-    },
-    {
-      "at": "views.list.columns.who",
-      "why": "The claim carries no customer: only the order, which a person opens for the rest."
-    },
-    {
-      "at": "views.list.filters.state",
-      "why": "The states are rows of a workflow, and nothing lists them."
+      "why": "The state filter and the two figures over the list ask the same questions."
     },
     {
       "at": "views.list.filters.at-least-days-old",
@@ -49,28 +33,16 @@
       "why": "Whether a reason restocks is on the reason, which the claim does not carry."
     },
     {
-      "at": "views.detail.tabs.items.side.the-return.rows.order-paid-by",
-      "why": "No operation here says how the order was paid."
-    },
-    {
       "at": "views.detail.tabs.items.side.callout",
       "why": "It describes what finalising does in the order of the server's code, which the contract does not promise."
     },
     {
-      "at": "views.detail.tabs.items.main.customer-s-evidence",
-      "why": "The claim carries only the ids of the files, which are opened through the media routes, and the page has no media screen to open them in."
-    },
-    {
       "at": "views.detail.tabs.history",
-      "why": "Without the history there is nothing left on this tab."
+      "why": "The return's answer carries no history; every move is in the audit log."
     },
     {
       "at": "dialogs.finalise.blocks",
-      "why": "What finalising does in order, and its amounts, are not promised by the contract, and the amounts have no currency."
-    },
-    {
-      "at": "dialogs.finalise.fields.note",
-      "why": "The design says the server accepts the note and keeps it nowhere, so a field for it would promise what does not happen."
+      "why": "Its amounts are the server's own for this return, so the dialog draws them itself."
     },
     {
       "at": "views.list.actions.open-a-return-for-a-customer-2",
@@ -103,6 +75,18 @@
     {
       "at": "views.raise.sections.order.fields.reason.options.wrong-item-30-days",
       "why": "A sample. The reasons are the server's, read with their windows."
+    },
+    {
+      "at": "dialogs.decideTaken",
+      "why": "The server's own sentence takes the form's place, and the return is read again."
+    },
+    {
+      "at": "views.detail.more.open-the-customer",
+      "why": "The entry that opens the account is offered only to whoever may read a person."
+    },
+    {
+      "at": "views.detail.tabs.items.main.customer-s-evidence.actions.open-a-photo",
+      "why": "Each photo has a button of its own."
     }
   ],
   "text": {
@@ -123,30 +107,25 @@
       "مبلغ در نهایی کردن بازگردانده می‌شود",
       "Refunded when the return is finalised"
     ],
-    "dialogs.decide.fields.outcome.options.reject.description": [
-      "دلیل را پایین بنویسید",
-      "Give the reason below"
-    ],
-    "dialogs.decide.fields.qty.help": ["تا تعداد درخواستی.", "Up to the quantity asked for."],
-    "dialogs.decide.fields.why.placeholder": ["فقط برای رد", "Only when rejecting"],
-    "dialogs.decide.callout.body": [
-      "تصمیم یک بار گرفته می‌شود. سرور تصمیم دوباره برای همین قطعه را رد می‌کند.",
-      "A decision is made once. The server refuses a second one on the same item."
+    "dialogs.decide.fields.qty.help": [
+      "تا تعداد درخواستی؛ بیشتر از آن کم می‌شود.",
+      "Up to the quantity asked for; more is cut to that."
     ],
     "dialogs.inspected.body": ["مرجوعی «بازبینی‌شده» می‌شود.", "The return moves to inspected."],
     "dialogs.inspected.title": ["بازبینی {name} تمام شد؟", "Is the inspection of {name} complete?"],
-    "dialogs.finalise.title": ["نهایی کردن و بازپرداخت {name}؟", "Finalise {name} and refund?"],
+    "dialogs.finalise.title": [
+      "نهایی کردن و بازپرداخت {name} تا {amount}؟",
+      "Finalise {name} and refund up to {amount}?"
+    ],
     "dialogs.finalise.callout.body": [
-      "برگشت ندارد. اگر پاسخی نرسید، دوباره زدن همان درخواست را می‌پرسد و مشتری فقط یک بار پول می‌گیرد.",
-      "It cannot be undone. If no answer comes, pressing again asks about the same request, and the customer is refunded once."
+      "برگشت ندارد و پول دو بار فرستاده نمی‌شود. اگر درگاه این سفارش بازپرداخت ندارد، سهم کارت را خودتان برگردانید و در صفحهٔ سفارش ثبت کنید. اگر درگاه جواب ندهد، پیش از تکرار «بازپرداخت‌های ناتمام» را ببینید.",
+      "It cannot be undone, and the money is never sent twice. If this order’s gateway gives no refunds, give the card’s share back yourself and record it on the order’s page. If the gateway does not answer, check Refund attempts before trying again."
     ],
     "dialogs.finalise.confirm.label": ["نهایی‌سازی", "Finalise"],
     "dialogs.finalise.toast": ["مرجوعی نهایی شد", "Return finalised"],
     "dialogs.reject.title": ["{name} به‌طور کامل رد شود؟", "Reject the whole of {name}?"],
-    "dialogs.reject.body": ["مرجوعی به‌طور کامل رد می‌شود.", "The return is rejected as a whole."],
     "dialogs.reject.confirm.label": ["رد کردن", "Reject"],
     "dialogs.cancel.title": ["{name} لغو شود؟", "Call off {name}?"],
-    "dialogs.cancel.body": ["مرجوعی لغو می‌شود.", "The return is called off."],
     "dialogs.cancel.confirm.label": ["لغو", "Call off"],
     "dialogs.reason.fields.key.help": [
       "ادعاها با همین کلید ثبت می‌شوند، پس بعداً عوض نمی‌شود.",
@@ -164,14 +143,19 @@
       "Only a reason no return names and the core does not ship. Otherwise switch it off."
     ],
     "views.reasons.subtitle": [
-      "قواعد هر مرجوعی که با هر دلیل ثبت می‌شود. این‌ها قواعد نمونه‌اند، نه یک سازمان.",
+      "قواعد هر مرجوعی که با هر دلیل ثبت می‌شود. این‌ها قواعد سامانه‌اند، نه یک سازمان.",
       "The rules of every return raised under each reason. They are the instance’s, not one organisation’s."
     ],
     "views.raise.sections.order.fields.order.help": [
       "مرجوعی برای همین سفارش ثبت می‌شود.",
       "The return is opened on this order."
     ],
-    "views.raise.submit.toast": ["مرجوعی ثبت شد", "Return opened"]
+    "views.raise.submit.toast": ["مرجوعی ثبت شد", "Return opened"],
+    "dialogs.decideSure.title": ["تصمیم برای {name} ثبت شود؟", "Save the decision on {name}?"],
+    "views.detail.callout.title": [
+      "{count, plural, other {# قطعه هنوز تصمیم ندارد}}",
+      "{count, plural, one {# item has no decision yet} other {# items have no decision yet}}"
+    ]
   },
   "words": {
     "return-title": ["مرجوعی {number}", "Return {number}"],
@@ -181,7 +165,6 @@
     "steps": ["مرحله‌های مرجوعی", "Steps of the return"],
     "state": ["وضعیت", "State"],
     "pending": ["بدون تصمیم", "Undecided"],
-    "accepted": ["پذیرفته · {count, number}", "Accepted · {count, number}"],
     "rejected": ["ردشده", "Rejected"],
     "damaged": ["آسیب‌دیده", "Damaged"],
     "inspected-ok": ["سالم", "Not damaged"],
@@ -235,6 +218,53 @@
     "count-received": [
       "{count, plural, other {# رسیده و منتظر بازبینی}}",
       "{count, plural, other {# received and waiting}}"
+    ],
+    "figure-open": ["باز", "Open"],
+    "figure-closed": ["تمام‌شده", "Closed"],
+    "accepted-of": [
+      "{count, number} از {total, number} پذیرفته شد",
+      "{count, number} of {total, number} accepted"
+    ],
+    "rest": [
+      "{item}: {count, number} از {total, number} پذیرفته شد؛ دلیل بقیه: {reason}",
+      "{item}: {count, number} of {total, number} accepted; reason for the rest: {reason}"
+    ],
+    "refused-why": ["{item}: رد شد؛ دلیل: {reason}", "{item}: rejected; reason: {reason}"],
+    "sure-accept": [
+      "{count, number} از {total, number} عدد پذیرفته می‌شود.",
+      "{count, number} of {total, number} are accepted."
+    ],
+    "sure-reject": [
+      "این قطعه رد می‌شود و مشتری دلیل را می‌خواند.",
+      "This item is rejected, and the customer reads the reason."
+    ],
+    "reason-needed": ["برای رد کردن، دلیل لازم است.", "Rejecting needs a reason."],
+    "back.items": ["کالاها", "Pieces"],
+    "back.shipping": ["هزینهٔ ارسال", "Delivery"],
+    "back.total": ["حداکثر جمع برگشتی", "Total back, at most"],
+    "back.card": ["به روش پرداخت", "To the payment"],
+    "back.wallet": ["به اعتبار فروشگاهی", "To store credit"],
+    "back.over": [
+      "این مرجوعی پایان یافته است؛ آنچه برگشته در «بازپرداخت‌شده» آمده است.",
+      "This return is over; what went back is under Refunded."
+    ],
+    "photo": ["عکس {number, number}", "Photo {number, number}"],
+    "no-evidence": ["مشتری عکسی نفرستاده است", "The customer sent no photos"],
+    "photo-private": ["با پیوند خصوصی باز می‌شود", "Opens by a private link"],
+    "guest": ["مهمان", "Guest"],
+    "decision-unanswered": [
+      "پاسخی نرسید. فرستادن دوباره همین تصمیم را می‌پرسد و تصمیم دومی ثبت نمی‌کند.",
+      "No answer came. Sending again asks about this same decision and does not make a second one."
+    ],
+    "private-open": ["باز کردن فایل خصوصی", "Open private file"],
+    "private-refused": ["این فایل باز نشد", "This file was not opened"],
+    "private-unopenable": [
+      "پیوندی که سرور داد قابل باز کردن نیست.",
+      "The link the server gave cannot be opened."
+    ],
+    "private-blocked": [
+      "مرورگر زبانهٔ تازه را باز نکرد. اجازهٔ باز شدن پنجره را برای این پنل بدهید و دوباره امتحان کنید.",
+      "The browser did not open a new tab. Allow this panel to open windows, then try again."
     ]
   },
   "add": [
@@ -248,7 +278,7 @@
       "why": "The return says who raised it, and the customer's own page has their orders and wallet. A return a guest raised has no account to open."
     },
     {
-      "to": "views.detail.tabs.0.side.0.rows",
+      "to": "views.detail.tabs.0.side.1.rows",
       "entry": [["بازپرداخت‌شده", "Refunded"], 0, "money"],
       "why": "What the return has refunded so far, in the order's currency."
     },
@@ -295,6 +325,12 @@
       "at": "views.raise.sections.order.fields.order",
       "kind": "readonly",
       "why": "The order was chosen before the form opened, and its lines fill the items."
+    }
+  ],
+  "perms": [
+    {
+      "at": "views.detail.tabs.0.main.3.actions.0",
+      "why": "The contract asks for the right to make a private link; reading the return is asked for by the page."
     }
   ]
 }

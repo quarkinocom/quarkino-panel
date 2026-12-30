@@ -1,11 +1,13 @@
 import {
   getOrder,
   getOrderWorkflow,
+  listBulkActions,
   listFiscalDocuments,
   listOrderReopens,
   listOrders,
   listPaymentTransactions,
   listRemarks,
+  runBulkAction,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
 import type {
@@ -20,27 +22,43 @@ import type {
 import { perAnswer } from "@/lib/pages/per-answer";
 
 import { savedViewsFor } from "../saved-views";
+import { CANCELLED, CancelDialog } from "./CancelDialog";
 import { CouponDialog } from "./CouponDialog";
+import { deliveries, deliveryActions } from "./deliveries-binding";
+import { DeliveryAnswers } from "./DeliveryAnswers";
+import type { ReadDraft } from "./draft";
 import { draft, draftDialogs } from "./draft-binding";
 import { EditOrder } from "./EditOrder";
 import { documentChip, type FiscalDocument, type FiscalPage } from "./fiscal";
 import { fiscalActions, invoice, invoices } from "./fiscal-binding";
 import { LinkDialog } from "./LinkDialog";
+import {
+  excessRefundable,
+  howKnown,
+  refundable,
+  refundChip,
+  returnableByHand,
+  wentTo,
+  type Refund,
+} from "./money-back";
 import { NewDraft } from "./NewDraft";
 import { OrderMoney } from "./OrderMoney";
 import { AddressDialog, CustomerDialog, LineDialog } from "./order-dialogs";
 import {
   addressLine,
   amount,
+  codesOf,
   customerName,
   day,
   isDraft,
   KNOWN_STATES,
   kindWord,
   languageWord,
+  mapOf,
   moment,
   orderTitle,
   paymentChip,
+  slotOf,
   stateChip,
   text,
   type ListedOrder,
@@ -48,10 +66,12 @@ import {
   type OrderLine,
   type PaymentLink,
 } from "./orders";
+import { attemptHref, OrderStanding } from "./OrderStanding";
 import { OrderSteps } from "./OrderSteps";
 import { PaymentDialog } from "./PaymentDialog";
 import { PaymentLinks } from "./PaymentLinks";
-import { RefundDialog } from "./RefundDialog";
+import { ExcessDialog, RefundDialog } from "./RefundDialog";
+import { ReturnDialog } from "./ReturnDialog";
 import { StatusDialog } from "./StatusDialog";
 
 type Event = NonNullable<Order["events"]>[number];
@@ -60,15 +80,20 @@ type Remark = Row<"listRemarks", "remarks">;
 type State = Answer<"getOrderWorkflow">["states"][number];
 type Payment = Row<"listPaymentTransactions", "transactions">;
 
-/** Whether money may still come in. What is owed exactly, the dialogs ask the server. */
-const payable = (order: ListedOrder) =>
-  !isDraft(order) && order.paymentStatus !== "PAID" && order.paymentStatus !== "REFUNDED";
 const placed = (order: ListedOrder) => !isDraft(order);
 /** Placed, and not ended: a cancelled or refunded order is handed over to nobody and keeps no code. */
 const ENDED = new Set(["cancelled", "refunded"]);
 const going = (order: ListedOrder) => placed(order) && !ENDED.has(order.status);
-const refundable = ({ refundSupported, paymentStatus }: Order) =>
-  refundSupported === true && paymentStatus === "PAID";
+/**
+ * Whether money may still come in. The order's own page says what is owed, in any
+ * state that has not ended; a row of the list says only how far it is paid.
+ */
+const payable = (order: ListedOrder & Partial<Pick<Order, "settlement">>) =>
+  going(order) &&
+  !order.closedAt &&
+  (order.settlement
+    ? order.settlement.owedCents > 0
+    : order.paymentStatus !== "PAID" && order.paymentStatus !== "REFUNDED");
 
 const list: ListBinding<ListedOrder> = {
   kind: "list",
@@ -78,7 +103,21 @@ const list: ListBinding<ListedOrder> = {
   rowId: ({ id }) => id,
   rowName: ({ orderNumber }) => orderNumber,
   rowParams: ({ id }) => ({ id }),
-  counts: [{ words: "count-total" }, { words: "count-drafts", filters: { status: "draft" } }],
+  counts: [{ words: "count-total" }],
+  figures: [
+    {
+      name: "needsWork",
+      words: "figure-needs-work",
+      filter: { key: "needsWork", value: "true" },
+      tone: "warning",
+    },
+    {
+      name: "drafts",
+      words: "figure-drafts",
+      filter: { key: "status", value: "draft" },
+      tone: "neutral",
+    },
+  ],
   filters: {
     state: {
       key: "status",
@@ -102,7 +141,8 @@ const list: ListBinding<ListedOrder> = {
     who: {
       value: (order) => {
         const title = customerName(order);
-        return { title, subtitle: order.email === title ? null : order.email };
+        const contact = order.email || order.phone;
+        return { title, subtitle: contact === title ? null : contact };
       },
     },
     state: {
@@ -117,7 +157,39 @@ const list: ListBinding<ListedOrder> = {
       sort: "total",
     },
     items: { value: ({ lines }) => lines.length },
+    slot: { value: ({ deliverySlot }, reading) => slotOf(deliverySlot, reading) },
     when: { value: ({ createdAt }) => createdAt, sort: "createdAt" },
+  },
+  bulk: {
+    operation: runBulkAction,
+    offered: listBulkActions,
+    params: { resource: "orders" },
+    acts: { "move-forward": "advance" },
+    most: 200,
+    subject: "bulk-orders",
+    asks: {
+      "move-forward": [
+        {
+          key: "status",
+          label: "bulk-status",
+          // The states of the owner's workflow that a selection may be moved to:
+          // none that ends an order with its money given back.
+          choices: {
+            operation: listBulkActions,
+            params: () => ({ resource: "orders" }),
+            pick: ({ actions }: Answer<"listBulkActions">) =>
+              actions
+                .find(({ action }) => action === "advance")
+                ?.params?.find(({ key }) => key === "status")?.values ?? [],
+            choice: (key: string, _page, _about, reading) => ({
+              value: key,
+              label: stateChip(key, reading).label,
+            }),
+          },
+        },
+        { key: "note", label: "bulk-note", kind: "text", optional: true },
+      ],
+    },
   },
 };
 
@@ -146,6 +218,38 @@ const items: TableBlockBinding<DrawnLine> = {
       value: ({ unitPriceCents, overriddenUnitPriceCents, currency }, reading) =>
         amount(overriddenUnitPriceCents ?? unitPriceCents, currency, reading),
     },
+    // Null where the server never worked a line's tax out.
+    net: {
+      value: ({ netCents, taxCents, currency }, reading) =>
+        typeof netCents === "number" && typeof taxCents === "number"
+          ? reading.words("net-tax", {
+              net: reading.money(netCents, currency ?? ""),
+              tax: reading.money(taxCents, currency ?? ""),
+            })
+          : null,
+    },
+    sum: {
+      value: ({ lineTotalCents, currency }, reading) => amount(lineTotalCents, currency, reading),
+    },
+  },
+};
+
+/** What was given back, and what was tried: `id` is null for what went to the wallet. */
+const refunds: TableBlockBinding<Refund & { row: string }> = {
+  kind: "table",
+  operation: getOrder,
+  pick: perAnswer(({ order }: Answer<"getOrder">) =>
+    order.refunds.map((refund, index) => ({ ...refund, row: refund.id ?? String(index) })),
+  ),
+  rowId: ({ row }) => row,
+  rowName: (refund, reading) => wentTo(refund, reading),
+  empty: "no-refunds",
+  columns: {
+    to: { value: (refund, reading) => ({ title: wentTo(refund, reading) }) },
+    when: { value: ({ at }) => at },
+    amt: { value: ({ amountCents, currency }, reading) => amount(amountCents, currency, reading) },
+    st: { value: refundChip },
+    how: { value: howKnown },
   },
 };
 
@@ -220,14 +324,15 @@ const events: TimelineBlockBinding<Event & { id: string }> = {
   rowName: ({ type }) => type,
   // The state it reached, in the panel's words; the server's line, or the note the
   // operator wrote with the move, under it.
-  entry: ({ type, message, createdAt }, reading) => {
+  entry: ({ type, message, note, createdAt }, reading) => {
     const said = message?.trim() || null;
+    const noted = note?.trim() ? reading.words("team-note", { note: note.trim() }) : null;
     // `created` is the one event that is not a state reached.
     const label =
       type === "created" ? reading.words("event-created") : stateChip(type, reading).label;
     return label === type && said
-      ? { title: said, at: createdAt }
-      : { title: label, detail: said, at: createdAt };
+      ? { title: said, detail: noted, at: createdAt }
+      : { title: label, detail: [said, noted].filter(Boolean).join(" · ") || null, at: createdAt };
   },
   empty: "no-events",
 };
@@ -283,21 +388,33 @@ const detail: RecordBinding<Shown> = {
     { label: reading.words(closedAt ? "closed" : "open"), tone: "neutral" },
   ],
   blocks: {
+    callout: { kind: "custom", Component: OrderStanding },
     "overview.steps": { kind: "custom", Component: OrderSteps },
     "overview.items": items,
+    "overview.this-order-s-lines-can-no-longer-change": {
+      kind: "callout",
+      when: ({ invoiceNumber }: Order) => Boolean(invoiceNumber),
+    },
     "overview.money": { kind: "custom", Component: OrderMoney },
     "overview.customer": {
       kind: "fields",
       rows: {
         name: { value: (order: Order) => customerName(order) },
         email: { value: ({ email }: Order) => email },
-        phone: { value: ({ shipTo }: Order) => shipTo?.phone },
+        phone: { value: ({ phone, shipTo }: Order) => phone ?? shipTo?.phone },
         "order-language": { value: ({ locale }: Order, reading) => languageWord(locale, reading) },
+        "agreed-terms": {
+          value: ({ agreedTerms }: Order, { words }) =>
+            agreedTerms && words("terms", { key: agreedTerms.key, version: agreedTerms.version }),
+        },
       },
     },
     "overview.delivery": {
       kind: "fields",
       rows: {
+        recipient: { value: (order: Order) => (order.shipTo ? customerName(order) : null) },
+        "recipient-s-phone": { value: ({ shipTo }: Order) => shipTo?.phone },
+        "second-phone": { value: ({ shipTo }: Order) => shipTo?.secondPhone },
         address: { value: ({ shipTo }: Order, reading) => addressLine(shipTo, reading) },
         method: {
           value: ({ shippingMethodTitle, shippingCourier }: Order) =>
@@ -311,8 +428,12 @@ const detail: RecordBinding<Shown> = {
         "estimated-delivery": {
           value: ({ estimatedDeliveryAt }: Order, reading) => day(estimatedDeliveryAt, reading),
         },
+        "delivery-slot": {
+          value: ({ deliverySlot }: Order, reading) => slotOf(deliverySlot, reading),
+        },
       },
     },
+    "overview.delivery-form-answers": { kind: "custom", Component: DeliveryAnswers },
     "overview.handover": {
       kind: "fields",
       rows: {
@@ -327,6 +448,7 @@ const detail: RecordBinding<Shown> = {
         reason: suppressionReason || words("no-reason"),
       }),
     },
+    "payments.what-came-back": refunds,
     "payments.payments": payments,
     "payments.refund": { kind: "callout", when: refundable },
     "payments.payment-links": { kind: "custom", Component: PaymentLinks },
@@ -374,6 +496,7 @@ export const binding: PageBinding = {
     "documentNumber" in record ? record.documentNumber : record.orderNumber,
   views: {
     list,
+    deliveries,
     detail,
     draft,
     invoices,
@@ -383,6 +506,21 @@ export const binding: PageBinding = {
   },
   actions: {
     ...fiscalActions,
+    ...deliveryActions,
+    // The order's own, and a draft's.
+    map: { href: ({ shipTo }: Order) => mapOf(shipTo) },
+    "copy-the-gateway-s-reference": { copies: ({ reference }: Refund) => reference },
+    "settle-it": {
+      when: ({ outcome }: Refund) => outcome === "ERROR",
+      href: attemptHref,
+    },
+    "record-money-given-back": { when: (order: Order) => returnableByHand(order) > 0 },
+    "give-back-the-excess": { when: excessRefundable },
+    "cancel-the-order": {
+      when: ({ availableMoves }: Shown) =>
+        availableMoves?.some(({ status }) => status === CANCELLED) ?? false,
+    },
+    finalise: { when: ({ problems }: ReadDraft) => !problems?.length },
     "continue-the-draft": { when: isDraft },
     // A guest's order has no account to open.
     "open-the-customer-s-account": {
@@ -397,13 +535,16 @@ export const binding: PageBinding = {
     },
     "record-a-handover": { when: going },
     // Whether the address may still change is the server's answer, which the dialog reads.
-    "correct-address": { when: going },
+    correct: { when: going },
     "record-a-payment": { when: payable },
     "payment-link": { when: payable },
     refund: { when: refundable },
     "close-the-order": { when: (order: Order) => placed(order) && !order.closedAt },
     reopen: { when: ({ closedAt }: Order) => Boolean(closedAt) },
-    "release-coupon": { when: (order: Order) => going(order) && Boolean(order.couponCode) },
+    // Once the invoice is out, a code cannot be given back.
+    "give-the-code-back": {
+      when: (order: Order) => going(order) && !order.invoiceNumber && codesOf(order).length > 0,
+    },
     "revoke-link": { when: ({ status }: PaymentLink) => status !== "revoked" },
   },
   dialogs: {
@@ -416,7 +557,10 @@ export const binding: PageBinding = {
     },
     newCustomer: { kind: "custom", Component: CustomerDialog },
     status: { kind: "custom", Component: StatusDialog },
+    cancel: { kind: "custom", Component: CancelDialog },
     refund: { kind: "custom", Component: RefundDialog },
+    excessRefund: { kind: "custom", Component: ExcessDialog },
+    recordReturn: { kind: "custom", Component: ReturnDialog },
     releaseCoupon: { kind: "custom", Component: CouponDialog },
     mintLink: { kind: "custom", Component: LinkDialog },
     recordPayment: { kind: "custom", Component: PaymentDialog },

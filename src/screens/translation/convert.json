@@ -64,7 +64,7 @@
     ],
     "views.record.submit.label": ["ذخیرهٔ ترجمه", "Save translation"],
     "dialogs.bulk.fields.entryIds.help": [
-      "چند مطلب در یک اجرا می‌گنجد، تنظیم همین نمونه است.",
+      "چند مطلب در یک اجرا می‌گنجد، تنظیم همین سامانه است.",
       "How many fit in one run is a setting of the instance."
     ],
     "dialogs.quote.callout.body": [
@@ -84,7 +84,7 @@
   "words": {
     "kind.form": ["فرم‌ها", "Forms"],
     "kind.formField": ["فیلدهای فرم", "Form fields"],
-    "kind.coupon": ["کوپن‌ها", "Coupons"],
+    "kind.coupon": ["کدهای تخفیف", "Coupons"],
     "kind.campaign": ["کمپین‌ها", "Campaigns"],
     "kind.orderState": ["وضعیت‌های سفارش", "Order states"],
     "kind.shippingMethod": ["روش‌های ارسال", "Shipping methods"],
@@ -93,7 +93,7 @@
     "kind.contentType": ["انواع محتوا", "Content types"],
     "kind.contentField": ["فیلدهای محتوا", "Content fields"],
     "kind.taxonomy": ["طبقه‌بندی‌ها", "Taxonomies"],
-    "kind.term": ["اصطلاح‌ها", "Terms"],
+    "kind.term": ["دسته‌ها", "Terms"],
     "kind.specForm": ["فرم‌های مشخصات", "Spec forms"],
     "kind.specGroup": ["گروه‌های مشخصات", "Spec groups"],
     "kind.specKey": ["کلیدهای مشخصات", "Spec keys"],
@@ -121,7 +121,7 @@
     "nothing-saved": ["هنوز هیچ", "Nothing yet"],
     "language": ["زبان", "Language"],
     "default-language": [
-      "زبان پیش‌فرض نمونه همیشه صفر است: متنش در خود رکوردهاست.",
+      "زبان پیش‌فرض سامانه همیشه صفر است: متنش در خود رکوردهاست.",
       "The instance's default language always reads zero: its words are in the records themselves."
     ],
     "kinds": ["پوشش بر اساس نوع", "Coverage by kind"],
@@ -134,9 +134,9 @@
     "no-records": ["رکوردی نیست", "No records"],
     "no-access": ["بی‌دسترسی", "No access"],
     "unread": ["خوانده نشد", "Could not be read"],
-    "not-enabled": ["این زبان در نمونه فعال نیست", "This language is not enabled on the instance"],
+    "not-enabled": ["این زبان در سامانه فعال نیست", "This language is not enabled on the instance"],
     "not-enabled-body": [
-      "زبان‌های فعال از تنظیمات نمونه می‌آیند.",
+      "زبان‌های فعال از تنظیمات سامانه می‌آیند.",
       "The enabled languages come from the instance's settings."
     ],
     "nothing-readable": ["نوعی برای ترجمه در دسترس نیست", "No kind is open to you"],

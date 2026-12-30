@@ -272,7 +272,17 @@ const paramsOf = (action: string) =>
             values: null,
           },
         ]
-      : [];
+      : action === "advance"
+        ? [
+            {
+              key: "status",
+              type: "string",
+              required: true,
+              description: "The key of the workflow state every selected order moves to.",
+              values: ["handed_to_courier", "shipped", "out_for_delivery", "delivered"],
+            },
+          ]
+        : [];
 
 const BULK: Record<string, Row<"listBulkActions", "actions">[]> = Object.fromEntries(
   Object.entries({
@@ -286,6 +296,7 @@ const BULK: Record<string, Row<"listBulkActions", "actions">[]> = Object.fromEnt
       "apply_label",
       "remove_label",
     ],
+    orders: ["advance"],
     cases: ["set_status", "apply_label", "remove_label"],
     submissions: ["mark_read", "mark_unread", "set_status"],
   }).map(([resource, actions]) => [

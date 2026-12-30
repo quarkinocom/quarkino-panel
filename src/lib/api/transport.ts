@@ -99,10 +99,17 @@ export interface ApiClientOptions {
   workspace?: string | null;
   /** The backend refused something it was expected to allow: what is allowed may have changed. */
   onForbidden?: () => void;
+  /**
+   * What was asked for could not be recorded, so it was not opened. Resolves
+   * `true` to ask once more. One question for every file and value in the panel.
+   */
+  askAgain?: (error: AppError) => Promise<boolean>;
 }
 
 export class ApiClient {
   private readonly options: ApiClientOptions;
+  /** Who asked to be left alone, and until when, by method and path. */
+  private readonly held = new Map<string, { error: AppError; until: number; query: string }>();
 
   constructor(options: ApiClientOptions) {
     this.options = options;
@@ -121,6 +128,54 @@ export class ApiClient {
    * the rejection is *always* the same type.
    */
   async request<T>(spec: RequestSpec): Promise<T> {
+    for (;;) {
+      this.refuseWhileHeld(spec);
+      try {
+        return await this.ask<T>(spec);
+      } catch (error) {
+        if (!isAppError(error)) throw error;
+        if (error.notRecorded && this.options.askAgain) {
+          if (await this.options.askAgain(error)) continue;
+          throw { ...error, told: true } satisfies AppError;
+        }
+        throw this.hold(spec, error);
+      }
+    }
+  }
+
+  /**
+   * The server said when to come back. Until then the same question is answered
+   * here, with the wait that is left: pressing a button again, or a list that
+   * asks on its own, must not lengthen it. A limit is on the operation; a
+   * failure to answer in time is only on the question that was too long.
+   */
+  private refuseWhileHeld(spec: RequestSpec): void {
+    const key = `${spec.method} ${spec.path}`;
+    const held = this.held.get(key);
+    if (!held) return;
+    const left = Math.ceil((held.until - Date.now()) / 1000);
+    if (left <= 0) {
+      this.held.delete(key);
+      return;
+    }
+    if (held.error.status !== 429 && held.query !== JSON.stringify(spec.query ?? {})) return;
+    throw { ...held.error, retryAfterSeconds: left } satisfies AppError;
+  }
+
+  private hold(spec: RequestSpec, error: AppError): AppError {
+    const { retryAfterSeconds: wait, status } = error;
+    if (!wait || (status !== 429 && status !== 503)) return error;
+    const until = Date.now() + wait * 1000;
+    const told = { ...error, retryAt: until };
+    this.held.set(`${spec.method} ${spec.path}`, {
+      error: told,
+      until,
+      query: JSON.stringify(spec.query ?? {}),
+    });
+    return told;
+  }
+
+  private async ask<T>(spec: RequestSpec): Promise<T> {
     const first = await this.send(spec);
 
     // Not about the session, or nothing to refresh with: answer as-is.

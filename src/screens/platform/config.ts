@@ -2,20 +2,28 @@
 import {
   applyLabelToRecord,
   confirmTimelineNode,
+  createAutomationProvider,
   createLabel,
   createRemark,
+  deleteAutomationProvider,
   deleteLabel,
   deleteRemark,
   getRecordHistory,
   getRemarkThread,
+  getSuggestionQuality,
   getTimeline,
+  listAutomationProviders,
+  listFieldOptionSources,
   listLabelOperators,
   listLabels,
+  listLabelsOnRecord,
   listRemarks,
+  recordTimelineNode,
   removeLabelFromRecord,
   restoreHistoryValue,
   searchChangeHistory,
   setLabelOperators,
+  updateAutomationProvider,
   updateLabel,
   updateRemark,
 } from "@/lib/api/generated/quarkino-operations";
@@ -27,20 +35,28 @@ export const config: PageConfig = {
   operations: [
     applyLabelToRecord,
     confirmTimelineNode,
+    createAutomationProvider,
     createLabel,
     createRemark,
+    deleteAutomationProvider,
     deleteLabel,
     deleteRemark,
     getRecordHistory,
     getRemarkThread,
+    getSuggestionQuality,
     getTimeline,
+    listAutomationProviders,
+    listFieldOptionSources,
     listLabelOperators,
     listLabels,
+    listLabelsOnRecord,
     listRemarks,
+    recordTimelineNode,
     removeLabelFromRecord,
     restoreHistoryValue,
     searchChangeHistory,
     setLabelOperators,
+    updateAutomationProvider,
     updateLabel,
     updateRemark,
   ],
@@ -91,8 +107,8 @@ export const config: PageConfig = {
       },
       rowActions: [
         {
-          id: "rename",
-          label: "views.labels.rowActions.rename.label",
+          id: "rename-and-translate",
+          label: "views.labels.rowActions.rename-and-translate.label",
           icon: "edit",
           operation: updateLabel,
           to: "dialog:renameLabel",
@@ -131,6 +147,181 @@ export const config: PageConfig = {
       subtitle: "views.history.subtitle",
       path: "/system/history",
       back: "record",
+    },
+    vendors: {
+      kind: "blocks",
+      title: "views.vendors.title",
+      subtitle: "views.vendors.subtitle",
+      path: "/system/assistant",
+      back: "record",
+      actions: [
+        {
+          id: "add-vendor",
+          label: "views.vendors.actions.add-vendor.label",
+          icon: "plus",
+          primary: true,
+          operation: createAutomationProvider,
+          to: "dialog:vendorNew",
+        },
+      ],
+      tabs: [
+        {
+          id: "vendors",
+          label: "views.vendors.tabs.vendors.label",
+          main: [
+            {
+              id: "what-the-assistant-needs",
+              type: "list",
+              title: "views.vendors.tabs.vendors.main.what-the-assistant-needs.title",
+              items: [],
+            },
+            {
+              id: "vendors",
+              type: "table",
+              title: "views.vendors.tabs.vendors.main.vendors.title",
+              actions: [
+                {
+                  id: "reload",
+                  label: "views.vendors.tabs.vendors.main.vendors.actions.reload.label",
+                  icon: "refresh",
+                  operation: listAutomationProviders,
+                },
+              ],
+              columns: [
+                {
+                  id: "n",
+                  label: "views.vendors.tabs.vendors.main.vendors.columns.n.label",
+                  kind: "title",
+                },
+                {
+                  id: "p",
+                  label: "views.vendors.tabs.vendors.main.vendors.columns.p.label",
+                  kind: "chip",
+                },
+                {
+                  id: "c",
+                  label: "views.vendors.tabs.vendors.main.vendors.columns.c.label",
+                  kind: "text",
+                },
+                {
+                  id: "on",
+                  label: "views.vendors.tabs.vendors.main.vendors.columns.on.label",
+                  kind: "toggle",
+                },
+              ],
+              card: {
+                title: "n",
+                chips: ["p"],
+                meta: ["c"],
+              },
+              rowActions: [
+                {
+                  id: "edit",
+                  label: "views.vendors.tabs.vendors.main.vendors.rowActions.edit.label",
+                  icon: "edit",
+                  operation: updateAutomationProvider,
+                  to: "dialog:vendorEdit",
+                },
+                {
+                  id: "remove",
+                  label: "views.vendors.tabs.vendors.main.vendors.rowActions.remove.label",
+                  icon: "trash",
+                  tone: "danger",
+                  operation: deleteAutomationProvider,
+                  to: "dialog:vendorDelete",
+                },
+                {
+                  id: "switch-on",
+                  label: "views.vendors.tabs.vendors.main.vendors.rowActions.switch-on.label",
+                  icon: "play",
+                  operation: updateAutomationProvider,
+                  toast: "views.vendors.tabs.vendors.main.vendors.rowActions.switch-on.toast",
+                },
+                {
+                  id: "switch-off",
+                  label: "views.vendors.tabs.vendors.main.vendors.rowActions.switch-off.label",
+                  icon: "pause",
+                  operation: updateAutomationProvider,
+                  toast: "views.vendors.tabs.vendors.main.vendors.rowActions.switch-off.toast",
+                },
+              ],
+            },
+            {
+              id: "callout",
+              type: "callout",
+              tone: "info",
+              body: "views.vendors.tabs.vendors.main.callout.body",
+            },
+          ],
+        },
+        {
+          id: "suggestion-quality",
+          label: "views.vendors.tabs.suggestion-quality.label",
+          main: [
+            {
+              id: "how-much-of-each-action-was-kept",
+              type: "table",
+              title:
+                "views.vendors.tabs.suggestion-quality.main.how-much-of-each-action-was-kept.title",
+              columns: [
+                {
+                  id: "a",
+                  label:
+                    "views.vendors.tabs.suggestion-quality.main.how-much-of-each-action-was-kept.columns.a.label",
+                  kind: "title",
+                },
+                {
+                  id: "c",
+                  label:
+                    "views.vendors.tabs.suggestion-quality.main.how-much-of-each-action-was-kept.columns.c.label",
+                  kind: "num",
+                },
+                {
+                  id: "k",
+                  label:
+                    "views.vendors.tabs.suggestion-quality.main.how-much-of-each-action-was-kept.columns.k.label",
+                  kind: "num",
+                },
+                {
+                  id: "e",
+                  label:
+                    "views.vendors.tabs.suggestion-quality.main.how-much-of-each-action-was-kept.columns.e.label",
+                  kind: "num",
+                },
+                {
+                  id: "d",
+                  label:
+                    "views.vendors.tabs.suggestion-quality.main.how-much-of-each-action-was-kept.columns.d.label",
+                  kind: "num",
+                },
+                {
+                  id: "i",
+                  label:
+                    "views.vendors.tabs.suggestion-quality.main.how-much-of-each-action-was-kept.columns.i.label",
+                  kind: "num",
+                },
+                {
+                  id: "m",
+                  label:
+                    "views.vendors.tabs.suggestion-quality.main.how-much-of-each-action-was-kept.columns.m.label",
+                  kind: "text",
+                },
+              ],
+              card: {
+                title: "a",
+                meta: ["k", "e", "d", "i", "m"],
+                end: "c",
+              },
+            },
+            {
+              id: "callout",
+              type: "callout",
+              tone: "info",
+              body: "views.vendors.tabs.suggestion-quality.main.callout.body",
+            },
+          ],
+        },
+      ],
     },
   },
   dialogs: {
@@ -203,6 +394,257 @@ export const config: PageConfig = {
         id: "confirm",
         label: "dialogs.thread.confirm.label",
       },
+    },
+    recordNode: {
+      kind: "form",
+      icon: "plus",
+      title: "dialogs.recordNode.title",
+      body: "dialogs.recordNode.body",
+      fields: [
+        {
+          id: "kind",
+          label: "dialogs.recordNode.fields.kind.label",
+          kind: "radio",
+          help: "dialogs.recordNode.fields.kind.help",
+          options: [
+            {
+              id: "packed",
+              label: "dialogs.recordNode.fields.kind.options.packed.label",
+            },
+            {
+              id: "handed-to-the-courier",
+              label: "dialogs.recordNode.fields.kind.options.handed-to-the-courier.label",
+            },
+            {
+              id: "note-recorded",
+              label: "dialogs.recordNode.fields.kind.options.note-recorded.label",
+            },
+          ],
+        },
+        {
+          id: "note",
+          label: "dialogs.recordNode.fields.note.label",
+          kind: "textarea",
+          help: "dialogs.recordNode.fields.note.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.recordNode.confirm.label",
+        operation: recordTimelineNode,
+      },
+      toast: "dialogs.recordNode.toast",
+    },
+    renameLabel: {
+      kind: "form",
+      icon: "edit",
+      title: "dialogs.renameLabel.title",
+      body: "dialogs.renameLabel.body",
+      fields: [
+        {
+          id: "name",
+          label: "dialogs.renameLabel.fields.name.label",
+          kind: "text",
+          required: true,
+        },
+        {
+          id: "translations",
+          label: "dialogs.renameLabel.fields.translations.label",
+          kind: "translations",
+          help: "dialogs.renameLabel.fields.translations.help",
+        },
+        {
+          id: "key",
+          label: "dialogs.renameLabel.fields.key.label",
+          kind: "readonly",
+          help: "dialogs.renameLabel.fields.key.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.renameLabel.confirm.label",
+        operation: updateLabel,
+      },
+      toast: "dialogs.renameLabel.toast",
+    },
+    vendorNew: {
+      kind: "form",
+      icon: "sparkles",
+      title: "dialogs.vendorNew.title",
+      fields: [
+        {
+          id: "purpose",
+          label: "dialogs.vendorNew.fields.purpose.label",
+          kind: "radio",
+          options: [
+            {
+              id: "translation",
+              label: "dialogs.vendorNew.fields.purpose.options.translation.label",
+            },
+            {
+              id: "assist",
+              label: "dialogs.vendorNew.fields.purpose.options.assist.label",
+            },
+            {
+              id: "vision",
+              label: "dialogs.vendorNew.fields.purpose.options.vision.label",
+            },
+          ],
+        },
+        {
+          id: "name",
+          label: "dialogs.vendorNew.fields.name.label",
+          kind: "text",
+          required: true,
+          width: "half",
+        },
+        {
+          id: "key",
+          label: "dialogs.vendorNew.fields.key.label",
+          kind: "text",
+          required: true,
+          ltr: true,
+          width: "half",
+        },
+        {
+          id: "providerKey",
+          label: "dialogs.vendorNew.fields.providerKey.label",
+          kind: "select",
+          required: true,
+          options: [
+            {
+              id: "http-json",
+              label: "dialogs.vendorNew.fields.providerKey.options.http-json.label",
+            },
+          ],
+        },
+        {
+          id: "endpoint",
+          label: "dialogs.vendorNew.fields.endpoint.label",
+          kind: "text",
+          required: true,
+          ltr: true,
+          help: "dialogs.vendorNew.fields.endpoint.help",
+        },
+        {
+          id: "apiKey",
+          label: "dialogs.vendorNew.fields.apiKey.label",
+          kind: "password",
+          help: "dialogs.vendorNew.fields.apiKey.help",
+        },
+        {
+          id: "model",
+          label: "dialogs.vendorNew.fields.model.label",
+          kind: "text",
+          ltr: true,
+          width: "half",
+        },
+        {
+          id: "timeoutMs",
+          label: "dialogs.vendorNew.fields.timeoutMs.label",
+          kind: "number",
+          width: "half",
+        },
+        {
+          id: "pricePerMillionMinor",
+          label: "dialogs.vendorNew.fields.pricePerMillionMinor.label",
+          kind: "number",
+          width: "half",
+          help: "dialogs.vendorNew.fields.pricePerMillionMinor.help",
+        },
+        {
+          id: "position",
+          label: "dialogs.vendorNew.fields.position.label",
+          kind: "number",
+          width: "half",
+          help: "dialogs.vendorNew.fields.position.help",
+        },
+        {
+          id: "enabled",
+          label: "dialogs.vendorNew.fields.enabled.label",
+          kind: "toggle",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.vendorNew.confirm.label",
+        operation: createAutomationProvider,
+      },
+      toast: "dialogs.vendorNew.toast",
+    },
+    vendorEdit: {
+      kind: "form",
+      icon: "edit",
+      title: "dialogs.vendorEdit.title",
+      fields: [
+        {
+          id: "name",
+          label: "dialogs.vendorEdit.fields.name.label",
+          kind: "text",
+          required: true,
+        },
+        {
+          id: "endpoint",
+          label: "dialogs.vendorEdit.fields.endpoint.label",
+          kind: "text",
+          required: true,
+          ltr: true,
+          help: "dialogs.vendorEdit.fields.endpoint.help",
+        },
+        {
+          id: "model",
+          label: "dialogs.vendorEdit.fields.model.label",
+          kind: "text",
+          ltr: true,
+        },
+        {
+          id: "apiKey",
+          label: "dialogs.vendorEdit.fields.apiKey.label",
+          kind: "password",
+          placeholder: "dialogs.vendorEdit.fields.apiKey.placeholder",
+        },
+        {
+          id: "enabled",
+          label: "dialogs.vendorEdit.fields.enabled.label",
+          kind: "toggle",
+          help: "dialogs.vendorEdit.fields.enabled.help",
+        },
+        {
+          id: "timeoutMs",
+          label: "dialogs.vendorEdit.fields.timeoutMs.label",
+          kind: "number",
+        },
+        {
+          id: "pricePerMillionMinor",
+          label: "dialogs.vendorEdit.fields.pricePerMillionMinor.label",
+          kind: "number",
+          help: "dialogs.vendorEdit.fields.pricePerMillionMinor.help",
+        },
+        {
+          id: "position",
+          label: "dialogs.vendorEdit.fields.position.label",
+          kind: "number",
+          help: "dialogs.vendorEdit.fields.position.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.vendorEdit.confirm.label",
+        operation: updateAutomationProvider,
+      },
+      toast: "dialogs.vendorEdit.toast",
+    },
+    vendorDelete: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.vendorDelete.title",
+      body: "dialogs.vendorDelete.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.vendorDelete.confirm.label",
+        operation: deleteAutomationProvider,
+      },
+      toast: "dialogs.vendorDelete.toast",
     },
     confirmNode: {
       kind: "confirm",
@@ -332,32 +774,6 @@ export const config: PageConfig = {
         operation: restoreHistoryValue,
       },
       toast: "dialogs.restore.toast",
-    },
-    renameLabel: {
-      kind: "form",
-      icon: "edit",
-      title: "dialogs.renameLabel.title",
-      body: "dialogs.renameLabel.body",
-      fields: [
-        {
-          id: "name",
-          label: "dialogs.renameLabel.fields.name.label",
-          kind: "text",
-          required: true,
-        },
-        {
-          id: "translations",
-          label: "dialogs.renameLabel.fields.translations.label",
-          kind: "translations",
-          help: "dialogs.renameLabel.fields.translations.help",
-        },
-      ],
-      confirm: {
-        id: "confirm",
-        label: "dialogs.renameLabel.confirm.label",
-        operation: updateLabel,
-      },
-      toast: "dialogs.renameLabel.toast",
     },
   },
 };

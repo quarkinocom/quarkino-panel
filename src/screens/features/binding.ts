@@ -3,7 +3,7 @@ import { setFeatures } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body } from "@/lib/api/shapes";
 import type { ConfirmDialogBinding, ListBinding, PageBinding, Reading } from "@/lib/pages/binding";
 
-import { descriptionOf, everyFeature, groupOf, labelOf, type Feature } from "./features";
+import { ACCOUNTS, everyFeature, isAssistant, type Feature } from "./features";
 import { BulkDialog } from "./BulkDialog";
 import { RefusedDialog } from "./RefusedDialog";
 
@@ -18,14 +18,8 @@ const list: ListBinding<Feature> = {
   kind: "list",
   ...everyFeature,
   rowId: (feature) => feature.key,
-  rowName: (feature, { words }) => labelOf(feature.key, feature.label, words),
-  searchText: (feature, { words }) =>
-    [
-      labelOf(feature.key, feature.label, words),
-      feature.label,
-      feature.key,
-      descriptionOf(feature.key, feature.description, words) ?? "",
-    ].join(" "),
+  rowName: ({ label }) => label,
+  searchText: ({ label, key, description }) => [label, key, description ?? ""].join(" "),
   counts: [{ words: "count-total" }, { words: "count-on", filters: { state: "on" } }],
   // The ticked rows go to the same one write the dialog sends: every key with
   // the state asked for, each answered on its own.
@@ -50,10 +44,10 @@ const list: ListBinding<Feature> = {
   filters: {
     group: {
       key: "group",
-      options: ({ words }, rows) =>
-        [...new Set(rows.flatMap(({ group }) => group ?? []))]
-          .toSorted()
-          .map((group) => ({ value: group, label: groupOf(group, words) })),
+      options: (_reading, rows) =>
+        [...new Map(rows.flatMap(({ group, groupLabel }) => (group ? [[group, groupLabel]] : [])))]
+          .toSorted(([a], [b]) => a!.localeCompare(b!, "en"))
+          .map(([value, label]) => ({ value: value!, label: label! })),
       holds: (feature, group) => feature.group === group,
     },
     state: {
@@ -68,29 +62,25 @@ const list: ListBinding<Feature> = {
   columns: {
     name: {
       value: (feature, { words }) => ({
-        title: labelOf(feature.key, feature.label, words),
-        subtitle: feature.core
-          ? words("core")
-          : descriptionOf(feature.key, feature.description, words),
+        title: feature.label,
+        subtitle: feature.core ? words("core") : feature.description,
       }),
     },
     key: { value: (feature) => feature.key },
     group: {
-      value: ({ group, core }, { words }) =>
-        group && { label: groupOf(group, words), tone: toneOf(group, core) },
+      value: ({ group, groupLabel, core }) =>
+        group && { label: groupLabel, tone: toneOf(group, core) },
     },
     deps: {
-      value: (feature, { words }) =>
-        (feature.dependsOn ?? []).map((key) => ({
-          label: labelOf(key, undefined, words),
+      value: ({ dependsOn, nameOf }) =>
+        (dependsOn ?? []).map((key) => ({
+          label: nameOf(key),
           tone: "neutral" as const,
         })),
     },
     used: {
-      value: (feature, { locale, words }) =>
-        new Intl.ListFormat(locale).format(
-          (feature.dependents ?? []).map((key) => labelOf(key, undefined, words)),
-        ),
+      value: ({ dependents, nameOf }, { locale }) =>
+        new Intl.ListFormat(locale).format((dependents ?? []).map(nameOf)),
     },
     on: {
       value: (feature) => feature.enabled,
@@ -105,6 +95,7 @@ const turned = (enabled: boolean): ConfirmDialogBinding<Feature> => ({
 });
 
 export const binding: PageBinding = {
+  movesMenu: true,
   views: { list },
   actions: {
     "switch-off": {
@@ -114,6 +105,14 @@ export const binding: PageBinding = {
         feature.enabled && held(feature) ? words(feature.core ? "core" : "needed") : null,
     },
     "switch-on": { when: (feature: Feature) => !feature.enabled },
+    "assistant-s-model-vendors": {
+      when: isAssistant,
+      href: ({ key }: Feature) => ACCOUNTS[key] ?? null,
+    },
+    "where-its-account-is-entered": {
+      when: (feature: Feature) => feature.key in ACCOUNTS && !isAssistant(feature),
+      href: ({ key }: Feature) => ACCOUNTS[key] ?? null,
+    },
     "why-can-t-it-go-off": { when: (feature: Feature) => feature.enabled && held(feature) },
   },
   dialogs: {

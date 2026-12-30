@@ -12,15 +12,15 @@
     "enabled": ["روشن", "Enabled"],
     "off": ["خاموش", "Off"],
     "experimental": ["آزمایشی", "Experimental"],
-    "off-title": ["اتصال زنده خاموش است", "Live connections are switched off"],
+    "off-title": ["اتصال‌های زنده خاموش است", "Live connections are off"],
     "off-body": [
-      "تا روشن شدن قابلیت، رویدادی منتشر نمی‌شود.",
-      "No event is published until the feature is switched on."
+      "تا روشن نشود، پنل و فروشگاه هر چند وقت یک بار از سرور می‌پرسند.",
+      "Until it is on, the panel and the store ask the server now and then."
     ],
-    "partial-title": ["فقط یک فرایند گزارش داد", "Only one process reported"],
+    "partial-title": ["ناقص", "Incomplete"],
     "partial-body": [
-      "ذخیره‌گاه شمارش‌ها خوانده نشد، پس فقط فرایندی که پاسخ داد فهرست شده است.",
-      "The store of the counts could not be read, so only the process that answered is listed."
+      "فقط همین سرور دیده می‌شود؛ جمع‌ها کامل نیست.",
+      "Only this server is seen; the totals are not complete."
     ],
     "connections": ["اتصال", "Connections"],
     "transport": ["SSE / WebSocket", "SSE / WebSocket"],
@@ -75,6 +75,18 @@
     "callout": [
       "هر شخص حداکثر {count, number} اتصال در همهٔ زبانه‌ها و دستگاه‌ها دارد. بستن اتصال یک شخص از اینجا ممکن نیست؛ دسترسی هر {seconds, number} ثانیه بازبینی می‌شود.",
       "A person has at most {count, number} connections over all tabs and devices. An operator cannot end one person’s connections here; access is rechecked every {seconds, number} s."
-    ]
-  }
+    ],
+    "off-action": ["رفتن به قابلیت‌ها", "Go to Features"],
+    "incomplete": ["ناقص", "Incomplete"]
+  },
+  "omit": [
+    {
+      "at": "views.partial",
+      "why": "The same page: the answer says that it is not complete, and the page says it above the figures."
+    },
+    {
+      "at": "views.off",
+      "why": "The same page: the answer says that the feature is off, and the page says it in place of the figures."
+    }
+  ]
 }

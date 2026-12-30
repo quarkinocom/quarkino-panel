@@ -41,6 +41,14 @@ export const config: PageConfig = {
           operation: backfillWallets,
           to: "dialog:backfill",
         },
+        {
+          id: "new-wallet",
+          label: "views.list.actions.new-wallet.label",
+          icon: "plus",
+          primary: true,
+          operation: createWallet,
+          to: "view:newWallet",
+        },
       ],
       search: "views.list.search",
       filters: [
@@ -50,6 +58,11 @@ export const config: PageConfig = {
         },
       ],
       columns: [
+        {
+          id: "who",
+          label: "views.list.columns.who.label",
+          kind: "person",
+        },
         {
           id: "title",
           label: "views.list.columns.title.label",
@@ -82,9 +95,10 @@ export const config: PageConfig = {
         },
       ],
       card: {
-        title: "title",
-        sub: "cur",
+        title: "who",
+        sub: "title",
         chips: ["status"],
+        meta: ["cur"],
         end: "avail",
       },
       rowActions: [
@@ -122,6 +136,13 @@ export const config: PageConfig = {
         title: "views.list.empty.title",
         body: "views.list.empty.body",
         icon: "wallet",
+        action: {
+          id: "new-wallet",
+          label: "views.list.empty.action.label",
+          icon: "plus",
+          operation: createWallet,
+          to: "view:newWallet",
+        },
       },
     },
     wallet: {
@@ -130,6 +151,13 @@ export const config: PageConfig = {
       path: "/commerce/wallets/[id]",
       back: "list",
       actions: [
+        {
+          id: "unfreeze",
+          label: "views.wallet.actions.unfreeze.label",
+          icon: "play",
+          operation: setWalletStatus,
+          to: "dialog:unfreeze",
+        },
         {
           id: "freeze",
           label: "views.wallet.actions.freeze.label",
@@ -146,15 +174,11 @@ export const config: PageConfig = {
           to: "dialog:adjust",
         },
       ],
-      more: [
-        {
-          id: "unfreeze",
-          label: "views.wallet.more.unfreeze.label",
-          icon: "play",
-          operation: setWalletStatus,
-          to: "dialog:unfreeze",
-        },
-      ],
+      callout: {
+        id: "callout",
+        type: "callout",
+        tone: "warning",
+      },
       tabs: [
         {
           id: "entries",
@@ -191,6 +215,17 @@ export const config: PageConfig = {
               type: "table",
               title: "views.wallet.tabs.entries.main.entries-newest-first.title",
               note: "views.wallet.tabs.entries.main.entries-newest-first.note",
+              actions: [
+                {
+                  id: "more-rows",
+                  label:
+                    "views.wallet.tabs.entries.main.entries-newest-first.actions.more-rows.label",
+                  icon: "chevDown",
+                  operation: listWalletEntries,
+                  toast:
+                    "views.wallet.tabs.entries.main.entries-newest-first.actions.more-rows.toast",
+                },
+              ],
               columns: [
                 {
                   id: "code",
@@ -216,6 +251,20 @@ export const config: PageConfig = {
                   id: "when",
                   label: "views.wallet.tabs.entries.main.entries-newest-first.columns.when.label",
                   kind: "date",
+                },
+              ],
+              rowActions: [
+                {
+                  id: "open-the-order",
+                  label:
+                    "views.wallet.tabs.entries.main.entries-newest-first.rowActions.open-the-order.label",
+                  icon: "receipt",
+                },
+                {
+                  id: "open-the-deposit",
+                  label:
+                    "views.wallet.tabs.entries.main.entries-newest-first.rowActions.open-the-deposit.label",
+                  icon: "download",
                 },
               ],
             },
@@ -261,51 +310,89 @@ export const config: PageConfig = {
           label: "views.wallet.tabs.summary.label",
           main: [
             {
-              id: "stats",
-              type: "stats",
-              items: [
+              id: "range",
+              type: "form",
+              title: "views.wallet.tabs.summary.main.range.title",
+              fields: [
                 {
-                  id: "opening",
-                  label: "views.wallet.tabs.summary.main.stats.items.opening.label",
-                  kind: "text",
-                },
-                {
-                  id: "closing",
-                  label: "views.wallet.tabs.summary.main.stats.items.closing.label",
-                  kind: "text",
-                },
-              ],
-            },
-            {
-              id: "by-kind",
-              type: "table",
-              title: "views.wallet.tabs.summary.main.by-kind.title",
-              columns: [
-                {
-                  id: "k",
-                  label: "views.wallet.tabs.summary.main.by-kind.columns.k.label",
-                  kind: "text",
-                },
-                {
-                  id: "d",
-                  label: "views.wallet.tabs.summary.main.by-kind.columns.d.label",
-                  kind: "chip",
-                },
-                {
-                  id: "n",
-                  label: "views.wallet.tabs.summary.main.by-kind.columns.n.label",
-                  kind: "num",
-                },
-                {
-                  id: "t",
-                  label: "views.wallet.tabs.summary.main.by-kind.columns.t.label",
-                  kind: "money",
+                  id: "r",
+                  label: "views.wallet.tabs.summary.main.range.fields.r.label",
+                  kind: "range",
                 },
               ],
             },
           ],
         },
       ],
+    },
+    newWallet: {
+      kind: "form",
+      title: "views.newWallet.title",
+      path: "/commerce/wallets/new",
+      back: "list",
+      sections: [
+        {
+          id: "wallet",
+          title: "views.newWallet.sections.wallet.title",
+          fields: [
+            {
+              id: "owner",
+              label: "views.newWallet.sections.wallet.fields.owner.label",
+              kind: "select",
+              required: true,
+              help: "views.newWallet.sections.wallet.fields.owner.help",
+            },
+            {
+              id: "title",
+              label: "views.newWallet.sections.wallet.fields.title.label",
+              kind: "text",
+              required: true,
+              width: "half",
+            },
+            {
+              id: "code",
+              label: "views.newWallet.sections.wallet.fields.code.label",
+              kind: "text",
+              ltr: true,
+              width: "half",
+              help: "views.newWallet.sections.wallet.fields.code.help",
+            },
+            {
+              id: "cur",
+              label: "views.newWallet.sections.wallet.fields.cur.label",
+              kind: "select",
+              required: true,
+              width: "half",
+            },
+            {
+              id: "purpose",
+              label: "views.newWallet.sections.wallet.fields.purpose.label",
+              kind: "textarea",
+              placeholder: "views.newWallet.sections.wallet.fields.purpose.placeholder",
+            },
+            {
+              id: "def",
+              label: "views.newWallet.sections.wallet.fields.def.label",
+              kind: "toggle",
+              help: "views.newWallet.sections.wallet.fields.def.help",
+            },
+          ],
+        },
+      ],
+      side: [
+        {
+          id: "callout",
+          type: "callout",
+          tone: "warning",
+          body: "views.newWallet.side.callout.body",
+        },
+      ],
+      submit: {
+        id: "submit",
+        label: "views.newWallet.submit.label",
+        operation: createWallet,
+        toast: "views.newWallet.submit.toast",
+      },
     },
   },
   dialogs: {
@@ -357,10 +444,19 @@ export const config: PageConfig = {
       toast: "dialogs.adjust.toast",
     },
     freeze: {
-      kind: "confirm",
+      kind: "form",
       tone: "danger",
       title: "dialogs.freeze.title",
       body: "dialogs.freeze.body",
+      fields: [
+        {
+          id: "reason",
+          label: "dialogs.freeze.fields.reason.label",
+          kind: "textarea",
+          help: "dialogs.freeze.fields.reason.help",
+          placeholder: "dialogs.freeze.fields.reason.placeholder",
+        },
+      ],
       confirm: {
         id: "confirm",
         label: "dialogs.freeze.confirm.label",
@@ -369,16 +465,34 @@ export const config: PageConfig = {
       toast: "dialogs.freeze.toast",
     },
     unfreeze: {
-      kind: "confirm",
+      kind: "form",
       icon: "play",
       title: "dialogs.unfreeze.title",
       body: "dialogs.unfreeze.body",
+      design: ["fields"],
       confirm: {
         id: "confirm",
         label: "dialogs.unfreeze.confirm.label",
         operation: setWalletStatus,
       },
       toast: "dialogs.unfreeze.toast",
+    },
+    unfreezeOwed: {
+      kind: "confirm",
+      tone: "danger",
+      icon: "play",
+      title: "dialogs.unfreezeOwed.title",
+      body: "dialogs.unfreezeOwed.body",
+      callout: {
+        tone: "warning",
+        body: "dialogs.unfreezeOwed.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.unfreezeOwed.confirm.label",
+        operation: setWalletStatus,
+      },
+      toast: "dialogs.unfreezeOwed.toast",
     },
     backfill: {
       kind: "confirm",

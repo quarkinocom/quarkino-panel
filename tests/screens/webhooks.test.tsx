@@ -29,8 +29,9 @@ test("the list draws each subscription, says which is failing, and leads to it",
   renderScreen(<WebhooksScreen view="list" />, as);
   const link = await screen.findByRole("link", { name: /^https:\/\/receiver-wh_1/ });
   assert.equal(link.getAttribute("href"), "/system/webhooks/wh_1");
-  assert.ok(screen.getByText("Failing"));
-  assert.ok(screen.getByText("Off"));
+  const table = within(screen.getByRole("table"));
+  assert.ok(table.getByText("Failing"));
+  assert.ok(table.getByText("Off"));
 });
 
 test("a refused list is refused, with nothing to create", async () => {
@@ -137,4 +138,24 @@ test("an event's sentence is isolated in its own direction, so its full stop sta
   const row = within(table).getByText("order.placed").closest("tr")!;
   const sentence = row.querySelector("bdi");
   assert.ok(sentence && sentence.textContent!.length > 0, "the description is not isolated");
+});
+
+test("a failing subscription says since when, and its events are in the server's own words", async () => {
+  renderScreen(<WebhooksScreen view="detail" params={{ id: "wh_2" }} />, as);
+  assert.ok(await screen.findByText(/^The receiver has not answered since/));
+  const tab = screen.getByRole("tab", { name: "Events" });
+  fireEvent.mouseDown(tab);
+  fireEvent.click(tab);
+  assert.ok(await screen.findByText(/^An account was created/));
+});
+
+test("what was sent is narrowed to one status, by the server", async () => {
+  const { sent } = renderScreen(<WebhooksScreen view="detail" params={one} />, as);
+  const tab = await screen.findByRole("tab", { name: /^Deliveries/ });
+  fireEvent.mouseDown(tab);
+  fireEvent.click(tab);
+  const status = await screen.findByRole("combobox", { name: "Status" });
+  await waitFor(() => assert.ok(within(status).getByRole("option", { name: "Failed" })));
+  fireEvent.change(status, { target: { value: "FAILED" } });
+  await waitFor(() => assert.ok(sent.some(({ query }) => query?.status === "FAILED")));
 });

@@ -1,5 +1,5 @@
 import { listRefundAttempts } from "@/lib/api/generated/quarkino-operations";
-import type { Answer, Body, Row } from "@/lib/api/shapes";
+import type { Body, Row } from "@/lib/api/shapes";
 import type {
   Chip,
   FormDialogBinding,
@@ -9,6 +9,7 @@ import type {
 } from "@/lib/pages/binding";
 
 import type { Attempt } from "./attempt";
+import { HowToDialog } from "./HowToDialog";
 
 type Listed = Row<"listRefundAttempts", "attempts">;
 
@@ -23,24 +24,32 @@ const status = ({ outcome }: Pick<Listed, "outcome">, { words }: Reading): Chip 
       ? { label: words("pending"), tone: "warning" }
       : { label: outcome, tone: "neutral" };
 
+/** In minutes. */
+const AGES = ["60", "360", "1440", "10080"] as const;
+
 const list: ListBinding<Listed> = {
   kind: "list",
   operation: listRefundAttempts,
-  pick: ({ attempts }: Answer<"listRefundAttempts">) => attempts,
-  // Without an age the server leaves every pending refund out. An hour is how long
-  // a gateway is given before its silence is worth an operator's look.
-  query: () => ({ filters: { stalePendingMinutes: "60" } }),
-  searchText: ({ orderNumber, refundRef }) => `${orderNumber} ${refundRef ?? ""}`,
   rowId: ({ id }) => id,
   rowName: ({ orderNumber }) => orderNumber,
+  // Left alone, the server lists a pending one once its gateway has had fifteen minutes.
+  filters: {
+    "pending-older-than": {
+      key: "stalePendingMinutes",
+      options: ({ words }) => AGES.map((value) => ({ value, label: words(`age-${value}`) })),
+    },
+    requested: { key: "claimed", range: true },
+  },
   columns: {
     order: { value: ({ orderNumber }) => orderNumber },
+    prov: { value: ({ providerKey }) => providerKey },
     amount: {
       value: (attempt, reading) => reading.money(attempt.amountMinor, attempt.currency),
+      sort: "amountMinor",
     },
     status: { value: status },
     ref: { value: ({ refundRef }) => refundRef },
-    age: { value: ({ claimedAt }) => claimedAt },
+    age: { value: ({ claimedAt }) => claimedAt, sort: "claimedAt" },
   },
 };
 
@@ -62,6 +71,8 @@ const resolve: FormDialogBinding<Attempt> = {
     note: { name: "note", rules: { maxLength: 2000 } },
     ref: { name: "refundRef", rules: { maxLength: 200 } },
   },
+  // Too young: its gateway may still answer, so there is nothing to decide yet.
+  overtaken: ["refund_resolution.attempt_in_flight"],
   request: ({ outcome, note, refundRef: typed }, _page, attempt) => {
     const refundRef = typeof typed === "string" ? typed.trim() : "";
     return {
@@ -82,5 +93,5 @@ export const binding: PageBinding = {
     "record-the-outcome": { when: open },
     "open-the-order": { href: ({ orderId }: Attempt) => `/commerce/orders/${orderId}` },
   },
-  dialogs: { resolve },
+  dialogs: { resolve, howto: { kind: "custom", Component: HowToDialog } },
 };

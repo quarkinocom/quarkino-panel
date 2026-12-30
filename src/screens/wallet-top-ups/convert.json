@@ -10,10 +10,6 @@
   },
   "omit": [
     {
-      "at": "views.detail.callout",
-      "why": "The detail has no place for a note above its tabs, and it states a computed verdict. The 'Not sellable' chip says it from what the server answers."
-    },
-    {
       "at": "views.edit.callout",
       "why": "The edit view has no place for a note above its form. Its words are the help under the price."
     },
@@ -24,6 +20,10 @@
     {
       "at": "dialogs.enable.callout",
       "why": "It warns about the shop's deposit mode. The dialog does not read settings, and the server gives no warning of it."
+    },
+    {
+      "at": "views.form.sections.how-it-is-sold.fields.prov.options.cafe-bazaar-not-connected",
+      "why": "A sample. The stores are the server's, each with whether it is connected."
     }
   ],
   "text": {
@@ -40,22 +40,6 @@
       "قیمت به ارز قیمت؛ کمتر از کمینهٔ فروشگاه برای آن ارز پذیرفته نمی‌شود.",
       "In the price currency. A price under the shop’s minimum for it is refused."
     ],
-    "views.form.sections.how-it-is-sold.fields.prov.label": [
-      "کلید فروشگاه برنامه",
-      "App store key"
-    ],
-    "views.form.sections.how-it-is-sold.fields.prov.help": [
-      "کلیدی که سرور فروشگاه را با آن می‌شناسد؛ برای کافه‌بازار: cafebazaar. همراه شناسهٔ کالا در آنجا، یا هیچ‌کدام.",
-      "The key the server knows the store by; for Cafe Bazaar: cafebazaar. Together with the product’s id there, or neither."
-    ],
-    "views.form.sections.how-it-is-sold.fields.pid.help": [
-      "همراه با کلید فروشگاه، یا هیچ‌کدام.",
-      "Together with the store’s key, or neither."
-    ],
-    "views.form.sections.how-it-is-sold.fields.pid.label": [
-      "شناسهٔ کالا در فروشگاه",
-      "Product id at the store"
-    ],
     "dialogs.enable.title": ["روشن کردن «{name}»؟", "Switch “{name}” on?"],
     "dialogs.enable.body": [
       "بررسی می‌شود که با درگاه یا فروشگاه فروختنی باشد؛ اگر نباشد روشن نمی‌شود.",
@@ -68,16 +52,12 @@
       "It leaves the list and is no longer sold. Deposits already begun complete."
     ],
     "dialogs.disable.confirm.label": ["خاموش کردن", "Switch off"],
-    "views.form.submit.label": ["ساخت بسته", "Create product"]
+    "views.form.submit.label": ["ساخت بسته", "Create product"],
+    "views.detail.callout.body": [
+      "نه روش پرداختی به این ارز فعال است و نه فروشگاه برنامه‌اش وصل است. از فهرست عمومی خودبه‌خود حذف شده و کسی با کلیدش هم نمی‌خرد. روش پرداخت را برگردانید یا بسته را خاموش کنید.",
+      "No payment method in its currency is active, and it has no connected app store. It dropped off the public list by itself and nobody can buy it by key. Restore a method or switch it off."
+    ]
   },
-  "kinds": [
-    {
-      "at": "views.form.sections.how-it-is-sold.fields.prov",
-      "kind": "text",
-      "why": "The contract has no list of receipt providers to choose from; the store's key is typed, with the keys the server registers named in its help, together with the product's id there.",
-      "ltr": true
-    }
-  ],
   "words": {
     "payment": ["درگاه", "Payment"],
     "store": ["فروشگاه برنامه", "App store"],
@@ -94,6 +74,18 @@
     "count-total": [
       "{count, plural, other {# بسته}}",
       "{count, plural, one {# product} other {# products}}"
-    ]
+    ],
+    "figure-on": ["روشن", "On"],
+    "figure-off": ["خاموش", "Off"],
+    "not-connected": ["{store} · وصل نیست", "{store} · not connected"],
+    "amounts": ["اعتبار {credit} · قیمت {price}", "Credit {credit} · price {price}"],
+    "made": ["{name} بسته را ساخت", "{name} created the product"],
+    "changed": ["{name} بسته را ویرایش کرد", "{name} updated the product"],
+    "history-hidden": [
+      "نقش شما گزارش رویدادها را نمی‌خواند.",
+      "Your role does not read the audit log."
+    ],
+    "history-system": ["سامانه", "The system"],
+    "history-none": ["هنوز چیزی ثبت نشده است", "Nothing recorded yet"]
   }
 }

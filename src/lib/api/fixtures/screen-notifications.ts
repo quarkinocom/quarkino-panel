@@ -8,6 +8,7 @@ import {
   getNotificationEvent,
   getNotificationReminder,
   getNotificationTemplate,
+  listChatBotUpdates,
   listNotificationChannelPatterns,
   listNotificationChannels,
   listNotificationDeliveries,
@@ -16,10 +17,13 @@ import {
   listNotificationReminderOccurrences,
   listNotificationReminders,
   previewNotificationTemplate,
+  registerChatBotWebhook,
   removeNotificationRouteStep,
   resetNotificationTemplate,
+  retryChatBotUpdate,
   saveNotificationTemplate,
   setNotificationRouteOrder,
+  settleChatBotUpdate,
   testNotificationChannel,
   testNotificationEvent,
   testSendNotificationTemplate,
@@ -42,6 +46,7 @@ type Reminder = Answer<"getNotificationReminder">["reminder"];
 type Occurrence = Row<"listNotificationReminderOccurrences", "occurrences">;
 type Delivery = Answer<"getNotificationDelivery">["delivery"];
 type Trial = Answer<"testNotificationChannel">;
+type BotUpdate = Row<"listChatBotUpdates", "updates">;
 
 const ago = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
 
@@ -352,9 +357,12 @@ const NO_LIMITS: Limits = {
 
 const PROVIDER_NAMES: Record<string, string> = {
   EMAIL_SMTP: "Email (SMTP)",
-  SMS_IPPANEL: "IPPanel",
-  SMS_TWILIO: "Twilio",
-  CHAT_BOT: "Chat bot",
+  SMS_IPPANEL: "SMS (IPPanel)",
+  SMS_TWILIO: "SMS (Twilio)",
+  WEB_PUSH: "Browser notifications (Web Push)",
+  PUSH_FCM: "Phone app notifications (Firebase)",
+  CHAT_BOT_API: "Messenger bot (Telegram or Bale)",
+  INBOX: "In-app inbox",
 };
 
 /** Every provider, by the kind of channel it carries, as `GET /admin/notifications/providers/` answers. */
@@ -579,6 +587,57 @@ const EVENTS: readonly NotificationEvent[] = [
     },
   ),
   event("cart.abandoned", "Abandoned cart", "marketing", [], { isEnabled: false }),
+  event(
+    "order.shipped",
+    "Order shipped",
+    "order_lifecycle",
+    [
+      {
+        id: "nrs_shipped",
+        channelKind: "sms",
+        audience: "USER",
+        channelId: null,
+        isEnabled: true,
+        position: 0,
+      },
+    ],
+    { smsForm: "pattern", variables: ["orderNumber"] },
+  ),
+];
+
+const UPDATES: readonly BotUpdate[] = [
+  {
+    id: "cbu_1",
+    channelId: "ntc_bot",
+    updateId: "88001",
+    kind: "payment",
+    status: "KEPT",
+    attempts: 1,
+    reason: "No order waits for this payment.",
+    detail: {
+      amountMinor: 250000,
+      currencyCode: "IRT",
+      chargeId: "ch_1",
+      providerChargeId: "pch_1",
+      reference: "REF-77",
+    },
+    userId: null,
+    receivedAt: ago(2),
+    handledAt: null,
+  },
+  {
+    id: "cbu_2",
+    channelId: "ntc_bot",
+    updateId: "88002",
+    kind: "message",
+    status: "HANDLED",
+    attempts: 1,
+    reason: null,
+    detail: null,
+    userId: "usr_negar",
+    receivedAt: ago(3),
+    handledAt: ago(3),
+  },
 ];
 
 const GROUPS: readonly Omit<Group, "events">[] = [
@@ -785,6 +844,17 @@ export function notificationAnswers(): FixtureAnswer[] {
   let channels = [...CHANNELS];
   let events = [...EVENTS];
   let reminders = [...REMINDERS];
+  let updates: BotUpdate[] = [...UPDATES];
+  /** Only one that failed or was kept can be tried again or put aside. */
+  const moveUpdate = (id: string, status: BotUpdate["status"]) => {
+    const found = updates.find((one) => one.id === id);
+    if (!found) return missing();
+    if (found.status !== "KEPT" && found.status !== "FAILED")
+      return refuse(409, "CONFLICT", "chat_bots.update_not_open", "This update is not waiting.");
+    const update = { ...found, status };
+    updates = updates.map((one) => (one.id === id ? update : one));
+    return ok({ update });
+  };
   let patterns: Pattern[] = [
     {
       id: "ncp_otp",
@@ -1208,6 +1278,29 @@ export function notificationAnswers(): FixtureAnswer[] {
         return found ? ok({ delivery: found }) : missing();
       },
     ],
+    [
+      listChatBotUpdates,
+      (request) => {
+        const { status } = request.query;
+        return paged(
+          "updates",
+          updates.filter((one) => !status || one.status === status),
+          request,
+        );
+      },
+    ],
+    [
+      registerChatBotWebhook,
+      ({ params }) =>
+        ok({
+          channelId: params.channelId!,
+          dialect: "telegram",
+          proof: "header",
+          url: `https://api.example.test/webhooks/chat/${params.channelId}`,
+        }),
+    ],
+    [retryChatBotUpdate, ({ params }) => moveUpdate(params.id!, "PENDING")],
+    [settleChatBotUpdate, ({ params }) => moveUpdate(params.id!, "SETTLED")],
     [listNotificationReminders, () => ok({ reminders })],
     [
       getNotificationReminder,

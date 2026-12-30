@@ -12,12 +12,8 @@ import { SaveBar } from "@/components/ui/save-bar";
 import { SearchInput } from "@/components/ui/search-input";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
-import { isAppError } from "@/lib/api/app-error";
-import {
-  getRole,
-  listGrantableCapabilities,
-  setRoleCapabilities,
-} from "@/lib/api/generated/quarkino-operations";
+import { isAppError, type AppError } from "@/lib/api/app-error";
+import { getRole, setRoleCapabilities } from "@/lib/api/generated/quarkino-operations";
 import { useSession } from "@/lib/api/react/SessionProvider";
 import { useUnsavedWork } from "@/lib/api/react/unsaved-work";
 import type { Answer } from "@/lib/api/shapes";
@@ -25,7 +21,8 @@ import { PageColumns, ReadFailure } from "@/lib/pages/blocks";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import {
-  nameOf,
+  everyCapability,
+  nameIn,
   read,
   scopesOf,
   SCOPES,
@@ -37,6 +34,7 @@ import {
 } from "./capabilities";
 import { CapabilityName } from "./CapabilityName";
 import { roleName } from "./system-roles";
+import { leavesNoAdministrator, NoAdministrator } from "../users/no-administrator";
 
 /** One capability as the editor lists it. */
 type Row = Pick<Grantable, "key" | "developerOnly"> & { owner: string | null };
@@ -52,10 +50,7 @@ export function CapabilityEditor() {
     operation: getRole,
     pick: (answer: Answer<"getRole">) => answer.role,
   });
-  const vocabulary = useRecord<Grantable[]>({
-    operation: listGrantableCapabilities,
-    pick: (answer: Answer<"listGrantableCapabilities">) => answer.capabilities,
-  });
+  const vocabulary = useRecord<readonly Grantable[]>(everyCapability);
   // Only what was touched: a role read again while this is open keeps the rest.
   const [edits, setEdits] = React.useState<Readonly<Record<string, Scope>>>({});
   const [search, setSearch] = React.useState("");
@@ -64,6 +59,7 @@ export function CapabilityEditor() {
   // as it was read, so a set somebody saved since is refused and not undone.
   const [version, setVersion] = React.useState<string>();
   const [failure, setFailure] = React.useState<string | null>(null);
+  const [alone, setAlone] = React.useState<AppError>();
 
   const role = asked.record;
   const listed = vocabulary.record;
@@ -90,7 +86,7 @@ export function CapabilityEditor() {
   ];
   const wanted = search.trim().toLocaleLowerCase();
   const found = rows.filter(({ key }) =>
-    `${key} ${nameOf(key, reading)}`.toLocaleLowerCase().includes(wanted),
+    `${key} ${nameIn(listed, key)}`.toLocaleLowerCase().includes(wanted),
   );
   const owners = [...new Set(found.map(({ owner }) => owner))];
 
@@ -115,6 +111,10 @@ export function CapabilityEditor() {
       toast({ title: t("views.grants.submit.toast"), variant: "success" });
       tools.go("detail");
     } catch (error) {
+      if (leavesNoAdministrator(error)) {
+        setAlone(error);
+        return;
+      }
       setFailure(isAppError(error) ? error.message : tPages("not-saved-body"));
       if (isAppError(error) && error.changedSinceRead) {
         // Said once. The set is read again under what was touched, and a second
@@ -137,6 +137,7 @@ export function CapabilityEditor() {
         void save();
       }}
     >
+      {alone && <NoAdministrator error={alone} onClose={() => setAlone(undefined)} />}
       {failure !== null && (
         <div role="alert">
           <Alert variant="danger" title={words("not-saved")} message={failure} />
@@ -186,14 +187,14 @@ export function CapabilityEditor() {
                       return (
                         <div key={key} className="flex flex-col gap-2">
                           <span id={id} className="text-theme-sm">
-                            <CapabilityName capability={key} reading={reading} />
+                            <CapabilityName capability={key} />
                           </span>
                           <RadioGroup
                             aria-labelledby={id}
                             aria-describedby={notes.length > 0 ? `${id}-notes` : undefined}
                             className="grid grid-cols-2 gap-2 lg:grid-cols-4"
                             value={scope}
-                            disabled={saving}
+                            disabled={saving || role.isSystem}
                             onValueChange={(next) => {
                               setVersion((first) => first ?? role.version);
                               setEdits((current) => ({ ...current, [key]: next as Scope }));
@@ -231,28 +232,21 @@ export function CapabilityEditor() {
               </CardContent>
             </Card>
             {role.isSystem && (
-              <Alert
-                variant="warning"
-                title={words("system-title")}
-                message={words("system-body")}
-              />
+              <Alert variant="info" title={words("system-title")} message={words("system-body")} />
             )}
-            <Alert
-              variant="warning"
-              title={words("last-save-title")}
-              message={words("last-save-body")}
-            />
           </>
         }
       />
-      <SaveBar
-        submitLabel={view.kind === "custom" && view.submit ? t(view.submit.label) : ""}
-        onCancel={() => tools.go("detail", params)}
-        saving={saving}
-        disabled={changed.length === 0}
-        dirty={changed.length > 0}
-        status={changed.length > 0 ? words("changed", { count: changed.length }) : undefined}
-      />
+      {!role.isSystem && (
+        <SaveBar
+          submitLabel={view.kind === "custom" && view.submit ? t(view.submit.label) : ""}
+          onCancel={() => tools.go("detail", params)}
+          saving={saving}
+          disabled={changed.length === 0}
+          dirty={changed.length > 0}
+          status={changed.length > 0 ? words("changed", { count: changed.length }) : undefined}
+        />
+      )}
     </form>
   );
 }

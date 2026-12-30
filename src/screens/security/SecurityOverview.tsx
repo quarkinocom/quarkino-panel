@@ -6,6 +6,7 @@ import * as React from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { ChartCanvas } from "@/components/ui/chart-canvas";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Heading } from "@/components/ui/heading-level";
@@ -35,6 +36,7 @@ import { useIsMobile } from "@/hooks/useMediaQuery";
 import { getIpBlockOverview } from "@/lib/api/generated/quarkino-operations";
 import { emptyListQuery } from "@/lib/api/list-query";
 import { useSession } from "@/lib/api/react/SessionProvider";
+import { formatDay } from "@/lib/format";
 import type { RowSource } from "@/lib/pages/binding";
 import { ActionMenu } from "@/lib/pages/actions";
 import { CardLink, SectionCard } from "@/lib/pages/block-card";
@@ -111,7 +113,27 @@ function Figures() {
           ]}
         />
       </section>
+      <Daily days={record?.daily} />
     </>
+  );
+}
+
+/** The week behind the figures, a bar a day, in the days of the instance's own clock. */
+function Daily({ days }: { days: Overview["daily"] }) {
+  const { locale, words } = usePage().reading;
+  if (!days || days.length === 0) return null;
+  return (
+    <SectionCard title={words("daily")}>
+      <ChartCanvas
+        kind="bar"
+        title={words("daily")}
+        categories={days.map(({ date }) => formatDay(date, { locale, style: "short" }))}
+        series={[
+          { name: words("automatic"), data: days.map(({ automatic }) => automatic) },
+          { name: words("manual"), data: days.map(({ manual }) => manual), tone: "info" },
+        ]}
+      />
+    </SectionCard>
   );
 }
 

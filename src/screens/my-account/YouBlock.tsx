@@ -14,13 +14,14 @@ import { currentOf } from "@/lib/workspace/resolve";
 import { useWorkspace } from "@/lib/workspace/WorkspaceProvider";
 import { BlockCard } from "@/lib/pages/block-card";
 
-import { fullName, roleNames, type Account } from "./account";
+import { roleNames, type Account } from "./account";
+import { profile } from "./profile";
 
 /**
  * Who is signed in, as the account and the panel know it. The organisation is
  * the one the panel is working in, which the account itself does not name; a
- * panel in none leaves the row out rather than say it is not set. Whether there
- * is a password is read on its own, and the row waits for it.
+ * panel in none leaves the row out rather than say it is not set. The mobile and
+ * whether there is a password are read on their own, and their rows wait for it.
  */
 export function YouBlock({ record }: { record: Account }) {
   const { config, offered, reading, t } = usePage();
@@ -30,11 +31,19 @@ export function YouBlock({ record }: { record: Account }) {
     offered(getMyAccountSecurity) ? { operation: getMyAccountSecurity } : undefined,
   );
   const password = security.record?.hasPassword;
+  const own = useRecord(profile).record;
   const { words, locale } = reading;
 
   const values: Readonly<Record<string, CellValue>> = {
-    name: fullName(record),
+    "first-name": record.firstName,
+    "last-name": record.lastName,
     "sign-in-email": record.email,
+    "sign-in-mobile": own?.phone,
+    "mobile-status": own?.phone
+      ? own.phoneVerified
+        ? { label: words("phone.verified"), tone: "success" }
+        : { label: words("phone.unverified"), tone: "warning" }
+      : null,
     roles: record.roles?.length
       ? formatList(roleNames(record, reading), { locale })
       : words("no-roles"),
@@ -44,7 +53,10 @@ export function YouBlock({ record }: { record: Account }) {
   /** Rows that say something only where the panel knows it. */
   const known = (id: string) =>
     (id !== "acting-organisation" || workspace !== null) &&
-    (id !== "password" || password !== undefined);
+    (id !== "password" || password !== undefined) &&
+    (id !== "sign-in-mobile" || own !== undefined) &&
+    // With no number there is nothing to be verified.
+    (id !== "mobile-status" || (Boolean(own?.phone) && own?.phoneVerified !== undefined));
 
   const view = config.views.account!;
   const block = blocksOf(view).find((one) => one.id === "you");

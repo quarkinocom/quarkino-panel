@@ -20,11 +20,17 @@ import type {
 } from "@/lib/pages/binding";
 
 import { customerName, isDraft, type ListedOrder, type Order } from "../orders/orders";
+import { DecideDialog } from "./DecideDialog";
+import { DecisionNotes } from "./DecisionNotes";
+import { Evidence } from "./Evidence";
 import { FinaliseDialog } from "./FinaliseDialog";
 import { ReasonsView } from "./ReasonsView";
+import { RefundIfAccepted } from "./RefundIfAccepted";
 import { StepsBlock } from "./StepsBlock";
 import {
   MOVES,
+  SHIPPED_STATES,
+  customerOf,
   isOpen,
   itemName,
   listedReasonName,
@@ -55,7 +61,30 @@ const list: ListBinding<Item> = {
     { words: "count-total" },
     { words: "count-received", filters: { stateKey: "received" } },
   ],
+  figures: [
+    {
+      name: "open",
+      words: "figure-open",
+      filter: { key: "status", value: "open" },
+      tone: "warning",
+    },
+    {
+      name: "closed",
+      words: "figure-closed",
+      filter: { key: "status", value: "closed" },
+      tone: "neutral",
+    },
+  ],
   filters: {
+    // The moves are the code's own, so its states can be named here.
+    state: {
+      key: "stateKey",
+      options: (reading) =>
+        Object.entries(SHIPPED_STATES).map(([stateKey, stateName]) => ({
+          value: stateKey,
+          label: stateChip({ stateKey, stateName }, reading).label,
+        })),
+    },
     reason: {
       key: "reasonKey",
       choices: {
@@ -71,6 +100,13 @@ const list: ListBinding<Item> = {
   },
   columns: {
     no: { value: (one) => one.claimNumber, sort: "raisedAt" },
+    who: {
+      value: (one) => {
+        const title = customerOf(one);
+        const contact = one.customer.email ?? one.customer.phone;
+        return { title, subtitle: contact === title ? null : contact };
+      },
+    },
     order: { value: (one) => one.orderNumber ?? null },
     reason: {
       value: (one, reading) => ({ label: reasonName(one, reading), tone: "neutral" as const }),
@@ -81,6 +117,9 @@ const list: ListBinding<Item> = {
     due: { value: (one) => one.deadlineAt, sort: "deadlineAt" },
   },
 };
+
+const undecided = ({ items: every }: Claim) =>
+  every.filter(({ outcome }) => outcome === "PENDING").length;
 
 /** An item with the currency its return is in, which every amount of the return shares. */
 type Priced = ClaimItem & { currency: string | null };
@@ -128,6 +167,7 @@ const detail: RecordBinding<Claim> = {
     metaLine(
       [
         one.orderNumber ? reading.words("order-number", { number: one.orderNumber }) : null,
+        customerOf(one),
         reading.words("raised-on", { when: formatDate(one.raisedAt, reading) }),
       ],
       reading,
@@ -144,8 +184,26 @@ const detail: RecordBinding<Claim> = {
     },
   ],
   blocks: {
+    // Finalising is refused until every item is decided.
+    callout: {
+      kind: "callout",
+      when: (one: Claim) => one.stateKey === MOVES.inspected && undecided(one) > 0,
+      values: (one: Claim) => ({ count: undecided(one) }),
+    },
     "items.steps": { kind: "custom", Component: StepsBlock },
     "items.items-coming-back": items,
+    "items.callout": { kind: "custom", Component: DecisionNotes },
+    "items.customer-s-evidence": { kind: "custom", Component: Evidence },
+    "items.if-accepted-as-it-stands": { kind: "custom", Component: RefundIfAccepted },
+    "items.callout-2": { kind: "callout", when: (one: Claim) => Boolean(one.refundIfAccepted) },
+    "items.customer": {
+      kind: "fields",
+      rows: {
+        name: { value: ({ customer }: Claim) => customer.name },
+        email: { value: ({ customer }: Claim) => customer.email },
+        phone: { value: ({ customer }: Claim) => customer.phone },
+      },
+    },
     "items.the-return": {
       kind: "fields",
       rows: {
@@ -160,19 +218,19 @@ const detail: RecordBinding<Claim> = {
 };
 
 /** A move of the whole return: the workflow's own key, and whether to tell the customer. */
-const move = (
-  to: string,
-  extra: Partial<Body<"transitionClaim">> = {},
-): FormDialogBinding<Moved> => ({
+const move = (to: string, fields: FieldBindings = {}): FormDialogBinding<Moved> => ({
   kind: "form",
-  fields: { notify: { name: "notifyUser", required: false } },
-  initial: () => ({ notify: true }),
-  request: ({ notify }, _page, one) => ({
+  fields: {
+    notify: { name: "notifyUser", required: false },
+    ...fields,
+  },
+  initial: () => ({ notifyUser: true }),
+  request: ({ notifyUser, note }, _page, one) => ({
     params: { id: one.id },
     body: {
       toStateKey: to,
-      notifyUser: notify === true,
-      ...extra,
+      notifyUser: notifyUser === true,
+      ...(text(note) && { note: text(note) }),
     } satisfies Body<"transitionClaim">,
   }),
 });
@@ -187,39 +245,17 @@ const inspect: FormDialogBinding<ClaimItem> = {
   initial: (one) => ({
     damaged: one.damaged === true,
     condition: one.condition ?? "",
-    reason: one.inspectedReason ?? "",
+    inspectedReason: one.inspectedReason ?? "",
   }),
-  request: ({ damaged, condition, reason }, page, one) => ({
+  request: ({ damaged, condition, inspectedReason }, page, one) => ({
     params: { id: page.id ?? "" },
     body: {
       claimItemId: one.id,
       damaged: damaged === true,
       condition: text(condition) || null,
-      inspectedReason: text(reason) || null,
+      inspectedReason: text(inspectedReason) || null,
     } satisfies Body<"inspectClaimItem">,
   }),
-};
-
-const decide: FormDialogBinding<ClaimItem> = {
-  kind: "form",
-  fields: {
-    outcome: { name: "outcome", values: { accept: "ACCEPTED", reject: "REJECTED" } },
-    qty: { name: "acceptedQty", required: false, rules: { min: 1, max: 10000 } },
-    why: { name: "rejectedReason", required: false, rules: { maxLength: 1000 } },
-  },
-  initial: (one) => ({ outcome: "ACCEPTED", qty: one.requestedQty }),
-  request: ({ outcome, qty, why }, page, one) => {
-    const accepting = outcome !== "REJECTED";
-    return {
-      params: { id: page.id ?? "" },
-      body: {
-        claimItemId: one.id,
-        outcome: accepting ? "ACCEPTED" : "REJECTED",
-        ...(accepting && whole(qty) !== null ? { acceptedQty: whole(qty) as number } : {}),
-        ...(!accepting && text(why) ? { rejectedReason: text(why) } : {}),
-      } satisfies Body<"decideClaimItem">,
-    };
-  },
 };
 
 const reasonFields: FieldBindings = {
@@ -238,16 +274,16 @@ const days = (value: unknown): number | null => whole(value);
 const reason: FormDialogBinding<Reason> = {
   kind: "form",
   fields: reasonFields,
-  initial: () => ({ ev: false, rs: true, on: true }),
+  initial: () => ({ requiresEvidence: false, restocks: true, isActive: true }),
   request: (values) => ({
     body: {
       key: text(values.key),
       name: text(values.name),
-      deadlineDays: days(values.days),
-      ...(whole(values.sort) !== null ? { sortOrder: whole(values.sort) as number } : {}),
-      requiresEvidence: values.ev === true,
-      restocks: values.rs === true,
-      isActive: values.on !== false,
+      deadlineDays: days(values.deadlineDays),
+      ...(whole(values.sortOrder) !== null ? { sortOrder: whole(values.sortOrder) as number } : {}),
+      requiresEvidence: values.requiresEvidence === true,
+      restocks: values.restocks === true,
+      isActive: values.isActive !== false,
     } satisfies Body<"createClaimReason">,
   }),
 };
@@ -263,19 +299,19 @@ const reasonEdit: FormDialogBinding<Reason> = {
   initial: (one) => ({
     key: one.key,
     name: one.name,
-    days: one.deadlineDays ?? "",
-    ev: one.requiresEvidence,
-    rs: one.restocks,
-    on: one.isActive,
+    deadlineDays: one.deadlineDays ?? "",
+    requiresEvidence: one.requiresEvidence,
+    restocks: one.restocks,
+    isActive: one.isActive,
   }),
   request: (values, _page, one) => ({
     params: { key: one.key },
     body: {
       name: text(values.name),
-      deadlineDays: days(values.days),
-      requiresEvidence: values.ev === true,
-      restocks: values.rs === true,
-      isActive: values.on === true,
+      deadlineDays: days(values.deadlineDays),
+      requiresEvidence: values.requiresEvidence === true,
+      restocks: values.restocks === true,
+      isActive: values.isActive === true,
     } satisfies Body<"updateClaimReason">,
   }),
 };
@@ -404,7 +440,7 @@ export const binding: PageBinding = {
       when: (one: Item) =>
         isOpen(one) && (one.stateKey === "raised" || one.stateKey === "inspected"),
     },
-    "call-off-raised-only": { when: (one: Item) => one.stateKey === "raised" },
+    "call-off": { when: (one: Item) => one.stateKey === "raised" },
     "inspection-complete": { when: (one: Claim) => one.stateKey === "received" },
     "finalise-and-refund": { when: (one: Claim) => isOpen(one) && one.stateKey === "inspected" },
     "reject-the-whole-return": {
@@ -428,7 +464,9 @@ export const binding: PageBinding = {
     pickOrder,
     receive: move(MOVES.received),
     inspect,
-    decide,
+    // Two steps of one dialog.
+    decide: { kind: "custom", Component: DecideDialog },
+    decideSure: { kind: "custom", Component: DecideDialog },
     inspected: {
       kind: "confirm",
       request: ({ id }: Moved) => ({
@@ -437,7 +475,8 @@ export const binding: PageBinding = {
       }),
     },
     finalise: { kind: "custom", Component: FinaliseDialog },
-    reject: move(MOVES.rejected),
+    // Its reason is asked for, and its customer reads it.
+    reject: move(MOVES.rejected, { note: { name: "note", rules: { maxLength: 1000 } } }),
     cancel: {
       kind: "confirm",
       request: ({ id }: Moved) => ({

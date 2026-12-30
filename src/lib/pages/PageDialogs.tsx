@@ -6,6 +6,7 @@ import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Modal, ModalBody, ModalHeader, ModalMedallion } from "@/components/ui/modal";
+import { isAppError } from "@/lib/api/app-error";
 
 import { usePageActions } from "./actions";
 import type { FormDialogBinding } from "./binding";
@@ -86,13 +87,29 @@ function FormDialog({
   values: Record<string, string | number>;
   onClose: () => void;
 }) {
-  const { t, params, perform, tools } = usePage();
+  const { t, params, perform, reading, tools } = usePage();
   const tPages = useTranslations("pages");
+  const [ended, setEnded] = React.useState<string | null>(null);
   const toast = dialog.toast ?? dialog.confirm.label;
   // A second Enter before the first answer is not a second request: what this
   // sends may move money or stock, and nothing on the server tells the two apart.
   const sending = React.useRef(false);
 
+  if (ended !== null) {
+    return (
+      <Modal isOpen onClose={onClose} layout="sections">
+        <DialogHeading dialog={{ ...dialog, body: undefined }} values={values} />
+        <ModalBody className="flex flex-col gap-5">
+          <Note tone="info">{ended}</Note>
+          <div>
+            <Button type="button" variant="outline" onClick={onClose}>
+              {tPages("close")}
+            </Button>
+          </div>
+        </ModalBody>
+      </Modal>
+    );
+  }
   return (
     <Modal isOpen onClose={onClose} layout="sections">
       <DialogHeading dialog={dialog} values={values} />
@@ -110,6 +127,13 @@ function FormDialog({
               {tPages("cancel")}
             </Button>
           }
+          says={
+            binding.says &&
+            ((held) => {
+              const said = binding.says!(held, subject.record, reading);
+              return said && <Note tone="info">{said}</Note>;
+            })
+          }
           onSubmit={async (sent) => {
             if (sending.current) return;
             sending.current = true;
@@ -122,6 +146,12 @@ function FormDialog({
             } catch (error) {
               // Refused or unanswered: the operator may try again from the form.
               sending.current = false;
+              if (isAppError(error) && error.key && binding.overtaken?.includes(error.key)) {
+                setEnded(error.message);
+                tools.refresh();
+                // The form has gone, and must not say that anything was saved.
+                return new Promise<never>(() => {});
+              }
               throw error;
             }
             onClose();

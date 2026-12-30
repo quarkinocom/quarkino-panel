@@ -4,49 +4,46 @@ import * as React from "react";
 import { SkeletonText } from "@/components/ui/skeleton";
 import {
   getShippingMethodAvailability,
-  listShippingMethods,
+  listOrderDraftShippingOptions,
   setOrderDraftShipping,
 } from "@/lib/api/generated/quarkino-operations";
-import { emptyListQuery } from "@/lib/api/list-query";
-import type { Answer, Body, Row } from "@/lib/api/shapes";
-import type { CustomDialogProps, FieldChoice, RecordSource, RowSource } from "@/lib/pages/binding";
+import type { Answer, Body } from "@/lib/api/shapes";
+import type { CustomDialogProps, FieldChoice, RecordSource } from "@/lib/pages/binding";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { formatDay } from "@/lib/format";
 import { Note } from "@/lib/pages/PageDialogs";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
-import { useRows } from "@/lib/pages/PageTable";
 
 import { methodBindings, methodFields, NOTHING, slotBindings, slotFields } from "./dialog-fields";
 import { DialogForm, takenOver } from "./DialogForm";
 import { useDraftWrite } from "./draft";
-import { text, type Order } from "./orders";
+import { amount, text, type Order } from "./orders";
 
-type Method = Row<"listShippingMethods", "methods">;
+type Options = Answer<"listOrderDraftShippingOptions">;
+type Offer = Options["offers"][number];
 type Days = Answer<"getShippingMethodAvailability">["days"];
 
-const METHODS: RowSource<Method> = {
-  operation: listShippingMethods,
-  rowId: ({ id }) => id,
-  rowName: ({ title }) => title,
-};
-const EVERY = emptyListQuery(100);
+const OPTIONS: RecordSource<Options> = { operation: listOrderDraftShippingOptions };
 /** Between a day and a slot, neither of which has one. */
 const AND = "|";
 
-/** How a draft is sent, and when, where the method has slots to choose from. */
+/**
+ * How a draft is sent, and when, where the method has slots to choose from. Only
+ * the methods this draft may take are offered, each at what it would cost it.
+ */
 export function ShippingDialog({ record, onClose }: CustomDialogProps) {
   const draft = record as Order;
   const { reading } = usePage();
   const { words, locale } = reading;
   const write = useDraftWrite(draft);
-  const [method, setMethod] = React.useState<Method>();
-  const methods = useRows(METHODS as RowSource<unknown>, EVERY);
+  const [method, setMethod] = React.useState<Offer>();
+  const options = useRecord(OPTIONS);
   const days = useRecord<Days>(
     React.useMemo<RecordSource<Days> | undefined>(
       () =>
         method && {
           operation: getShippingMethodAvailability,
-          params: () => ({ methodId: method.id }),
+          params: () => ({ methodId: method.methodId }),
           pick: (answer: Answer<"getShippingMethodAvailability">) => answer.days,
         },
       [method],
@@ -86,7 +83,8 @@ export function ShippingDialog({ record, onClose }: CustomDialogProps) {
         onSubmit={(values) => {
           const [deliveryDate, deliverySlotId] = text(values.slot).split(AND);
           return save({
-            shippingMethodId: method.id,
+            shippingMethodId: method.methodId,
+            shippingMethodKey: method.methodKey,
             ...(deliverySlotId && { deliveryDate, deliverySlotId }),
           });
         }}
@@ -103,35 +101,61 @@ export function ShippingDialog({ record, onClose }: CustomDialogProps) {
     );
   }
 
-  const every = methods.result?.items as readonly Method[] | undefined;
-  const offered = every?.filter(({ enabled }) => enabled) ?? [];
-  const current = offered.find(({ title }) => title === draft.shippingMethodTitle);
+  const asked = options.record;
+  const offered = asked ? [...asked.offers, ...asked.pickup] : [];
+  const current = offered.find(({ methodId }) => methodId === draft.shippingMethodId);
+  const nothing = !asked
+    ? null
+    : !asked.needsShipping
+      ? words("ship.not-needed")
+      : asked.addressMissing && offered.length === 0
+        ? words("ship.no-address")
+        : offered.length === 0
+          ? asked.unavailableReason || words("ship.nothing")
+          : null;
   return (
     <DialogForm
       key="method"
       id="shipping"
       fields={methodFields}
       bindings={methodBindings([
-        ...offered.map(({ id, title }) => ({ value: id, label: title })),
+        ...offered.map(({ methodId, title, amountMinor, currencyCode }) => ({
+          value: methodId,
+          label: `${title} · ${
+            amountMinor === 0
+              ? words("ship.free")
+              : (amount(amountMinor, currencyCode, reading) ?? "")
+          }`,
+        })),
         { value: NOTHING, label: words("ship.none") },
       ])}
-      initial={{ shippingMethodId: current?.id }}
+      initial={{ shippingMethodId: current?.methodId }}
       onClose={onClose}
       onSubmit={(values) => {
-        const chosen = offered.find(({ id }) => id === values.shippingMethodId);
+        const chosen = offered.find(({ methodId }) => methodId === values.shippingMethodId);
         if (chosen?.requiresSlot) {
           setMethod(chosen);
           return takenOver();
         }
-        return save({ shippingMethodId: chosen?.id ?? null });
+        return save(
+          chosen
+            ? { shippingMethodId: chosen.methodId, shippingMethodKey: chosen.methodKey }
+            : { shippingMethodId: null },
+        );
       }}
       instead={
-        every ? undefined : methods.error ? (
-          <ReadFailure error={methods.error} onRetry={() => void methods.refetch()} />
+        asked ? (
+          nothing && !draft.shippingMethodTitle ? (
+            <Note tone="info">{nothing}</Note>
+          ) : undefined
+        ) : options.error ? (
+          <ReadFailure error={options.error} onRetry={() => void options.refetch()} />
         ) : (
           <SkeletonText lines={3} />
         )
       }
-    />
+    >
+      {nothing && <Note tone="info">{nothing}</Note>}
+    </DialogForm>
   );
 }

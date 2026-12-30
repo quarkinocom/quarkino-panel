@@ -2,6 +2,7 @@
 import {
   getAuditLog,
   getSupportVisit,
+  listAuditActions,
   listAuditLogs,
   listSupportVisits,
 } from "@/lib/api/generated/quarkino-operations";
@@ -11,7 +12,7 @@ export const config: PageConfig = {
   id: "audit",
   nav: "system.audit",
   title: "title",
-  operations: [getAuditLog, getSupportVisit, listAuditLogs, listSupportVisits],
+  operations: [getAuditLog, getSupportVisit, listAuditActions, listAuditLogs, listSupportVisits],
   views: {
     list: {
       kind: "list",
@@ -37,6 +38,10 @@ export const config: PageConfig = {
         {
           id: "actor",
           label: "views.list.filters.actor.label",
+        },
+        {
+          id: "action",
+          label: "views.list.filters.action.label",
         },
         {
           id: "target-type",
@@ -94,11 +99,23 @@ export const config: PageConfig = {
           to: "dialog:entry",
         },
         {
+          id: "every-act-on-this-record",
+          label: "views.list.rowActions.every-act-on-this-record.label",
+          icon: "search",
+          operation: listAuditLogs,
+          to: "view:list",
+        },
+        {
           id: "everything-this-actor-did",
           label: "views.list.rowActions.everything-this-actor-did.label",
           icon: "user",
           operation: listAuditLogs,
           to: "view:list",
+        },
+        {
+          id: "target-s-change-history",
+          label: "views.list.rowActions.target-s-change-history.label",
+          icon: "history",
         },
       ],
       open: "dialog:entry",
@@ -115,6 +132,10 @@ export const config: PageConfig = {
       path: "/system/audit/visits",
       back: "list",
       filters: [
+        {
+          id: "operator",
+          label: "views.visits.filters.operator.label",
+        },
         {
           id: "started",
           label: "views.visits.filters.started.label",
@@ -172,6 +193,20 @@ export const config: PageConfig = {
           operation: getSupportVisit,
           to: "view:visit",
         },
+        {
+          id: "this-operator-s-visits",
+          label: "views.visits.rowActions.this-operator-s-visits.label",
+          icon: "user",
+          operation: listSupportVisits,
+          to: "view:visits",
+        },
+        {
+          id: "this-person-s-visits",
+          label: "views.visits.rowActions.this-person-s-visits.label",
+          icon: "users",
+          operation: listSupportVisits,
+          to: "view:visits",
+        },
       ],
       open: "view:visit",
       empty: {
@@ -185,6 +220,15 @@ export const config: PageConfig = {
       title: "title",
       path: "/system/audit/visits/[visitId]",
       back: "visits",
+      actions: [
+        {
+          id: "all-visits-to-this-person",
+          label: "views.visit.actions.all-visits-to-this-person.label",
+          icon: "users",
+          operation: listSupportVisits,
+          to: "view:visits",
+        },
+      ],
       callout: {
         id: "callout",
         type: "callout",
@@ -227,6 +271,16 @@ export const config: PageConfig = {
                   id: "m",
                   label: "views.visit.tabs.acts.main.recorded-acts-oldest-first.columns.m.label",
                   kind: "code",
+                },
+              ],
+              rowActions: [
+                {
+                  id: "entry-details",
+                  label:
+                    "views.visit.tabs.acts.main.recorded-acts-oldest-first.rowActions.entry-details.label",
+                  icon: "eye",
+                  operation: getAuditLog,
+                  to: "dialog:entry",
                 },
               ],
             },
@@ -288,11 +342,6 @@ export const config: PageConfig = {
                   label: "views.visit.tabs.acts.side.visit.rows.visit-id.label",
                   kind: "code",
                 },
-                {
-                  id: "reason",
-                  label: "views.visit.tabs.acts.side.visit.rows.reason.label",
-                  kind: "text",
-                },
               ],
             },
             {
@@ -344,6 +393,13 @@ export const config: PageConfig = {
                 },
               ],
             },
+            {
+              id: "note-from-the-system",
+              type: "callout",
+              title: "views.visit.tabs.what-is-recorded.main.note-from-the-system.title",
+              tone: "info",
+              body: "views.visit.tabs.what-is-recorded.main.note-from-the-system.body",
+            },
           ],
         },
       ],
@@ -360,15 +416,90 @@ export const config: PageConfig = {
       },
     },
     export: {
-      kind: "confirm",
+      kind: "form",
       icon: "download",
       title: "dialogs.export.title",
       body: "dialogs.export.body",
+      fields: [
+        {
+          id: "fmt",
+          label: "dialogs.export.fields.fmt.label",
+          kind: "radio",
+          options: [
+            {
+              id: "csv",
+              label: "dialogs.export.fields.fmt.options.csv.label",
+            },
+            {
+              id: "xlsx",
+              label: "dialogs.export.fields.fmt.options.xlsx.label",
+            },
+          ],
+        },
+        {
+          id: "personal",
+          label: "dialogs.export.fields.personal.label",
+          kind: "checks",
+          help: "dialogs.export.fields.personal.help",
+          options: [
+            {
+              id: "actor",
+              label: "dialogs.export.fields.personal.options.actor.label",
+            },
+            {
+              id: "acting-operator",
+              label: "dialogs.export.fields.personal.options.acting-operator.label",
+            },
+            {
+              id: "metadata",
+              label: "dialogs.export.fields.personal.options.metadata.label",
+            },
+          ],
+        },
+        {
+          id: "reason",
+          label: "dialogs.export.fields.reason.label",
+          kind: "textarea",
+          help: "dialogs.export.fields.reason.help",
+        },
+      ],
       confirm: {
         id: "confirm",
         label: "dialogs.export.confirm.label",
       },
       toast: "dialogs.export.toast",
+    },
+    exportPlain: {
+      kind: "form",
+      icon: "download",
+      title: "dialogs.exportPlain.title",
+      body: "dialogs.exportPlain.body",
+      callout: {
+        tone: "warning",
+        body: "dialogs.exportPlain.callout.body",
+      },
+      fields: [
+        {
+          id: "fmt",
+          label: "dialogs.exportPlain.fields.fmt.label",
+          kind: "radio",
+          options: [
+            {
+              id: "csv",
+              label: "dialogs.exportPlain.fields.fmt.options.csv.label",
+            },
+            {
+              id: "xlsx",
+              label: "dialogs.exportPlain.fields.fmt.options.xlsx.label",
+            },
+          ],
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.exportPlain.confirm.label",
+      },
+      toast: "dialogs.exportPlain.toast",
     },
   },
 };

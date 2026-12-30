@@ -49,7 +49,7 @@ import { PageBulk, type Ticked } from "./bulk";
 import { PageIcon } from "./icons";
 import { OwnHeadingProvider, useOwnHeadingSlots } from "./own-heading";
 import { PageBlockView, PageColumns, ReadFailure, TABLE_ROWS } from "./blocks";
-import { TabCount as TableTabCount, useCountLine } from "./counts";
+import { Figures, TabCount as TableTabCount, useCountLine, useFigures } from "./counts";
 import { PageForm } from "./lazy-page-form";
 import { NO_SUBJECT, usePage, useRecord, type Subject } from "./PageProvider";
 import { PageTable, unasked, useRows } from "./PageTable";
@@ -185,7 +185,7 @@ function PageFrame({
 }
 
 export function ListView({ view, binding }: { view: PageListView; binding: ListBinding<unknown> }) {
-  const { t, reading, params, offered, config } = usePage();
+  const { t, reading, params, offered, runElsewhere, config } = usePage();
   const phone = useIsMobile();
   const tPages = useTranslations("pages");
   const { session } = useSession();
@@ -208,7 +208,8 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const setQuery = (next: ListQuery) => saved.setQuery(withoutExcluded(query, next, excludes));
   const rows = useRows(binding, query);
   const { result, error, endpoint } = rows;
-  const count = useCountLine(binding);
+  const figures = useFigures(binding);
+  const count = useCountLine(binding, figures);
   const [arranged, arrange] = useTablePreferences(`${config.id}:${view.path}`);
   // The bottom bar's create button already leads here on a phone: the page's
   // own create stays in its header rather than floating over the bar's.
@@ -297,7 +298,11 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   if (refused) {
     return (
       <PageFrame view={{ ...view, actions: undefined }} title={title}>
-        <ErrorState kind="forbidden" message={error?.message} />
+        {error?.runElsewhere || runElsewhere(binding.operation) ? (
+          <ErrorState kind="run-elsewhere" />
+        ) : (
+          <ErrorState kind="forbidden" message={error?.message} />
+        )}
       </PageFrame>
     );
   }
@@ -386,6 +391,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
       errorMessage={error?.message}
       requestId={error?.requestId}
       onRetry={() => void rows.refetch()}
+      retryAt={error?.retryAt}
       scopes={tabs}
       scope={tabs ? tab : undefined}
       onScopeChange={
@@ -396,6 +402,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
     >
       <div className="flex flex-col gap-4">
         {binding.Above && <binding.Above query={query} onQueryChange={setQuery} />}
+        {figures && <Figures figures={figures} query={query} onQueryChange={setQuery} />}
         {saved.bar?.(whole)}
         {searchable && (
           <FilterBar
@@ -559,6 +566,15 @@ export function RecordView({
             ? "error"
             : "loading";
 
+  const Refused = !ready && error?.key ? binding.refused?.[error.key] : undefined;
+  if (Refused && error) {
+    return (
+      <PageFrame view={{ ...view, actions: undefined, more: undefined }} title={title}>
+        <Refused error={error} />
+      </PageFrame>
+    );
+  }
+
   const [first, ...rest] = ready ? (binding.chips?.(record, reading) ?? []) : [];
   const words =
     ready && binding.subtitle
@@ -716,7 +732,7 @@ export function FormView({
   binding: FormBinding<unknown>;
   editing: boolean;
 }) {
-  const { config, params, offered, perform, reading, t, tools } = usePage();
+  const { config, params, offered, perform, reading, runElsewhere, t, tools } = usePage();
   const tPages = useTranslations("pages");
   const { session } = useSession();
   const edit = editing ? binding.edit : undefined;
@@ -754,7 +770,9 @@ export function FormView({
   const opened = editing ? recordViewOf(config.views, view.editPath) : undefined;
 
   const send = async (values: FormValues) => {
-    const parts = edit ? edit.request(values, params, record) : binding.request?.(values, params);
+    const parts = edit
+      ? edit.request(values, params, record)
+      : binding.request?.(values, params, record ?? undefined);
     let answer: unknown;
     try {
       answer = await perform(operation!, parts);
@@ -774,7 +792,8 @@ export function FormView({
 
   const body = () => {
     // Nobody signed in is not somebody refused: the page guard deals with them.
-    if (session && !offered(operation)) return <ErrorState kind="forbidden" />;
+    if (session && !offered(operation))
+      return <ErrorState kind={runElsewhere(operation) ? "run-elsewhere" : "forbidden"} />;
     if (!loaded) {
       return asked.error ? (
         <ReadFailure error={asked.error} onRetry={() => void asked.refetch()} />

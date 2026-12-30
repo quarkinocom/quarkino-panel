@@ -17,7 +17,7 @@ export default async function EditUploadPolicyPage({
   const { id } = await params;
   return (
     <RouteMessages namespaces={["screens.upload-policies"]}>
-      <UploadPoliciesScreen view="form" editing params={{ id: decodeURIComponent(id) }} />
+      <UploadPoliciesScreen view="edit" editing params={{ id: decodeURIComponent(id) }} />
     </RouteMessages>
   );
 }

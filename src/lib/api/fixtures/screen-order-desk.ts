@@ -11,6 +11,7 @@ import {
   finaliseOrderDraft,
   getOrderDraft,
   listDeskCustomerAddresses,
+  listOrderDraftShippingOptions,
   lookupDeskCustomers,
   lookupDeskPieces,
   overrideOrderDraftLinePrice,
@@ -407,9 +408,36 @@ export function deskAnswers({ find, keep, listed, add, missing }: OrderBook): Fi
       manualDiscountReason: null,
     })),
     onDraft(setOrderDraftAddress, (_draft, request) => shipTo(request)),
+    [
+      listOrderDraftShippingOptions,
+      ({ params }) => {
+        const draft = find(params.id);
+        if (!draft) return missing();
+        return ok({
+          needsShipping: true,
+          addressMissing: !draft.shipTo,
+          unavailableReason: null,
+          offers: METHODS.map(({ id, key, title, requiresSlot }) => ({
+            methodId: id,
+            methodKey: key,
+            title,
+            amountMinor: FEE,
+            currencyCode: draft.currency ?? "IRT",
+            requiresSlot,
+            requiresAddress: true,
+          })),
+          pickup: [],
+        } satisfies Answer<"listOrderDraftShippingOptions">);
+      },
+    ],
     onDraft(setOrderDraftShipping, (_draft, { body }) => {
       const chosen = METHODS.find(({ id }) => id === body.shippingMethodId);
-      return { shippingMethodTitle: chosen?.title ?? null, shippingCents: chosen ? FEE : 0 };
+      return {
+        shippingMethodId: chosen?.id ?? null,
+        shippingMethodKey: chosen?.key ?? null,
+        shippingMethodTitle: chosen?.title ?? null,
+        shippingCents: chosen ? FEE : 0,
+      };
     }),
     onDraft(attachOrderDraftCoupon, (_draft, { body }) =>
       body.code === "WELCOME"

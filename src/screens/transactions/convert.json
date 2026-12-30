@@ -20,24 +20,48 @@
       "why": "Recording a refund's outcome is on the refund attempts screen."
     },
     {
-      "at": "views.list.filters.provider",
-      "why": "The contract filters by a provider's key and has no list of the keys to offer."
-    },
-    {
-      "at": "views.list.filters.kind",
-      "why": "The contract filters by what the payment was for, by a key, and lists no values."
-    },
-    {
-      "at": "views.list.filters.flag",
-      "why": "The contract takes one exact flag and lists none; there is no way to ask for any flag."
-    },
-    {
       "at": "views.list.filters.amount",
       "why": "A page's filters are choices or a date range; none is an amount range, though the operation takes one."
     },
     {
-      "at": "dialogs.confirm.callout",
-      "why": "It states what happens when nothing is left to pay, which the contract does not say."
+      "at": "views.orgList",
+      "why": "The same list as one organisation's operator sees it: the server gives them their own rows, and the organisation column is drawn only for whoever sees several."
+    },
+    {
+      "at": "views.list.rowActions.review-2",
+      "why": "One drawer says what each payment needs, whatever its flag."
+    },
+    {
+      "at": "views.list.rowActions.review-3",
+      "why": "One drawer says what each payment needs, whatever its flag."
+    },
+    {
+      "at": "views.list.rowActions.review-4",
+      "why": "One drawer says what each payment needs, whatever its flag."
+    },
+    {
+      "at": "dialogs.reviewUnanswered",
+      "why": "Drawn by the one review drawer, from the payment's flag."
+    },
+    {
+      "at": "dialogs.reviewDisputed",
+      "why": "Drawn by the one review drawer, from the payment's flag."
+    },
+    {
+      "at": "dialogs.reviewLost",
+      "why": "Drawn by the one review drawer, from the payment's flag."
+    },
+    {
+      "at": "dialogs.gone",
+      "why": "A notification opens the list on its one payment, and a list that finds none says so."
+    },
+    {
+      "at": "dialogs.receiptGone",
+      "why": "The server's own sentence says why the receipt does not open."
+    },
+    {
+      "at": "dialogs.receiptNotRecorded",
+      "why": "Every refusal whose key ends in _not_recorded opens the one shared dialog."
     }
   ],
   "text": {
@@ -46,22 +70,31 @@
       "Confirm {amount} from {payer} arrived?"
     ],
     "dialogs.confirm.body": [
-      "آنچه این پرداخت برایش بوده در همین گام انجام می‌شود: سفارش پرداخت‌شده می‌شود یا شارژ به کیف پول می‌نشیند. تأیید دوباره فقط یک بار اثر می‌کند و برنمی‌گردد.",
-      "What the payment is for is settled in the same step: an order moves to paid, a top-up is credited. Confirming twice settles once, and it cannot be undone."
+      "آنچه این پرداخت برایش بوده در همین گام انجام می‌شود: سفارش پرداخت‌شده می‌شود یا شارژ به کیف پول می‌نشیند، و به پرداخت‌کننده خبر می‌رود. تأیید نهایی است و برنمی‌گردد.",
+      "What the payment is for is settled in the same step: an order becomes paid, or a top-up is credited, and the payer is told. Confirming is final."
     ],
     "dialogs.confirm.toast": ["پرداخت تأیید شد", "Payment confirmed"],
     "dialogs.reject.title": ["رد رسید {payer}؟", "Reject the receipt of {payer}?"],
     "dialogs.reject.body": [
-      "پرداخت‌کننده دلیل را می‌خواند. آنچه پرداخت برایش بوده به حالت قابل پرداخت برمی‌گردد.",
-      "The payer is told the reason. What the payment was for goes back to awaiting money."
+      "پرداخت‌کننده دلیل را در صفحهٔ خودش و در ایمیل می‌خواند، به همان زبانی که می‌نویسید. آنچه پرداخت برایش بوده دوباره قابل پرداخت می‌شود و می‌تواند رسید تازه‌ای بفرستد.",
+      "The payer reads the reason on their page and by email, in the language you write it in. What the payment was for is payable again, and they can send a new receipt."
     ],
     "dialogs.reject.fields.reason.help": [
-      "تا ۳۰۰ نویسه. پرداخت‌کننده آن را می‌بیند.",
-      "Up to 300 characters. The payer is told it."
+      "تا ۳۰۰ نویسه. مرجع بانکی که پرداخت‌کننده داده بود می‌ماند.",
+      "Up to 300 characters. The bank reference the payer gave is kept."
     ],
     "dialogs.reject.confirm.label": ["رد کردن", "Reject"],
     "dialogs.reject.toast": ["رسید رد شد", "Receipt rejected"],
-    "dialogs.review.title": ["پرداخت {name}", "Payment {name}"]
+    "dialogs.review.title": ["پرداخت {name}", "Payment {name}"],
+    "dialogs.askAgain.body": [
+      "اگر درگاه بگوید {amount} پرداخت شده، این پرداخت تأیید می‌شود و دیگر برنمی‌گردد. اگر بگوید نه، پرچم آن برداشته می‌شود.",
+      "If the gateway says {amount} was paid, this payment is confirmed and that is final. If it says no, its flag comes off."
+    ],
+    "dialogs.askAgain.toast": [
+      "درگاه تأیید کرد؛ پرداخت انجام شده است",
+      "The gateway confirmed it; the payment is settled"
+    ],
+    "dialogs.unflag.confirm.label": ["برداشتن پرچم", "Take it off"]
   },
   "words": {
     "pending": ["در جریان", "Pending"],
@@ -77,12 +110,12 @@
     "bank-ref": ["مرجع بانک", "Bank reference"],
     "claimed-at": ["ادعا در", "Claimed"],
     "flag": ["پرچم", "Flag"],
-    "reason": ["دلیل رد", "Reject reason"],
+    "reason": ["دلیل", "Reason"],
     "receipt": ["رسید", "Receipt"],
     "download": ["دانلود رسید", "Download the receipt"],
     "receipt-note": [
-      "فقط دانلود می‌شود و در پنل باز نمی‌شود.",
-      "It is downloaded, never opened in the panel."
+      "فقط دانلود می‌شود و در پنل باز نمی‌شود. هر دانلود در گزارش رویدادها ثبت می‌شود.",
+      "It is downloaded, never opened in the panel. Every download is in the audit log."
     ],
     "close": ["بستن", "Close"],
     "confirm": ["تأیید", "Confirm"],
@@ -92,10 +125,54 @@
       "{count, plural, other {# پرداخت}}",
       "{count, plural, one {# payment} other {# payments}}"
     ],
-    "count-to-review": [
-      "{count, plural, other {# رسید منتظر بررسی}}",
-      "{count, plural, one {# receipt to review} other {# receipts to review}}"
-    ]
+    "figure-flagged": ["پرچم‌دار", "Flagged"],
+    "figure-claimed": ["رسید فرستاده شده", "Claimed"],
+    "figure-pending": ["در انتظار", "Pending"],
+    "order": ["سفارش", "Order"],
+    "wallet_deposit": ["شارژ کیف پول", "Wallet top-up"],
+    "open-order": ["باز کردن سفارش", "Open the order"],
+    "open-deposit": ["باز کردن واریز", "Open the deposit"],
+    "open-payer": ["صفحهٔ پرداخت‌کننده", "The payer’s page"],
+    "order-number": ["سفارش {number}", "Order {number}"],
+    "provider-ref": ["مرجع درگاه", "Gateway reference"],
+    "instance": ["سامانه", "The instance"],
+    "no-receipt": ["رسیدی فرستاده نشده است.", "No receipt was sent."],
+    "compare": [
+      "رسید را با صورت‌حساب بانک مقایسه کنید. تأیید همیشه با مبلغ همین ردیف است؛ بخشی از آن را نمی‌شود تأیید کرد.",
+      "Compare the receipt with the bank statement. Confirming always takes this row’s amount; part of it cannot be confirmed."
+    ],
+    "ask-note": [
+      "یک بار دیگر از درگاه بپرسید؛ اگر بگوید پرداخت شده، پرداخت تأیید می‌شود. اگر در پنل درگاه دیدید که پولی نرسیده، پرچم را بردارید: پرداخت «ناموفق» می‌ماند.",
+      "Ask the gateway once more; if it says paid, the payment is confirmed. If the gateway’s panel shows no money came, take the flag off: the payment stays failed."
+    ],
+    "ask": ["پرسش دوباره از درگاه", "Ask the gateway again"],
+    "take-off": ["برداشتن پرچم", "Take the flag off"],
+    "disputed-title": [
+      "پرداخت‌کننده به بانکش اعتراض کرده است",
+      "The payer disputes this with their bank"
+    ],
+    "disputed": [
+      "پاسخ اعتراض را در پنل خود درگاه بدهید؛ از اینجا کاری برای آن نیست. تا رأی بانک، درگاه پول را نگه می‌دارد.",
+      "Answer the dispute in the gateway’s own panel; there is nothing to do for it here. The gateway holds the money until the bank decides."
+    ],
+    "lost-title": [
+      "بانک پول را به پرداخت‌کننده برگرداند",
+      "The bank gave the money back to the payer"
+    ],
+    "lost": [
+      "سفارش هنوز «پرداخت‌شده» است و خودبه‌خود عوض نمی‌شود. آن را باز کنید و دربارهٔ کالا تصمیم بگیرید.",
+      "The order still reads paid and does not change by itself. Open it and decide about the goods."
+    ],
+    "flags.not_applied": ["اعمال نشد", "Not applied"],
+    "flags.second_charge": ["پرداخت دوباره", "Charged twice"],
+    "flags.amount_mismatch": ["مبلغ ناهمخوان", "Amount mismatch"],
+    "flags.charge_reused": ["رسید تکراری درگاه", "Reused gateway receipt"],
+    "flags.apply_refused": ["اعمال رد شد", "Applying refused"],
+    "flags.follow_up_failed": ["کار پس از پرداخت ناتمام", "Follow-up failed"],
+    "flags.recheck_unresolved": ["بی‌جواب", "No answer"],
+    "flags.kind_undeclared": ["بابت ناشناخته", "Unknown purpose"],
+    "flags.disputed": ["اعتراض بانکی", "Disputed"],
+    "flags.dispute_lost": ["بانک پول را پس گرفت", "Dispute lost"]
   },
   "add": [
     {

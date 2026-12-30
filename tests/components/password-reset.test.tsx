@@ -108,3 +108,11 @@ test("a link that is not good offers a new one, before or after the form", async
     assert.ok(await findByRole("heading", { name: "Link expired" }));
   });
 });
+
+test("the least length is said before a password is typed, and only where it is known", () => {
+  const known = renderPanel(<ResetPasswordForm hasLink minLength={10} />);
+  assert.match(known.container.textContent ?? "", /At least 10 characters\./);
+  known.unmount();
+  const unknown = renderPanel(<ResetPasswordForm hasLink />);
+  assert.doesNotMatch(unknown.container.textContent ?? "", /At least/);
+});

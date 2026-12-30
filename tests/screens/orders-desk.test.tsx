@@ -7,6 +7,7 @@ import test from "node:test";
 import * as React from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
+import { createScreenFixtures } from "../../src/lib/api/fixtures/screens.ts";
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { OrdersScreen } from "../../src/screens/orders/OrdersScreen.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
@@ -164,9 +165,13 @@ test("prices are locked, and the next question is about unlocking them", async (
 test("a method with slots asks for one, and offers only those with room", async () => {
   const { sent } = renderScreen(draft, as);
   await tab("Delivery and codes");
-  await press("Choose");
+  // The address has one too, and comes first.
+  fireEvent.click((await screen.findAllByRole("button", { name: "Change" })).at(-1)!);
   let dialog = await screen.findByRole("dialog");
-  await within(dialog).findByRole("option", { name: "Store courier" });
+  assert.match(
+    (await within(dialog).findByRole("option", { name: /^Store courier/ })).textContent!,
+    /140,000/,
+  );
   type(dialog, /^Method/, "mth_courier");
   submit(dialog);
   await screen.findByLabelText(/^Delivery slot/);
@@ -177,6 +182,7 @@ test("a method with slots asks for one, and offers only those with room", async 
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.deepEqual(writes(sent)[0]!.body, {
     shippingMethodId: "mth_courier",
+    shippingMethodKey: "mth_courier",
     deliveryDate: "2026-12-23",
     deliverySlotId: "slt_morning",
   });
@@ -487,4 +493,28 @@ test("the draft is in Persian where the panel is", async () => {
   renderScreen(draft, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "پیش‌نویس برای Reza Akbari" }));
   assert.ok(await screen.findByRole("button", { name: "نهایی کردن" }));
+});
+
+test("what is wrong with a draft is said in the server's words, and it is not offered to finalise", async () => {
+  const real = createScreenFixtures();
+  renderScreen(draft, {
+    ...as,
+    answer: (spec) => {
+      if (spec.method !== "GET" || spec.path !== "/admin/orders/drafts/ord_draft") return null;
+      const answer = real(spec, "en")!;
+      return {
+        ...answer,
+        body: {
+          ...(answer.body as object),
+          problems: [
+            { key: "order_desk.piece_taken", fields: [], message: "REF-1048 is no longer free." },
+          ],
+          couponsDropped: [{ code: "SUMMER", reason: "This code has expired." }],
+        },
+      };
+    },
+  });
+  assert.ok(await screen.findByText("REF-1048 is no longer free."));
+  assert.ok(screen.getByText(/Code SUMMER was dropped: This code has expired\./));
+  assert.equal(screen.queryByRole("button", { name: "Finalise" }), null);
 });

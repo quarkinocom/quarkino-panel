@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { ModalMedallion } from "@/components/ui/modal";
 import { scrollRegion } from "@/components/ui/scroll-region";
 import { Spinner } from "@/components/ui/spinner";
+import { useCountdown } from "@/hooks/useNow";
 import { cn } from "@/lib/cn";
 import { toLatinDigits, toLocaleDigits } from "@/lib/format";
 
@@ -157,6 +158,8 @@ function ConfirmDialogBody({
   const [waiting, setWaiting] = React.useState(false);
   const [failure, setFailure] = React.useState<string | null>(null);
   const busy = pending || waiting;
+  const [retryAt, setRetryAt] = React.useState<number | null>(null);
+  const left = useCountdown(retryAt) ?? 0;
   const content = React.useRef<HTMLDivElement>(null);
   const action = React.useRef<HTMLButtonElement>(null);
 
@@ -179,6 +182,8 @@ function ConfirmDialogBody({
       },
       (error: unknown) => {
         setWaiting(false);
+        const until = (error as { retryAt?: unknown } | null)?.retryAt;
+        setRetryAt(typeof until === "number" ? until : null);
         setFailure(
           typeof error === "object" &&
             error !== null &&
@@ -316,10 +321,10 @@ function ConfirmDialogBody({
                   ref={action}
                   variant={tone === "danger" ? "danger" : "primary"}
                   loading={busy}
-                  disabled={disabled || reasonMissing || typedMissing || !dryRunReady}
+                  disabled={disabled || reasonMissing || typedMissing || !dryRunReady || left > 0}
                   onClick={confirm}
                 >
-                  {confirmLabel}
+                  {left > 0 ? t("wait", { seconds: left }) : confirmLabel}
                 </Button>
               </div>
             </div>

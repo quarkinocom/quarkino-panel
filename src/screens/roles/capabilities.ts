@@ -1,5 +1,5 @@
+import { listGrantableCapabilities } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body } from "@/lib/api/shapes";
-import type { Reading } from "@/lib/pages/binding";
 
 export type Role = Answer<"getRole">["role"];
 export type Grantable = Answer<"listGrantableCapabilities">["capabilities"][number];
@@ -29,29 +29,25 @@ export const scopesOf = (capabilities: readonly string[]): ReadonlyMap<string, S
     }),
   );
 
-/**
- * The panel's own name for a capability. The backend sends none, and a module's
- * may be one the panel has never heard of: then its key is its name.
- */
-const NAMED = new Set(
-  (
-    "content:manage media:manage forms:manage submissions:manage orders:manage order_reopen:manage " +
-    "order_refund_resolve:manage tax_confirm:manage wallet_adjust:manage payments:review " +
-    "coupon_release:manage translation_review:manage coupon_publish:manage order_desk:manage " +
-    "inventory_cost:manage costing_policy:manage stocktake:manage stocktake_review:manage " +
-    "claims:manage subscriptions:manage order_discounts:manage order_payments:manage " +
-    "order_unpublished:manage shipping:manage coupons:manage newsletter:manage menus:manage " +
-    "taxonomy:manage specs:manage users:manage organizations:manage memberships:manage " +
-    "settings:manage notifications:manage cases:manage ugc:manage impersonation:manage " +
-    "impersonation_readonly:manage features:manage audit:read personal_data:export " +
-    "supervision:read history:search users:read wallet_deposits:view newsletter:view " +
-    "service_clients:manage realtime:view broadcasts:manage webhooks:manage users:merge " +
-    "content:read content:author media:read media:author notifications:author order_desk:author " +
-    "inventory_config:manage orders:author cases:author orders:report content:report " +
-    "subscriptions:report instance:manage locales:manage media:private_link " +
-    "second_factor_reset:manage storage:configure storage:migrate storage:status"
-  ).split(" "),
-);
+const REACH: Record<Scope, number> = { none: 0, own: 1, org: 2, all: 3 };
 
-export const nameOf = (key: string, { words }: Reading): string =>
-  NAMED.has(key) ? words(`cap.${key.replace(":", "-")}`) : key;
+/** Whether somebody who holds `mine` holds each of these too, at least as far. */
+export function holdsAll(mine: readonly string[] | undefined, wanted: readonly string[]): boolean {
+  if (!mine) return true;
+  if (mine.includes("*")) return true;
+  const reach = scopesOf(mine);
+  return wanted.every((capability) => {
+    const { key, scope } = read(capability);
+    return REACH[reach.get(key) ?? "none"] >= REACH[scope];
+  });
+}
+
+/** Every capability there is, with what the server calls it. */
+export const everyCapability = {
+  operation: listGrantableCapabilities,
+  pick: (answer: Answer<"listGrantableCapabilities">) => answer.capabilities,
+};
+
+/** One a module left behind is not on the server's list any more: its key is its name. */
+export const nameIn = (listed: readonly Grantable[], key: string): string =>
+  listed.find((one) => one.key === key)?.label ?? key;

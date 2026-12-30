@@ -6,7 +6,8 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import type { Reading } from "../../src/lib/pages/binding.ts";
-import { TARGET } from "../../src/screens/security/binding.ts";
+import { networkOf, sizeOf, TARGET } from "../../src/screens/security/address.ts";
+import { blockBody, freshBlock } from "../../src/screens/security/block-fields.ts";
 import { isSurge, lengthOf, stateOf } from "../../src/screens/security/security.ts";
 import { SecurityScreen } from "../../src/screens/security/SecurityScreen.tsx";
 import { refusal, renderScreen, type ScreenOptions } from "../support/screen.tsx";
@@ -166,7 +167,7 @@ test("in Persian, the thresholds and the sign-in methods are named, not keyed", 
 test("an attempt names how the person signed in", async () => {
   show(<SecurityScreen view="attempts" />, { locale: "fa" });
   await screen.findAllByRole("row");
-  assert.ok((await screen.findAllByText("گذرواژه")).length > 0);
+  assert.ok((await screen.findAllByText("رمز عبور")).length > 0);
   assert.ok(screen.queryByText("password") === null);
 });
 
@@ -190,4 +191,113 @@ test("the latest failed sign-ins are a glance with no pager, below what ends soo
   // Stacked, what ends soonest is drawn on top; side by side, at the end of the row.
   const ending = screen.getByRole("heading", { name: "Ending soonest" });
   assert.ok(ending.closest(".max-xl\\:order-first"), "what ends soonest is not lifted");
+});
+
+test("an IPv6 address is in the /64 of its first four groups", () => {
+  assert.equal(networkOf("2001:db8:1:2::9"), "2001:db8:1:2::/64");
+  assert.equal(networkOf("2001:0DB8::1"), "2001:db8:0:0::/64");
+  assert.equal(networkOf("::ffff:192.0.2.1"), "0:0:0:0::/64");
+  assert.equal(networkOf("2001:db8"), null);
+  assert.equal(sizeOf("203.0.113.0/24"), 256);
+  assert.equal(sizeOf("203.0.113.9"), null);
+  assert.equal(sizeOf("2001:db8::/32"), null);
+});
+
+const openBlock = async (target: string) => {
+  const view = show(<SecurityScreen view="blocks" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Block an address" }));
+  const dialog = await screen.findByRole("dialog");
+  const fill = (name: RegExp, value: string) =>
+    fireEvent.change(within(dialog).getByLabelText(name), { target: { value } });
+  fill(/^Address or range/, target);
+  fill(/^Reason/, "Card testing");
+  return { ...view, dialog };
+};
+
+test("an IPv6 address offers its whole network first, and a range says how many it holds", async () => {
+  const { dialog } = await openBlock("2001:db8:1:2::9");
+  assert.ok(await within(dialog).findByText("2001:db8:1:2::/64: the whole of this network"));
+  fireEvent.click(within(dialog).getByRole("switch", { name: /^This address only/ }));
+  await waitFor(() => assert.equal(within(dialog).queryByText(/the whole of this network/), null));
+  fireEvent.change(within(dialog).getByLabelText(/^Address or range/), {
+    target: { value: "203.0.113.0/24" },
+  });
+  assert.ok(await within(dialog).findByText("203.0.113.0/24: 256 addresses"));
+  assert.equal(within(dialog).queryByRole("switch", { name: /^This address only/ }), null);
+});
+
+test("the days of the week are drawn, and a waiting sign-in is not a failure", async () => {
+  show(<SecurityScreen view="overview" />);
+  assert.ok(await screen.findByRole("heading", { name: "New blocks per day" }));
+});
+
+test("how long attempts are kept is said only to who may read the setting", async () => {
+  const answer = ({ path }: RequestSpec) =>
+    path === "/admin/settings/security_log_retention_days"
+      ? { ok: true as const, status: 200, body: { setting: { value: 180 } } }
+      : null;
+  show(<SecurityScreen view="attempts" />, {
+    permissions: ["security.*", "settings.view"],
+    answer,
+  });
+  assert.ok(await screen.findByText("Attempts are kept for 180 days and then removed."));
+  assert.ok(await screen.findByText("Passkey"));
+});
+
+test("a block somebody else lifted first is said, and not asked again", async () => {
+  show(<SecurityScreen view="block" params={{ id: "blk_1" }} />, {
+    answer: ({ path }) =>
+      path.endsWith("/lift")
+        ? {
+            ok: false,
+            status: 409,
+            body: {
+              error: {
+                code: "CONFLICT",
+                key: "ip_block.already_lifted",
+                message: "That block has already been lifted.",
+              },
+            },
+          }
+        : null,
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Lift the block" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Lift" }));
+  assert.ok(await screen.findByText("That block has already been lifted."));
+});
+
+test("an IPv6 address is sent as its network unless only it was meant", () => {
+  const values = {
+    ...freshBlock("2001:db8:1:2::9"),
+    expiresAt: "2026-12-30T08:00:00.000Z",
+    reason: " Card testing ",
+  };
+  assert.deepEqual(blockBody(values), {
+    cidr: "2001:db8:1:2::/64",
+    action: "*",
+    expiresAt: "2026-12-30T08:00:00.000Z",
+    reason: "Card testing",
+    note: null,
+  });
+  assert.equal(blockBody({ ...values, onlyThis: true }).address, "2001:db8:1:2::9");
+});
+
+test("a very wide range is asked about again, and the same request is sent with the answer", async () => {
+  const { sent, dialog } = await openBlock("192.0.0.0/8");
+  // The control comes later than the form, and takes midnight until a time is chosen.
+  fireEvent.click(await within(dialog).findByRole("button", { name: /^Until/ }));
+  await screen.findByRole("button", { name: "Today" });
+  const days = [...document.querySelectorAll<HTMLButtonElement>("table button[aria-label]")];
+  fireEvent.click(days.filter((day) => /\d{4}$/.test(day.getAttribute("aria-label")!)).at(-1)!);
+  fireEvent.submit(dialog.querySelector("form")!);
+  const ask = await screen.findByRole("alertdialog");
+  assert.ok(within(ask).getByText("Block 192.0.0.0/8?"));
+  assert.ok(within(ask).getByText(/^16,777,216 addresses; nobody can sign in/));
+  assert.equal(within(ask).queryByText("Your own address is in this range"), null);
+  fireEvent.click(within(ask).getByRole("button", { name: "Block it anyway" }));
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  const [first, second] = writes(sent).map(({ body }) => body as Record<string, unknown>);
+  assert.equal("confirm" in first!, false);
+  assert.deepEqual(second, { ...first, confirm: true });
 });

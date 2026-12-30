@@ -5,6 +5,7 @@ import * as React from "react";
 
 import { Heading } from "@/components/ui/heading-level";
 import { ICON_HALO } from "@/components/ui/icon-halo";
+import { useCountdown } from "@/hooks/useNow";
 import { cn } from "@/lib/cn";
 
 /**
@@ -19,8 +20,10 @@ import { cn } from "@/lib/cn";
  * - **forbidden** — the server refused this account. Retrying asks the same
  *   question and gets the same answer; what is needed is a different account
  *   or a capability grant, neither of which is a button on this screen.
+ * - **run-elsewhere** — shared by every organisation and run from the
+ *   instance's own. The operator may well do it, from there.
  */
-export type ErrorStateKind = "error" | "not-found" | "forbidden" | "switched-off";
+export type ErrorStateKind = "error" | "not-found" | "forbidden" | "switched-off" | "run-elsewhere";
 
 interface ErrorStateBase extends Omit<React.ComponentPropsWithoutRef<"div">, "title"> {
   /** Overrides the default wording for the kind. */
@@ -52,8 +55,13 @@ interface ErrorStateBase extends Omit<React.ComponentPropsWithoutRef<"div">, "ti
  */
 export type ErrorStateProps = ErrorStateBase &
   (
-    | { kind?: "error"; onRetry?: () => void }
-    | { kind: "not-found" | "forbidden" | "switched-off"; onRetry?: never }
+    | {
+        kind?: "error";
+        onRetry?: () => void;
+        /** When the server asked to be asked again, in epoch milliseconds. */
+        retryAt?: number;
+      }
+    | { kind: Exclude<ErrorStateKind, "error">; onRetry?: never; retryAt?: never }
   );
 
 /**
@@ -69,16 +77,30 @@ export type ErrorStateProps = ErrorStateBase &
  * leak anything the response did not already say.
  */
 export const ErrorState = React.forwardRef<HTMLDivElement, ErrorStateProps>(function ErrorState(
-  { kind = "error", title, message, requestId, onRetry, action, level, className, ...props },
+  {
+    kind = "error",
+    title,
+    message,
+    requestId,
+    onRetry,
+    retryAt,
+    action,
+    level,
+    className,
+    ...props
+  },
   ref,
 ) {
   const t = useTranslations("feedback");
+  const left = useCountdown(retryAt ?? null) ?? 0;
+  const waiting = left > 0;
 
   const defaults = {
     error: { title: t("error-title"), body: undefined },
     "not-found": { title: t("not-found-title"), body: t("not-found-body") },
     forbidden: { title: t("forbidden-title"), body: t("forbidden-body") },
     "switched-off": { title: t("switched-off-title"), body: t("switched-off-body") },
+    "run-elsewhere": { title: t("run-elsewhere-title"), body: t("run-elsewhere-body") },
   } as const;
 
   // The server's message for a switched-off part is a bare "not found", which
@@ -87,7 +109,7 @@ export const ErrorState = React.forwardRef<HTMLDivElement, ErrorStateProps>(func
   const tone =
     kind === "forbidden"
       ? { box: "border-warning/40 bg-warning-subtle", halo: "text-warning-strong bg-warning/10" }
-      : kind === "switched-off"
+      : kind === "switched-off" || kind === "run-elsewhere"
         ? { box: "border-border bg-surface-sunken", halo: "text-foreground-muted bg-surface" }
         : { box: "border-danger/40 bg-danger-subtle", halo: "text-danger-strong bg-danger/10" };
 
@@ -139,9 +161,10 @@ export const ErrorState = React.forwardRef<HTMLDivElement, ErrorStateProps>(func
             <button
               type="button"
               onClick={onRetry}
-              className="border-border-strong bg-surface text-theme-sm text-foreground-muted hover:text-foreground focus-visible:outline-ring rounded-control border px-4 py-2 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+              disabled={waiting}
+              className="border-border-strong bg-surface text-theme-sm text-foreground-muted hover:text-foreground focus-visible:outline-ring rounded-control border px-4 py-2 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
             >
-              {t("retry")}
+              {waiting ? t("retry-in", { seconds: left }) : t("retry")}
             </button>
           )}
           {action}
@@ -178,6 +201,15 @@ function KindGlyph({ kind }: { kind: ErrorStateKind }) {
       <svg {...shared}>
         <rect x="4" y="10" width="16" height="10" rx="2" />
         <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+      </svg>
+    );
+  }
+  if (kind === "run-elsewhere") {
+    // A building: another organisation's, not a locked door.
+    return (
+      <svg {...shared}>
+        <path d="M5 20V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v15M15 10h3a1 1 0 0 1 1 1v9M3 20h18" />
+        <path d="M9 8h2M9 12h2M9 16h2" />
       </svg>
     );
   }

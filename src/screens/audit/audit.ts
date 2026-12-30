@@ -1,9 +1,11 @@
 import type { Answer, Row } from "@/lib/api/shapes";
-import type { Chip, FieldChoice, Reading } from "@/lib/pages/binding";
+import type { Chip, Reading } from "@/lib/pages/binding";
 
-import { knownType, knownTypes, subjectOf, verbOf } from "./activity";
+import { knownType, subjectOf, verbOf } from "./activity";
 
 export type Entry = Row<"listAuditLogs", "logs">;
+/** One entry read by its id, which adds the organisation it was recorded in. */
+export type FullEntry = Answer<"getAuditLog">["log"];
 export type Visit = Row<"listSupportVisits", "visits">;
 export type Act = Row<"getSupportVisit", "actions">;
 export type VisitPage = Answer<"getSupportVisit">;
@@ -27,15 +29,17 @@ export const actOf = (action: string, { words }: Reading) => {
   return verb ? words(`activity.act.${verb}`) : words("activity.change");
 };
 
-/** What it was done to, as a word: the record type's, or "a record". */
+/** What it was done to: the record type's word, or its code where the panel has none. */
 export const kindOf = (type: string | null | undefined, action: string, { words }: Reading) => {
   const known = knownType(type ?? subjectOf(action));
-  return known ? words(`activity.target.${known}`) : words("activity.thing");
+  return known ? words(`activity.target.${known}`) : (type ?? words("activity.thing"));
 };
 
-/** The marks a row carries. Only an erased account is told by the list itself. */
-export const marksOf = (entry: Entry, { words }: Reading): Chip[] =>
-  entry.actor?.deleted ? [{ label: words("erased"), tone: "neutral" }] : [];
+/** The marks a row carries: an erased account, and an act done in somebody's place. */
+export const marksOf = (entry: Entry, { words }: Reading): Chip[] => [
+  ...(entry.actor?.deleted ? [{ label: words("erased"), tone: "neutral" } as const] : []),
+  ...(entry.impersonator ? [{ label: words("in-visit"), tone: "warning" } as const] : []),
+];
 
 /** A payload that says something, as text; an empty one is nothing. */
 export function detailsOf(metadata: unknown): string | null {
@@ -44,11 +48,11 @@ export function detailsOf(metadata: unknown): string | null {
   return JSON.stringify(metadata, null, 2);
 }
 
-/** The record types the panel names, as a filter offers them: by their words, in order. */
-export const typeChoices = ({ words, locale }: Reading): FieldChoice[] =>
-  knownTypes()
-    .map((type) => ({ value: type, label: words(`activity.target.${type}`) }))
-    .toSorted((a, b) => a.label.localeCompare(b.label, locale));
-
 /** Whether a row names who did it, so the log can be narrowed to them. */
 export const hasActor = (entry: Entry): boolean => Boolean(entry.actorId);
+
+/** What an entry recorded beside itself, by name. Its shape is the action's own. */
+export const recordedOf = (metadata: unknown): Readonly<Record<string, unknown>> =>
+  typeof metadata === "object" && metadata !== null && !Array.isArray(metadata)
+    ? (metadata as Record<string, unknown>)
+    : {};

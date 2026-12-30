@@ -62,3 +62,18 @@ export const DeleteChannelDialog = dynamic(() =>
 export const ResetDialog = dynamic(() =>
   import("./typed-dialogs").then((module) => module.ResetDialog),
 );
+export const RouteTestDialog = dynamic(() =>
+  import("./trial-dialogs").then((module) => module.RouteTestDialog),
+);
+export const RecheckDialog = dynamic(() =>
+  import("./RecheckDialog").then((module) => module.RecheckDialog),
+);
+export const ProvidersDialog = dynamic(() =>
+  import("./ProvidersDialog").then((module) => module.ProvidersDialog),
+);
+export const BotWebhookDialog = dynamic(() =>
+  import("./bot-dialogs").then((module) => module.BotWebhookDialog),
+);
+export const BotUpdateDialog = dynamic(() =>
+  import("./bot-dialogs").then((module) => module.BotUpdateDialog),
+);

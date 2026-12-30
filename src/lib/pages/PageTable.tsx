@@ -48,13 +48,15 @@ export function narrowed(
 
 /** Whether these rows wait for a search that nobody has made yet. */
 export const unasked = (
-  source: Pick<ListBinding<unknown>, "needsSearch" | "waitsFor">,
+  source: Pick<ListBinding<unknown>, "needsSearch" | "waitsFor" | "waitsForDays">,
   query: ListQuery,
 ): boolean =>
   source.needsSearch !== undefined &&
-  (source.waitsFor
-    ? !String(query.filters?.[source.waitsFor] ?? "").trim()
-    : !query.search?.trim());
+  (source.waitsForDays
+    ? !(query.range?.from && query.range.to)
+    : source.waitsFor
+      ? !String(query.filters?.[source.waitsFor] ?? "").trim()
+      : !query.search?.trim());
 
 /** The rows of a source: a page of them from the server, or all of them. */
 export function useRows(
@@ -199,6 +201,20 @@ export function PageTable({
   );
   const known = JSON.stringify(byId);
 
+  // What the server told of no row here. As text too, for the same reason.
+  const shown = rows.result?.items;
+  const untold = JSON.stringify(
+    shown?.length
+      ? columns.flatMap(({ id }) => {
+          const binding = bindings[id];
+          return binding?.optional &&
+            shown.every((row) => binding.value(row, reading) === undefined)
+            ? [id]
+            : [];
+        })
+      : [],
+  );
+
   // Kept between renders: the table's rows are memoised on it.
   const drawn = React.useMemo(() => {
     const subjectOf = (row: unknown): Subject => ({
@@ -223,6 +239,8 @@ export function PageTable({
     const made: DataColumn<unknown>[] = columns.flatMap((column) => {
       const binding = bindings[column.id];
       if (!binding) return [];
+      if ((JSON.parse(untold) as string[]).includes(column.id)) return [];
+      if (binding.tellsApart && (names[column.id]?.length ?? 0) < 2) return [];
       return {
         id: column.id,
         header: t(column.label),
@@ -306,6 +324,7 @@ export function PageTable({
     t,
     tPages,
     known,
+    untold,
   ]);
 
   return (

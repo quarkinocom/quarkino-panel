@@ -18,6 +18,8 @@ import {
   listUserRoles,
   listUserSessions,
   listUsers,
+  overrideUserPhone,
+  removeUserSecondFactor,
   replaceUserRoles,
   revokeAllUserSessions,
   revokeUserSession,
@@ -50,6 +52,8 @@ export const config: PageConfig = {
     listUserRoles,
     listUserSessions,
     listUsers,
+    overrideUserPhone,
+    removeUserSecondFactor,
     replaceUserRoles,
     revokeAllUserSessions,
     revokeUserSession,
@@ -100,6 +104,14 @@ export const config: PageConfig = {
           id: "joined",
           label: "views.list.filters.joined.label",
         },
+        {
+          id: "label",
+          label: "views.list.filters.label.label",
+        },
+        {
+          id: "group",
+          label: "views.list.filters.group.label",
+        },
       ],
       columns: [
         {
@@ -123,6 +135,11 @@ export const config: PageConfig = {
           kind: "chip",
         },
         {
+          id: "orders",
+          label: "views.list.columns.orders.label",
+          kind: "num",
+        },
+        {
           id: "joined",
           label: "views.list.columns.joined.label",
           kind: "text",
@@ -138,6 +155,7 @@ export const config: PageConfig = {
         sub: "email",
         chips: ["status"],
         meta: ["role", "last"],
+        end: "orders",
       },
       rowActions: [
         {
@@ -155,11 +173,25 @@ export const config: PageConfig = {
           to: "view:edit",
         },
         {
+          id: "remove-admin-access",
+          label: "views.list.rowActions.remove-admin-access.label",
+          icon: "shield",
+          operation: changeUserRole,
+          to: "dialog:demote",
+        },
+        {
           id: "deactivate",
           label: "views.list.rowActions.deactivate.label",
           icon: "lock",
           operation: deactivateUser,
           to: "dialog:deactivate",
+        },
+        {
+          id: "reactivate",
+          label: "views.list.rowActions.reactivate.label",
+          icon: "check",
+          operation: activateUser,
+          toast: "views.list.rowActions.reactivate.toast",
         },
         {
           id: "delete-and-erase",
@@ -207,11 +239,32 @@ export const config: PageConfig = {
           to: "dialog:email",
         },
         {
+          id: "replace-a-lost-phone",
+          label: "views.detail.more.replace-a-lost-phone.label",
+          icon: "phone",
+          operation: overrideUserPhone,
+          to: "dialog:phoneOverride",
+        },
+        {
+          id: "remove-a-lost-second-step",
+          label: "views.detail.more.remove-a-lost-second-step.label",
+          icon: "shield",
+          operation: removeUserSecondFactor,
+          to: "dialog:secondFactor",
+        },
+        {
           id: "make-admin",
           label: "views.detail.more.make-admin.label",
           icon: "shieldCheck",
           operation: changeUserRole,
           to: "dialog:role",
+        },
+        {
+          id: "merge-another-account-into-this-one",
+          label: "views.detail.more.merge-another-account-into-this-one.label",
+          icon: "users",
+          operation: absorbUser,
+          to: "dialog:absorbPick",
         },
         {
           id: "end-all-sessions",
@@ -249,6 +302,27 @@ export const config: PageConfig = {
           label: "views.detail.tabs.overview.label",
           main: [
             {
+              id: "stats",
+              type: "stats",
+              items: [
+                {
+                  id: "orders",
+                  label: "views.detail.tabs.overview.main.stats.items.orders.label",
+                  kind: "text",
+                },
+                {
+                  id: "total-spent",
+                  label: "views.detail.tabs.overview.main.stats.items.total-spent.label",
+                  kind: "text",
+                },
+                {
+                  id: "wallet",
+                  label: "views.detail.tabs.overview.main.stats.items.wallet.label",
+                  kind: "text",
+                },
+              ],
+            },
+            {
               id: "profile",
               type: "fields",
               title: "views.detail.tabs.overview.main.profile.title",
@@ -277,8 +351,24 @@ export const config: PageConfig = {
                   kind: "text",
                 },
                 {
+                  id: "email-verified-on",
+                  label: "views.detail.tabs.overview.main.profile.rows.email-verified-on.label",
+                  kind: "text",
+                },
+                {
                   id: "phone",
                   label: "views.detail.tabs.overview.main.profile.rows.phone.label",
+                  kind: "code",
+                },
+                {
+                  id: "phone-verified-on",
+                  label: "views.detail.tabs.overview.main.profile.rows.phone-verified-on.label",
+                  kind: "text",
+                },
+                {
+                  id: "phone-waiting-for-its-code",
+                  label:
+                    "views.detail.tabs.overview.main.profile.rows.phone-waiting-for-its-code.label",
                   kind: "code",
                 },
                 {
@@ -571,6 +661,7 @@ export const config: PageConfig = {
               label: "views.edit.sections.profile.fields.locale.label",
               kind: "select",
               width: "half",
+              help: "views.edit.sections.profile.fields.locale.help",
             },
             {
               id: "consent",
@@ -643,6 +734,10 @@ export const config: PageConfig = {
       tone: "danger",
       title: "dialogs.delete.title",
       body: "dialogs.delete.body",
+      callout: {
+        tone: "warning",
+        body: "dialogs.delete.callout.body",
+      },
       confirm: {
         id: "confirm",
         label: "dialogs.delete.confirm.label",
@@ -655,6 +750,10 @@ export const config: PageConfig = {
       tone: "danger",
       title: "dialogs.deactivate.title",
       body: "dialogs.deactivate.body",
+      callout: {
+        tone: "warning",
+        body: "dialogs.deactivate.callout.body",
+      },
       confirm: {
         id: "confirm",
         label: "dialogs.deactivate.confirm.label",
@@ -681,6 +780,12 @@ export const config: PageConfig = {
           ltr: true,
           placeholder: "dialogs.email.fields.new.placeholder",
         },
+        {
+          id: "known",
+          label: "dialogs.email.fields.known.label",
+          kind: "toggle",
+          help: "dialogs.email.fields.known.help",
+        },
       ],
       confirm: {
         id: "confirm",
@@ -690,10 +795,19 @@ export const config: PageConfig = {
       toast: "dialogs.email.toast",
     },
     role: {
-      kind: "confirm",
+      kind: "form",
       icon: "shieldCheck",
       title: "dialogs.role.title",
       body: "dialogs.role.body",
+      fields: [
+        {
+          id: "password",
+          label: "dialogs.role.fields.password.label",
+          kind: "password",
+          required: true,
+          help: "dialogs.role.fields.password.help",
+        },
+      ],
       confirm: {
         id: "confirm",
         label: "dialogs.role.confirm.label",
@@ -701,10 +815,28 @@ export const config: PageConfig = {
       },
       toast: "dialogs.role.toast",
     },
+    demote: {
+      kind: "confirm",
+      tone: "danger",
+      icon: "shield",
+      title: "dialogs.demote.title",
+      body: "dialogs.demote.body",
+      callout: {
+        tone: "warning",
+        body: "dialogs.demote.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.demote.confirm.label",
+        operation: changeUserRole,
+      },
+      toast: "dialogs.demote.toast",
+    },
     roles: {
       kind: "form",
       icon: "shieldCheck",
       title: "dialogs.roles.title",
+      body: "dialogs.roles.body",
       fields: [
         {
           id: "roles",
@@ -718,6 +850,99 @@ export const config: PageConfig = {
         operation: replaceUserRoles,
       },
       toast: "dialogs.roles.toast",
+    },
+    absorbPick: {
+      kind: "form",
+      icon: "users",
+      title: "dialogs.absorbPick.title",
+      body: "dialogs.absorbPick.body",
+      fields: [
+        {
+          id: "src",
+          label: "dialogs.absorbPick.fields.src.label",
+          kind: "select",
+          required: true,
+        },
+        {
+          id: "reason",
+          label: "dialogs.absorbPick.fields.reason.label",
+          kind: "textarea",
+          required: true,
+          help: "dialogs.absorbPick.fields.reason.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.absorbPick.confirm.label",
+        operation: absorbUser,
+        to: "dialog:absorb",
+      },
+    },
+    absorb: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.absorb.title",
+      callout: {
+        tone: "danger",
+        body: "dialogs.absorb.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.absorb.confirm.label",
+        operation: absorbUser,
+      },
+      toast: "dialogs.absorb.toast",
+    },
+    phoneOverride: {
+      kind: "form",
+      tone: "danger",
+      icon: "phone",
+      title: "dialogs.phoneOverride.title",
+      body: "dialogs.phoneOverride.body",
+      callout: {
+        tone: "warning",
+        body: "dialogs.phoneOverride.callout.body",
+      },
+      fields: [
+        {
+          id: "cur",
+          label: "dialogs.phoneOverride.fields.cur.label",
+          kind: "readonly",
+        },
+        {
+          id: "phone",
+          label: "dialogs.phoneOverride.fields.phone.label",
+          kind: "text",
+          required: true,
+          ltr: true,
+        },
+        {
+          id: "reason",
+          label: "dialogs.phoneOverride.fields.reason.label",
+          kind: "textarea",
+          required: true,
+          help: "dialogs.phoneOverride.fields.reason.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.phoneOverride.confirm.label",
+        operation: overrideUserPhone,
+      },
+      toast: "dialogs.phoneOverride.toast",
+    },
+    secondFactor: {
+      kind: "confirm",
+      tone: "danger",
+      icon: "shield",
+      title: "dialogs.secondFactor.title",
+      body: "dialogs.secondFactor.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.secondFactor.confirm.label",
+        operation: removeUserSecondFactor,
+      },
+      toast: "dialogs.secondFactor.toast",
     },
     revokeAll: {
       kind: "confirm",
@@ -736,6 +961,10 @@ export const config: PageConfig = {
       icon: "download",
       title: "dialogs.export.title",
       body: "dialogs.export.body",
+      callout: {
+        tone: "info",
+        body: "dialogs.export.callout.body",
+      },
       confirm: {
         id: "confirm",
         label: "dialogs.export.confirm.label",

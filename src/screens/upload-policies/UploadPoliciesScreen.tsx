@@ -12,7 +12,7 @@ export function UploadPoliciesScreen({
   editing,
   params,
 }: {
-  view: "list" | "detail" | "form";
+  view: "list" | "detail" | "form" | "edit";
   editing?: boolean;
   params?: PageParams;
 }) {

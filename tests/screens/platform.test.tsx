@@ -8,6 +8,7 @@ import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import type { Reading } from "../../src/lib/pages/binding.ts";
 import { PlatformScreen } from "../../src/screens/platform/PlatformScreen.tsx";
 import { restorable, toolsOf } from "../../src/screens/platform/records.ts";
+import { readinessOf, type Vendor } from "../../src/screens/platform/vendors.ts";
 import { refusal, renderScreen, type ScreenOptions } from "../support/screen.tsx";
 
 const show = (ui: React.ReactElement, options: ScreenOptions = {}) =>
@@ -50,6 +51,7 @@ test("only a setting's whole, recorded value can be put back", () => {
     before: "empty-value",
   });
   assert.equal(restorable({ ...at, targetType: "user" }, change, "UPDATE", reading), null);
+  assert.ok(restorable({ ...at, targetType: "message_override" }, change, "UPDATE", reading));
   assert.equal(restorable(at, change, "CREATE", reading), null);
   assert.equal(restorable(at, { ...change, truncated: true }, "UPDATE", reading), null);
   assert.equal(restorable(at, { ...change, valuesRecorded: false }, "UPDATE", reading), null);
@@ -227,12 +229,12 @@ test("a label is renamed with its translations, and its key is kept", async () =
     .getAllByRole("button")
     .find((one) => one.getAttribute("aria-haspopup"))!;
   fireEvent.keyDown(menu, { key: "Enter" });
-  fireEvent.click(await screen.findByRole("menuitem", { name: "Rename" }));
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Rename and translate" }));
   const dialog = within(await screen.findByRole("dialog"));
   const name = dialog.getAllByRole("textbox", { name: /^Name/ })[0] as HTMLInputElement;
   assert.equal(name.value, "VIP");
   fireEvent.change(name, { target: { value: "Gold" } });
-  fireEvent.click(dialog.getByRole("button", { name: "Save name" }));
+  fireEvent.click(dialog.getByRole("button", { name: "Save" }));
   await waitFor(() =>
     assert.deepEqual(writes(sent), [
       {
@@ -242,4 +244,139 @@ test("a label is renamed with its translations, and its key is kept", async () =
     ]),
   );
   await screen.findByText("Label renamed", { exact: true });
+});
+
+test("a step is recorded from those the server declares for the record", async () => {
+  const { sent } = show(record("order", "ord_1"));
+  fireEvent.click(await screen.findByRole("button", { name: "Record a step" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  assert.equal(dialog.getAllByRole("radio").length, 3);
+  fireEvent.click(dialog.getByRole("radio", { name: "Handed to the courier" }));
+  fireEvent.change(dialog.getByRole("textbox"), { target: { value: " Two boxes " } });
+  fireEvent.click(dialog.getByRole("button", { name: "Record step" }));
+  await waitFor(() =>
+    assert.deepEqual(writes(sent), [
+      {
+        call: "POST /admin/timeline/order/ord_1/nodes",
+        body: { kind: "fulfilment", type: "handed_to_courier", note: "Two boxes" },
+      },
+    ]),
+  );
+});
+
+test("anybody may pin a remark that is not theirs", async () => {
+  const { sent } = show(record("user", "usr_negar"));
+  await screen.findByText("Called; we fixed her second address.");
+  fireEvent.click(screen.getAllByRole("button", { name: /^(Pin|Unpin)$/ })[0]!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const [{ call, body }] = writes(sent) as [{ call: string; body: object }];
+  assert.match(call, /^PATCH \/admin\/remarks\//);
+  assert.deepEqual(Object.keys(body), ["isPinned"]);
+});
+
+const vendor = (more: Partial<Vendor>) =>
+  ({
+    id: "a",
+    purpose: "vision",
+    enabled: true,
+    position: 0,
+    credentialFields: ["apiKey"],
+    requiredCredentialFields: ["apiKey"],
+    ...more,
+  }) as Vendor;
+
+test("a use of the assistant names the first thing it still lacks", () => {
+  const state = (vendors: Vendor[], on?: string[]) =>
+    readinessOf("vision", vendors, on && new Set(on)).state;
+  const both = ["content_automation", "image_description"];
+  assert.equal(state([], both), "none");
+  assert.equal(state([vendor({ purpose: "assist" })], both), "none");
+  assert.equal(state([vendor({ enabled: false, credentialFields: [] })], both), "key");
+  assert.equal(state([vendor({ enabled: false })], both), "off");
+  assert.equal(state([vendor({})], ["content_automation"]), "feature");
+  assert.equal(state([vendor({})], both), "on");
+  assert.equal(state([vendor({})]), "unknown");
+});
+
+const OWNER = {
+  permissions: ["settings.list", "settings.create", "settings.edit", "features.list"],
+};
+
+test("the vendors page leads from no vendor to one that is on", async () => {
+  const { sent } = show(<PlatformScreen view="vendors" />, OWNER);
+  // Translation has a vendor, and its feature is off.
+  assert.ok(await screen.findByRole("link", { name: "Go to Features" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add: Assist" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  assert.ok(
+    (dialog.getByRole("radio", { name: "Assist" }) as HTMLInputElement).matches(
+      ":checked, [aria-checked=true]",
+    ),
+  );
+  const type = (name: RegExp, value: string) =>
+    fireEvent.change(dialog.getByRole("textbox", { name }), { target: { value } });
+  type(/^Name/, "Text model");
+  type(/^Key/, "assist-main");
+  type(/^Endpoint/, "https://models.example.com/v1");
+  fireEvent.click(dialog.getByRole("button", { name: "Add" }));
+  // On, without its key: the server's sentence stands at the key.
+  await dialog.findByText("This vendor cannot be switched on without: apiKey.");
+  fireEvent.change(dialog.getByLabelText(/^API key/), { target: { value: "sample" } });
+  fireEvent.click(dialog.getByRole("button", { name: "Add" }));
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.deepEqual(writes(sent)[1], {
+    call: "POST /admin/automation/providers",
+    body: {
+      key: "assist-main",
+      name: "Text model",
+      purpose: "assist",
+      providerKey: "http_json",
+      position: 0,
+      enabled: true,
+      settings: { endpoint: "https://models.example.com/v1" },
+      credentials: { apiKey: "sample" },
+    },
+  });
+});
+
+test("editing a vendor keeps its key and what the form does not know", async () => {
+  const { sent } = show(<PlatformScreen view="vendors" />, OWNER);
+  const row = await screen.findByRole("row", { name: /Translation model/ });
+  const menu = within(row)
+    .getAllByRole("button")
+    .find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Edit" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  fireEvent.change(dialog.getByRole("textbox", { name: /^Model/ }), {
+    target: { value: "sample-2" },
+  });
+  fireEvent.click(dialog.getByRole("button", { name: "Save" }));
+  await waitFor(() =>
+    assert.deepEqual(writes(sent), [
+      {
+        call: "PATCH /admin/automation/providers/apr_1",
+        body: {
+          name: "Translation model",
+          position: 0,
+          enabled: true,
+          settings: {
+            region: "eu",
+            endpoint: "https://models.example.com/v1",
+            model: "sample-2",
+            timeoutMs: 30_000,
+            pricePerMillionMinor: 200,
+          },
+        },
+      },
+    ]),
+  );
+});
+
+test("how many suggestions were kept is read under each action's own name", async () => {
+  show(<PlatformScreen view="vendors" />, OWNER);
+  const tab = await screen.findByRole("tab", { name: "Suggestion quality" });
+  fireEvent.mouseDown(tab, { button: 0 });
+  await screen.findByText("Summarise this entry");
+  assert.ok(screen.getByText("4, in the smallest unit of the reporting currency"));
 });

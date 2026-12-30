@@ -31,6 +31,10 @@
     {
       "at": "views.overview.tabs.build-and-modules.main.deprecated.action",
       "why": "It leads to another tab of the same page, which is one press away already."
+    },
+    {
+      "at": "dialogs.purge",
+      "why": "The purge is on the retention page, below the preview whose figures it asks about; the tab leads there."
     }
   ],
   "text": {
@@ -62,7 +66,7 @@
     "module.payments": ["پرداخت‌ها", "Payments"],
     "module.commerce": ["فروشگاه", "Commerce"],
     "module.engagement": ["تعامل", "Engagement"],
-    "module.chat_bots": ["ربات‌های گفت‌وگو", "Chat bots"],
+    "module.chat_bots": ["ربات‌های گفتگو", "Chat bots"],
     "upgrade.RUNNING": ["در حال اجرا", "Running"],
     "upgrade.COMPLETED": ["کامل شد", "Completed"],
     "upgrade.FAILED": ["ناموفق", "Failed"],

@@ -1,9 +1,8 @@
 "use client";
-import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import * as React from "react";
 
-import { ConfirmDialog } from "@/components/ui/alert-dialog";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -22,7 +21,7 @@ import {
   testStorageLocation,
   updateStorageLocation,
 } from "@/lib/api/generated/quarkino-operations";
-import { formatNumber } from "@/lib/format";
+import { formatList, formatNumber } from "@/lib/format";
 import type { Chip } from "@/lib/pages/binding";
 import { Chips } from "@/lib/pages/cells";
 import { usePage } from "@/lib/pages/PageProvider";
@@ -37,19 +36,13 @@ import {
   type Status,
   type Tested,
 } from "./storage";
+import { RemoveLocation } from "./RemoveLocation";
 import { TestResult, type Testing } from "./TestResult";
 
 /** The form for a location, loaded when it opens. */
 const LocationDialog = dynamic(() =>
   import("./LocationDialog").then((module) => module.LocationDialog),
 );
-
-/** Why a location cannot be removed, or `null` when it can. */
-function keptBecause(place: Place, status: Status): "holds" | "points" | null {
-  if (objectsAt(place) > 0) return "holds";
-  if (rolesOf(place.name, status).length > 0) return "points";
-  return null;
-}
 
 function Files({ place }: { place: Place }) {
   const { reading } = usePage();
@@ -84,14 +77,16 @@ export function Locations({
   status,
   configured,
   configuredFailed,
+  onRoles,
 }: {
   status: Status;
   configured: readonly Location[] | undefined;
   configuredFailed: boolean;
+  /** To where a location is taken out of a role. */
+  onRoles: () => void;
 }) {
   const { offered, perform, reading } = usePage();
-  const { words } = reading;
-  const tPages = useTranslations("pages");
+  const { locale, words } = reading;
   const [editing, setEditing] = React.useState<Editing | null>(null);
   const [removing, setRemoving] = React.useState<string | null>(null);
   const [testing, setTesting] = React.useState<Testing | null>(null);
@@ -150,7 +145,7 @@ export function Locations({
           <TableCaption visuallyHidden>{words("locations")}</TableCaption>
           <TableHeader>
             <TableRow>
-              {["name", "kind", "source", "readable", "answers", "files", "actions"].map(
+              {["name", "kind", "source", "readable", "answers", "files", "used-by", "actions"].map(
                 (column) => (
                   <TableHead key={column}>{words(`column.${column}`)}</TableHead>
                 ),
@@ -160,8 +155,9 @@ export function Locations({
           <TableBody>
             {status.locations.map((place) => {
               const own = configured?.find(({ name }) => name === place.name);
-              const kept = keptBecause(place, status);
-              const fromPanel = place.source === "panel";
+              // Nothing here acts on a name whose settings are not on the server.
+              const fromPanel = place.configured && place.source === "panel";
+              const holds = objectsAt(place) > 0;
               return (
                 <TableRow key={place.name}>
                   <TableHead scope="row">
@@ -173,7 +169,7 @@ export function Locations({
                     </span>
                   </TableHead>
                   <TableCell>{words(`kind.${place.kind}`)}</TableCell>
-                  <TableCell>{words(`source.${place.source}`)}</TableCell>
+                  <TableCell>{place.configured ? words(`source.${place.source}`) : "—"}</TableCell>
                   <TableCell>
                     <Chips
                       chips={[
@@ -186,9 +182,11 @@ export function Locations({
                   <TableCell>
                     <Chips
                       chips={[
-                        place.reachable
-                          ? { label: words("reachable"), tone: "success" }
-                          : { label: words("unreachable"), tone: "danger" },
+                        !place.configured
+                          ? { label: words("not-configured"), tone: "danger" }
+                          : place.reachable
+                            ? { label: words("reachable"), tone: "success" }
+                            : { label: words("unreachable"), tone: "danger" },
                       ]}
                     />
                   </TableCell>
@@ -196,8 +194,14 @@ export function Locations({
                     <Files place={place} />
                   </TableCell>
                   <TableCell>
+                    {formatList(
+                      place.uploadPolicies.map(({ name }) => name),
+                      { locale },
+                    ) || "—"}
+                  </TableCell>
+                  <TableCell>
                     <span className="flex flex-wrap gap-2">
-                      {offered(testStorageLocation) && (
+                      {place.configured && offered(testStorageLocation) && (
                         <Button
                           type="button"
                           size="sm"
@@ -221,7 +225,7 @@ export function Locations({
                             setEditing({
                               mode: "edit",
                               location: own,
-                              holds: objectsAt(place) > 0,
+                              holds,
                             })
                           }
                         >
@@ -233,8 +237,8 @@ export function Locations({
                           type="button"
                           size="sm"
                           variant="ghost"
-                          disabled={kept !== null}
-                          aria-describedby={kept ? `${noteId}-${kept}` : undefined}
+                          disabled={holds}
+                          aria-describedby={holds ? `${noteId}-holds` : undefined}
                           aria-label={words("remove-name", { name: place.name })}
                           onClick={() => setRemoving(place.name)}
                         >
@@ -250,29 +254,43 @@ export function Locations({
         </Table>
       </TableScroll>
       {offered(deleteStorageLocation) && (
-        <ul className="text-theme-sm text-foreground-muted leading-prose flex list-none flex-col gap-1 px-4">
-          <li id={`${noteId}-holds`}>{words("kept-holds")}</li>
-          <li id={`${noteId}-points`}>{words("kept-points")}</li>
-        </ul>
+        <p
+          id={`${noteId}-holds`}
+          className="text-theme-sm text-foreground-muted leading-prose px-4"
+        >
+          {words("kept-holds")}
+        </p>
       )}
+      {status.locations
+        .filter(({ configured }) => !configured)
+        .map((place) => (
+          <Alert
+            key={place.name}
+            variant="warning"
+            className="mx-4"
+            title={words("gone-title", { name: place.name })}
+            message={words("gone-body", { count: objectsAt(place) })}
+          />
+        ))}
       <TestResult testing={testing} />
       {editing && (
         <LocationDialog
           location={editing.mode === "edit" ? editing.location : null}
           holds={editing.mode === "edit" && editing.holds}
+          migration={status.migration}
           onClose={() => setEditing(null)}
         />
       )}
-      <ConfirmDialog
-        open={removing !== null}
-        onOpenChange={(open) => !open && setRemoving(null)}
-        tone="danger"
-        title={words("remove-title", { name: removing ?? "" })}
-        description={words("remove-body")}
-        confirmLabel={words("remove")}
-        cancelLabel={tPages("cancel")}
-        onConfirm={() => perform(deleteStorageLocation, { params: { name: removing ?? "" } })}
-      />
+      {removing !== null && (
+        <RemoveLocation
+          name={removing}
+          configured
+          wasMirror={status.formerMirrors.includes(removing)}
+          migration={status.migration}
+          onRoles={onRoles}
+          onClose={() => setRemoving(null)}
+        />
+      )}
     </SectionCard>
   );
 }

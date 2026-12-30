@@ -38,6 +38,7 @@ const QUARKINO: BackendConfig = {
   workspacesPath: "/me/organizations",
   workspaceHeader: "x-organization",
   configPath: "/config/",
+  signInConfigPath: "/auth/config",
   cookieNames: { access: "access_token", refresh: "refresh_token", stepUp: "step_up" },
 };
 

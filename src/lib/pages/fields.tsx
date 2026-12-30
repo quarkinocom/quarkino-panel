@@ -14,7 +14,7 @@ import { registerField, type FieldControlProps } from "@/lib/forms/registry";
 import type { FieldMetadata, FormValues } from "@/lib/forms/types";
 
 import type { FieldBinding, FieldChoice, Reading } from "./binding";
-import { instantOf } from "./instant";
+import { instantOf } from "@/lib/instant";
 import { FIELD_TYPES } from "./field-types";
 import type { PageText } from "./PageProvider";
 import {
@@ -235,6 +235,11 @@ export function fieldMetadata(
             : t(option.label),
         }),
   }));
+  const held = binding.keepsOwn ? values[binding.name] : undefined;
+  const withOwn = (options: readonly FieldChoice[]): readonly FieldChoice[] =>
+    typeof held === "string" && held && !options.some(({ value }) => value === held)
+      ? [...options, { value: held, label: held }]
+      : options;
   const rows: RowsConfig | undefined = field.columns && {
     columns: field.columns.flatMap(({ id, label }) => {
       const cell = binding.columns?.[id];
@@ -282,7 +287,7 @@ export function fieldMetadata(
             : undefined
         : undefined,
       options: choices
-        ? [...(binding.values ? (own ?? []) : []), ...choices]
+        ? withOwn([...(binding.values ? (own ?? []) : []), ...choices])
         : (binding.options?.(reading) ?? own),
       placeholder: field.placeholder ? t(field.placeholder) : undefined,
       autocomplete: binding.autocomplete,

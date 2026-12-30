@@ -1,8 +1,10 @@
 import {
   getAdminAccount,
+  getAuthConfig,
   getMyTwoFactorStatus,
   listMyLoginHistory,
   listMyPasskeys,
+  listMyPushDevices,
   listMySecurityActivity,
   listMySessions,
   listMyTrustedDevices,
@@ -14,7 +16,6 @@ import type {
   FieldBindings,
   ListBlockBinding,
   PageBinding,
-  Reading,
   RecordBinding,
   RecordSource,
   StatsBlockBinding,
@@ -30,7 +31,16 @@ import { NotificationSummary } from "./NotificationSummary";
 import { RecoveryCodesDialog } from "./RecoveryCodesDialog";
 import { SetUpAppDialog } from "./SetUpAppDialog";
 import { StepUpNow } from "./StepUpNow";
-import { readUserAgent } from "./user-agent";
+import { emailStatus, profile, provesPresent, unverified, type Profile } from "./profile";
+import {
+  PhoneCodeDialog,
+  PhoneDialog,
+  PhoneNotChangedDialog,
+  PhoneVerifyDialog,
+} from "./phone-dialogs";
+import { forgetDevice, isHere, type Device } from "./push";
+import { AddPushDialog, PushRefusedDialog, RegisterBrowser } from "./push-devices";
+import { deviceName } from "./user-agent";
 import { YouBlock } from "./YouBlock";
 
 type Changes = Body<"updateAdminAccount">;
@@ -41,18 +51,39 @@ type Session = Row<"listMySessions", "sessions">;
 type Event = Row<"listMySecurityActivity", "items">;
 type Attempt = Row<"listMyLoginHistory", "items">;
 
-const device = (agent: string | null | undefined, { words }: Reading): string => {
-  const { browser, system } = readUserAgent(agent);
-  if (browser && system) return words("browser-on", { browser, system });
-  return browser ?? system ?? words("unknown-browser");
-};
-
 const factor: RecordSource<Factor> = { operation: getMyTwoFactorStatus };
 
 /** What the server calls a wrong current password. */
 const WRONG_PASSWORD = "auth.current_password_incorrect";
 
+/** One of the four ways the link in the address-change email ends. */
+const landed = (status: string): CalloutBlockBinding<Account> => ({
+  kind: "callout",
+  when: () => emailStatus() === status,
+  // The address is the account's own and never the link's.
+  values: ({ email }) => ({ email: email ?? "" }),
+});
+
 const you: RecordBinding<Account>["blocks"] = {
+  "profile-and-sign-in.your-sign-in-email-changed": landed("changed"),
+  "profile-and-sign-in.your-address-is-confirmed": landed("verified"),
+  "profile-and-sign-in.the-email-was-not-changed": landed("unavailable"),
+  "profile-and-sign-in.the-link-has-expired": landed("expired"),
+  "profile-and-sign-in.your-mobile-is-not-verified": {
+    kind: "callout",
+    source: profile,
+    when: (own) => unverified(own) && (!own.pendingPhone || provesPresent(own)),
+    values: ({ phone }) => ({ phone: `\u2066${phone ?? ""}\u2069` }),
+  } satisfies CalloutBlockBinding<Profile>,
+  "profile-and-sign-in.the-new-number-waits-for-its-code": {
+    kind: "callout",
+    source: profile,
+    when: (own) => Boolean(own.pendingPhone) && !provesPresent(own),
+    values: ({ pendingPhone, pendingPhoneExpiresAt }, { locale }) => ({
+      pending: `\u2066${pendingPhone ?? ""}\u2069`,
+      until: pendingPhoneExpiresAt ? formatDateTime(pendingPhoneExpiresAt, { locale }) : "",
+    }),
+  } satisfies CalloutBlockBinding<Profile>,
   "profile-and-sign-in.you": { kind: "custom", Component: YouBlock },
   "profile-and-sign-in.email-change-waiting-for-confirmation": {
     kind: "callout",
@@ -132,10 +163,10 @@ const security: RecordBinding<Account>["blocks"] = {
     kind: "table",
     operation: listMyTrustedDevices,
     rowId: (browser) => browser.id,
-    rowName: (browser, reading) => browser.label || device(browser.userAgent, reading),
+    rowName: (browser, reading) => browser.label || deviceName(browser.userAgent, reading),
     empty: "no-browsers",
     columns: {
-      n: { value: (browser, reading) => browser.label || device(browser.userAgent, reading) },
+      n: { value: (browser, reading) => browser.label || deviceName(browser.userAgent, reading) },
       ip: { value: (browser) => browser.ipAddress },
       u: { value: (browser) => browser.lastUsedAt },
       e: { value: (browser) => browser.expiresAt },
@@ -148,12 +179,12 @@ const sessions: RecordBinding<Account>["blocks"] = {
     kind: "table",
     operation: listMySessions,
     rowId: (session) => session.id,
-    rowName: (session, reading) => device(session.userAgent, reading),
+    rowName: (session, reading) => deviceName(session.userAgent, reading),
     empty: "no-sessions",
     columns: {
       dev: {
         value: (session, reading) => ({
-          title: device(session.userAgent, reading),
+          title: deviceName(session.userAgent, reading),
           subtitle: session.current
             ? reading.words("this-device")
             : session.supportOperator?.displayName,
@@ -177,6 +208,33 @@ const sessions: RecordBinding<Account>["blocks"] = {
   } satisfies CalloutBlockBinding<Answer<"listMySessions">>,
 };
 
+const devices = {
+  kind: "table",
+  operation: listMyPushDevices,
+  pick: (answer: Answer<"listMyPushDevices">) => answer.devices,
+  rowId: ({ id }) => id,
+  rowName: ({ label }, { words }) => label || words("push.unnamed"),
+  empty: "no-push-devices",
+  columns: {
+    n: {
+      value: (one, { words }) => ({
+        title: one.label || words("push.unnamed"),
+        subtitle: isHere(one) ? words("push.this-browser") : undefined,
+      }),
+    },
+    t: {
+      value: ({ transport }, { words }) =>
+        transport === "webpush"
+          ? words("push.browser")
+          : transport === "fcm"
+            ? words("push.app")
+            : transport,
+    },
+    c: { value: ({ createdAt }) => createdAt },
+    u: { value: ({ lastSuccessAt }) => lastSuccessAt },
+  },
+} satisfies TableBlockBinding<Device>;
+
 const activity: RecordBinding<Account>["blocks"] = {
   "activity.what-happened": {
     kind: "timeline",
@@ -190,7 +248,7 @@ const activity: RecordBinding<Account>["blocks"] = {
       detail: formatList(
         [
           event.performedBy && reading.words("by", { name: event.performedBy.displayName }),
-          event.userAgent && device(event.userAgent, reading),
+          event.userAgent && deviceName(event.userAgent, reading),
           event.ipAddress,
         ].filter((part): part is string => Boolean(part)),
         { locale: reading.locale },
@@ -235,6 +293,8 @@ export const binding: PageBinding = {
       },
       subtitle: identityOf,
       chips: marksOf,
+      // The devices it lists are not how many notifications there are.
+      badges: { notifications: false },
       tabCounts: {
         sessions: {
           operation: listMySessions,
@@ -250,6 +310,8 @@ export const binding: PageBinding = {
           kind: "custom",
           Component: NotificationSummary,
         },
+        "notifications.devices-that-get-push": devices,
+        "notifications.callout": { kind: "custom", Component: RegisterBrowser },
       },
     },
     password: {
@@ -260,8 +322,22 @@ export const binding: PageBinding = {
           autocomplete: "current-password",
           errors: [WRONG_PASSWORD],
         },
-        new: { name: "newPassword", autocomplete: "new-password", rules: { minLength: 8 } },
+        new: {
+          name: "newPassword",
+          autocomplete: "new-password",
+          errors: ["auth.password_too_short"],
+        },
         rep: { name: "repeat", autocomplete: "new-password", rules: { equals: "newPassword" } },
+      },
+      blocks: {
+        "how-long-it-must-be": {
+          kind: "callout",
+          source: {
+            operation: getAuthConfig,
+            pick: ({ passwordPolicy }: Answer<"getAuthConfig">) => passwordPolicy,
+          },
+          values: ({ minLength }) => ({ count: minLength }),
+        } satisfies CalloutBlockBinding<Answer<"getAuthConfig">["passwordPolicy"]>,
       },
       request: ({ currentPassword, newPassword }) => ({
         body: { currentPassword, newPassword } as Changes,
@@ -296,6 +372,44 @@ export const binding: PageBinding = {
         // Left empty, the server asks for a step-up and the panel's dialog opens.
         body: { email, ...(currentPassword ? { currentPassword } : {}) } as Changes,
       }),
+    },
+    name: {
+      kind: "form",
+      fields: {
+        first: { name: "firstName", autocomplete: "given-name", rules: { maxLength: 100 } },
+        last: { name: "lastName", autocomplete: "family-name", rules: { maxLength: 100 } },
+      },
+      initial: ({ firstName, lastName }: Account) => ({ firstName, lastName }),
+      request: ({ firstName, lastName }) => ({
+        body: {
+          firstName: String(firstName ?? "").trim() || null,
+          lastName: String(lastName ?? "").trim() || null,
+        } satisfies Body<"updateMyProfile">,
+      }),
+    },
+    cancelEmail: {
+      kind: "confirm",
+      values: ({ email, pendingEmail }: Account) => ({
+        email: email ?? "",
+        pending: pendingEmail ?? "",
+      }),
+      request: () => ({}),
+    },
+    phone: { kind: "custom", Component: PhoneDialog },
+    phoneCode: { kind: "custom", Component: PhoneCodeDialog },
+    phoneVerify: { kind: "custom", Component: PhoneVerifyDialog },
+    phoneNotChanged: { kind: "custom", Component: PhoneNotChangedDialog },
+    cancelPhone: { kind: "confirm", request: () => ({}) },
+    phoneRemove: {
+      kind: "confirm",
+      request: () => ({ body: { phone: null } satisfies Body<"updateMyProfile"> }),
+    },
+    pushAdd: { kind: "custom", Component: AddPushDialog },
+    pushRefused: { kind: "custom", Component: PushRefusedDialog },
+    pushRemove: {
+      kind: "confirm",
+      request: ({ id }: Device) => ({ params: { id } }),
+      after: (_answer, _tools, one: Device) => forgetDevice(one),
     },
     stepUp: { kind: "custom", Component: StepUpNow },
     totpSetup: { kind: "custom", Component: SetUpAppDialog },

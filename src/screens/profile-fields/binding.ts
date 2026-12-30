@@ -55,6 +55,20 @@ const list: ListBinding<Field> = {
   rowName: (field) => field.label ?? field.key ?? "",
   rowParams: (field) => ({ id: idOf(field) }),
   counts: [{ words: "count-total" }],
+  figures: [
+    {
+      name: "active",
+      words: "figure-active",
+      filter: { key: "isActive", value: "true" },
+      tone: "success",
+    },
+    {
+      name: "inactive",
+      words: "figure-inactive",
+      filter: { key: "isActive", value: "false" },
+      tone: "neutral",
+    },
+  ],
   columns: {
     label: { value: (field) => ({ title: field.label ?? "", subtitle: field.key }) },
     type: {

@@ -119,7 +119,33 @@ const list: ListBinding<EntryRow> = {
   kind: "list",
   operation: listEntries,
   ...row,
-  counts: [{ words: "count-total" }, { words: "count-drafts", filters: { status: "DRAFT" } }],
+  counts: [{ words: "count-total" }],
+  figures: [
+    {
+      name: "drafts",
+      words: "figure-drafts",
+      filter: { key: "status", value: "DRAFT" },
+      tone: "warning",
+    },
+    {
+      name: "published",
+      words: "figure-published",
+      filter: { key: "status", value: "PUBLISHED" },
+      tone: "success",
+    },
+    {
+      name: "toPublish",
+      words: "figure-to-publish",
+      filter: { key: "schedule", value: "publish" },
+      tone: "info",
+    },
+    {
+      name: "toUnpublish",
+      words: "figure-to-unpublish",
+      filter: { key: "schedule", value: "unpublish" },
+      tone: "neutral",
+    },
+  ],
   searchUnsorted: true,
   columns: {
     title: { value: named, sort: "title" },

@@ -10,7 +10,7 @@
   "custom": [
     {
       "at": "views.overview",
-      "why": "A page of figures, a list and a table with no tabs around them. The design's chart is left out: no operation serves a day by day count."
+      "why": "A page of figures, a chart, a list and a table with no tabs around them."
     },
     {
       "at": "views.block",
@@ -27,24 +27,8 @@
       "why": "Saved views come with their own control; the filters reach the same rows until then."
     },
     {
-      "at": "views.blocks.filters.action",
-      "why": "Only a block on every action is enforced, so there is nothing else to look for."
-    },
-    {
-      "at": "views.blocks.filters.created",
-      "why": "The page's filters are choices. A range of dates is added with the control the design draws for it."
-    },
-    {
-      "at": "views.blocks.columns.act",
-      "why": "Only a block on every action is enforced, and the block's own page says which action it names."
-    },
-    {
       "at": "views.attempts.views",
       "why": "Saved views come with their own control; the filters reach the same rows until then."
-    },
-    {
-      "at": "views.attempts.filters.when",
-      "why": "A range of dates is added with the control the design draws for it."
     },
     {
       "at": "views.attempts.rowActions.all-attempts-for-this-email",
@@ -55,12 +39,20 @@
       "why": "One field takes either: a range has a slash in it and an address does not."
     },
     {
-      "at": "dialogs.block.fields.action",
-      "why": "The backend enforces a block on every action only. One on a single action would be stored, shown as active and refuse nobody."
-    },
-    {
       "at": "views.block.actions.lift-the-block",
       "why": "It is offered only while the block is in force, which the page knows once it has read it."
+    },
+    {
+      "at": "views.attempts.callout",
+      "why": "Drawn above the list by the screen's own component, for whoever may read the setting it comes from."
+    },
+    {
+      "at": "views.attempts.rowActions.block-this-address-2",
+      "why": "One dialog blocks any address, and offers the network of an IPv6 one itself."
+    },
+    {
+      "at": "dialogs.blockV6",
+      "why": "The block dialog offers the network of an IPv6 address itself, wherever it was typed."
     }
   ],
   "text": {
@@ -80,13 +72,19 @@
       "Write a range with a slash, like 203.0.113.0/24. A single address is kept hashed and cannot be read back."
     ],
     "dialogs.block.callout.body": [
-      "هر بازدیدکنندهٔ بدون نشست از این نشانی‌ها رد می‌شود، صفحهٔ ورود هم. همکارانی که پشت همین شبکه‌اند نمی‌توانند وارد شوند. 0.0.0.0/0 یعنی همهٔ اینترنت.",
-      "Every visitor without a session from these addresses is refused, the sign-in page included. Colleagues behind the same network cannot sign in. 0.0.0.0/0 means the whole internet."
+      "هر بازدیدکننده‌ی بدون نشست از این نشانی‌ها رد می‌شود، صفحه‌ی ورود هم. همکارانی که پشت همین شبکه‌اند و الان وارد نیستند، نمی‌توانند وارد شوند.",
+      "Every visitor without a session from these addresses is refused, the sign-in page included. Colleagues behind the same network who are not signed in now cannot sign in."
     ],
     "dialogs.lift.title": ["برداشتن مسدودی {name}؟", "Lift the block on {name}?"],
     "dialogs.attempt.title": ["تلاش ورود {name}", "Sign-in attempt {name}"],
     "dialogs.block.confirm.label": ["مسدودسازی", "Block"],
-    "dialogs.lift.confirm.label": ["برداشتن", "Lift"]
+    "dialogs.lift.confirm.label": ["برداشتن", "Lift"],
+    "dialogs.blockWide.title": ["مسدودسازی {name}؟", "Block {name}?"],
+    "dialogs.blockWide.confirm.label": ["مسدودسازی با وجود این", "Block it anyway"],
+    "dialogs.block.fields.action.help": [
+      "اگر یک کار را انتخاب کنید، فقط همان کار بسته می‌شود، حتی برای کسی که وارد شده است.",
+      "If you choose one action, only that action is closed, even for somebody signed in."
+    ]
   },
   "words": {
     "hashed": ["نشانی هش‌شده", "Hashed address"],
@@ -173,8 +171,8 @@
     "again": ["مسدود کردن دوبارهٔ این بازه", "Block this range again"],
     "refuses-title": ["چه کسی رد می‌شود", "Who is refused"],
     "refuses-body": [
-      "بازدیدکننده‌های بدون نشست پاسخ «درخواست زیاد» می‌گیرند. کسی که وارد شده باشد رد نمی‌شود.",
-      "Visitors without a session are told “too many requests”. Anyone already signed in is not refused."
+      "بازدیدکننده‌های بدون نشست در همه‌ی مسیرها پاسخ «درخواست زیاد» می‌گیرند. کسی که وارد شده باشد رد نمی‌شود.",
+      "Visitors without a session are told “too many requests” on every route. Anyone already signed in is not refused."
     ],
     "kept-title": ["برداشتن، پاک کردن نیست", "Lifting is not deleting"],
     "kept-body": [
@@ -203,10 +201,10 @@
     ],
     "how.google": ["گوگل", "Google"],
     "how.otp": ["کد یک‌بارمصرف", "One-time code"],
-    "how.password": ["گذرواژه", "Password"],
+    "how.password": ["رمز عبور", "Password"],
     "sensitive.auth.otp_request": ["درخواست کد یک‌بارمصرف", "Request a one-time code"],
     "sensitive.auth.otp_verify": ["تأیید کد یک‌بارمصرف", "Verify a one-time code"],
-    "sensitive.auth.password_reset": ["بازنشانی گذرواژه", "Reset a password"],
+    "sensitive.auth.password_reset": ["بازنشانی رمز عبور", "Reset a password"],
     "sensitive.auth.sign_in": ["ورود", "Sign in"],
     "sensitive.commerce.payment_attempt": ["تلاش برای پرداخت", "Attempt a payment"],
     "sensitive.engagement.form_submission": ["ارسال فرم", "Submit a form"],
@@ -224,13 +222,77 @@
       "{count, plural, other {# در پنل مدیریت}}",
       "{count, plural, other {# in the admin panel}}"
     ],
-    "count-failed": ["{count, plural, other {# ناموفق}}", "{count, plural, other {# failed}}"]
+    "count-failed": ["{count, plural, other {# ناموفق}}", "{count, plural, other {# failed}}"],
+    "refuses-one": [
+      "فقط «{action}» از این نشانی‌ها بسته است، حتی برای کسی که وارد شده باشد.",
+      "Only “{action}” is closed to these addresses, even for somebody signed in."
+    ],
+    "note-help": [
+      "یادداشتی که هنگام برداشتن بنویسید زیر همین می‌آید.",
+      "A note written when lifting is added under this one."
+    ],
+    "daily": ["مسدودی‌های تازه در هر روز", "New blocks per day"],
+    "automatic": ["خودکار", "Automatic"],
+    "manual": ["دستی", "Manual"],
+    "kept-for": [
+      "تلاش‌ها {count, plural, other {# روز}} نگه داشته می‌شوند و بعد پاک می‌شوند.",
+      "Attempts are kept for {count, plural, one {# day} other {# days}} and then removed."
+    ],
+    "covers": [
+      "{range}: {count, plural, other {# نشانی}}",
+      "{range}: {count, plural, one {# address} other {# addresses}}"
+    ],
+    "covers-network": ["{range}: همه‌ی این شبکه", "{range}: the whole of this network"],
+    "ask-again": ["چرا دوباره می‌پرسیم", "Why we ask again"],
+    "again-own": ["نشانی خودتان در این بازه است", "Your own address is in this range"],
+    "again-own-body": [
+      "اگر خارج شوید، از همین‌جا دیگر نمی‌توانید وارد شوید.",
+      "If you sign out, you cannot sign in again from here."
+    ],
+    "again-wide": ["بازه خیلی بزرگ است", "The range is very wide"],
+    "again-wide-body": [
+      "هیچ‌کس از هیچ‌کدام از این نشانی‌ها نمی‌تواند وارد شود.",
+      "Nobody can sign in from any of its addresses."
+    ],
+    "again-wide-count": [
+      "{count, plural, other {# نشانی}}؛ هیچ‌کس از هیچ‌کدام نمی‌تواند وارد شود.",
+      "{count, plural, one {# address} other {# addresses}}; nobody can sign in from any of them."
+    ],
+    "how.totp": ["برنامه‌ی احراز هویت", "Authenticator app"],
+    "how.recovery": ["کد بازیابی", "Recovery code"],
+    "how.webauthn": ["کلید عبور", "Passkey"],
+    "how.email_code": ["کد ایمیلی", "Code by email"],
+    "full-hash": ["هش کامل", "Full hash"],
+    "history": ["تاریخچه", "History"],
+    "history-by": ["{name}: {what}", "{name}: {what}"],
+    "history-system": ["سیستم", "The system"],
+    "history-none": ["هنوز چیزی ثبت نشده است", "Nothing recorded yet"],
+    "history-hidden": [
+      "نقش شما گزارش رویدادها را نمی‌خواند.",
+      "Your role does not read the audit log."
+    ]
   },
   "kinds": [
     {
       "at": "views.attempts.columns.e",
       "kind": "text",
       "why": "An email address is read as words, as the board draws it: the code look (monospace) is for ids and keys."
+    }
+  ],
+  "add": [
+    {
+      "to": "dialogs.block.fields",
+      "index": 1,
+      "why": "The design's own dialog for an IPv6 address asks this; here it is asked as soon as one is typed.",
+      "entry": {
+        "k": "network",
+        "type": "toggle",
+        "label": ["فقط همین نشانی، نه همه‌ی شبکه‌اش", "This address only, not its whole network"],
+        "help": [
+          "دستگاه IPv6 می‌تواند نشانی‌اش را در شبکه‌ی خودش عوض کند؛ بستن یک نشانی کمتر جلوی کسی را می‌گیرد.",
+          "An IPv6 device can change its address inside its own network. Blocking one address rarely stops it."
+        ]
+      }
     }
   ]
 }

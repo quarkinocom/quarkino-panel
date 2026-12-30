@@ -114,6 +114,11 @@
       "functions": 89,
       "branches": 84
     },
+    "src/lib/instant.ts": {
+      "loaded": 95,
+      "functions": 97,
+      "branches": 87
+    },
     "src/lib/locale": {
       "loaded": 95,
       "functions": 92,
@@ -158,6 +163,11 @@
       "loaded": 95,
       "functions": 93,
       "branches": 78
+    },
+    "src/lib/push.ts": {
+      "loaded": 95,
+      "functions": 63,
+      "branches": 73
     },
     "src/lib/qr.ts": {
       "loaded": 95,

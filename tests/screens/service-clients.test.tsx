@@ -67,11 +67,8 @@ test("a slug the server refuses is said beside the slug", async () => {
   });
   fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Billing" } });
   fireEvent.change(screen.getByLabelText(/^Slug/), { target: { value: "accounting" } });
-  const scopes = screen.getByLabelText(/^Scopes/);
-  for (const value of ["orders:read", "orders:read"]) {
-    fireEvent.change(scopes, { target: { value } });
-    fireEvent.keyDown(scopes, { key: "Enter" });
-  }
+  // The server's own scopes, each by its name.
+  fireEvent.click(await screen.findByRole("checkbox", { name: "Read orders" }));
   fireEvent.submit(document.querySelector("form")!);
   assert.ok(await screen.findByText("Another client has this slug."));
   assert.deepEqual(pushed, []);
@@ -168,4 +165,29 @@ test("a disabled client is not offered a key", async () => {
 test("the screen is Persian for a Persian reader", async () => {
   renderScreen(list, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "کلاینت‌های سرویس" }));
+});
+
+test("a scope is said by the server's name, and one whose module is off is still held", async () => {
+  const { sent } = renderScreen(detail("sc_1"), as);
+  assert.ok(await screen.findByText("Update stock"));
+  assert.ok(screen.getByText("loyalty:read · its module is off"));
+  assert.ok(screen.getByText("2 live keys (the limit)"));
+  fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]!);
+  const dialog = await screen.findByRole("dialog");
+  const off = await within(dialog).findByRole("checkbox", { name: /^loyalty:read/ });
+  assert.equal(
+    off.getAttribute("aria-checked") ?? String((off as HTMLInputElement).checked),
+    "true",
+  );
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual((writes(sent)[0]!.body as { scopes: string[] }).scopes, [
+    "inventory:write",
+    "loyalty:read",
+  ]);
+});
+
+test("a live key close to its end says so", async () => {
+  renderScreen(detail("sc_2"), as);
+  assert.ok(await screen.findByText("Live · ends soon"));
 });

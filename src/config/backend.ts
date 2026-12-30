@@ -27,6 +27,7 @@ import { quarkinoStillRunning } from "@/lib/api/adapters/quarkino-attempts";
 import { quarkinoBranding } from "@/lib/api/adapters/quarkino-config";
 import { quarkinoStepUp } from "@/lib/api/adapters/quarkino-step-up";
 import type { ListAdapter } from "@/lib/api/adapter";
+import type { SharedOperations } from "@/lib/navigation/NavigationProvider";
 import type { StepUpFactory } from "@/lib/api/react/step-up";
 import type { Transport } from "@/lib/api/transport";
 
@@ -101,6 +102,9 @@ export const readBranding: (body: unknown) => unknown = quarkinoBranding;
  * Adding one says: a minor release of the backend may break this screen.
  */
 export const experimentalOperations: readonly string[] = [
+  // The audit log's own filters, and one entry with the organisation it is of.
+  "listAuditActions",
+  "getAuditLog",
   // The instance page: what the queues hold and what this app composed. The
   // backend has no promised way to see a stopped worker.
   "listSystemQueues",
@@ -127,6 +131,8 @@ export const experimentalOperations: readonly string[] = [
   "estimateBulkTranslation",
   "startBulkTranslation",
   "getBulkTranslation",
+  // How a draft may be sent, and for how much: any other method is refused.
+  "listOrderDraftShippingOptions",
   // The whole of the service clients screen.
   "listServiceClients",
   "getServiceClient",
@@ -184,6 +190,12 @@ export const experimentalOperations: readonly string[] = [
   "deleteClaimReason",
   // The deposits screen: every wallet's top-ups, read-only. Nothing promised lists them.
   "listWalletDeposits",
+  "countWalletDeposits",
+  // The chat bots' page: a webhook told to a messenger, and what to do with what it posted.
+  "listChatBotUpdates",
+  "registerChatBotWebhook",
+  "retryChatBotUpdate",
+  "settleChatBotUpdate",
   "getWalletDeposit",
   // What shipping's registries hold: the product kinds, the time zones, the rule
   // types and the carrier providers. The rule builder and the carrier and window
@@ -198,6 +210,11 @@ export const experimentalOperations: readonly string[] = [
   // first or does the second.
   "listLabelsOnRecord",
   "updateLabel",
+  // A step recorded by hand on an order's, a case's or an entry's timeline.
+  "recordTimelineNode",
+  // What each of the assistant's actions is called, beside how many of its
+  // suggestions were kept. Without it the table shows bare keys.
+  "listAssistActions",
   // The stock locations a transfer moves between: without the list, the move of
   // stock asks for raw location ids. It does not yet say what each one holds.
   "listStockLocations",
@@ -211,3 +228,86 @@ export const experimentalOperations: readonly string[] = [
   // the roles. Nothing promised answers it.
   "getMyAccountSecurity",
 ];
+
+/**
+ * Where the menu's `readOnly` is not the whole story, for an operator acting in
+ * one organisation of several. The contract marks no single operation; the
+ * backend's guide names these (`docs/admin-panel/screens.md`, "What every
+ * organisation shares").
+ */
+export const sharedOperations: SharedOperations = {
+  instance: [
+    // Of shipping, only the gift packaging is an organisation's.
+    "createShippingZone",
+    "updateShippingZone",
+    "deleteShippingZone",
+    "createShippingMethod",
+    "updateShippingMethod",
+    "deleteShippingMethod",
+    "createShippingRate",
+    "updateShippingRate",
+    "deleteShippingRate",
+    "listShippingCarriers",
+    "createShippingCarrier",
+    "updateShippingCarrier",
+    "deleteShippingCarrier",
+    "setShippingMethodWindow",
+    "deleteShippingMethodWindow",
+    "addShippingMethodSlot",
+    "updateShippingSlot",
+    "deleteShippingSlot",
+    // Of the links, only the short ones, and not the broken addresses.
+    "createRedirect",
+    "updateRedirect",
+    "deleteRedirect",
+    "listNotFoundUrls",
+    "dismissNotFoundUrl",
+    "restoreNotFoundUrl",
+    "redirectNotFoundUrl",
+    // The reasons stock moves for, and the ones a return is raised for.
+    "createStockReason",
+    "updateStockReason",
+    "deleteStockReason",
+    "createClaimReason",
+    "updateClaimReason",
+    "deleteClaimReason",
+    // The question library behind the forms.
+    "createFormField",
+    "updateFormField",
+    "deleteFormField",
+    // A label is everybody's; putting one on a record is not.
+    "createLabel",
+    "updateLabel",
+    "deleteLabel",
+    "setLabelOperators",
+    "listLabelOperators",
+    // The assistant's model vendors, and what they cost.
+    "listAutomationProviders",
+    "createAutomationProvider",
+    "updateAutomationProvider",
+    "deleteAutomationProvider",
+    "getSuggestionQuality",
+    // Where notifications go through, and what was delivered.
+    "listNotificationChannels",
+    "listNotificationDeliveries",
+    // A new organisation.
+    "createOrganization",
+  ],
+  own: [
+    "applyLabelToRecord",
+    "removeLabelFromRecord",
+    "createRemark",
+    "updateRemark",
+    "deleteRemark",
+    "createSavedView",
+    "updateSavedView",
+    "deleteSavedView",
+    "makeSavedViewDefault",
+    "requestExport",
+    // Asked with a POST, and they change nothing.
+    "previewContentTypeSaleRules",
+    "previewNotificationTemplate",
+    "simulateUploadPolicy",
+    "validateVatId",
+  ],
+};

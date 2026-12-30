@@ -9,6 +9,7 @@ import {
   inspectClaimItem,
   listClaimReasonsForAdmin,
   listClaims,
+  mintMediaPrivateLink,
   raiseClaimAtDesk,
   transitionClaim,
   updateClaimReason,
@@ -29,6 +30,7 @@ export const config: PageConfig = {
     inspectClaimItem,
     listClaimReasonsForAdmin,
     listClaims,
+    mintMediaPrivateLink,
     raiseClaimAtDesk,
     transitionClaim,
     updateClaimReason,
@@ -57,6 +59,10 @@ export const config: PageConfig = {
       search: "views.list.search",
       filters: [
         {
+          id: "state",
+          label: "views.list.filters.state.label",
+        },
+        {
           id: "reason",
           label: "views.list.filters.reason.label",
         },
@@ -70,6 +76,11 @@ export const config: PageConfig = {
           id: "no",
           label: "views.list.columns.no.label",
           kind: "code",
+        },
+        {
+          id: "who",
+          label: "views.list.columns.who.label",
+          kind: "person",
         },
         {
           id: "order",
@@ -103,6 +114,7 @@ export const config: PageConfig = {
         },
       ],
       card: {
+        title: "who",
         sub: "no",
         chips: ["state"],
         meta: ["reason", "raised"],
@@ -124,6 +136,20 @@ export const config: PageConfig = {
           to: "dialog:receive",
         },
         {
+          id: "inspection-complete",
+          label: "views.list.rowActions.inspection-complete.label",
+          icon: "fileCheck",
+          operation: transitionClaim,
+          to: "dialog:inspected",
+        },
+        {
+          id: "finalise-and-refund",
+          label: "views.list.rowActions.finalise-and-refund.label",
+          icon: "coins",
+          operation: transitionClaim,
+          to: "dialog:finalise",
+        },
+        {
           id: "reject",
           label: "views.list.rowActions.reject.label",
           icon: "x",
@@ -132,8 +158,8 @@ export const config: PageConfig = {
           to: "dialog:reject",
         },
         {
-          id: "call-off-raised-only",
-          label: "views.list.rowActions.call-off-raised-only.label",
+          id: "call-off",
+          label: "views.list.rowActions.call-off.label",
           icon: "undo",
           tone: "danger",
           operation: transitionClaim,
@@ -153,13 +179,6 @@ export const config: PageConfig = {
       path: "/commerce/claims/[id]",
       back: "list",
       actions: [
-        {
-          id: "inspection-complete",
-          label: "views.detail.actions.inspection-complete.label",
-          icon: "fileCheck",
-          operation: transitionClaim,
-          to: "dialog:inspected",
-        },
         {
           id: "finalise-and-refund",
           label: "views.detail.actions.finalise-and-refund.label",
@@ -190,6 +209,13 @@ export const config: PageConfig = {
           operation: getUser,
         },
       ],
+      callout: {
+        id: "callout",
+        type: "callout",
+        title: "views.detail.callout.title",
+        tone: "warning",
+        body: "views.detail.callout.body",
+      },
       tabs: [
         {
           id: "items",
@@ -249,8 +275,42 @@ export const config: PageConfig = {
                 },
               ],
             },
+            {
+              id: "callout",
+              type: "callout",
+              tone: "info",
+              body: "views.detail.tabs.items.main.callout.body",
+            },
+            {
+              id: "customer-s-evidence",
+              type: "custom",
+              design: "media",
+              title: "views.detail.tabs.items.main.customer-s-evidence.title",
+            },
           ],
           side: [
+            {
+              id: "customer",
+              type: "fields",
+              title: "views.detail.tabs.items.side.customer.title",
+              rows: [
+                {
+                  id: "name",
+                  label: "views.detail.tabs.items.side.customer.rows.name.label",
+                  kind: "text",
+                },
+                {
+                  id: "email",
+                  label: "views.detail.tabs.items.side.customer.rows.email.label",
+                  kind: "code",
+                },
+                {
+                  id: "phone",
+                  label: "views.detail.tabs.items.side.customer.rows.phone.label",
+                  kind: "code",
+                },
+              ],
+            },
             {
               id: "the-return",
               type: "fields",
@@ -272,6 +332,48 @@ export const config: PageConfig = {
                   kind: "money",
                 },
               ],
+            },
+            {
+              id: "if-accepted-as-it-stands",
+              type: "fields",
+              title: "views.detail.tabs.items.side.if-accepted-as-it-stands.title",
+              rows: [
+                {
+                  id: "pieces",
+                  label: "views.detail.tabs.items.side.if-accepted-as-it-stands.rows.pieces.label",
+                  kind: "money",
+                },
+                {
+                  id: "delivery",
+                  label:
+                    "views.detail.tabs.items.side.if-accepted-as-it-stands.rows.delivery.label",
+                  kind: "money",
+                },
+                {
+                  id: "total-back-at-most",
+                  label:
+                    "views.detail.tabs.items.side.if-accepted-as-it-stands.rows.total-back-at-most.label",
+                  kind: "money",
+                },
+                {
+                  id: "to-the-payment",
+                  label:
+                    "views.detail.tabs.items.side.if-accepted-as-it-stands.rows.to-the-payment.label",
+                  kind: "money",
+                },
+                {
+                  id: "to-store-credit",
+                  label:
+                    "views.detail.tabs.items.side.if-accepted-as-it-stands.rows.to-store-credit.label",
+                  kind: "money",
+                },
+              ],
+            },
+            {
+              id: "callout-2",
+              type: "callout",
+              tone: "info",
+              body: "views.detail.tabs.items.side.callout-2.body",
             },
           ],
         },
@@ -462,15 +564,26 @@ export const config: PageConfig = {
           id: "why",
           label: "dialogs.decide.fields.why.label",
           kind: "textarea",
-          placeholder: "dialogs.decide.fields.why.placeholder",
+          help: "dialogs.decide.fields.why.help",
         },
       ],
       confirm: {
         id: "confirm",
         label: "dialogs.decide.confirm.label",
+        to: "dialog:decideSure",
+      },
+    },
+    decideSure: {
+      kind: "confirm",
+      icon: "check",
+      title: "dialogs.decideSure.title",
+      body: "dialogs.decideSure.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.decideSure.confirm.label",
         operation: decideClaimItem,
       },
-      toast: "dialogs.decide.toast",
+      toast: "dialogs.decideSure.toast",
     },
     inspected: {
       kind: "confirm",
@@ -498,6 +611,12 @@ export const config: PageConfig = {
           label: "dialogs.finalise.fields.notify.label",
           kind: "toggle",
         },
+        {
+          id: "note",
+          label: "dialogs.finalise.fields.note.label",
+          kind: "textarea",
+          help: "dialogs.finalise.fields.note.help",
+        },
       ],
       confirm: {
         id: "confirm",
@@ -512,6 +631,12 @@ export const config: PageConfig = {
       title: "dialogs.reject.title",
       body: "dialogs.reject.body",
       fields: [
+        {
+          id: "note",
+          label: "dialogs.reject.fields.note.label",
+          kind: "textarea",
+          required: true,
+        },
         {
           id: "notify",
           label: "dialogs.reject.fields.notify.label",
@@ -541,6 +666,10 @@ export const config: PageConfig = {
       kind: "form",
       icon: "plus",
       title: "dialogs.reason.title",
+      callout: {
+        tone: "info",
+        body: "dialogs.reason.callout.body",
+      },
       fields: [
         {
           id: "key",
@@ -629,6 +758,7 @@ export const config: PageConfig = {
           id: "ev",
           label: "dialogs.reasonEdit.fields.ev.label",
           kind: "toggle",
+          help: "dialogs.reasonEdit.fields.ev.help",
         },
         {
           id: "rs",
@@ -639,6 +769,7 @@ export const config: PageConfig = {
           id: "on",
           label: "dialogs.reasonEdit.fields.on.label",
           kind: "toggle",
+          help: "dialogs.reasonEdit.fields.on.help",
         },
       ],
       confirm: {

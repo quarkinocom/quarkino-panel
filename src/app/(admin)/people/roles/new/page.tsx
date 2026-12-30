@@ -9,10 +9,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("views.form.title") };
 }
 
-export default function NewRolePage() {
+export default async function NewRolePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { from } = await searchParams;
   return (
     <RouteMessages namespaces={["screens.roles"]}>
-      <RolesScreen view="form" />
+      <RolesScreen view="form" params={typeof from === "string" ? { from } : undefined} />
     </RouteMessages>
   );
 }

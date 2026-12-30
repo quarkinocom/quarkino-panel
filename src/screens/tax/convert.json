@@ -179,7 +179,7 @@
     "dialogs.profile.title": ["ویرایش اطلاعات مالیاتی", "Edit the tax details"],
     "dialogs.deleteZone.title": ["حذف منطقهٔ «{name}»؟", "Delete the “{name}” zone?"],
     "dialogs.deleteZone.body": [
-      "منطقه‌ای که نرخی (حتی خاموش یا پایان‌یافته) نامش را ببرد حذف نمی‌شود، و منطقهٔ پیش‌فرض هم. حذف فقط از جانب کل نمونه مجاز است، نه یک سازمان.",
+      "منطقه‌ای که نرخی (حتی خاموش یا پایان‌یافته) نامش را ببرد حذف نمی‌شود، و منطقهٔ پیش‌فرض هم. حذف فقط از جانب کل سامانه مجاز است، نه یک سازمان.",
       "A zone any rate names, even one switched off or lapsed, cannot be deleted, and nor can the default zone. Only the whole instance may delete a zone, not one organisation."
     ]
   },

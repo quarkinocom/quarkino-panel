@@ -25,7 +25,7 @@ test("the list draws the rows the server sent, and each leads to its own page", 
   renderScreen(list);
   const link = await screen.findByRole("link", { name: /^Euro\b/ });
   assert.equal(link.getAttribute("href"), "/system/currencies/EUR");
-  assert.ok(screen.getByText("Inactive"));
+  assert.ok(within(screen.getByRole("table")).getByText("Inactive"));
   const create = screen.getByRole("link", { name: "New currency" });
   assert.equal(create.getAttribute("href"), "/system/currencies/new");
 });

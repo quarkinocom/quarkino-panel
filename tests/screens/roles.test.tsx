@@ -27,7 +27,7 @@ test("the list names every role, and leads to each", async () => {
   show(<RolesScreen view="list" />);
   const link = await screen.findByRole("link", { name: /^Content editor/ });
   assert.equal(link.getAttribute("href"), "/people/roles/role_content_editor");
-  assert.equal(screen.getAllByText("Custom").length, 2);
+  assert.equal(within(screen.getByRole("table")).getAllByText("Custom").length, 3);
 });
 
 test("a refused list is refused", async () => {
@@ -47,9 +47,9 @@ test("a role's page says how far each capability reaches", async () => {
   assert.ok(screen.getAllByRole("link", { name: "Change capabilities" }).length > 0);
 });
 
-test("a system role warns about the next deploy, and its capabilities are not offered", async () => {
+test("a system role says what of it can change, and its capabilities are not offered", async () => {
   show(<RolesScreen view="detail" params={at("support")} />);
-  assert.ok(await screen.findByText("Changes last until the next deploy"));
+  assert.ok(await screen.findByText("Only this role’s name and description change"));
   assert.ok(screen.queryByRole("link", { name: "Change capabilities" }) === null);
 });
 
@@ -121,7 +121,7 @@ test("a role a module left behind keeps its capability", async () => {
         ? { ok: true, status: 200, body: { capabilities: [] } }
         : null,
   });
-  const menus = await screen.findByRole("radiogroup", { name: /Menus/ });
+  const menus = await screen.findByRole("radiogroup", { name: /menus:manage/ });
   assert.ok(screen.getByText("Not on this instance’s list"));
   fireEvent.click(within(menus).getByRole("radio", { name: "All organisations" }));
   fireEvent.click(screen.getByRole("button", { name: "Save capabilities" }));
@@ -133,7 +133,9 @@ test("a role a module left behind keeps its capability", async () => {
 });
 
 const openDelete = async (id: string) => {
-  const view = show(<RolesScreen view="detail" params={at(id)} />);
+  const view = show(<RolesScreen view="detail" params={at(id)} />, {
+    capabilities: ["orders:manage"],
+  });
   await screen.findByRole("heading", { level: 1 });
   const menu = await screen.findByRole("button", { name: /more|actions/i });
   fireEvent.keyDown(menu, { key: "Enter" });
@@ -154,6 +156,8 @@ test("a role people hold asks where they go, and for its key", async () => {
   assert.equal((go as HTMLButtonElement).disabled, true);
   await within(dialog).findByRole("option", { name: "Support" });
   assert.ok(within(dialog).queryByRole("option", { name: "Content editor" }) === null);
+  // It carries what this operator does not hold, so they cannot give it.
+  assert.equal(within(dialog).queryByRole("option", { name: "Super admin" }), null);
   fireEvent.change(within(dialog).getByRole("combobox"), { target: { value: "role_support" } });
   assert.equal((go as HTMLButtonElement).disabled, true);
   fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "content_editor" } });
@@ -180,7 +184,7 @@ test("the comparison puts every role beside every capability", async () => {
   const [table] = await screen.findAllByRole("table");
   const row = within(table!).getByRole("row", { name: /Manage content/ });
   assert.ok(within(row).getByText("Own rows only"));
-  assert.equal(within(table!).getAllByRole("columnheader").length, 6);
+  assert.equal(within(table!).getAllByRole("columnheader").length, 7);
 });
 
 test("the permission catalogue opens on its groups", async () => {
@@ -225,4 +229,92 @@ test("an edit names the version its form opened on, and a newer one is read befo
   );
   assert.ok(reads() > before, "the role is read again");
   assert.ok(screen.queryByText("Someone else saved this first") === null);
+});
+
+test("a role only invitations hold asks where they go once the server says so", async () => {
+  const { sent, dialog } = await openDelete("night_shift");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Delete role" }));
+  const next = await screen.findByText(/^2 people hold it or have an open invitation/);
+  assert.ok(next);
+  assert.ok(screen.getByRole("button", { name: "Move and delete" }));
+  assert.equal(writes(sent).length, 1);
+});
+
+test("a system role is renamed, and its rank is neither asked nor sent", async () => {
+  const { sent } = show(<RolesScreen view="edit" params={at("support")} />);
+  const name = (await screen.findByLabelText(/^Name/)) as HTMLInputElement;
+  await waitFor(() => assert.equal(name.value, "Support"));
+  assert.equal(screen.queryByLabelText(/^Level/), null);
+  fireEvent.change(name, { target: { value: "Front desk" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(Object.keys(writes(sent)[0]!.body as object).sort(), [
+    "description",
+    "name",
+    "version",
+  ]);
+});
+
+test("a role made from another starts with its rank and what it may do", async () => {
+  const { sent } = show(<RolesScreen view="form" params={{ from: "role_content_editor" }} />);
+  const level = (await screen.findByLabelText(/^Level/)) as HTMLInputElement;
+  await waitFor(() => assert.equal(level.value, "30"));
+  fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: "Blog" } });
+  fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "blog_team" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual((writes(sent)[0]!.body as { capabilities: string[] }).capabilities, [
+    "content:manage@own",
+    "menus:manage",
+  ]);
+});
+
+test("a system role's capabilities are shown in the editor and cannot be changed", async () => {
+  show(<RolesScreen view="grants" params={at("support")} />);
+  const group = await screen.findByRole("radiogroup", { name: /Orders/ });
+  for (const one of within(group).getAllByRole("radio")) {
+    assert.equal((one as HTMLButtonElement).disabled, true);
+  }
+  assert.equal(screen.queryByRole("button", { name: /^Save/ }), null);
+});
+
+test("a role's history says which capabilities each change gave", async () => {
+  show(<RolesScreen view="detail" params={at("content_editor")} />, {
+    permissions: ["roles.*", "audit.list"],
+    answer: ({ path }) =>
+      path === "/admin/audit-logs/"
+        ? {
+            ok: true,
+            status: 200,
+            body: {
+              logs: [
+                {
+                  id: "log_1",
+                  action: "role.capabilities_change",
+                  actionLabel: "Role capabilities changed",
+                  actionLabelKey: null,
+                  actor: {
+                    id: "u1",
+                    displayName: "Sara Mohammadi",
+                    avatarUrl: null,
+                    deleted: false,
+                  },
+                  createdAt: "2026-12-10T08:00:00.000Z",
+                  targetType: "role",
+                  targetId: "role_content_editor",
+                  metadata: { granted: ["menus:manage"], revoked: [] },
+                },
+              ],
+              total: 1,
+              page: 1,
+              pageSize: 50,
+            },
+          }
+        : null,
+  });
+  const tab = await screen.findByRole("tab", { name: "History" });
+  fireEvent.mouseDown(tab);
+  fireEvent.click(tab);
+  assert.ok(await screen.findByText("Sara Mohammadi: Role capabilities changed"));
+  assert.ok(await screen.findByText(/^Granted: Menus/));
 });

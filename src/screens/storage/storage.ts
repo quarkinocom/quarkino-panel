@@ -50,12 +50,17 @@ export const live = ({ status }: Pick<Migration, "status">) =>
 export const watching = (migration: Migration) =>
   live(migration) || (migration.sourceDeleteRequestedAt !== null && !migration.sourceDeletedAt);
 
-/**
- * Whether the source's copies may be asked to go. The contract says a completed
- * migration that moved files, asked once.
- */
+/** Over, however it ended, and it moved files rather than counting them. */
+export const moved = (migration: Migration) => !migration.dryRun && !live(migration);
+
+/** Whether the source's copies may be asked to go: once, after any end of a move. */
 export const clearable = (migration: Migration) =>
-  migration.status === "COMPLETED" && !migration.dryRun && !migration.sourceDeleteRequestedAt;
+  moved(migration) && !migration.sourceDeleteRequestedAt;
+
+/** Long enough in the queue to wonder whether anything reads it. */
+const STUCK_AFTER = 3 * 60_000;
+export const stuck = ({ status, createdAt }: Migration, now = Date.now()) =>
+  status === "QUEUED" && now - Date.parse(createdAt) > STUCK_AFTER;
 
 const TONES = {
   QUEUED: "neutral",

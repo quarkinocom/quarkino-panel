@@ -8,6 +8,7 @@ import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { FactList } from "@/components/ui/fact-list";
+import { FormField } from "@/components/ui/form-field";
 import { Heading, HeadingLevelProvider, useHeadingLevel } from "@/components/ui/heading-level";
 import {
   Item,
@@ -18,6 +19,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
+import { NativeSelect } from "@/components/ui/native-select";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { StatusChip } from "@/components/ui/status-chip";
@@ -43,6 +45,7 @@ import { Cell, Chips } from "./cells";
 import { useChoices } from "./choices";
 import { PageIcon } from "./icons";
 import { PageForm } from "./lazy-page-form";
+import { Note } from "./PageDialogs";
 import { BlockHeadProvider, HeadedCard } from "./block-card";
 import { usePage, useRecord, type Subject } from "./PageProvider";
 import { PageTable, useRows } from "./PageTable";
@@ -55,10 +58,17 @@ export const TABLE_ROWS = 10;
 /** A read that failed: what it said, and a retry where one could help. */
 export function ReadFailure({ error, onRetry }: { error: AppError; onRetry: () => void }) {
   const kind = errorKindOf(error);
-  if (kind === "switched-off") return <ErrorState kind="switched-off" />;
+  if (kind === "switched-off" || kind === "run-elsewhere") return <ErrorState kind={kind} />;
   if (kind === "forbidden") return <ErrorState kind="forbidden" message={error.message} />;
   if (kind === "not-found") return <ErrorState kind="not-found" message={error.message} />;
-  return <ErrorState message={error.message} requestId={error.requestId} onRetry={onRetry} />;
+  return (
+    <ErrorState
+      message={error.message}
+      requestId={error.requestId}
+      retryAt={error.retryAt}
+      onRetry={onRetry}
+    />
+  );
 }
 
 /**
@@ -223,7 +233,7 @@ function TableBlock({
   empty: React.ReactNode;
   subject: Subject;
 }) {
-  const { t } = usePage();
+  const { t, reading } = usePage();
   const tPages = useTranslations("pages");
   const level = useHeadingLevel();
   const [query, setQuery] = React.useState(() => emptyListQuery(TABLE_ROWS));
@@ -234,6 +244,9 @@ function TableBlock({
     block.title || others?.length ? (
       <BlockHead block={block} subject={subject} level={level} actions={others} />
     ) : undefined;
+  const { narrowedBy } = binding;
+  const { byId } = useChoices(narrowedBy ? [{ id: "narrow", choices: narrowedBy.choices }] : []);
+  const chosen = narrowedBy && query.filters?.[narrowedBy.key];
   const body = (
     <PageTable
       source={binding}
@@ -256,7 +269,30 @@ function TableBlock({
         fallback={<ErrorState title={tPages("unreadable")} message={tPages("unreadable-body")} />}
       >
         {/* The rows' own headings sit under the card's title. */}
-        <HeadingLevelProvider level="nested">{body}</HeadingLevelProvider>
+        <HeadingLevelProvider level="nested">
+          {narrowedBy && byId.narrow!.length > 1 && (
+            <FormField label={reading.words(narrowedBy.label)} className="max-w-xs">
+              <NativeSelect
+                value={typeof chosen === "string" ? chosen : ""}
+                onChange={({ target: { value } }) =>
+                  setQuery((now) => ({
+                    ...emptyListQuery(TABLE_ROWS),
+                    sort: now.sort,
+                    filters: value ? { [narrowedBy.key]: value } : {},
+                  }))
+                }
+              >
+                <option value="">{reading.words(narrowedBy.all)}</option>
+                {byId.narrow!.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </NativeSelect>
+            </FormField>
+          )}
+          {body}
+        </HeadingLevelProvider>
       </BlockBoundary>
       {block.note && (
         <p className="text-theme-sm text-foreground-muted leading-prose">{t(block.note)}</p>
@@ -352,6 +388,10 @@ function CalloutBlock({
   const { t, reading } = usePage();
   if (binding?.when && !binding.when(record)) return null;
   const values = binding?.values?.(record, reading);
+  // With no title of its own it is a remark: the page's name over it would say
+  // that it is about something else.
+  if (!block.title && block.body && !block.action)
+    return <Note tone={block.tone}>{t(block.body, values)}</Note>;
   return (
     <div className="flex flex-col gap-2">
       <Alert

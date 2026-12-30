@@ -27,15 +27,20 @@ export const nameField = ({ words }: Reading): FieldMetadata => ({
 });
 
 /** Where its messages may go, and whether they go through it. */
-export const routingFields = ({ words }: Reading): FieldMetadata[] => [
-  {
-    key: "destinationMatch",
-    type: FIELD_TYPES.tags,
-    label: words("dest"),
-    help: words("dest-help"),
-    required: false,
-    config: { max: 50 },
-  },
+export const routingFields = ({ words }: Reading, kind: string): FieldMetadata[] => [
+  // Everybody has an inbox: there is no address to be taken or left.
+  ...(kind === "inbox"
+    ? []
+    : [
+        {
+          key: "destinationMatch",
+          type: FIELD_TYPES.tags,
+          label: words("dest"),
+          help: words("dest-help"),
+          required: false,
+          config: { max: 50 },
+        },
+      ]),
   {
     key: "isActive",
     type: FIELD_TYPES.toggle,
@@ -192,18 +197,24 @@ export const changedConfig = (channel: Channel, values: unknown) =>
 export interface ProviderChoice {
   type: string;
   kind: string;
+  /** Its name in the reader's language, as the core has it. */
+  name: string;
   fields: readonly ConfigField[];
+  /** The feature that has to be on first, where it is off. */
+  featureOff: string | null;
 }
 
 /** The providers a new channel may use, as the server lists them, a module's included. */
 export const providersOf = (answer: Answer<"listNotificationProviders">): ProviderChoice[] =>
-  answer.channels.flatMap(({ kind, providers }) =>
-    providers.map(({ type, configFields }) => ({ type, kind, fields: configFields })),
+  answer.channels.flatMap(({ kind, providers, featureOff }) =>
+    providers.map(({ type, configFields, localizedLabel }) => ({
+      type,
+      kind,
+      name: localizedLabel || type,
+      fields: configFields,
+      featureOff,
+    })),
   );
-
-/** A provider's name in words, or its code where the panel does not know it. */
-export const providerName = (type: string, { words }: Reading, has: HasWords) =>
-  has(`provider-name.${type}`) ? words(`provider-name.${type}`) : type;
 
 /** One line on what the provider is, where the panel knows it. */
 export const providerAbout = (type: string, { words }: Reading, has: HasWords) =>

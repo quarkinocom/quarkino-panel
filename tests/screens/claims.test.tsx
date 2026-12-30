@@ -18,7 +18,8 @@ const writes = (sent: readonly RequestSpec[]) =>
 
 test("the queue draws each return and leads to its own page", async () => {
   renderScreen(<ClaimsScreen view="list" />, as);
-  const link = await screen.findByRole("link", { name: /^RT-2041/ });
+  const row = await screen.findByRole("row", { name: /RT-2041/ });
+  const link = within(row).getByRole("link");
   assert.equal(link.getAttribute("href"), "/commerce/claims/clm_2041");
 });
 
@@ -58,40 +59,150 @@ test("a finalised return says what it refunded, in euros", async () => {
   assert.ok(await screen.findByText(/€125\.00/));
 });
 
-test("a deciding is sent with the item, and is not offered again for a decided item", async () => {
-  const { sent } = renderScreen(<ClaimsScreen view="detail" params={raised} />, as);
+const posted = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
+
+/** Opens the decision on the first item of a return. */
+async function deciding() {
   const table = await screen.findByRole("table", { name: "Items coming back" });
   const row = within(table).getAllByRole("row")[1]!;
   fireEvent.keyDown(within(row).getByRole("button", { expanded: false }), { key: "Enter" });
   fireEvent.click(await screen.findByRole("menuitem", { name: "Decide" }));
-  const dialog = await screen.findByRole("dialog");
-  fireEvent.click(within(dialog).getByRole("button", { name: "Save decision" }));
+  return screen.findByRole("dialog");
+}
+const save = async () => {
+  const ask = await screen.findByRole("alertdialog");
+  fireEvent.click(within(ask).getByRole("button", { name: "Save decision" }));
+  return ask;
+};
+
+test("a decision is asked about again, and sent with why the rest was not taken", async () => {
+  const { sent } = renderScreen(<ClaimsScreen view="detail" params={raised} />, as);
+  const dialog = await deciding();
+  fireEvent.change(within(dialog).getByLabelText(/^Quantity accepted/), { target: { value: "1" } });
+  fireEvent.change(within(dialog).getByLabelText(/^Why not the rest/), {
+    target: { value: "One was used" },
+  });
+  fireEvent.submit(dialog.querySelector("form")!);
+  const ask = await screen.findByRole("alertdialog");
+  assert.match(ask.textContent!, /1 of 2 are accepted/);
+  assert.equal(writes(sent).length, 0);
+  await save();
   await waitFor(() => assert.equal(writes(sent).length, 1));
-  assert.equal(writes(sent)[0]!.call, "POST /admin/claims/clm_2041/decide");
-  assert.equal((writes(sent)[0]!.body as { outcome: string }).outcome, "ACCEPTED");
+  assert.deepEqual(writes(sent)[0], {
+    call: "POST /admin/claims/clm_2041/decide",
+    body: {
+      claimItemId: "it_1",
+      outcome: "ACCEPTED",
+      acceptedQty: 1,
+      rejectedReason: "One was used",
+    },
+  });
 });
 
-const posted = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
+test("rejecting an item without a reason is not sent", async () => {
+  const { sent } = renderScreen(<ClaimsScreen view="detail" params={raised} />, as);
+  const dialog = await deciding();
+  fireEvent.click(within(dialog).getByRole("radio", { name: /^Reject/ }));
+  fireEvent.submit(dialog.querySelector("form")!);
+  assert.ok((await screen.findAllByText("Rejecting needs a reason.")).length > 0);
+  assert.equal(writes(sent).length, 0);
+});
 
-test("a decision with no answer is sent again under the same key; a new one gets its own", async () => {
+test("an item a colleague decided first says so, and offers nothing to send", async () => {
+  renderScreen(<ClaimsScreen view="detail" params={raised} />, {
+    ...as,
+    answer: ({ method }) =>
+      method === "POST"
+        ? {
+            ok: false,
+            status: 409,
+            body: {
+              error: {
+                code: "CONFLICT",
+                key: "claim.item_already_decided",
+                message: "Sara decided this item.",
+              },
+            },
+          }
+        : null,
+  });
+  const dialog = await deciding();
+  fireEvent.submit(dialog.querySelector("form")!);
+  await save();
+  assert.ok(await screen.findByText("Sara decided this item."));
+  assert.equal(screen.getByRole("dialog").querySelector("form"), null);
+});
+
+test("a decision with no answer is sent again under the same key", async () => {
   let posts = 0;
   const { sent } = renderScreen(<ClaimsScreen view="detail" params={raised} />, {
     ...as,
     answer: ({ method }) =>
-      method === "POST" && (posts += 1) === 1 ? refusal(503, "UNAVAILABLE", "No answer.") : null,
+      method === "POST" && (posts += 1) === 1 ? refusal(504, "UNAVAILABLE", "No answer.") : null,
   });
-  const table = await screen.findByRole("table", { name: "Items coming back" });
-  const row = within(table).getAllByRole("row")[1]!;
-  fireEvent.keyDown(within(row).getByRole("button", { expanded: false }), { key: "Enter" });
-  fireEvent.click(await screen.findByRole("menuitem", { name: "Decide" }));
-  const dialog = await screen.findByRole("dialog");
-  fireEvent.click(within(dialog).getByRole("button", { name: "Save decision" }));
-  await waitFor(() => assert.equal(posted(sent).length, 1));
-  fireEvent.click(await within(dialog).findByRole("button", { name: "Save decision" }));
+  const dialog = await deciding();
+  fireEvent.submit(dialog.querySelector("form")!);
+  const ask = await save();
+  assert.ok(await within(ask).findByText(/asks about this same decision/));
+  await save();
   await waitFor(() => assert.equal(posted(sent).length, 2));
   const [first, second] = posted(sent);
   assert.ok(first!.idempotencyKey && first!.idempotencyKey.length >= 16);
   assert.equal(second!.idempotencyKey, first!.idempotencyKey);
+});
+
+test("what accepting would give back stands beside the decision, until the return is over", async () => {
+  renderScreen(<ClaimsScreen view="detail" params={inspected} />, as);
+  const total = await screen.findByText("Total back, at most");
+  assert.match(total.parentElement!.textContent!, /1,590,000/);
+  assert.ok(screen.getByText(/1 of 2 accepted; reason for the rest: One of the two had been used/));
+  assert.ok(screen.getByText(/rejected; reason: Worn/));
+});
+
+test("a customer's photos are named and never shown", async () => {
+  renderScreen(<ClaimsScreen view="detail" params={raised} />, {
+    permissions: [...as.permissions, "private_links.create"],
+  });
+  assert.ok(await screen.findByText("Photo 1"));
+  assert.ok(screen.getByText("Photo 2"));
+  assert.equal(document.querySelector("main img, article img"), null);
+});
+
+test("rejecting a whole return sends the reason its customer reads", async () => {
+  const { sent } = renderScreen(<ClaimsScreen view="list" />, as);
+  const row = await screen.findByRole("row", { name: /RT-2041/ });
+  assert.match(row.textContent!, /Negar Rezaei/);
+  fireEvent.keyDown(within(row).getByRole("button", { expanded: false }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Reject" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.change(within(dialog).getByLabelText(/^Reason for rejecting/), {
+    target: { value: "The window had passed" },
+  });
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    toStateKey: "rejected",
+    notifyUser: true,
+    note: "The window had passed",
+  });
+});
+
+test("editing a reason keeps its window and its switches", async () => {
+  const { sent } = renderScreen(<ClaimsScreen view="reasons" />, as);
+  const table = await screen.findByRole("table", { name: "Reasons" });
+  const own = within(table).getByText("Damaged").closest("tr")!;
+  fireEvent.click(within(own).getByRole("button", { name: "Edit" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.change(within(dialog).getByLabelText(/^Name/), { target: { value: "Broken" } });
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    name: "Broken",
+    deadlineDays: 30,
+    requiresEvidence: true,
+    restocks: false,
+    isActive: true,
+  });
 });
 
 test("finalising with no answer can be pressed again, and asks about the same request", async () => {
@@ -118,7 +229,7 @@ test("calling off a return sends the confirmation the server asks for", async ()
   const { sent } = renderScreen(<ClaimsScreen view="list" />, as);
   const row = await screen.findByRole("row", { name: /RT-2041/ });
   fireEvent.keyDown(within(row).getByRole("button", { expanded: false }), { key: "Enter" });
-  fireEvent.click(await screen.findByRole("menuitem", { name: "Call off (raised only)" }));
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Call off" }));
   const dialog = await screen.findByRole("alertdialog");
   fireEvent.click(within(dialog).getByRole("button", { name: "Call off" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));

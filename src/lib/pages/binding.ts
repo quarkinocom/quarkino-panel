@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 
 import type { StatusTone } from "@/components/ui/status-chip";
+import type { AppError } from "@/lib/api/app-error";
 import type { BulkRecordResult } from "@/lib/api/bulk";
 import type { ListQuery } from "@/lib/api/list-query";
 import type { Operation } from "@/lib/api/operations";
@@ -126,6 +127,13 @@ export interface RowSource<Row> {
 }
 
 export interface ColumnBinding<Row> extends Fact<Row> {
+  /**
+   * With `names`: drawn only where they know more than one, for a column that
+   * tells the rows of several owners apart and says nothing to one of them.
+   */
+  tellsApart?: true;
+  /** Left out where no row has it: the server does not tell everybody. */
+  optional?: true;
   /** The field the server sorts by. Left out where it does not sort by this. */
   sort?: string;
   /** For a `toggle`: the row actions that switch it on and off. */
@@ -136,6 +144,8 @@ export type ColumnBindings<Row> = Readonly<Record<string, ColumnBinding<Row>>>;
 export interface FieldChoice {
   value: string;
   label: string;
+  /** A second line under it, where the control draws its options as rows. */
+  description?: string;
 }
 
 /** The options another operation answers. */
@@ -189,6 +199,11 @@ export interface FieldBinding {
    * the ones named here stand before those the server gives.
    */
   values?: Readonly<Record<string, string>>;
+  /**
+   * With `choices`, for a value that is its own name: one they do not hold, or
+   * that this role may not read, stays among them instead of showing as empty.
+   */
+  keepsOwn?: true;
   /** Options the binding itself makes, where neither the config nor a read has them. */
   options?(reading: Reading): FieldChoice[];
   /** Options read from another operation. */
@@ -217,8 +232,8 @@ export interface FieldBinding {
     equals?: string;
   };
   autocomplete?: string;
-  /** The design asks for it always, and the request only sometimes. */
-  required?: false;
+  /** Instead of the design's word on it: asked for always and needed only sometimes, or the other way. */
+  required?: boolean;
   /**
    * What else its control reads: a range's unit, the languages of a translation.
    * `values` are the form's own as they stand, by request property; a config
@@ -292,6 +307,8 @@ export interface ListBinding<Row> extends RowSource<Row> {
   needsSearch?: string;
   /** The filter `needsSearch` waits for, where it is not the search box: a key of `ListQuery.filters`. */
   waitsFor?: string;
+  /** `needsSearch` waits for both ends of the list's days instead: the operation answers none without. */
+  waitsForDays?: true;
   bulk?: BulkBinding;
   /**
    * Beside the list's title, as a record's chips are beside its own. Hidden from
@@ -319,6 +336,23 @@ export interface ListBinding<Row> extends RowSource<Row> {
    * pages by cursor or answers a capped few counts nothing, and shows no line.
    */
   counts?: readonly CountBinding[];
+  /**
+   * How many rows the list has under each of its own names, for the endpoints
+   * that count them (`?counts=`): a button each above the list, that narrows it
+   * to those rows. Asked in one request, and not again for another page.
+   */
+  figures?: readonly FigureBinding[];
+}
+
+/** One figure over a list. */
+export interface FigureBinding {
+  /** What the endpoint calls it. */
+  name: string;
+  /** Its label, under `words`. */
+  words: string;
+  /** The filter the endpoint counts it by, which pressing it sets. */
+  filter: { key: string; value: string };
+  tone?: Chip["tone"];
 }
 
 /** One part of a list's count line. */
@@ -436,6 +470,11 @@ export interface RecordBinding<T> {
    */
   useClosed?(record: T, reading: Reading): string | null | undefined;
   /**
+   * Refusals to read the record that are a page of their own, by `error.key`: one
+   * that was merged into another, say. Drawn in place of the record.
+   */
+  refused?: Readonly<Record<string, ComponentType<{ error: AppError }>>>;
+  /**
    * How many each tab holds, by the tab's id, drawn beside its name. Read on its
    * own, so a tab whose count failed is still a tab. `null` shows no number.
    */
@@ -467,8 +506,8 @@ export interface FormBinding<T> {
   initial?: FormValues;
   /** Instead of `initial`, where it depends on that record. */
   initialFrom?(from: T | undefined): FormValues;
-  /** Left out only where the form never creates. */
-  request?(values: FormValues, page: PageParams): RequestParts;
+  /** Left out only where the form never creates. `from` is the record it started from, if any. */
+  request?(values: FormValues, page: PageParams, from?: T): RequestParts;
   /** Left out, the operator goes back to the view above. */
   after?(answer: never, tools: PageTools): void;
   /** The same form on an existing record. The words are keys under `words`. */
@@ -526,6 +565,8 @@ export interface TableBlockBinding<Row> extends RowSource<Row> {
   columns: ColumnBindings<Row>;
   /** Said where there are no rows, as a key under `words`. */
   empty: string;
+  /** One choice over the rows, sent as a filter: its words are keys under `words`. */
+  narrowedBy?: { key: string; label: string; all: string; choices: ChoiceSource };
 }
 export interface TimelineEntry {
   title: string;
@@ -596,8 +637,13 @@ export interface ActionBinding<T> {
   undo?(record: T, page: PageParams): RequestParts;
   /** For an action that leads to a page: what its address carries along. */
   query?(record: T, page: PageParams): Record<string, string>;
-  /** Another screen's page, for an action that opens one. `null` where this record has none. */
+  /**
+   * Another screen's page, for an action that opens one, or an address outside the
+   * panel: a phone number, a map. `null` where this record has none.
+   */
   href?(record: T, page: PageParams): string | null;
+  /** What it puts on the clipboard, and nothing is sent. `null` where this record has none. */
+  copies?(record: T, reading: Reading): string | null;
   /**
    * For a switch's action this record does not have: why it keeps its state. The
    * switch is then drawn at full strength, read-only, with this as its description,
@@ -632,6 +678,14 @@ export interface FormDialogBinding<T> extends Named<T> {
   fields: FieldBindings;
   initial?(record: T): FormValues;
   request(values: FormValues, page: PageParams, record: T): RequestParts;
+  /** A sentence about what the form holds now, above its fields. */
+  says?(values: FormValues, record: T, reading: Reading): string | null;
+  /**
+   * The `error.key`s after which there is nothing to send again: somebody was
+   * faster, or it is too soon. The server's sentence takes the form's place, and
+   * the page is read again.
+   */
+  overtaken?: readonly string[];
   /** `values` are what was sent, for a dialog that leads to another about the same thing. */
   after?(answer: never, tools: PageTools, values: FormValues): void;
 }
@@ -651,10 +705,14 @@ export type DialogBinding =
   ConfirmDialogBinding<unknown> | FormDialogBinding<unknown> | CustomDialogBinding;
 
 export interface PageBinding {
+  /** What it writes decides what the menu holds, so the menu is read again after each write. */
+  movesMenu?: true;
   /** What the page's own record is called in its dialogs and menus, where not its title. */
   recordName?(record: never): string | undefined;
   views: Readonly<Record<string, ViewBinding>>;
   /** By the action's id, wherever on the page it is. */
   actions?: Readonly<Record<string, ActionBinding<unknown>>>;
+  /** Of those, the ones no config has: actions of a view a component draws by hand. */
+  drawsItself?: readonly string[];
   dialogs?: Readonly<Record<string, DialogBinding>>;
 }

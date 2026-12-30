@@ -75,7 +75,8 @@ test("a seeded policy is named by its key in the operator's language, and a rena
 
 test("a policy's page says how many files it took, where the server counted them", async () => {
   renderScreen(<UploadPoliciesScreen view="detail" params={{ id: "upl_1" }} />, all);
-  assert.ok(await screen.findByText("product_gallery · 2,480 files accepted"));
+  assert.ok(await screen.findByText("Assets accepted, in every organisation"));
+  assert.ok(screen.getByText("2,480"));
 });
 
 test("a policy with no rules accepts anything", async () => {
@@ -111,7 +112,7 @@ test("a new policy is typed in megabytes and sent in bytes", async () => {
 
 test("an edit opens on megabytes, keeps the key and sends the rest back as it was", async () => {
   const { sent } = renderScreen(
-    <UploadPoliciesScreen view="form" editing params={{ id: "upl_1" }} />,
+    <UploadPoliciesScreen view="edit" editing params={{ id: "upl_1" }} />,
     all,
   );
   type(await screen.findByDisplayValue("Product gallery"), "Gallery");
@@ -133,7 +134,7 @@ test("an edit opens on megabytes, keeps the key and sends the rest back as it wa
 
 test("a rendition is a row of its name and sizes, and is sent by its name", async () => {
   const { sent } = renderScreen(
-    <UploadPoliciesScreen view="form" editing params={{ id: "upl_1" }} />,
+    <UploadPoliciesScreen view="edit" editing params={{ id: "upl_1" }} />,
     all,
   );
   await screen.findByDisplayValue("Product gallery");
@@ -155,7 +156,7 @@ test("a rendition is a row of its name and sizes, and is sent by its name", asyn
 
 test("a rendition named in a way the server cannot keep is refused, and nothing is sent", async () => {
   const { sent } = renderScreen(
-    <UploadPoliciesScreen view="form" editing params={{ id: "upl_1" }} />,
+    <UploadPoliciesScreen view="edit" editing params={{ id: "upl_1" }} />,
     all,
   );
   await screen.findByDisplayValue("Product gallery");
@@ -177,10 +178,12 @@ test("a rendition's fit and format are chosen, and say so beside its size", asyn
     <UploadPoliciesScreen view="detail" params={{ id: "upl_1" }} />,
     all,
   );
-  assert.ok((await screen.findAllByText("1,600 × 1,600, Fit inside, and AVIF")).length > 0);
+  assert.ok((await screen.findAllByText("1,600 × 1,600")).length > 0);
+  assert.ok(screen.getAllByText("Fit inside").length > 0);
+  assert.ok(screen.getAllByText("AVIF").length > 0);
   unmount();
   const { sent } = renderScreen(
-    <UploadPoliciesScreen view="form" editing params={{ id: "upl_1" }} />,
+    <UploadPoliciesScreen view="edit" editing params={{ id: "upl_1" }} />,
     all,
   );
   await screen.findByDisplayValue("Product gallery");
@@ -203,7 +206,7 @@ test("a rendition's fit and format are chosen, and say so beside its size", asyn
 
 test("a frame taken from a video is given no format, and nothing is sent", async () => {
   const { sent } = renderScreen(
-    <UploadPoliciesScreen view="form" editing params={{ id: "upl_1" }} />,
+    <UploadPoliciesScreen view="edit" editing params={{ id: "upl_1" }} />,
     all,
   );
   await screen.findByDisplayValue("Product gallery");
@@ -256,4 +259,118 @@ test("rebuilding says how many files it goes over, and is queued", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Start" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.match(writes(sent)[0]!.path, /upl_1\/regenerate$/);
+});
+
+const read = (regeneration: unknown) => ({
+  permissions: ["media.*"],
+  answer: ({ method, path }: RequestSpec) =>
+    method === "GET" && path === "/admin/upload-policies/upl_1"
+      ? {
+          ok: true as const,
+          status: 200,
+          body: {
+            policy: {
+              id: "upl_1",
+              key: "avatar",
+              name: "Avatar",
+              displayTitle: "Avatar",
+              maxBytes: 1024,
+              assetCount: 831,
+              renditionSet: { card: { width: 640, height: 640 } },
+              ...(regeneration !== undefined && { regeneration }),
+            },
+          },
+        }
+      : null,
+});
+const page = <UploadPoliciesScreen view="detail" params={{ id: "upl_1" }} />;
+const ended = {
+  status: "done",
+  requestedAt: "2026-12-19T09:08:00.000Z",
+  startedAt: "2026-12-19T09:10:00.000Z",
+  finishedAt: "2026-12-19T09:14:00.000Z",
+  counts: { processed: 810, skipped: 18, failed: 3 },
+};
+
+test("the last rebuild says how it ended and what it built, and can be asked for again", async () => {
+  renderScreen(page, read(ended));
+  assert.ok(await screen.findByText("Last rebuild of renditions"));
+  assert.ok(screen.getByText("Done"));
+  assert.ok(screen.getByText("810 files"));
+  fireEvent.click(screen.getByRole("button", { name: "Rebuild again" }));
+  const dialog = await screen.findByRole("alertdialog");
+  assert.doesNotMatch(dialog.textContent ?? "", /running now/);
+});
+
+test("while one runs, another is said to follow it", async () => {
+  renderScreen(page, read({ ...ended, status: "running", finishedAt: null, counts: null }));
+  assert.ok(await screen.findByText("Running"));
+  assert.ok(screen.getByText("Not finished yet"));
+  assert.equal(screen.queryByRole("button", { name: "Rebuild again" }), null);
+  const menu = screen.getAllByRole("button").find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Rebuild renditions" }));
+  assert.ok(await screen.findByText(/A rebuild is running now, and yours runs after it ends/));
+});
+
+test("a rebuild nobody remembers, or that the server does not tell of, is left out", async () => {
+  for (const none of [null, undefined]) {
+    const { unmount } = renderScreen(page, read(none));
+    await screen.findByRole("heading", { level: 1, name: "Avatar" });
+    assert.equal(screen.queryByText("Last rebuild of renditions"), null);
+    unmount();
+  }
+});
+
+test("the storage location is one of the configured ones, and none is the default", async () => {
+  const { sent } = renderScreen(
+    <UploadPoliciesScreen view="edit" editing params={{ id: "upl_2" }} />,
+    {
+      permissions: ["media.*", "storage.*"],
+    },
+  );
+  const store = await screen.findByLabelText(/^Storage location/);
+  assert.equal((store as HTMLSelectElement).selectedOptions[0]!.textContent, "Default");
+  await waitFor(() => assert.ok(within(store).getAllByRole("option").length > 2));
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal((writes(sent)[0]!.body as { storageTarget: unknown }).storageTarget, null);
+});
+
+test("a location this role may not list is kept as it is", async () => {
+  const kept = {
+    id: "upl_9",
+    key: "films",
+    name: "Films",
+    displayTitle: "Films",
+    maxBytes: 1024,
+    storageTarget: "archive",
+  };
+  const { sent } = renderScreen(
+    <UploadPoliciesScreen view="edit" editing params={{ id: "upl_9" }} />,
+    {
+      permissions: ["media.*"],
+      answer: ({ method }) =>
+        method === "GET" ? { ok: true, status: 200, body: { policy: kept } } : null,
+    },
+  );
+  const store = (await screen.findByLabelText(/^Storage location/)) as HTMLSelectElement;
+  assert.equal(store.value, "archive");
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal((writes(sent)[0]!.body as { storageTarget: unknown }).storageTarget, "archive");
+});
+
+test("an operator of one organisation, who is told no count, has no column for it", async () => {
+  const told = { id: "upl_9", key: "open", name: "Open", displayTitle: "Open", maxBytes: 1024 };
+  renderScreen(<UploadPoliciesScreen view="list" />, {
+    ...all,
+    answer: ({ method }) =>
+      method === "GET"
+        ? { ok: true, status: 200, body: { policies: [told], total: 1, page: 1, pageSize: 20 } }
+        : null,
+  });
+  assert.ok((await screen.findAllByText("Open")).length > 0);
+  assert.equal(screen.queryByRole("columnheader", { name: "Assets" }), null);
+  assert.ok(screen.getByRole("columnheader", { name: "Max size" }));
 });

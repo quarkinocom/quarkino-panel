@@ -336,10 +336,12 @@ test("a throttled refresh has the shape every other 429 has", async () => {
 });
 
 test("every endpoint the session uses is asked something here", () => {
-  // The configuration is left out: under fixtures the branding is the base's
-  // own, and nothing asks the backend for it.
+  // The configurations are left out: under fixtures the branding is the base's
+  // own, a password's length goes unsaid, and nothing asks the backend for either.
   const paths = Object.entries(QUARKINO_ENDPOINTS)
-    .filter(([name]) => name.endsWith("Path") && name !== "configPath")
+    .filter(
+      ([name]) => name.endsWith("Path") && name !== "configPath" && name !== "signInConfigPath",
+    )
     .map(([, path]) => path);
   const asked = new Set(EXCHANGES.map(({ path }) => path));
   assert.ok(paths.length >= 11, "the endpoints are not being read");

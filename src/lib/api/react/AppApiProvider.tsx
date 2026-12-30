@@ -5,9 +5,12 @@ import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { PasswordChangeGate } from "@/components/session/PasswordChangeGate";
+import { useNotRecorded } from "@/components/session/useNotRecorded";
 import { SessionEndedDialog } from "@/components/session/SessionEndedDialog";
 import { StepUpProvider } from "@/components/common/StepUpProvider";
+import { getAuthConfig } from "@/lib/api/generated/quarkino-shell-operations";
 import { ApiProvider } from "@/lib/api/react/ApiProvider";
+import { useDetail } from "@/lib/api/react/hooks";
 import { createSessionRefresh, endSession } from "@/lib/api/react/session-refresh";
 import { ACCESS_QUERY_KEY, SessionProvider, useSession } from "@/lib/api/react/SessionProvider";
 import {
@@ -16,6 +19,7 @@ import {
   type Access,
   type Session,
 } from "@/lib/api/session/capabilities";
+import type { Answer } from "@/lib/api/shapes";
 import { panelRouteAdapter } from "@/lib/api/session/route-adapter";
 import { ApiClient, DATA_ROUTE, fetchTransport } from "@/lib/api/transport";
 import { transportFor } from "@/lib/api/fixtures";
@@ -70,6 +74,9 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
     [fixtures, queryClient],
   );
 
+  const notRecorded = useNotRecorded();
+  const { ask: askAgain } = notRecorded;
+
   const client = React.useMemo(() => {
     if (fixtures) {
       // With the scenario and the latency the environment asks for.
@@ -82,6 +89,7 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
         // production, which is the thing `API_FIXTURES` exists to keep separate.
         transport: extendFixtures ? extendFixtures(base) : base,
         fallbackMessage: t("backend-unavailable"),
+        askAgain,
       });
     }
 
@@ -99,11 +107,12 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
       offlineMessage: t("offline"),
       refresh,
       workspace,
+      askAgain,
       // A grant can end while the page is open. Ask again what is allowed, so
       // the next door that is locked is not drawn.
       onForbidden: () => void queryClient.invalidateQueries({ queryKey: ACCESS_QUERY_KEY }),
     });
-  }, [fixtures, t, refresh, workspace, queryClient]);
+  }, [fixtures, t, refresh, workspace, queryClient, askAgain]);
 
   /**
    * The panel's own `/api/auth`, for a signed-in operator. Through an
@@ -152,14 +161,11 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
         loadAccess={loadAccess}
         experimental={experimentalOperations}
       >
-        <PasswordChangeGate
-          onChangePassword={async (change) => {
-            await auth.request({ method: "POST", path: "/password", body: change });
-          }}
-        >
+        <FirstPassword auth={auth}>
           <SessionStepUp auth={auth}>{children}</SessionStepUp>
-        </PasswordChangeGate>
+        </FirstPassword>
       </SessionProvider>
+      {notRecorded.dialog}
       {refresh && (
         <SessionEndedDialog
           open={held}
@@ -176,6 +182,24 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
         />
       )}
     </ApiProvider>
+  );
+}
+
+/** The panel, or the form that replaces a password somebody else chose. */
+function FirstPassword({ auth, children }: { auth: ApiClient; children: React.ReactNode }) {
+  const { session } = useSession();
+  const { data } = useDetail<Answer<"getAuthConfig">>("sign-in", getAuthConfig.path, "config", {
+    enabled: session?.passwordChangeRequired === true,
+  });
+  return (
+    <PasswordChangeGate
+      minLength={data?.passwordPolicy.minLength}
+      onChangePassword={async (change) => {
+        await auth.request({ method: "POST", path: "/password", body: change });
+      }}
+    >
+      {children}
+    </PasswordChangeGate>
   );
 }
 
