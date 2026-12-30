@@ -53,6 +53,20 @@ async function move(page: Page, wanted: RegExp) {
   throw new Error("the order never came to where it was wanted");
 }
 
+const standing = async (page: Page) =>
+  (await read<{ order: { paymentStatus: string } }>(page, `/admin/orders/${orderId}`)).order;
+
+/** Writes down money that came in by hand: this much, or all that is owed. */
+async function pay(page: Page, amount?: string) {
+  await act(page, "Record a payment");
+  const payment = page.getByRole("dialog");
+  if (amount) await payment.getByLabel(/^Amount/).fill(amount);
+  await payment.getByLabel(/^Bank reference/).fill(`TRF-${amount ?? "rest"}`);
+  await payment.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("alertdialog").getByRole("button").last().click();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+}
+
 /** The demo shop sends nothing anywhere: a courier, and a price to take a parcel to Iran. */
 async function shipSomewhere(page: Page) {
   const { zone } = await write<{ zone: { id: string } }>(page, "/admin/shipping/zones", {
@@ -112,31 +126,28 @@ test("an order is taken at the desk, finalised, paid by hand and edited", async 
   await finalise.getByRole("button", { name: "Finalise" }).click();
   await expect(page).toHaveURL(new RegExp(`/commerce/orders/${orderId}(\\?|$)`));
 
-  await act(page, "Record a payment");
-  const payment = page.getByRole("dialog");
-  await payment.getByLabel(/^Bank reference/).fill("TRF-1");
-  await payment.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("alertdialog").getByRole("button").last().click();
-  await expect
-    .poll(async () => {
-      const { order } = await read<{ order: { paymentStatus: string } }>(
-        page,
-        `/admin/orders/${orderId}`,
-      );
-      return order.paymentStatus;
-    })
-    .toMatch(/paid/i);
+  // Part of the money first: an order paid in full has its invoice, and its lines are frozen.
+  await pay(page, "20");
+  await expect.poll(async () => (await standing(page)).paymentStatus).toBe("PARTIALLY_PAID");
 
-  // One more line on it: what it adds is owed.
   await page.goto(`/commerce/orders/${orderId}/edit`);
   await page.getByRole("button", { name: "Add a line" }).click();
   const line = page.getByRole("dialog");
   await choose(page, line.getByRole("combobox").first(), piece);
   await line.getByRole("button").last().click();
   await expect(line).toHaveCount(0);
+
   await page.goto(`/commerce/orders/${orderId}`);
   await act(page, "Payment link");
-  await expect(page.getByRole("dialog")).toBeVisible();
+  const made = page.waitForResponse(
+    (one) => one.request().method() === "POST" && /payment-link/.test(one.url()),
+  );
+  await page.getByRole("dialog").getByRole("button").last().click();
+  expect((await made).ok(), "the link for what is owed").toBe(true);
+
+  await page.goto(`/commerce/orders/${orderId}`);
+  await pay(page);
+  await expect.poll(async () => (await standing(page)).paymentStatus).toBe("PAID");
 });
 
 test("a paid order is delivered, sent back and refunded", async ({ page }) => {
@@ -165,13 +176,28 @@ test("a paid order is delivered, sent back and refunded", async ({ page }) => {
   await expect.poll(stands).toBe("received");
 
   await page.goto(`/commerce/claims/${claim}`);
-  await act(page, "Record inspection");
-  await confirm(page, "Save inspection");
-  await act(page, "Decide");
-  const decision = page.getByRole("dialog");
-  await decision.getByRole("radio", { name: /^Accept/ }).click();
-  await decision.getByRole("button", { name: "Continue" }).click();
-  await confirm(page, "Save decision");
+  const items = page
+    .getByRole("row")
+    .filter({ has: page.getByRole("button", { name: /^Actions/ }) });
+  await expect(items.first()).toBeVisible();
+  const count = await items.count();
+  for (let at = 0; at < count; at += 1) {
+    const press = async (name: string) => {
+      await items
+        .nth(at)
+        .getByRole("button", { name: /^Actions/ })
+        .click();
+      await page.getByRole("menuitem", { name, exact: true }).click();
+    };
+    await press("Record inspection");
+    await confirm(page, "Save inspection");
+    await press("Decide");
+    const decision = page.getByRole("dialog");
+    await decision.getByRole("radio", { name: /^Accept/ }).click();
+    await decision.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: "Save decision" }).click();
+    await expect(page.getByRole("button", { name: "Save decision" })).toHaveCount(0);
+  }
 
   await page.goto("/commerce/claims");
   await rowAct(page, order.orderNumber, "Inspection complete");
