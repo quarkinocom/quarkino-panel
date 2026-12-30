@@ -201,7 +201,12 @@ export function DetailShell({
         </header>
 
         {status === "error" && (
-          <ErrorState message={error?.message} requestId={error?.requestId} onRetry={onRetry} />
+          <ErrorState
+            message={error?.message}
+            requestId={error?.requestId}
+            retryAt={error?.retryAt}
+            onRetry={onRetry}
+          />
         )}
         {status === "not-found" && <ErrorState kind="not-found" action={recovery} />}
         {status === "switched-off" && <ErrorState kind="switched-off" action={recovery} />}

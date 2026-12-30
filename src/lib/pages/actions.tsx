@@ -126,6 +126,7 @@ export function usePageActions() {
       await call(action, subject);
     } catch (error) {
       if (!isAppError(error)) throw error;
+      if (error.told) return;
       toast({ title: error.message, variant: "error", requestId: error.requestId });
     }
   };

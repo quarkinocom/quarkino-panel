@@ -66,19 +66,15 @@ export function createSessionRefresh(
   return new RefreshCoordinator({
     refresh: () =>
       lock(async () => {
-        const response = await fetch("/api/auth/refresh", {
-          method: "POST",
-          credentials: "same-origin",
-          // Finished even if the page goes away: a rotation whose answer is
-          // lost leaves the browser holding the token that was just retired,
-          // and presenting that one again is what looks like theft.
-          keepalive: true,
-        }).catch((): never => {
-          throw { code: TRANSPORT_ERROR.NETWORK, message: "", status: 0 } satisfies AppError;
+        // An answer that was lost is asked for once more, at once: for a few
+        // seconds the backend answers a repeat with the same pair, and later it
+        // reads one as a token used twice and closes the session.
+        await askForRefresh().catch((error: AppError) => {
+          if (error.status !== 0 && error.status !== 502 && error.status !== 504) throw error;
+          return askForRefresh();
         });
-        if (!response.ok) throw await readError(response);
       }),
-    onSessionEnded: () => {
+    onSessionEnded: (error) => {
       if (options.onHold && hasUnsavedWork()) {
         // Signed out on the server now rather than when the operator decides:
         // after a *second* 401 the panel's cookies are still set, and while
@@ -94,7 +90,7 @@ export function createSessionRefresh(
         options.onHold();
         return;
       }
-      void endSession(queryClient, navigate);
+      void endSession(queryClient, navigate, endedBy(error));
     },
   });
 }
@@ -118,12 +114,13 @@ export function createSessionRefresh(
 export async function endSession(
   queryClient: QueryClient,
   navigate: (path: string) => void = leave,
+  reason?: string,
 ): Promise<void> {
   queryClient.clear();
   forgetOperator();
   await signOutOnServer();
   // After the operator's data is forgotten, so the note survives it.
-  markSessionEnded();
+  markSessionEnded(reason);
   navigate(`${window.location.pathname}${window.location.search}`);
 }
 
@@ -172,6 +169,27 @@ export async function currentSession(): Promise<Session | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * Why, in the server's words, where it is something the operator should know:
+ * their session's token was used twice, by a stale copy or by somebody else, and
+ * the session was closed as a precaution. A session that only ran out says nothing.
+ */
+const endedBy = (error: AppError): string | undefined =>
+  error.key === "auth.refresh_reused" && error.message ? error.message : undefined;
+
+async function askForRefresh(): Promise<void> {
+  const response = await fetch("/api/auth/refresh", {
+    method: "POST",
+    credentials: "same-origin",
+    // Finished even if the page goes away: a rotation whose answer is lost
+    // leaves the browser holding the token that was just retired.
+    keepalive: true,
+  }).catch((): never => {
+    throw { code: TRANSPORT_ERROR.NETWORK, message: "", status: 0 } satisfies AppError;
+  });
+  if (!response.ok) throw await readError(response);
 }
 
 function leave(path: string): void {

@@ -40,6 +40,9 @@ export const DEFAULT_GC_TIME = 300_000;
  */
 export const REFETCH_ON_FOCUS = true;
 
+/** The longest a read waits by itself for the moment the server named. */
+const LONGEST_WAIT_SECONDS = 8;
+
 /**
  * Retries, and the failures that must not be retried.
  *
@@ -54,6 +57,9 @@ export const REFETCH_ON_FOCUS = true;
 export function shouldRetry(failureCount: number, error: unknown): boolean {
   if (failureCount >= 2) return false;
   if (!isAppError(error)) return false;
+
+  // Told when to come back: worth waiting for on its own only when that is soon.
+  if ((error.retryAfterSeconds ?? 0) > LONGEST_WAIT_SECONDS) return false;
 
   // Never retry something the server refused on its merits.
   if (error.status >= 400 && error.status < 500) return false;
@@ -76,7 +82,10 @@ export const defaultQueryOptions: DefaultOptions = {
     // is least able to carry them. Focus already covers the case that matters.
     refetchOnReconnect: false,
     retry: shouldRetry,
-    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
+    retryDelay: (attempt, error) =>
+      isAppError(error) && error.retryAfterSeconds
+        ? error.retryAfterSeconds * 1000
+        : Math.min(1000 * 2 ** attempt, 8000),
   },
   mutations: {
     // A mutation is a thing a person did. Retrying it automatically can repeat

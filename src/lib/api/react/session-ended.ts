@@ -8,21 +8,24 @@
  */
 const KEY = "panel.session-ended";
 
-export function markSessionEnded(storage?: Storage): void {
+export function markSessionEnded(reason = "", storage?: Storage): void {
   try {
-    (storage ?? window.sessionStorage).setItem(KEY, "1");
+    (storage ?? window.sessionStorage).setItem(KEY, reason || "1");
   } catch {
     // No storage: the sign-in page simply says nothing.
   }
 }
 
-/** Whether a session just ended in this tab; asking forgets it. */
-export function takeSessionEnded(storage?: Storage): boolean {
+/**
+ * What to say of a session that just ended in this tab: the server's own reason,
+ * `true` where it gave none, `false` where none ended. Asking forgets it.
+ */
+export function takeSessionEnded(storage?: Storage): string | boolean {
   try {
     const target = storage ?? window.sessionStorage;
-    const ended = target.getItem(KEY) === "1";
+    const kept = target.getItem(KEY);
     target.removeItem(KEY);
-    return ended;
+    return kept === "1" ? true : (kept ?? false);
   } catch {
     return false;
   }

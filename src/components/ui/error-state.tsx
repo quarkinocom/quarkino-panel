@@ -5,6 +5,7 @@ import * as React from "react";
 
 import { Heading } from "@/components/ui/heading-level";
 import { ICON_HALO } from "@/components/ui/icon-halo";
+import { useCountdown } from "@/hooks/useNow";
 import { cn } from "@/lib/cn";
 
 /**
@@ -54,8 +55,13 @@ interface ErrorStateBase extends Omit<React.ComponentPropsWithoutRef<"div">, "ti
  */
 export type ErrorStateProps = ErrorStateBase &
   (
-    | { kind?: "error"; onRetry?: () => void }
-    | { kind: Exclude<ErrorStateKind, "error">; onRetry?: never }
+    | {
+        kind?: "error";
+        onRetry?: () => void;
+        /** When the server asked to be asked again, in epoch milliseconds. */
+        retryAt?: number;
+      }
+    | { kind: Exclude<ErrorStateKind, "error">; onRetry?: never; retryAt?: never }
   );
 
 /**
@@ -71,10 +77,23 @@ export type ErrorStateProps = ErrorStateBase &
  * leak anything the response did not already say.
  */
 export const ErrorState = React.forwardRef<HTMLDivElement, ErrorStateProps>(function ErrorState(
-  { kind = "error", title, message, requestId, onRetry, action, level, className, ...props },
+  {
+    kind = "error",
+    title,
+    message,
+    requestId,
+    onRetry,
+    retryAt,
+    action,
+    level,
+    className,
+    ...props
+  },
   ref,
 ) {
   const t = useTranslations("feedback");
+  const left = useCountdown(retryAt ?? null) ?? 0;
+  const waiting = left > 0;
 
   const defaults = {
     error: { title: t("error-title"), body: undefined },
@@ -142,9 +161,10 @@ export const ErrorState = React.forwardRef<HTMLDivElement, ErrorStateProps>(func
             <button
               type="button"
               onClick={onRetry}
-              className="border-border-strong bg-surface text-theme-sm text-foreground-muted hover:text-foreground focus-visible:outline-ring rounded-control border px-4 py-2 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+              disabled={waiting}
+              className="border-border-strong bg-surface text-theme-sm text-foreground-muted hover:text-foreground focus-visible:outline-ring rounded-control border px-4 py-2 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
             >
-              {t("retry")}
+              {waiting ? t("retry-in", { seconds: left }) : t("retry")}
             </button>
           )}
           {action}

@@ -391,6 +391,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
       errorMessage={error?.message}
       requestId={error?.requestId}
       onRetry={() => void rows.refetch()}
+      retryAt={error?.retryAt}
       scopes={tabs}
       scope={tabs ? tab : undefined}
       onScopeChange={

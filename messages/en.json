@@ -424,7 +424,8 @@
     "toast-label": "Notification",
     "close-all": "Close all ({count, number})",
     "run-elsewhere-title": "This is run from the instance’s own organisation",
-    "run-elsewhere-body": "Every organisation shares it. Act in the instance’s own organisation to work with it."
+    "run-elsewhere-body": "Every organisation shares it. Act in the instance’s own organisation to work with it.",
+    "retry-in": "Try again in {seconds, number} s"
   },
   "calendar-grid": {
     "label": "Calendar",
@@ -1297,7 +1298,10 @@
     "still-signed-out": "You are still signed out. Sign in in the other tab first.",
     "signed-in-as": "You are now signed in as <who></who>. Continue on this page?",
     "continue": "Continue",
-    "leave": "Leave without saving"
+    "leave": "Leave without saving",
+    "not-recorded-title": "It was not opened",
+    "not-recorded-again": "Try again",
+    "not-recorded-stop": "Not now"
   },
   "video-embed": {
     "play": "Play {title}",
@@ -1350,7 +1354,8 @@
     "typed": "Type <word></word> to confirm",
     "dry-run-asking": "Checking what this would change…",
     "dry-run-failed": "The check did not go through, so nothing can be confirmed yet.",
-    "dry-run-retry": "Check again"
+    "dry-run-retry": "Check again",
+    "wait": "Wait {seconds, number} s"
   },
   "stat": {
     "delta-unlabelled": "change",

@@ -130,6 +130,8 @@ export interface ListShellProps extends Omit<React.ComponentPropsWithoutRef<"div
   /** A way on from `forbidden`: another workspace, or back. */
   recovery?: React.ReactNode;
   onRetry?: () => void;
+  /** When the server asked to be asked again, in epoch milliseconds. */
+  retryAt?: number;
   /** Whatever narrows and shows the records. See the note on the component. */
   children: React.ReactNode;
 }
@@ -178,6 +180,7 @@ export function ListShell({
   requestId,
   recovery,
   onRetry,
+  retryAt,
   children,
   className,
   ...props
@@ -211,6 +214,7 @@ export function ListShell({
       errorMessage={errorMessage}
       requestId={requestId}
       onRetry={onRetry}
+      retryAt={retryAt}
     >
       {children}
     </Section>

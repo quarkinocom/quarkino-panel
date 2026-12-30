@@ -64,6 +64,15 @@ export interface AppError {
    * permission: the same operator may do it from there.
    */
   runElsewhere?: boolean;
+  /** When `retryAfterSeconds` is over, in epoch milliseconds. Set by the client. */
+  retryAt?: number;
+  /**
+   * Opening a file or a value had to be written down first and could not be, so
+   * nothing was opened. Asking again is safe, and is all there is to do.
+   */
+  notRecorded?: boolean;
+  /** The operator was already told, in a dialog of its own, and chose to stop. */
+  told?: boolean;
 }
 
 /** Which of `ErrorState`'s kinds an error is. */

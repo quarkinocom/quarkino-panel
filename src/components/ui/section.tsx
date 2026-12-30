@@ -20,6 +20,8 @@ export interface SectionProps extends React.ComponentPropsWithoutRef<"section"> 
   /** A backend may return one; quoting it to support is how a user gets helped. */
   requestId?: string;
   onRetry?: () => void;
+  /** When the server asked to be asked again, in epoch milliseconds. */
+  retryAt?: number;
   /**
    * Empty is not zero. Say which, and offer the action that would fill it.
    *
@@ -55,6 +57,7 @@ export const Section = React.forwardRef<HTMLElement, SectionProps>(function Sect
     errorMessage,
     requestId,
     onRetry,
+    retryAt,
     empty,
     partial,
     children,
@@ -97,7 +100,12 @@ export const Section = React.forwardRef<HTMLElement, SectionProps>(function Sect
       {status === "loading" && (showSkeleton ? (skeleton ?? <DefaultSkeleton />) : null)}
 
       {status === "error" && (
-        <ErrorState message={errorMessage} requestId={requestId} onRetry={onRetry} />
+        <ErrorState
+          message={errorMessage}
+          requestId={requestId}
+          retryAt={retryAt}
+          onRetry={onRetry}
+        />
       )}
 
       {status === "empty" && renderEmpty(empty, t)}

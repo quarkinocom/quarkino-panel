@@ -713,11 +713,18 @@ export function DataTable<T>({
         {error.switchedOff ? (
           // A part switched off on this install: asking again changes nothing.
           <ErrorState kind="switched-off" requestId={error.requestId} />
+        ) : error.runElsewhere ? (
+          <ErrorState kind="run-elsewhere" requestId={error.requestId} />
         ) : error.status === 403 ? (
           // Trying again would be refused again, so this one offers no retry.
           <ErrorState kind="forbidden" message={error.message} requestId={error.requestId} />
         ) : (
-          <ErrorState message={error.message} requestId={error.requestId} onRetry={onRetry} />
+          <ErrorState
+            message={error.message}
+            requestId={error.requestId}
+            retryAt={error.retryAt}
+            onRetry={onRetry}
+          />
         )}
       </section>
     );
