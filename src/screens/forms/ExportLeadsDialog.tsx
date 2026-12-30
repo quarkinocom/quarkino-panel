@@ -4,17 +4,11 @@ import * as React from "react";
 
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { exportFormSubmissions } from "@/lib/api/generated/quarkino-operations";
-import type { Operation } from "@/lib/api/operations";
 import type { CustomDialogProps } from "@/lib/pages/binding";
 import { usePage } from "@/lib/pages/PageProvider";
 
+import { TAKES_PEOPLE_OUT } from "../submissions/submissions";
 import type { Listed } from "./forms";
-
-/** The right that puts people in the file: core leaves their columns out without it. */
-const PERSONAL = {
-  ...exportFormSubmissions,
-  access: { kind: "permission", permission: "submissions.personal.export" },
-} as const satisfies Operation;
 
 /** Every lead of one form in a file, and what this role's file will not hold. */
 export function ExportLeadsDialog({ record, onClose }: CustomDialogProps) {
@@ -32,7 +26,7 @@ export function ExportLeadsDialog({ record, onClose }: CustomDialogProps) {
       description={
         <>
           {t("dialogs.export.body")}
-          {!offered(PERSONAL) && (
+          {!offered(TAKES_PEOPLE_OUT) && (
             <span className="text-foreground mt-3 block">{t("dialogs.export.callout.body")}</span>
           )}
         </>

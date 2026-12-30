@@ -1,5 +1,6 @@
 /** Written by scripts/convert-screen.mjs. Change convert.json and run it again. */
 import {
+  downloadSubmissionFile,
   exportFormSubmissions,
   getSubmission,
   getUser,
@@ -16,6 +17,7 @@ export const config: PageConfig = {
   nav: "engagement.leads",
   title: "title",
   operations: [
+    downloadSubmissionFile,
     exportFormSubmissions,
     getSubmission,
     getUser,
@@ -52,6 +54,10 @@ export const config: PageConfig = {
         {
           id: "read",
           label: "views.list.filters.read.label",
+        },
+        {
+          id: "label",
+          label: "views.list.filters.label.label",
         },
         {
           id: "received",
@@ -125,6 +131,12 @@ export const config: PageConfig = {
           icon: "send",
           operation: replyToSubmission,
           to: "dialog:reply",
+        },
+        {
+          id: "copy-the-phone-number",
+          label: "views.list.rowActions.copy-the-phone-number.label",
+          icon: "phone",
+          toast: "views.list.rowActions.copy-the-phone-number.toast",
         },
         {
           id: "change-status",
@@ -221,6 +233,13 @@ export const config: PageConfig = {
           to: "dialog:export",
         },
       ],
+      callout: {
+        id: "callout",
+        type: "callout",
+        title: "views.detail.callout.title",
+        tone: "warning",
+        body: "views.detail.callout.body",
+      },
       tabs: [
         {
           id: "message",
@@ -228,10 +247,29 @@ export const config: PageConfig = {
           main: [
             {
               id: "form-answers",
-              type: "fields",
+              type: "custom",
+              design: "answers",
               title: "views.detail.tabs.message.main.form-answers.title",
               note: "views.detail.tabs.message.main.form-answers.note",
-              rows: [],
+            },
+            {
+              id: "files-the-sender-attached",
+              type: "custom",
+              design: "files",
+              title: "views.detail.tabs.message.main.files-the-sender-attached.title",
+            },
+            {
+              id: "answer-on-this-number",
+              type: "callout",
+              title: "views.detail.tabs.message.main.answer-on-this-number.title",
+              tone: "info",
+              body: "views.detail.tabs.message.main.answer-on-this-number.body",
+              action: {
+                id: "copy-the-phone-number",
+                label: "views.detail.tabs.message.main.answer-on-this-number.action.label",
+                icon: "phone",
+                toast: "views.detail.tabs.message.main.answer-on-this-number.action.toast",
+              },
             },
             {
               id: "replies-sent",

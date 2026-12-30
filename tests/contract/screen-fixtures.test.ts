@@ -992,6 +992,12 @@ const EXCHANGES: Exchange[] = [
     params: { id: "menu_main" },
     body: { orderedItemIds: ["mi_shop", "mi_home"], parentId: null },
   },
+  {
+    operation: operations.replyToSubmission,
+    params: { id: "lead_phone" },
+    body: { body: "Hello" },
+    status: 409,
+  },
   { operation: operations.listSubmissions },
   { operation: operations.getSubmission, params: { id: "lead_open" } },
   { operation: operations.getSubmission, params: { id: "nope" }, status: 404 },

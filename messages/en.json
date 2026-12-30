@@ -8850,6 +8850,9 @@
             "read": {
               "label": "Read"
             },
+            "label": {
+              "label": "Label"
+            },
             "received": {
               "label": "Received"
             }
@@ -8889,6 +8892,10 @@
             },
             "reply-by-email": {
               "label": "Reply by email"
+            },
+            "copy-the-phone-number": {
+              "label": "Copy the phone number",
+              "toast": "Number copied"
             },
             "change-status": {
               "label": "Change status"
@@ -8940,6 +8947,10 @@
               "label": "Export this form’s leads"
             }
           },
+          "callout": {
+            "title": "The last reply did not arrive",
+            "body": "The mail service could not deliver it. Call the phone number if one was given, or send a new reply."
+          },
           "tabs": {
             "message": {
               "side": {
@@ -8972,6 +8983,17 @@
                 "form-answers": {
                   "title": "Form answers",
                   "note": "Labels are as the sender saw them."
+                },
+                "files-the-sender-attached": {
+                  "title": "Files the sender attached"
+                },
+                "answer-on-this-number": {
+                  "title": "Answer on this number",
+                  "body": "The sender gave no email, so no reply can be sent from here. Call or message them on {phone}, then change the status.",
+                  "action": {
+                    "label": "Copy the phone number",
+                    "toast": "Number copied"
+                  }
                 },
                 "replies-sent": {
                   "title": "Replies sent",
@@ -9090,13 +9112,29 @@
         "no-replies": "No reply has been sent yet.",
         "no-answers": "The sender answered no question.",
         "no-answer": "No answer",
-        "file-answer": "Private file • {id}",
         "received": "Received {date}",
-        "file-note": "A file the sender attached cannot be opened in the panel.",
         "leads": "{count, plural, one {one lead} other {# leads}}",
         "bulk-status": "New status",
         "count-total": "{count, plural, one {# lead} other {# leads}}",
-        "count-unread": "{count, plural, other {# unread}}"
+        "count-unread": "{count, plural, other {# unread}}",
+        "phone-only": "Phone only",
+        "filter-label": "Label",
+        "file-download": "Download",
+        "file-download-one": "Download {name}",
+        "file-checking": "Being checked",
+        "file-checking-body": "Look again in a moment.",
+        "file-infected": "Infected",
+        "file-infected-body": "The virus scanner refused it, so it is not downloaded. Ask the sender for a clean copy.",
+        "file-unchecked": "Check failed",
+        "file-unchecked-body": "The virus scanner could not check it, so it is not downloaded.",
+        "file-gone": "Deleted",
+        "file-gone-body": "This file is no longer on the instance.",
+        "file-line": "{name} · {size}",
+        "files-private": "The files are private and are downloaded only from here. Each download is written to the audit log.",
+        "no-files": "No file was sent.",
+        "look-again": "Look again",
+        "export-no-people": "You do not hold the personal-data export right: names, emails, phones and answers are not in the file.",
+        "not-given": "Not given"
       }
     },
     "forms": {

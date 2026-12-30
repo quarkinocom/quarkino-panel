@@ -1,4 +1,5 @@
 import {
+  downloadSubmissionFile,
   exportFormSubmissions,
   getSubmission,
   listSubmissions,
@@ -40,6 +41,34 @@ const reply = (id: string, body: string, deliveryState: Reply["deliveryState"]):
   deliveryState,
 });
 
+type Sent = NonNullable<Submission["values"]>[number];
+type Verdict = NonNullable<NonNullable<NonNullable<Sent["file"]>["scan"]>["status"]>;
+
+const sentFile = (
+  key: string,
+  label: string,
+  assetId: string,
+  name: string,
+  status: Verdict,
+): Sent => ({
+  key,
+  label,
+  type: "FILE",
+  value: assetId,
+  file: {
+    assetId,
+    name,
+    mimeType: "application/octet-stream",
+    sizeBytes: 1_258_291,
+    downloadUrl: `/api/v1/admin/submissions/lead_new/files/${assetId}`,
+    scan: {
+      status,
+      scannedAt: status === "PENDING" ? null : "2026-12-18T16:21:00.000Z",
+      detail: status === "INFECTED" ? "Eicar-Signature" : null,
+    },
+  },
+});
+
 /** Invented: nothing here is anybody's. */
 const seed = (): Submission[] => [
   lead("lead_new", "Sample Sender", {
@@ -48,7 +77,10 @@ const seed = (): Submission[] => [
       { key: "kind", label: "Kind of request", type: "SELECT", value: "Wholesale order" },
       { key: "copies", label: "Copies", type: "NUMBER", value: 3 },
       { key: "later", label: "Call me", type: "CHECKBOX", value: true },
-      { key: "file", label: "Drawing", type: "FILE", value: "asset_one" },
+      sentFile("file", "Drawing", "asset_one", "drawing.pdf", "CLEAN"),
+      sentFile("plan", "Site plan", "asset_two", "site-plan.png", "PENDING"),
+      sentFile("prices", "Price list", "asset_three", "prices.xlsx", "INFECTED"),
+      { key: "photo", label: "Photo", type: "FILE", value: "asset_gone", file: null },
     ],
   }),
   lead("lead_open", null, {
@@ -58,8 +90,15 @@ const seed = (): Submission[] => [
     userId: "u_1",
     replies: [
       reply("r_1", "Thank you, we will call.", "delivered"),
-      reply("r_2", "A second note.", "failed"),
+      { ...reply("r_2", "A second note.", "failed"), createdAt: "2026-12-18T17:20:00.000Z" },
     ],
+  }),
+  lead("lead_phone", null, {
+    contactEmail: null,
+    contactPhone: "+10000000001",
+    isRead: true,
+    formSlug: "contact",
+    formTitle: "Contact us",
   }),
   lead("lead_done", "Old Sender", {
     status: "CLOSED",
@@ -70,12 +109,10 @@ const seed = (): Submission[] => [
 ];
 
 const listed = (all: Submission[]) =>
-  all.map(
-    ({ values: _values, replies, user: _user, userId: _userId, contactPhone: _p, ...row }) => ({
-      ...row,
-      replyCount: replies?.length ?? 0,
-    }),
-  );
+  all.map(({ values: _values, replies, user: _user, userId: _userId, ...row }) => ({
+    ...row,
+    replyCount: replies?.length ?? 0,
+  }));
 
 export function submissionAnswers(): FixtureAnswer[] {
   let all = seed();
@@ -119,6 +156,15 @@ export function submissionAnswers(): FixtureAnswer[] {
       },
     ],
     [
+      downloadSubmissionFile,
+      ({ params }) => {
+        const sent = find(params.id)?.values?.find(({ file }) => file?.assetId === params.assetId);
+        return sent?.file?.scan?.status === "CLEAN"
+          ? file(sent.file.name ?? "file", "A made-up file.", "application/octet-stream")
+          : refuse(404, "NOT_FOUND", "form.submission_file_not_found", "There is no such file.");
+      },
+    ],
+    [
       markSubmissionRead,
       ({ params, body }) => {
         const found = find(params.id);
@@ -137,6 +183,9 @@ export function submissionAnswers(): FixtureAnswer[] {
       ({ params, body }) => {
         const found = find(params.id);
         if (!found) return missing();
+        if (!found.contactEmail) {
+          return refuse(409, "CONFLICT", "form.reply_needs_an_email", "The sender gave no email.");
+        }
         made += 1;
         const next = keep({
           ...found,

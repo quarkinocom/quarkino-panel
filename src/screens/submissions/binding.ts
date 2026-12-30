@@ -2,6 +2,7 @@ import {
   getSubmission,
   listBulkActions,
   listForms,
+  listLabels,
   listSubmissions,
   runBulkAction,
 } from "@/lib/api/generated/quarkino-operations";
@@ -10,7 +11,6 @@ import { formatDateTime, metaLine } from "@/lib/format";
 import type {
   ActionBinding,
   Chip,
-  ChoiceSource,
   FormDialogBinding,
   ListBinding,
   PageBinding,
@@ -22,9 +22,15 @@ import type {
 } from "@/lib/pages/binding";
 
 import { OnePerson } from "../people/OnePerson";
+import { savedViewsFor } from "../saved-views";
+import { ExportDialog } from "./ExportDialog";
 import { FormAnswers } from "./FormAnswers";
+import { ReplyDialog } from "./ReplyDialog";
+import { SenderFiles } from "./SenderFiles";
 import {
+  formName,
   nameOf,
+  repliesOf,
   type Lead,
   type Listed,
   type Reply,
@@ -36,6 +42,8 @@ const source: RecordSource<Submission> = {
   operation: getSubmission,
   pick: (answer: Answer<"getSubmission">) => answer.submission,
 };
+
+const byPhone = ({ contactEmail, contactPhone }: Lead) => !contactEmail && Boolean(contactPhone);
 
 const called = (lead: Lead, { words }: Reading) => nameOf(lead) || words("no-name");
 
@@ -77,15 +85,6 @@ const delivery = ({ deliveryState }: Reply, { words }: Reading): Chip | null => 
   }
 };
 
-type Form = Row<"listForms", "forms">;
-
-/** The forms, for the filter that names one and for the export that asks for one. */
-const forms = (value: (form: Form) => string): ChoiceSource => ({
-  operation: listForms,
-  choice: (form: Form) =>
-    form.id && form.slug && form.title ? { value: value(form), label: form.title } : null,
-});
-
 const list: ListBinding<Listed> = {
   kind: "list",
   operation: listSubmissions,
@@ -98,7 +97,7 @@ const list: ListBinding<Listed> = {
     who: {
       value: (lead, reading) => ({
         title: called(lead, reading),
-        subtitle: lead.contactName?.trim() ? lead.contactEmail : null,
+        subtitle: lead.contactName?.trim() ? (lead.contactEmail ?? lead.contactPhone) : null,
       }),
     },
     form: { value: ({ formTitle }) => formTitle },
@@ -107,9 +106,36 @@ const list: ListBinding<Listed> = {
     replies: { value: ({ replyCount }) => replyCount },
     at: { value: ({ createdAt }) => createdAt, sort: "createdAt" },
   },
+  savedViews: {
+    ...savedViewsFor("submissions", listSubmissions.list),
+    presets: {
+      operation: listSubmissions,
+      items: [
+        { id: "unread", label: "unread", filters: () => ({ isRead: "false" }) },
+        { id: "new", label: "new", filters: () => ({ status: "NEW" }) },
+        { id: "in-progress", label: "in-progress", filters: () => ({ status: "IN_PROGRESS" }) },
+        { id: "closed", label: "closed", filters: () => ({ status: "CLOSED" }) },
+      ],
+    },
+  },
   filters: {
     status: { key: "status", options: statuses },
-    form: { key: "formSlug", choices: forms(({ slug }) => slug ?? "") },
+    form: {
+      key: "formSlug",
+      choices: { operation: listForms, choice: formName(({ slug }) => slug ?? "") },
+    },
+    // Nobody is given a lead, so a team marks whose it is with a label.
+    label: {
+      key: "label",
+      choices: {
+        operation: listLabels,
+        query: () => ({ filters: { ownerType: "submissions" } }),
+        choice: (label: Row<"listLabels", "labels">) => ({
+          value: label.key,
+          label: label.displayName ?? label.name,
+        }),
+      },
+    },
     received: { key: "created", range: true },
     read: {
       key: "isRead",
@@ -130,14 +156,9 @@ const list: ListBinding<Listed> = {
   },
 };
 
-const repliesOf = ({ submission }: Answer<"getSubmission">) =>
-  [...(submission?.replies ?? [])].sort((a, b) =>
-    String(b.createdAt ?? "").localeCompare(String(a.createdAt ?? "")),
-  );
-
 const sent: Pick<TimelineBlockBinding<Reply>, "operation" | "pick" | "rowId" | "rowName"> = {
   operation: getSubmission,
-  pick: repliesOf,
+  pick: ({ submission }: Answer<"getSubmission">) => (submission ? repliesOf(submission) : []),
   rowId: ({ id = "" }) => id,
   rowName: ({ body = "" }) => body,
 };
@@ -180,8 +201,20 @@ const detail: RecordBinding<Submission> = {
       ],
       { locale },
     ),
-  chips: (lead, reading) => [status(lead, reading), read(lead, reading)],
+  chips: (lead, reading) => [
+    status(lead, reading),
+    read(lead, reading),
+    ...(byPhone(lead) ? [{ label: reading.words("phone-only"), tone: "warning" as const }] : []),
+  ],
   blocks: {
+    // The newest of them: an older one that failed has been answered since.
+    callout: { kind: "callout", when: (lead) => repliesOf(lead)[0]?.deliveryState === "failed" },
+    "message.files-the-sender-attached": { kind: "custom", Component: SenderFiles },
+    "message.answer-on-this-number": {
+      kind: "callout",
+      when: byPhone,
+      values: ({ contactPhone }: Submission) => ({ phone: contactPhone ?? "" }),
+    },
     "message.form-answers": { kind: "custom", Component: FormAnswers },
     "message.replies-sent": timeline,
     "message.sender": {
@@ -193,7 +226,10 @@ const detail: RecordBinding<Submission> = {
             return user.deleted ? words("erased-account") : user.displayName;
           },
         },
-        "contact-email": { value: ({ contactEmail }: Submission) => contactEmail },
+        "contact-email": {
+          value: ({ contactEmail }: Submission) => contactEmail,
+          empty: "not-given",
+        },
         "contact-phone": { value: ({ contactPhone }: Submission) => contactPhone },
       },
     },
@@ -216,19 +252,6 @@ const marking = (isRead: boolean): ActionBinding<Lead> => ({
   }),
 });
 
-const reply: FormDialogBinding<Lead> = {
-  kind: "form",
-  fields: {
-    to: { name: "to" },
-    body: { name: "body", rules: { minLength: 1, maxLength: 5000 } },
-  },
-  initial: ({ contactEmail }) => ({ to: contactEmail ?? "", body: "" }),
-  request: ({ body }, _page, { id }) => ({
-    params: { id: id ?? "" },
-    body: { body: String(body ?? "").trim() } satisfies Body<"replyToSubmission">,
-  }),
-};
-
 const change: FormDialogBinding<Lead> = {
   kind: "form",
   fields: {
@@ -249,12 +272,6 @@ const change: FormDialogBinding<Lead> = {
   }),
 };
 
-const exportLeads: FormDialogBinding<Lead> = {
-  kind: "form",
-  fields: { form: { name: "form", choices: forms(({ id }) => id ?? "") } },
-  request: ({ form }) => ({ params: { id: String(form ?? "") } }),
-};
-
 export const binding: PageBinding = {
   recordName: nameOf,
   views: { list, detail },
@@ -264,10 +281,20 @@ export const binding: PageBinding = {
       href: (lead: Lead, _page, { person }) =>
         "userId" in lead && lead.userId ? person(lead.userId) : null,
     },
+    // Core keeps no reply to a lead that gave no email: its number stands in the reply's place.
+    "reply-by-email": { when: ({ contactEmail }: Lead) => Boolean(contactEmail) },
+    "new-reply": { when: ({ contactEmail }: Lead) => Boolean(contactEmail) },
+    "copy-the-phone-number": {
+      copies: (lead: Lead) => (byPhone(lead) ? (lead.contactPhone ?? null) : null),
+    },
     "mark-as-read": marking(true),
     "mark-as-unread": marking(false),
     close: { when: ({ status }: Lead) => status !== "CLOSED", ...setting("CLOSED") },
     archive: { when: ({ status }: Lead) => status !== "ARCHIVED", ...setting("ARCHIVED") },
   },
-  dialogs: { reply, status: change, export: exportLeads },
+  dialogs: {
+    reply: { kind: "custom", Component: ReplyDialog },
+    status: change,
+    export: { kind: "custom", Component: ExportDialog },
+  },
 };
