@@ -243,12 +243,27 @@
         "icon": "tags"
       },
       "why": "Core's bulk actions for entries take a label off as well as put one on."
+    },
+    {
+      "to": "ops",
+      "entry": "listAssistActions",
+      "why": "What the assistant can do with an entry, in the server's words."
+    },
+    {
+      "to": "ops",
+      "entry": "listLabelsOnRecord",
+      "why": "The entry's page lists its labels."
+    },
+    {
+      "to": "ops",
+      "entry": "listLabels",
+      "why": "The list is narrowed by one of these."
     }
   ],
   "omit": [
     {
       "at": "views.list.views",
-      "why": "The filters above the list say the same with what the contract has. Nothing asks for the scheduled ones alone."
+      "why": "The tabs are the binding's: the templates, the operator's own entries and the views they save. The four figures above say the rest."
     },
     {
       "at": "views.list.filters.author",
@@ -305,10 +320,6 @@
     {
       "at": "views.detail.tabs.content.main.inherited.items.header-image",
       "why": "Which fields are inherited is in the answer."
-    },
-    {
-      "at": "views.detail.tabs.content.side.publishing.rows.pin",
-      "why": "No answer says whether an entry is pinned."
     },
     {
       "at": "views.detail.tabs.content.side.place-in-the-tree",
@@ -483,8 +494,48 @@
       "why": "The fields are the block type's own."
     },
     {
-      "at": "views.detail.more.unpin",
-      "why": "The entry's read does not say whether it is pinned, so Unpin would be offered on every entry and report a change that did not happen. Pinning again changes the pin; unpinning is in the list's bulk bar, which says how many it changed."
+      "at": "views.detail.tabs.content.side.labels.items.yalda-special",
+      "why": "The labels are in the answer."
+    },
+    {
+      "at": "dialogs.specsConflict",
+      "why": "What the spec sheet's own dialog turns into when somebody saved it first."
+    },
+    {
+      "at": "dialogs.applyFull",
+      "why": "The same dialog: it counts the rows the page would have, and says the server's refusal."
+    },
+    {
+      "at": "dialogs.rollbackRefused",
+      "why": "What the question turns into when the server refuses the version."
+    },
+    {
+      "at": "dialogs.translateLive",
+      "why": "The same dialog: what it warns of follows what is chosen in it."
+    },
+    {
+      "at": "dialogs.assistNoPublish",
+      "why": "The same dialog: without the right to publish it offers the text to copy."
+    },
+    {
+      "at": "dialogs.bulkResult",
+      "why": "The bar over the rows says what came of each one."
+    },
+    {
+      "at": "dialogs.bulkPin",
+      "why": "The bar over the rows asks for the order and the end, and says what came of each one."
+    },
+    {
+      "at": "dialogs.assist.fields.pick.options.suggestion-1",
+      "why": "The suggestions are in the answer."
+    },
+    {
+      "at": "dialogs.assist.fields.pick.options.suggestion-2",
+      "why": "The suggestions are in the answer."
+    },
+    {
+      "at": "views.versions.tabs.all.main.table.rowActions.roll-back-to-this-2",
+      "why": "Whether a version comes back is the server's to say, when it is asked."
     }
   ],
   "kinds": [
@@ -570,8 +621,8 @@
     ],
     "dialogs.restore.title": ["بازیابی «{name}»؟", "Restore “{name}”?"],
     "dialogs.restore.body": [
-      "به شکل پیش‌نویس و بدون زمان‌بندی برمی‌گردد و باید دوباره منتشر شود. اگر نشانی یا جای زبانش گرفته شده باشد، با نشانی تازه و جدا از گروه ترجمه برمی‌گردد.",
-      "It comes back as a draft with no schedule, and someone must publish it again. If its slug or its place among the translations was taken, it returns under a new slug or on its own."
+      "به شکل پیش‌نویس و بدون زمان‌بندی برمی‌گردد و باید دوباره منتشر شود. اگر نشانی یا جای زبانش گرفته شده باشد، با نشانی تازه و جدا از گروه ترجمه برمی‌گردد. اگر کد یکتایش را محصول دیگری گرفته باشد، تا آزاد شدن آن کد بازیابی نمی‌شود.",
+      "It comes back as a draft with no schedule, and someone must publish it again. If its slug or its place among the translations was taken, it returns under a new slug or on its own. If another product has taken its unique code, nothing is restored until that code is free."
     ],
     "dialogs.restore.toast": ["با نشانی {slug} به پیش‌نویس برگشت", "Restored as a draft as {slug}"],
     "dialogs.specs.body": [
@@ -632,13 +683,40 @@
     "views.layout.title": ["چیدمان صفحه", "Page layout"],
     "views.versions.title": ["نسخه‌ها", "Versions"],
     "views.list.columns.loc.label": ["زبان", "Language"],
-    "views.list.bulk.label.label": ["افزودن برچسب", "Apply a label"]
+    "views.list.bulk.label.label": ["افزودن برچسب", "Apply a label"],
+    "dialogs.pin.toast": [
+      "سنجاق شد؛ {count, plural, one {یک نوشته} other {# نوشته}} در همهٔ زبان‌ها",
+      "Pinned: {count, plural, one {one entry} other {# entries}} across all languages"
+    ],
+    "views.list.rowActions.unpin.toast": [
+      "سنجاق برداشته شد؛ {count, plural, one {یک نوشته} other {# نوشته}} در همهٔ زبان‌ها",
+      "Unpinned: {count, plural, one {one entry} other {# entries}} across all languages"
+    ],
+    "views.detail.more.unpin.toast": [
+      "سنجاق برداشته شد؛ {count, plural, one {یک نوشته} other {# نوشته}} در همهٔ زبان‌ها",
+      "Unpinned: {count, plural, one {one entry} other {# entries}} across all languages"
+    ],
+    "views.list.rowActions.unpin.label": ["برداشتن سنجاق", "Unpin"],
+    "views.list.search": ["جستجوی نوشته‌ها", "Search entries"],
+    "dialogs.assist.title": ["پیشنهاد دستیار", "The assistant’s suggestion"],
+    "dialogs.assist.body": [
+      "پیشنهاد را بخوانید و پیش از پذیرفتن ویرایش کنید.",
+      "Read the suggestion, and edit it before you accept it."
+    ],
+    "dialogs.assist.toast": [
+      "متن ذخیره شد؛ نوشته حالا پیش‌نویس است",
+      "Text saved; the entry is a draft now"
+    ],
+    "dialogs.applyTemplate.fields.mode.options.add-below-the-current-layout.description": [
+      "چیزی حذف نمی‌شود",
+      "Nothing is removed"
+    ]
   },
   "ids": {
     "views.detail.tabs.content.main.article-fields": "fields",
-    "views.detail.tabs.content.main.inherited-from-the-parent-page": "inherited",
     "views.detail.tabs.terms-and-specs.main.spec-sheet-spec-form": "spec-sheet",
-    "views.detail.tabs.prices.main.base-price-1-250-000-irt": "base-price"
+    "views.detail.tabs.prices.main.base-price-1-250-000-irt": "base-price",
+    "views.detail.tabs.content.main.inherited-from-the-parent-chain": "inherited"
   },
   "perms": [
     {
@@ -783,7 +861,10 @@
     "noindex": ["پنهان از موتورهای جستجو", "Hide from search engines"],
     "settings": ["نمایش و ترتیب", "Visibility and order"],
     "roles": ["فقط برای این نقش‌ها", "Only for these roles"],
-    "roles-help": ["خالی یعنی همه آن را می‌بینند.", "Left empty, everyone sees it."],
+    "roles-help": [
+      "خالی یعنی همه آن را می‌بینند. اگر نقشی انتخاب می‌کنید، یکی از نقش‌های خودتان هم باید در فهرست باشد.",
+      "Left empty, everyone sees it. If you pick roles, one of your own must be among them."
+    ],
     "is-template": ["این نوشته الگو است", "This entry is a template"],
     "is-template-help": [
       "الگو منتشر نمی‌شود و فقط از آن کپی می‌گیرند.",
@@ -791,7 +872,7 @@
     ],
     "sort-order": ["ترتیب", "Order"],
     "empty": ["خالی", "Empty"],
-    "nothing-inherited": ["چیزی از صفحهٔ والد نمی‌رسد", "Nothing comes from the parent page"],
+    "nothing-inherited": ["چیزی از زنجیرهٔ والد نمی‌رسد", "Nothing comes from the parent chain"],
     "no-spec-form": ["این نوع محتوا فرم مشخصات ندارد", "This content type has no spec form"],
     "spec-form": ["فرم مشخصات: {name}", "Spec form: {name}"],
     "turned-off": ["خاموش", "Turned off"],
@@ -894,8 +975,6 @@
     "shape-9-3": ["پهن‌تر و باریک‌تر", "Very wide, then narrow"],
     "shape-3-9": ["باریک‌تر و پهن‌تر", "Narrow, then very wide"],
     "bulk-label": ["برچسب", "Label"],
-    "preset-drafts": ["پیش‌نویس", "Drafts"],
-    "preset-published": ["منتشرشده", "Published"],
     "preset-templates": ["الگوها", "Templates"],
     "preset-mine": ["نوشته‌های من", "My entries"],
     "layout-closed": [
@@ -913,6 +992,77 @@
     "figure-drafts": ["پیش‌نویس", "Drafts"],
     "figure-published": ["منتشرشده", "Published"],
     "figure-to-publish": ["در انتظار انتشار", "To be published"],
-    "figure-to-unpublish": ["در انتظار لغو انتشار", "To be unpublished"]
-  }
+    "figure-to-unpublish": ["در انتظار لغو انتشار", "To be unpublished"],
+    "pinned": ["سنجاق‌شده", "Pinned"],
+    "pinned-until": ["سنجاق‌شده تا {until}", "Pinned until {until}"],
+    "pin-place": ["جایگاه {order, number}", "Order {order, number}"],
+    "pin-end": ["جایگاه {order, number} · تا {until}", "Order {order, number} · until {until}"],
+    "order": ["ترتیب بین سنجاق‌ها", "Order among pins"],
+    "order-help": ["۰ اول است.", "0 comes first."],
+    "until": ["تا (اختیاری)", "Until (optional)"],
+    "until-help": [
+      "حداکثر ۵ سال. بدون آن، تا وقتی بردارید می‌ماند.",
+      "Up to 5 years. Without it, it stays until removed."
+    ],
+    "search-in": ["جستجو در نوشته‌های {language}", "Search {language} entries"],
+    "no-labels": ["این نوشته برچسبی ندارد", "This entry has no labels"],
+    "changed": ["تغییر «{field}»", "{field} changed"],
+    "changed-from-to": ["{before} ← {after}", "{before} → {after}"],
+    "no-history": ["هنوز تغییری ثبت نشده است", "No change has been recorded yet"],
+    "by-system": ["سامانه", "The system"],
+    "withheld-value": ["ثبت نشده", "Not recorded"],
+    "may-not-write": [
+      "در این سازمان اجازهٔ نوشتن این فیلد را ندارید.",
+      "You may not write this field in this organisation."
+    ],
+    "worked-out": ["سرور این مقدار را حساب می‌کند.", "The server works this value out."],
+    "base-price-is": ["قیمت پایه: {amount}", "Base price: {amount}"],
+    "assist": ["دستیار", "Assistant"],
+    "assist-saved-first": [
+      "اول تغییرهای فرم را ذخیره کنید؛ پذیرفتن پیشنهاد نوشته را عوض می‌کند.",
+      "Save the form’s changes first: accepting a suggestion changes the entry."
+    ],
+    "assist-accept": ["پذیرفتن", "Accept"],
+    "assist-saved": ["متن ذخیره شد", "Text saved"],
+    "assist-discard": ["رد کردن پیشنهاد", "Discard the suggestion"],
+    "assist-discarded": ["پیشنهاد رد شد", "Suggestion discarded"],
+    "assist-again": ["پیشنهاد دوباره", "Suggest again"],
+    "assist-none": [
+      "دستیار این بار پیشنهادی نداشت.",
+      "The assistant had nothing to suggest this time."
+    ],
+    "assist-no-publish": [
+      "این صفحه روی سایت است و پذیرفتن پاسخ، آن را تا زمان بازبینی از سایت برمی‌دارد. از کسی بخواهید که اجازهٔ انتشار دارد.",
+      "This page is on the site, and an accepted answer takes it off until it is reviewed. Ask somebody who may publish."
+    ],
+    "assist-copy": ["کپی متن", "Copy the text"],
+    "translate-live": [
+      "ترجمه‌ای که روی سایت است تا بازبینی و انتشار دوباره از سایت برداشته می‌شود: {languages}",
+      "A translation that is on the site leaves it until it is reviewed and published again: {languages}"
+    ],
+    "translate-needs-publish": [
+      "بازنویسی ترجمه‌های موجود اجازهٔ انتشار می‌خواهد؛ شما می‌توانید زبان‌های بدون ترجمه را بسازید.",
+      "Rewriting existing translations needs the right to publish. You can make the missing languages."
+    ],
+    "into-state": ["{language} · {state}", "{language} · {state}"],
+    "job-final": [
+      "این کار لغو نمی‌شود. اگر یک ساعت در حال اجرا یا ۲۴ ساعت در صف بماند، ناموفق حساب می‌شود. برای تلاش دوباره، ترجمهٔ تازه‌ای شروع کنید.",
+      "A job cannot be cancelled. After 1 hour running or 24 hours queued it counts as failed. To try again, start a new translation."
+    ],
+    "translate-again": ["ترجمهٔ دوباره", "Translate again"],
+    "open-it": ["باز کردن «{name}»", "Open “{name}”"],
+    "specs-conflict": ["برگهٔ مشخصات ذخیره نشد", "The spec sheet was not saved"],
+    "reload": ["بارگذاری دوباره", "Reload"],
+    "rollback-refused": ["به این نسخه برنگشت", "Not rolled back to this version"],
+    "rollback-refused-body": [
+      "چیزی عوض نشد. می‌توانید مقدارهای این نسخه را ببینید و در ویرایش بنویسید.",
+      "Nothing changed. You can look at this version’s values and type them in the editor."
+    ],
+    "view-compare": ["دیدن و مقایسه", "View and compare"],
+    "page-holds": [
+      "این صفحه {rows, plural, one {یک ردیف} other {# ردیف}} و {blocks, plural, one {یک بلوک} other {# بلوک}} دارد. با این قالب {next, plural, one {یک ردیف} other {# ردیف}} از ۵۰ خواهد داشت؛ ردیف‌های داخلی هم حساب می‌شوند.",
+      "This page has {rows, plural, one {one row} other {# rows}} and {blocks, plural, one {one block} other {# blocks}}. With this template it would have {next, number} of 50 rows; inner rows count too."
+    ]
+  },
+  "ops": []
 }

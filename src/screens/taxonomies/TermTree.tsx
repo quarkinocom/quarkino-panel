@@ -3,6 +3,7 @@ import Link from "next/link";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
+import { Heading } from "@/components/ui/heading-level";
 import { useToast } from "@/components/ui/toast";
 import { TreeView } from "@/components/ui/tree-view";
 import {
@@ -16,7 +17,8 @@ import { Chips } from "@/lib/pages/cells";
 import { usePage } from "@/lib/pages/PageProvider";
 import type { TreeMove } from "@/lib/tree/model";
 
-import { below, findTerm, nodesOf, parentOf, type Taxonomy } from "./taxonomies";
+import { Translations } from "../translation/Translations";
+import { below, findTerm, nodesOf, parentOf, placed, type Taxonomy } from "./taxonomies";
 
 /**
  * The taxonomy's terms as a tree that can be walked and rearranged from the keyboard.
@@ -33,6 +35,7 @@ export function TermTree({ record: taxonomy }: { record: Taxonomy }) {
     [taxonomy.terms, words],
   );
   const selected = findTerm(taxonomy.terms, selectedId);
+  const path = placed(taxonomy.terms).find(({ id }) => id === selectedId)?.path;
   const arranging = offered(reorderTaxonomyTerms);
 
   const move = async (id: string, to: TreeMove) => {
@@ -91,6 +94,11 @@ export function TermTree({ record: taxonomy }: { record: Taxonomy }) {
           </div>
           <p className="text-theme-sm text-foreground-muted">
             {words("term-summary", { slug: selected.slug, count: below(selected) })}
+            {path && path !== selected.name && (
+              <bdi className="block">
+                {words("parent-path", { path: path.slice(0, path.lastIndexOf(" › ")) })}
+              </bdi>
+            )}
           </p>
           <div className="flex flex-wrap gap-2">
             {offered(updateTaxonomyTerm) && (
@@ -101,17 +109,6 @@ export function TermTree({ record: taxonomy }: { record: Taxonomy }) {
                 >
                   {words("edit")}
                 </Link>
-              </Button>
-            )}
-            {offered(setTaxonomyTermTranslation) && (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                aria-label={words("translate-term", { name: selected.name })}
-                onClick={() => tools.open("translate", selected, selected.name)}
-              >
-                {words("translate")}
               </Button>
             )}
             {offered(deleteTaxonomyTerm) && (
@@ -126,6 +123,16 @@ export function TermTree({ record: taxonomy }: { record: Taxonomy }) {
               </Button>
             )}
           </div>
+          <Heading className="text-theme-sm text-foreground mt-2 font-medium">
+            {words("translations")}
+          </Heading>
+          <Translations
+            key={selected.id}
+            entity="term"
+            record={selected}
+            edit={setTaxonomyTermTranslation}
+            dialog="translate"
+          />
         </div>
       ) : (
         <p className="text-theme-sm text-foreground-muted">{words("pick-term")}</p>

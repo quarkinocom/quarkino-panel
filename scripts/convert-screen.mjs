@@ -27,6 +27,10 @@
  *   add        what the contract needs and the spec forgot, each with the reason: `entry`
  *              in the spec's own spelling, put at `index` of the list `to` names, or
  *              under `key` of the dialogs or of the view `to` names, where it has none
+ *   same       a view the panel draws with another of them, each with the reason: `at` the
+ *              view, `as` the one, which everything that led to the first leads to instead
+ *   back       a view that leads back to another than the spec's, each with the reason:
+ *              `at` the view and `to` the other one
  *   links      tabs that are another page of the panel, each with the reason: `at` the
  *              tab, `href` the page and `op` the operation that page reads, so a person
  *              it would refuse is not offered the tab
@@ -53,11 +57,14 @@ const CHOICE_KINDS = new Set(["select", "multiselect", "radio", "checks"]);
 const DRAWN_BLOCKS = new Set("fields table timeline stats callout list form".split(" "));
 const TONES = { info: "info", ok: "success", warn: "warning", bad: "danger" };
 
+/** Its apostrophes, but for the pair that says a brace is only a brace: `'{slug}'`. */
+const curly = (text) => text.replace(/('\{[^']*\}')|'/g, (_mark, brace) => brace ?? "’");
+
 /** The Academy's spelling, which the panel's copy keeps and a design need not. */
 export const orthography = (text) =>
   Object.entries({ جستجو: "جست‌وجو", تایید: "تأیید", تاثیر: "تأثیر", تاخیر: "تأخیر" }).reduce(
     (words, [from, to]) => words.replaceAll(from, to),
-    text.replaceAll("'", "’").replace(/ه\u200cی(?![\u0600-\u06FF\u200c])/gu, "هٔ"),
+    curly(text).replace(/ه\u200cی(?![\u0600-\u06FF\u200c])/gu, "هٔ"),
   );
 
 /** `HALF_UP` and `Half up` are both `half-up`; an id a person can read in a binding. */
@@ -82,11 +89,28 @@ function operationsNamed(node, at = "", found = []) {
   return found;
 }
 
+/** Sends everything that led to one view to another. */
+function leadTo(node, from, to) {
+  for (const [key, value] of Object.entries(node)) {
+    if (value === from) node[key] = to;
+    else if (value && typeof value === "object") leadTo(value, from, to);
+  }
+}
+
 const EMPTY_LISTS = new Set(["actions", "filters", "more", "rowActions", "side"]);
 
 /** The spec with the recipe's own entries in it. The one given is left as it was. */
-function completed(spec, { add: additions = [], ops: others = [] }, errors) {
+function completed(spec, { add: additions = [], ops: others = [], same = [] }, errors) {
   const whole = structuredClone(spec);
+  for (const { at, as, why } of same) {
+    if (!why?.trim()) errors.push(`convert.json: "${at}" is drawn as another without a reason`);
+    if (!whole.views?.[at] || !whole.views[as] || at === as) {
+      errors.push(`convert.json: "same" names "${at}" and "${as}", which are not both views`);
+      continue;
+    }
+    delete whole.views[at];
+    leadTo(whole, `view:${at}`, `view:${as}`);
+  }
   for (const { at, op, why } of others) {
     if (!why?.trim()) errors.push(`convert.json: "${at}" calls another operation without a reason`);
     const entry = at.split(".").reduce((node, key) => node?.[key], whole);
@@ -128,6 +152,7 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
   const usedPerms = new Set();
   const usedOperations = new Set();
   const usedLinks = new Set();
+  const usedBack = new Set();
   const targets = [];
 
   const omitted = (at) => {
@@ -150,7 +175,7 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
       const placeholder = /\[[^\]]*\](?!\()/.exec(text);
       if (placeholder)
         errors.push(`${at}: "${placeholder[0]}" is a placeholder. Give the words in "text".`);
-      messages[locale][at] = locale === "fa" ? orthography(text) : text.replaceAll("'", "’");
+      messages[locale][at] = locale === "fa" ? orthography(text) : curly(text);
     }
   };
 
@@ -252,10 +277,10 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
   const card = (at, entry, drawn) => {
     if (!entry.card) return undefined;
     const place = (key) => {
-      // The boards write "-" for a place they leave empty.
-      if (key === undefined || key === "-") return undefined;
-      if (!entry.cols?.some((col) => col.k === key))
-        errors.push(`${at}.card: there is no column "${key}"`);
+      const there = entry.cols?.some((col) => col.k === key);
+      // The boards write "-", or "none", for a place they leave empty.
+      if (key === undefined || key === "-" || (key === "none" && !there)) return undefined;
+      if (!there) errors.push(`${at}.card: there is no column "${key}"`);
       const id = recipe.ids?.[`${at}.columns.${key}`] ?? key;
       return drawn.some((column) => column.id === id) ? id : undefined;
     };
@@ -372,12 +397,15 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
         // the first of the block's actions, under the id `each` gave it there.
         const added = entry.add && (slug(english(entry.add.label)) || "item");
         const footId = added && (recipe.ids?.[`${at}.actions.${added}`] ?? added);
+        const open = entry.open && !omitted(`${at}.open`) ? entry.open : undefined;
+        if (open) targets.push({ at, to: open });
         return {
           type: "table",
           ...shared,
           columns: drawn,
           card: card(at, entry, drawn),
           rowActions: actions(`${at}.rowActions`, entry.rowActions),
+          open,
           foot: footId && shared.actions?.[0]?.id === footId ? footId : undefined,
         };
       }
@@ -412,6 +440,17 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
   const blocks = (at, entries) =>
     each(at, entries, (entry) => slug(english(entry.title)) || entry.type, block);
 
+  const backOf = (at, back) => {
+    const own = (recipe.back ?? []).find((one) => one.at === at);
+    if (!own) return back?.replace(/^view:/, "");
+    usedBack.add(at);
+    if (!own.why?.trim())
+      errors.push(`convert.json: "${at}" leads back elsewhere without a reason`);
+    if (!spec.views[own.to])
+      errors.push(`convert.json: "back" leads to "${own.to}", which is not a view`);
+    return own.to;
+  };
+
   const view = (entry, at, id) => {
     const path = recipe.paths?.[id];
     if (!path) errors.push(`${at}: say where it lives in "paths"`);
@@ -424,7 +463,7 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
       title: named ? text(`${at}.title`, entry.title) : "title",
       subtitle: spoken("subtitle") ? optional(`${at}.subtitle`, entry.sub) : undefined,
       path,
-      back: entry.back?.replace(/^view:/, ""),
+      back: backOf(at, entry.back),
       actions: actions(`${at}.actions`, entry.actions),
     };
     const byHand = (recipe.custom ?? []).find((one) => one.at === at);
@@ -442,7 +481,7 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
     }
     const above = entry.kind === "detail" && entry.callout && !omitted(`${at}.callout`);
     for (const part of [
-      ...(above ? [] : ["callout"]),
+      ...(above || entry.kind === "list" ? [] : ["callout"]),
       ...(entry.kind === "list" ? [] : ["bulk"]),
       "views",
       "secondary",
@@ -478,6 +517,13 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
             entry.bulk?.map((act) => ({ ...act, to: undefined })),
           ),
           open,
+          callout:
+            entry.callout && !omitted(`${at}.callout`)
+              ? {
+                  tone: TONES[entry.callout.tone] ?? "info",
+                  body: text(`${at}.callout.body`, entry.callout.body),
+                }
+              : undefined,
           empty: {
             title: text(`${at}.empty.title`, entry.empty?.title),
             body: optional(`${at}.empty.body`, entry.empty?.body),
@@ -667,6 +713,11 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
     "perms",
     (recipe.perms ?? []).map((entry) => entry.at),
     usedPerms,
+  );
+  stale(
+    "back",
+    (recipe.back ?? []).map((entry) => entry.at),
+    usedBack,
   );
   stale(
     "links",

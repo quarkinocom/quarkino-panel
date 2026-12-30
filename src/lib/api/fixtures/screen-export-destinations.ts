@@ -43,7 +43,7 @@ const DESTINATIONS: Destination[] = [
 export const DESTINATION_IN_USE = "dst_1";
 
 const missing = () =>
-  refuse(404, "NOT_FOUND", "exports.destination_not_found", "There is no such destination.");
+  refuse(404, "NOT_FOUND", "transfer.destination.not_found", "There is no such destination.");
 
 const refused = (endpoint: string | undefined) =>
   endpoint !== undefined && !endpoint.startsWith("https://")
@@ -53,7 +53,7 @@ const refused = (endpoint: string | undefined) =>
         body: {
           error: {
             code: "VALIDATION_FAILED",
-            key: "exports.destination_endpoint_refused",
+            key: "transfer.destination.endpoint_not_tls",
             message: "The address must use https.",
             details: { fields: { endpoint: "The address must use https." } },
           },
@@ -62,7 +62,7 @@ const refused = (endpoint: string | undefined) =>
     : null;
 
 const taken = () =>
-  refuse(409, "CONFLICT", "exports.destination_label_taken", "This label is already used.");
+  refuse(409, "CONFLICT", "transfer.destination.duplicate_label", "This label is already used.");
 
 export function exportDestinationAnswers(): FixtureAnswer[] {
   let destinations = structuredClone(DESTINATIONS);
@@ -108,7 +108,7 @@ export function exportDestinationAnswers(): FixtureAnswer[] {
             body: {
               error: {
                 code: "VALIDATION_FAILED",
-                key: "exports.destination_key_pair",
+                key: "transfer.destination.credential_half",
                 message: "The key changes with both halves together.",
                 details: {
                   fields: { secretAccessKey: "The key changes with both halves together." },
@@ -143,8 +143,20 @@ export function exportDestinationAnswers(): FixtureAnswer[] {
           return refuse(
             400,
             "BAD_REQUEST",
-            "exports.destination_in_use",
+            "transfer.destination.in_use",
             "2 scheduled exports still deliver to this destination.",
+            {
+              total: 2,
+              schedules: [
+                {
+                  id: "sch_1",
+                  name: "Orders for the warehouse",
+                  exporterKey: "commerce.orders",
+                  installed: true,
+                },
+              ],
+              hidden: 1,
+            },
           );
         }
         destinations = destinations.filter((one) => one.id !== found.id);

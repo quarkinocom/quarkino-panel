@@ -9,6 +9,7 @@ import {
   listCustomerGroupMemberships,
   listCustomerGroups,
   listCustomerMemberships,
+  recordCustomerMembershipUsage,
   revokeCustomerMembership,
   setCustomerGroupMembership,
   listPriceLists,
@@ -50,7 +51,7 @@ const membership = (
   ...more,
 });
 
-/** One invented customer's memberships: one given, one bought and late, one over. */
+/** One invented customer's memberships: one given, one bought and late, one by allowance, one over. */
 const seedMemberships = (): Record<string, Membership[]> => ({
   usr_negar: [
     membership("sub_given", "plan_gold", "gold-monthly", "Gold, monthly", {}),
@@ -61,6 +62,26 @@ const seedMemberships = (): Record<string, Membership[]> => ({
       startsAt: "2026-11-11T08:00:00.000Z",
       endsAt: "2026-12-11T08:00:00.000Z",
       graceEndsAt: "2026-12-25T08:00:00.000Z",
+      renewals: [
+        {
+          cycleNumber: 3,
+          status: "FAILED",
+          amountMinor: 250000,
+          currencyCode: "IRT",
+          periodStart: "2026-12-11T08:00:00.000Z",
+          periodEnd: "2027-01-10T08:00:00.000Z",
+          documentNumber: null,
+          attempts: [
+            { attemptNumber: 1, attemptedAt: "2026-12-11T08:00:00.000Z", outcome: "SOFT_DECLINE" },
+            { attemptNumber: 2, attemptedAt: "2026-12-12T08:00:00.000Z", outcome: "HARD_DECLINE" },
+          ],
+        },
+      ],
+    }),
+    membership("sub_downloads", "plan_downloads", "ten-downloads", "10 downloads", {
+      source: "PURCHASED",
+      orderId: "ord_1",
+      endsAt: null,
     }),
     membership("sub_old", "plan_gold_year", "gold-yearly", "Gold, yearly", {
       source: "PURCHASED",
@@ -110,8 +131,8 @@ const seedGroups = (): Group[] => [
     sortOrder: 20,
     memberCount: 48,
   }),
-  group("grp_gold", "gold", "Gold members", { sortOrder: 30, memberCount: 6 }),
-  group("grp_staff", "staff", "Staff", { sortOrder: 40 }),
+  group("grp_gold", "gold", "Gold members", { sortOrder: 15, memberCount: 6 }),
+  group("grp_staff", "staff", "Staff", { sortOrder: 10 }),
 ];
 
 const seedLists = (): PriceList[] => [
@@ -138,16 +159,33 @@ export function customerGroupAnswers(): FixtureAnswer[] {
   /** Lists that hold prices: deleting one asks for `force`. */
   const priced = new Map([["pl_wholesale", 148]]);
   let made = 0;
+  /** Of ten downloads. */
+  let left = 7;
   const held = new Map<string, string[]>([["usr_negar", ["grp_wholesale", "grp_gold"]]]);
   const subscriptions = seedMemberships();
   const groupsOf = (userId: string) =>
     (held.get(userId) ?? [])
       .map((id) => findGroup(id))
       .filter((one): one is Group => one !== undefined)
-      .sort(
-        (a, b) =>
-          Number(b.taxExempt) - Number(a.taxExempt) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0),
-      );
+      .sort((a, b) => (b.sortOrder ?? 0) - (a.sortOrder ?? 0) || a.key.localeCompare(b.key));
+  /** The groups, and the one in force: the strongest, or the shop's default for who is in none. */
+  const standingOf = (userId: string): Answer<"listCustomerGroupMemberships"> => {
+    const own = groupsOf(userId);
+    const { id, isDefault, key, name, priceDisplayMode, taxExempt } =
+      own[0] ?? groups.find((one) => one.isDefault)!;
+    return {
+      groups: own,
+      effective: {
+        id,
+        isDefault,
+        key,
+        name,
+        priceDisplayMode,
+        taxExempt,
+        implicit: own.length === 0,
+      },
+    };
+  };
   const nobody = () => refuse(404, "NOT_FOUND", "user.not_found", "There is no such user.");
 
   const missingGroup = () =>
@@ -175,7 +213,7 @@ export function customerGroupAnswers(): FixtureAnswer[] {
     [
       listCustomerGroupMemberships,
       ({ params }) =>
-        params.userId?.startsWith("usr_") ? ok({ groups: groupsOf(params.userId) }) : nobody(),
+        params.userId?.startsWith("usr_") ? ok(standingOf(params.userId)) : nobody(),
     ],
     [
       setCustomerGroupMembership,
@@ -185,7 +223,7 @@ export function customerGroupAnswers(): FixtureAnswer[] {
         if (!found) return missingGroup();
         const now = (held.get(params.userId!) ?? []).filter((id) => id !== found.id);
         held.set(params.userId!, member ? [...now, found.id] : now);
-        return ok({ groups: groupsOf(params.userId!) });
+        return ok(standingOf(params.userId!));
       },
     ],
     [
@@ -196,9 +234,51 @@ export function customerGroupAnswers(): FixtureAnswer[] {
           : nobody(),
     ],
     [
+      recordCustomerMembershipUsage,
+      ({ params, body }) => {
+        const { amount } = body as { amount: number };
+        if (params.subscriptionId !== "sub_downloads") {
+          return refuse(
+            409,
+            "CONFLICT",
+            "membership.quota_not_metered",
+            "This membership has no allowance to take from.",
+          );
+        }
+        if (amount > left) {
+          return refuse(
+            409,
+            "CONFLICT",
+            "membership.quota_exhausted",
+            `Only ${left} left, and ${amount} was asked for.`,
+          );
+        }
+        left -= amount;
+        return ok({
+          balance: {
+            subscriptionId: "sub_downloads",
+            allowance: 10,
+            remaining: left,
+            depleted: left === 0,
+          },
+        } satisfies Answer<"recordCustomerMembershipUsage">);
+      },
+    ],
+    [
       grantCustomerMembership,
       ({ params, body }) => {
         const { planId, endsAt } = body as { planId: string; endsAt?: string | null };
+        const same = (subscriptions[params.userId!] ?? []).some(
+          (one) => one.planId === planId && one.status === "ACTIVE",
+        );
+        if (same) {
+          return refuse(
+            409,
+            "CONFLICT",
+            "membership.already_active_in_category",
+            "You already have an active membership in this category.",
+          );
+        }
         const given = membership(`sub_new_${++made}`, planId, planId, planId, {
           endsAt: endsAt ?? null,
         });
@@ -239,7 +319,7 @@ export function customerGroupAnswers(): FixtureAnswer[] {
     [
       createCustomerGroup,
       ({ body }) => {
-        if (groups.some((one) => one.key === body.key)) return keyTaken("customer_group.key_taken");
+        if (groups.some((one) => one.key === body.key)) return keyTaken("customer_group.exists");
         made += 1;
         const created = group(`grp_new_${made}`, String(body.key), String(body.name), {
           ...(body as Partial<Group>),
@@ -270,7 +350,12 @@ export function customerGroupAnswers(): FixtureAnswer[] {
         const found = findGroup(params.id);
         if (!found) return missingGroup();
         if (found.isDefault) {
-          return refuse(409, "CONFLICT", "customer_group.is_default", "The default group stays.");
+          return refuse(
+            409,
+            "CONFLICT",
+            "customer_group.default_required",
+            "The default group stays.",
+          );
         }
         const held = lists.filter((one) => one.groupId === found.id).length;
         if (found.memberCount || held) {
@@ -298,7 +383,7 @@ export function customerGroupAnswers(): FixtureAnswer[] {
     [
       createPriceList,
       ({ body }) => {
-        if (lists.some((one) => one.key === body.key)) return keyTaken("price_list.key_taken");
+        if (lists.some((one) => one.key === body.key)) return keyTaken("price_list.exists");
         made += 1;
         const created = priceList(`pl_new_${made}`, String(body.key), String(body.name), {
           ...(body as Partial<PriceList>),

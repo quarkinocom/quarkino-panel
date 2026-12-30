@@ -10,7 +10,9 @@ import { perAnswer } from "@/lib/pages/per-answer";
 
 import { EffectList, PathGraph } from "./PathGraph";
 import { MoveForm, StateForm } from "./workflow-forms";
+import { ChangedDialog, DraftMoveDialog, RetireRefusedDialog } from "./refused-dialogs";
 import {
+  canGo,
   categoryChip,
   effectsOf,
   flagChips,
@@ -108,10 +110,14 @@ const edit: ActionBinding<State | Move> = { query: ({ key }) => ({ key }) };
 
 const byKey = ({ key }: State | Move) => ({ params: { key } });
 
+/** A state or a move without which the order desk's drafts would be stuck. */
+const keepsDrafts = { "order_workflow.draft_move_required": "draftMove" };
+
 const retire: ConfirmDialogBinding<State> = {
   kind: "confirm",
   typed: ({ key }) => key,
   request: byKey,
+  refusals: { "order_workflow.state_in_use": "retireRefused", ...keepsDrafts },
 };
 
 export const binding: PageBinding = {
@@ -120,6 +126,12 @@ export const binding: PageBinding = {
     state: { kind: "custom", Component: StateForm },
     transition: { kind: "custom", Component: MoveForm },
   },
-  actions: { edit },
-  dialogs: { retire, removeMove: { kind: "confirm", request: byKey } },
+  actions: { edit, "remove-move": { when: canGo } },
+  dialogs: {
+    retire,
+    retireRefused: { kind: "custom", Component: RetireRefusedDialog },
+    removeMove: { kind: "confirm", request: byKey, refusals: keepsDrafts },
+    draftMove: { kind: "custom", Component: DraftMoveDialog },
+    changed: { kind: "custom", Component: ChangedDialog },
+  },
 };

@@ -12,7 +12,7 @@ export function MembershipPlansScreen({
   editing,
   params,
 }: {
-  view: "list" | "plan" | "form" | "edit" | "categories";
+  view: "list" | "memberships" | "plan" | "form" | "edit" | "categories";
   editing?: boolean;
   params?: PageParams;
 }) {

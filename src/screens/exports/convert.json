@@ -6,12 +6,17 @@
     "presets": "/data/exports/presets",
     "schedules": "/data/exports/schedules",
     "schedule": "/data/exports/schedules/[id]",
-    "schedForm": "/data/exports/schedules/new"
+    "schedForm": "/data/exports/schedules/new",
+    "dlPreparing": "/data/exports/download/[token]"
   },
   "custom": [
     {
       "at": "views.job",
       "why": "A job that runs is read again every few seconds until it ends, and the one page draws whatever its status says: being built, ready, failed, cancelled or gone."
+    },
+    {
+      "at": "views.dlPreparing",
+      "why": "The page fetches the file by itself once and then draws what became of it: handed over, refused, gone, or not recorded."
     }
   ],
   "text": {
@@ -29,7 +34,6 @@
       "The latest runs. Each run’s file is also in the creator’s My jobs and counts in their quota."
     ],
     "views.schedForm.submit.toast": ["خروجی شبانه ساخته شد", "Scheduled export created"],
-    "views.schedule.actions.switch-off.label": ["تغییر وضعیت", "Switch on or off"],
     "dialogs.cancel.confirm.label": ["لغو کار", "Cancel the job"],
     "dialogs.presetDelete.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
     "dialogs.presetDelete.confirm.label": ["حذف", "Delete"],
@@ -51,7 +55,21 @@
     "views.new.sections.which-rows.description": [
       "فقط ردیف‌هایی که با این فیلترها جور باشند در فایل می‌آیند.",
       "Only the rows that match these filters go into the file."
-    ]
+    ],
+    "views.dlPreparing.title": ["دریافت فایل", "Collect your file"],
+    "dialogs.schedMove.title": ["انتقال «{name}»", "Move “{name}”"],
+    "dialogs.schedMove.toast": [
+      "منتقل شد؛ تحویل بعدی به مقصد تازه می‌رود",
+      "Moved; the next delivery goes to the new destination"
+    ],
+    "dialogs.schedToggle.body": [
+      "خاموش: تا روشن شدن دوباره چیزی فرستاده نمی‌شود. روشن: نوبت بعدی از همان لحظه حساب می‌شود و شب‌های ازدست‌رفته جبران نمی‌شوند.",
+      "Off: nothing is sent until it is switched on. On: the next moment is counted from then; missed nights are not made up."
+    ],
+    "dialogs.schedToggle.toast": ["انجام شد", "Done"],
+    "dialogs.creatorLacksRight.title": ["«{name}» روشن نشد", "“{name}” was not switched on"],
+    "dialogs.creatorLacksRight.body": ["{reason}", "{reason}"],
+    "views.schedule.tabs.overview.main.this-export-is-switched-off.body": ["{reason}", "{reason}"]
   },
   "words": {
     "queued": ["در صف", "Queued"],
@@ -92,8 +110,8 @@
     ],
     "failed-title": ["فایل ساخته نشد", "The file was not built"],
     "failed-body": [
-      "علت دقیق نشان داده نمی‌شود. ممکن است اجازه‌ی شما بین درخواست و اجرا برداشته شده باشد. یک بار دیگر امتحان کنید؛ اگر باز هم نشد، از مدیر فنی بپرسید.",
-      "The exact cause is not shown. Your right may have been withdrawn between the request and the run. Try once more; if it fails again, ask your technical administrator."
+      "سامانه علت دقیق را نمی‌گوید. یک بار دیگر امتحان کنید؛ اگر باز نشد، به مدیر فنی بگویید.",
+      "The system does not say the exact cause. Try once more; if it fails again, ask your technical administrator."
     ],
     "cancelled-title": ["کار لغو شد", "The job was cancelled"],
     "cancelled-body": [
@@ -196,7 +214,82 @@
     "count-schedules": [
       "{count, plural, other {# خروجی زمان‌بندی‌شده}}",
       "{count, plural, one {# scheduled export} other {# scheduled exports}}"
-    ]
+    ],
+    "stalled-body": [
+      "کار بیش از دو ساعت پیش نرفت و پایان یافت. یک بار دیگر امتحان کنید.",
+      "The job went no further for more than two hours and was ended. Try once more."
+    ],
+    "forbidden-title": ["حق این کار را ندارید", "You do not hold the right to this"],
+    "forbidden-body": [
+      "وقتی کار انجام می‌شد دیگر در سازمانی که از آن خواستید این حق را نداشتید یا عضوش نبودید. تلاش دوباره فایده ندارد؛ این حق را از مدیر آن سازمان بخواهید.",
+      "When the job ran you no longer held the right in the organisation you asked from, or were no longer a member of it. Trying again does not help; ask that organisation’s administrator for the right."
+    ],
+    "f-view": ["از نمای ذخیره‌شده", "From the saved view"],
+    "view-gone": ["آن نما دیگر در دسترس نیست", "That view is no longer available"],
+    "recorded": [
+      "درخواست، دلیلِ ستون‌های شخصی، پایان کار و هر دریافت در گزارش رویدادها ثبت می‌شوند.",
+      "The request, the reason for personal columns, the completion and every download are written to the audit log."
+    ],
+    "quota-hour": ["درخواست مجاز در ساعت", "Requests allowed an hour"],
+    "quota-at-most": ["حداکثر {max, number}", "At most {max, number}"],
+    "quota-line": [
+      "{used} از {limit} ردیف در {days, plural, other {# روز}} گذشته",
+      "{used} of {limit} rows in the last {days, plural, one {# day} other {# days}}"
+    ],
+    "quota-never-blocks": [
+      "سهمیه هیچ‌وقت خروجی را نمی‌بندد؛ بار اولی که از آن بگذرید به مدیران خبر داده می‌شود.",
+      "The quota never blocks an export; the first time you pass it, administrators are told."
+    ],
+    "quota-details": ["جزئیات سهمیه", "Quota details"],
+    "quota-whose": ["اپراتور", "Operator"],
+    "quota-whose-help": [
+      "خالی یعنی خودتان. سهمیهٔ دیگری حق نظارت می‌خواهد.",
+      "Empty is you. Another operator’s quota needs the supervision right."
+    ],
+    "quota-files": ["فایل‌ها", "Files"],
+    "quota-since": ["از تاریخ", "Since"],
+    "quota-over": ["گذشته از آستانه", "Over the threshold"],
+    "quota-threshold": ["آستانه", "Threshold"],
+    "quota-lists": ["فهرست‌ها", "Lists"],
+    "quota-used": ["مصرف‌شده", "Used"],
+    "quota-counts": [
+      "فقط فایل‌های آماده حساب می‌شوند؛ ناموفق و لغوشده نه. خروجی‌های زمان‌بندی‌شدهٔ شما هم حساب می‌شوند.",
+      "Only ready files count; failed and cancelled do not. Your scheduled exports count too."
+    ],
+    "run-skipped": ["رد شد", "Skipped"],
+    "off-by-hand": ["دستی خاموش شده است.", "It was switched off by hand."],
+    "make-new": ["ساختن خروجی تازه", "Make a new one"],
+    "no-destinations": [
+      "نقش شما مقصدها را نمی‌بیند، و خروجی زمان‌بندی‌شده بی‌مقصد نمی‌شود. از مدیر سازمان حق دیدن مقصدها را بخواهید (export_destinations.list و export_destinations.view).",
+      "Your role cannot see destinations, and a scheduled export must go to one. Ask the organisation’s administrator for viewing destinations (export_destinations.list and export_destinations.view)."
+    ],
+    "dl-getting": ["در حال گرفتن فایل", "Getting your file"],
+    "dl-getting-body": [
+      "دریافت خودبه‌خود شروع می‌شود. این صفحه را باز نگه دارید.",
+      "The download starts by itself. Keep this page open."
+    ],
+    "dl-done": ["فایل شما دریافت شد", "Your file was downloaded"],
+    "dl-done-body": [
+      "آن را در پوشهٔ دریافت‌های این دستگاه پیدا می‌کنید.",
+      "You will find it in the downloads folder of this device."
+    ],
+    "dl-again": ["دریافت دوباره", "Download again"],
+    "dl-refused": ["این پیوند برای شما باز نمی‌شود", "This link does not open for you"],
+    "dl-refused-body": [
+      "شاید فایل برای حساب دیگری ساخته شده یا پیوند ناقص است. پیوند ایمیل فقط برای کسی باز می‌شود که برایش فرستاده شده.",
+      "The file may have been made for another account, or the link may be incomplete. The link in an email opens only for the person it was sent to."
+    ],
+    "dl-signed-in": ["با این حساب وارد شده‌اید: {email}", "You are signed in as {email}"],
+    "dl-other": ["ورود با حساب دیگر", "Sign in with another account"],
+    "dl-expired": ["فایل دیگر در دسترس نیست", "The file is no longer available"],
+    "dl-not-recorded": ["فایل به دست شما نرسید", "Your file was not downloaded"],
+    "dl-reports": ["رفتن به گزارش‌ها", "Go to reports"],
+    "dl-jobs": ["کارهای من", "My jobs"],
+    "dl-retry": ["تلاش دوباره", "Try again"],
+    "preset-of": ["ستون‌ها از «{name}»", "Columns from “{name}”"],
+    "save-columns": ["ذخیرهٔ این ستون‌ها", "Save these columns"],
+    "open-twin": ["بازکردن «{name}»", "Open “{name}”"],
+    "open-import": ["باز کردن ورودی", "Open the import"]
   },
   "ids": {},
   "kinds": [],
@@ -214,18 +307,6 @@
       "why": "The same page as job, drawn from the job's status."
     },
     {
-      "at": "views.link",
-      "why": "No operation names the file behind a token, its size or its state; the jobs page collects a file by its job."
-    },
-    {
-      "at": "views.jobs.callout",
-      "why": "Nothing draws a callout above a list. The quota is on the new export page."
-    },
-    {
-      "at": "views.jobs.views",
-      "why": "Saved views come with their own control; the status filter reaches the same rows."
-    },
-    {
       "at": "views.jobs.columns.prog",
       "why": "Nothing draws a progress cell. A job that is running shows it on its own page."
     },
@@ -235,27 +316,19 @@
     },
     {
       "at": "views.new.secondary",
-      "why": "Saving columns is the column sets page's: a set is named and kept there."
+      "why": "The button is under the columns it saves, once one is ticked."
     },
     {
       "at": "views.schedules.views",
-      "why": "Saved views come with their own control; the list is short."
+      "why": "The server answers every schedule at once, in one short list with a switch in each row."
     },
     {
       "at": "views.schedForm.secondary",
       "why": "The destinations are chosen in the form's own picker."
     },
     {
-      "at": "views.new.side.your-quota.items.exports-this-hour",
-      "why": "The quota answer has no count of exports this hour."
-    },
-    {
       "at": "views.job.actions.cancel",
       "why": "The page draws it itself, where the job is known."
-    },
-    {
-      "at": "views.presets.rowActions.use-in-an-export",
-      "why": "A form cannot start from a column set."
     },
     {
       "at": "views.presets.columns.p",
@@ -264,14 +337,6 @@
     {
       "at": "views.schedules.columns.last",
       "why": "A schedule carries when it last ran, not how: the runs tab has the result."
-    },
-    {
-      "at": "dialogs.quota",
-      "why": "Nothing draws a callout above a list to open it; the figures are on the new export page."
-    },
-    {
-      "at": "dialogs.presetSave",
-      "why": "It saves the columns ticked in the form, and the form does not draw them."
     },
     {
       "at": "dialogs.presetEdit.fields.columns.options.order-number",
@@ -298,7 +363,87 @@
       "why": "A sample. The columns are read from the list's own definition."
     },
     {
-      "at": "views.new.sections.columns.fields.columns.options.name",
+      "at": "views.new.sections.which-rows.fields.savedViewId",
+      "why": "A list's definition does not say which saved views are its own, so none can be offered."
+    },
+    {
+      "at": "views.new.sections.which-rows.fields.status",
+      "why": "A sample. The filters are read from the list's own definition."
+    },
+    {
+      "at": "views.new.sections.which-rows.fields.joined",
+      "why": "A sample. The filters are read from the list's own definition."
+    },
+    {
+      "at": "views.new.side.before-you-open-it.title",
+      "why": "The callout draws its own heading, inside it."
+    },
+    {
+      "at": "views.jobForbidden",
+      "why": "The same page as job, drawn from the job's status and its error key."
+    },
+    {
+      "at": "views.newPeople",
+      "why": "The same form with another list chosen: its columns and filters come from the list's own definition."
+    },
+    {
+      "at": "views.schedulePaused",
+      "why": "The same page as schedule, with the reason it is off above it."
+    },
+    {
+      "at": "views.scheduleModuleOff",
+      "why": "The same page as schedule, with the reason nothing is sent above it."
+    },
+    {
+      "at": "views.dlDone",
+      "why": "The page of dlPreparing, drawn from what became of the download."
+    },
+    {
+      "at": "views.dlRefused",
+      "why": "The page of dlPreparing, drawn from what became of the download."
+    },
+    {
+      "at": "views.dlExpired",
+      "why": "The page of dlPreparing, drawn from what became of the download."
+    },
+    {
+      "at": "views.dlNotRecorded",
+      "why": "The page of dlPreparing, drawn from what became of the download."
+    },
+    {
+      "at": "views.schedNoDest",
+      "why": "The form itself says beside its fields which rights are missing."
+    },
+    {
+      "at": "views.jobs.callout",
+      "why": "The figure over the list is drawn by a component, which reads it."
+    },
+    {
+      "at": "views.jobs.views",
+      "why": "The tabs are the binding's presets, which count each one."
+    },
+    {
+      "at": "views.jobs.rowActions.open-2",
+      "why": "One page draws every job."
+    },
+    {
+      "at": "views.schedules.rowActions.open-2",
+      "why": "One page draws every scheduled export."
+    },
+    {
+      "at": "views.schedules.rowActions.switch-on-2",
+      "why": "The same dialog switches on and off; the refusal of one whose creator lost the right opens the other."
+    },
+    {
+      "at": "dialogs.schedMove.fields.destinationId.options.accounting-archive",
+      "why": "A sample. The destinations are read from the server."
+    },
+    {
+      "at": "dialogs.schedMove.fields.destinationId.options.test-backup",
+      "why": "A sample. The destinations are read from the server."
+    },
+    {
+      "at": "views.new.sections.columns.fields.columns.options.first-name-personal",
       "why": "A sample. The columns are read from the list's own definition."
     },
     {
@@ -314,7 +459,7 @@
       "why": "A sample. The columns are read from the list's own definition."
     },
     {
-      "at": "views.new.sections.columns.fields.columns.options.joined",
+      "at": "views.new.sections.columns.fields.columns.options.registered-at",
       "why": "A sample. The columns are read from the list's own definition."
     },
     {
@@ -322,24 +467,64 @@
       "why": "A sample. The columns are read from the list's own definition."
     },
     {
-      "at": "views.new.sections.columns.fields.columns.options.profile-field",
+      "at": "views.new.sections.columns.fields.columns.options.address-first-name-personal",
       "why": "A sample. The columns are read from the list's own definition."
     },
     {
-      "at": "views.new.sections.which-rows.fields.savedViewId",
-      "why": "A list's definition does not say which saved views are its own, so none can be offered."
+      "at": "views.new.sections.columns.fields.columns.options.address-last-name-personal",
+      "why": "A sample. The columns are read from the list's own definition."
     },
     {
-      "at": "views.new.sections.which-rows.fields.status",
-      "why": "A sample. The filters are read from the list's own definition."
+      "at": "views.new.sections.columns.fields.columns.options.address-country-code-personal",
+      "why": "A sample. The columns are read from the list's own definition."
     },
     {
-      "at": "views.new.sections.which-rows.fields.joined",
-      "why": "A sample. The filters are read from the list's own definition."
+      "at": "views.new.sections.columns.fields.columns.options.address-province-personal",
+      "why": "A sample. The columns are read from the list's own definition."
     },
     {
-      "at": "views.new.side.before-you-open-it.title",
-      "why": "The callout draws its own heading, inside it."
+      "at": "views.new.sections.columns.fields.columns.options.address-city-personal",
+      "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "views.new.sections.columns.fields.columns.options.address-place-id-personal",
+      "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "views.new.sections.columns.fields.columns.options.address-line-1-personal",
+      "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "views.new.sections.columns.fields.columns.options.address-line-2-personal",
+      "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "views.new.sections.columns.fields.columns.options.address-postal-code-personal",
+      "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "views.new.sections.columns.fields.columns.options.address-phone-personal",
+      "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "views.new.sections.columns.fields.columns.options.address-second-phone-personal",
+      "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "views.new.sections.columns.fields.columns.options.address-latitude-personal",
+      "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "views.new.sections.columns.fields.columns.options.address-longitude-personal",
+      "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "dialogs.downloadNotRecorded",
+      "why": "One dialog of the panel asks about any file whose collection could not be recorded."
+    },
+    {
+      "at": "views.schedule.tabs.runs.main.details-of-the-17-dec-run-the-destination-s-own-words",
+      "why": "The destination's own words are in the run's reason, in its row."
     }
   ],
   "add": [
@@ -352,6 +537,39 @@
         "type": "keyvalue"
       },
       "why": "Each list declares its own filters, and they are drawn from that declaration once the list is chosen."
+    },
+    {
+      "to": "views.schedules.rowActions",
+      "index": 3,
+      "entry": {
+        "label": ["روشن کردن", "Switch on"],
+        "icon": "play",
+        "to": "dialog:schedToggle",
+        "op": "updateExportSchedule"
+      },
+      "why": "The same dialog switches on and off."
+    },
+    {
+      "to": "views.schedule.tabs.0.main",
+      "index": 0,
+      "entry": {
+        "type": "callout",
+        "tone": "warn",
+        "title": ["این خروجی خاموش است", "This export is switched off"],
+        "body": ["دلیل", "Why"]
+      },
+      "why": "Why it is off, as the server says it; drawn only while it is."
+    },
+    {
+      "to": "views.schedule.actions",
+      "index": 2,
+      "entry": {
+        "label": ["روشن کردن", "Switch on"],
+        "icon": "play",
+        "to": "dialog:schedToggle",
+        "op": "updateExportSchedule"
+      },
+      "why": "One page draws the schedule on and off."
     }
   ]
 }

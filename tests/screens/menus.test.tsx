@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as React from "react";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { MenusScreen } from "../../src/screens/menus/MenusScreen.tsx";
@@ -89,9 +89,36 @@ test("the created filter asks the server for the days between", async () => {
     search: "from=2026-11-01&to=2026-11-30",
   });
   await screen.findByRole("link", { name: "Main menu" });
+  // The tabs count theirs apart; the list asks for these days.
   const asked = sent.find(
-    ({ method, path }) => method === "GET" && /^\/admin\/menus\/?$/.test(path),
+    ({ path, query }) => /^\/admin\/menus\/?$/.test(path) && query?.createdFrom !== undefined,
   );
   assert.equal(asked?.query?.createdFrom, "2026-11-01");
   assert.equal(asked?.query?.createdTo, "2026-11-30");
+});
+
+test("an item the site no longer links is marked, and its label is saved by itself", async () => {
+  const { sent } = renderScreen(<MenusScreen view="detail" params={{ id: "menu_main" }} />, as);
+  fireEvent.click(await screen.findByText(/^Old page \(no link\)/));
+  fireEvent.click(await screen.findByRole("button", { name: "Edit “Old page”" }));
+  const dialog = await screen.findByRole("dialog");
+  assert.ok(within(dialog).getByText(/The stored address is no longer accepted/));
+  fireEvent.change(within(dialog).getByLabelText(/^Label/), { target: { value: "Archive" } });
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  // The address is judged whenever it is sent.
+  assert.deepEqual(writes(sent)[0]!.body, { label: "Archive" });
+});
+
+test("the places of the other menus are offered for a new one", async () => {
+  renderScreen(<MenusScreen view="form" />, as);
+  const place = (await screen.findByLabelText(/^Location/)) as HTMLInputElement;
+  await waitFor(() =>
+    assert.deepEqual(
+      [...document.getElementById(place.getAttribute("list")!)!.children].map(
+        (one) => (one as HTMLOptionElement).value,
+      ),
+      ["footer", "header"],
+    ),
+  );
 });

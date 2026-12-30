@@ -9,15 +9,12 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { SchemaForm } from "@/components/ui/schema-form";
 import { SkeletonText } from "@/components/ui/skeleton";
-import { isAppError } from "@/lib/api/app-error";
-import { saveTranslations } from "@/lib/api/generated/quarkino-operations";
-import type { Body } from "@/lib/api/shapes";
 import type { FormValues } from "@/lib/forms/types";
 import { PageColumns, ReadFailure } from "@/lib/pages/blocks";
 import { registerPageFields } from "@/lib/pages/fields";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
-import { changedIn, formOf, heldIn, languageName, thisRecord } from "./translation";
+import { formOf, heldIn, languageName, thisRecord, writeWords } from "./translation";
 
 registerPageFields();
 
@@ -53,22 +50,7 @@ export function RecordForm() {
   })}`;
 
   const save = async (values: FormValues) => {
-    const changed = changedIn(record, language, values);
-    const names = Object.keys(changed);
-    if (names.length > 0) {
-      try {
-        await perform(saveTranslations, {
-          body: { locale: language, values: changed } satisfies Body<"saveTranslations">,
-        });
-      } catch (refused) {
-        // A text that is too long is refused without its name. Alone, it is that one.
-        const [only] = names;
-        if (names.length === 1 && isAppError(refused) && refused.fields?.value) {
-          throw { ...refused, fields: { [only!]: refused.fields.value } };
-        }
-        throw refused;
-      }
-    }
+    await writeWords(perform, record, language, values);
     router.push(coverage);
   };
 

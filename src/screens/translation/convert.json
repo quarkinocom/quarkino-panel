@@ -50,6 +50,26 @@
     {
       "at": "views.sheet.more.next-in-the-queue",
       "why": "The answer names no next one. The queue is one step back, and an approved page has left it."
+    },
+    {
+      "at": "dialogs.quoteNone.blocks",
+      "why": "Drawn by the dialog itself, from the answer."
+    },
+    {
+      "at": "dialogs.runEmpty.blocks",
+      "why": "Drawn by the dialog itself, from the answer."
+    },
+    {
+      "at": "dialogs.runBusy.blocks",
+      "why": "Drawn by the dialog itself, from the answer."
+    },
+    {
+      "at": "dialogs.runNoPublish.blocks",
+      "why": "Drawn by the dialog itself, from the answer."
+    },
+    {
+      "at": "dialogs.kinds.blocks",
+      "why": "Drawn by the dialog itself, from the answer."
     }
   ],
   "text": {
@@ -295,6 +315,58 @@
     "count-terms": [
       "{count, plural, other {# واژه}}",
       "{count, plural, one {# term} other {# terms}}"
-    ]
-  }
+    ],
+    "state-waiting": ["منتظر بازبینی", "Awaiting review"],
+    "state-rejected": ["رد شده", "Rejected"],
+    "rejected-because": ["دلیل رد: {reason}", "Rejected: {reason}"],
+    "quote-calls": [
+      "{count, plural, other {# درخواست}} از سرویس ترجمه لازم است.",
+      "{count, plural, one {It needs # request} other {It needs # requests}} to the translation service."
+    ],
+    "quote-held": [
+      "{count, plural, other {# مطلب}} منتشر شده‌اند و چون اجازهٔ انتشار ندارید کنار گذاشته می‌شوند.",
+      "{count, plural, one {# entry is} other {# entries are}} published and left out, because you may not publish."
+    ],
+    "not-priced": ["قیمت‌گذاری نشده", "Not priced"],
+    "not-priced-title": ["سرویس ترجمه تنظیم نشده", "No translation service is set up"],
+    "entries": ["مطلب‌ها", "Entries"],
+    "cost": ["هزینه", "Cost"],
+    "close": ["بستن", "Close"],
+    "choose-others": ["انتخاب نوشته‌های دیگر", "Choose other entries"],
+    "see-run": ["دیدن آن اجرا", "See that run"],
+    "left.already_translated": ["قبلاً ترجمه شده است.", "It is translated already."],
+    "left.nothing_translatable": ["چیزی برای ترجمه ندارد.", "It has nothing to translate."],
+    "left.published_needs_publish": [
+      "منتشر شده است و شما اجازهٔ انتشار ندارید.",
+      "It is published, and you may not publish."
+    ],
+    "left.already_running": [
+      "اجرای دیگری همین حالا آن را ترجمه می‌کند.",
+      "Another run is translating it now."
+    ],
+    "none-left": ["هیچ مطلبی کنار گذاشته نشد.", "No entry was left out."],
+    "kinds-open": ["نوع‌های قابل ترجمه", "Kinds you may translate"],
+    "kinds-note": [
+      "نوعی که دسترسی‌اش را ندارید اینجا نیست.",
+      "A kind you may not translate is not listed."
+    ],
+    "kind-entries": [
+      "هر زبان یک نوشته‌ی جدا؛ در ویرایشگر نوشته",
+      "one entry per language; in the entry editor"
+    ],
+    "count-entries": ["شمارش نوشته‌ها", "Count entries"],
+    "entries-part": [
+      "{done, number} از {total, number} گروه · {without, number} بدون {language}",
+      "{done, number} of {total, number} groups · {without, number} without {language}"
+    ],
+    "not-counted": ["شمرده نمی‌شود", "Not counted"],
+    "row-refused": ["ردیف {row, number}: {reason}", "Row {row, number}: {reason}"]
+  },
+  "add": [
+    {
+      "to": "ops",
+      "entry": "getLocaleDefaultImpact",
+      "why": "How many entries miss a language is asked on demand."
+    }
+  ]
 }

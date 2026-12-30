@@ -105,6 +105,8 @@ export const experimentalOperations: readonly string[] = [
   // The audit log's own filters, and one entry with the organisation it is of.
   "listAuditActions",
   "getAuditLog",
+  // A term by its name, whichever vocabulary it is in: nothing promised finds one.
+  "listTerms",
   // The instance page: what the queues hold and what this app composed. The
   // backend has no promised way to see a stopped worker.
   "listSystemQueues",
@@ -114,11 +116,15 @@ export const experimentalOperations: readonly string[] = [
   // Privacy requests, and taking a sign-in provider off a person: the law and
   // support both ask for them, and nothing promised does either.
   "listPrivacyRequests",
+  // Who holds a membership plan, and how their renewals went.
+  "listMemberships",
   "unlinkUserIdentity",
   // The words written about a file, and the folders it can be in. Nothing
   // promised writes an alt text.
   "listMediaFolders",
   "updateMediaMetadata",
+  // Asking the virus scanner again about a file it could not check.
+  "rescanMedia",
   // Machine translation: the queue of what it wrote, what it costs before it is
   // bought, and what the memory saved. The words people write by hand and the
   // glossary are promised, and stand without these.
@@ -201,11 +207,18 @@ export const experimentalOperations: readonly string[] = [
   // types and the carrier providers. The rule builder and the carrier and window
   // forms read it, and fall back to what they had where it cannot be read.
   "getShippingDescriptors",
+  // One method with what hangs on it and the fee after each rule, and one zone.
+  "getShippingMethod",
+  "getShippingZone",
   // One campaign, customer group or price list by its id: without them a link
   // to one past the list's first page cannot be opened.
   "getCampaign",
   "getCustomerGroup",
   "getPriceList",
+  // A term of any vocabulary, for a picker.
+  "listTerms",
+  // An allowance used outside the shop, such as at a counter.
+  "recordCustomerMembershipUsage",
   // The labels on one record, and renaming a label: nothing promised reads the
   // first or does the second.
   "listLabelsOnRecord",
@@ -215,15 +228,30 @@ export const experimentalOperations: readonly string[] = [
   // What each of the assistant's actions is called, beside how many of its
   // suggestions were kept. Without it the table shows bare keys.
   "listAssistActions",
+  // Its suggestions on an entry's edit page, and what became of each.
+  "runAssistAction",
+  "acceptAssistAction",
+  "discardAssistSuggestion",
   // The stock locations a transfer moves between: without the list, the move of
   // stock asks for raw location ids. It does not yet say what each one holds.
   "listStockLocations",
+  "createStockLocation",
+  "updateStockLocation",
+  "listProductUnitLocations",
+  "listProductUnitMovements",
   // Opening a return for a customer at the desk: the customer's own way is the
   // only promised one, and a phoned-in return has nowhere else to go.
   "raiseClaimAtDesk",
   // Deleting a tax zone no rate names: without it a zone made by mistake stays
   // in every zone list for good. The server refuses a named or default zone.
   "deleteTaxZone",
+  // A class nothing names, and a rate made by mistake. The server refuses a class
+  // in use with what uses it, and an order keeps the tax it was placed with.
+  "deleteTaxClass",
+  "deleteTaxRate",
+  // The customers of the organisation an operator acts in: the tax check picks one
+  // of them where the users themselves are the instance's.
+  "listPeople",
   // Whether the signed-in account has a password: the account page says so beside
   // the roles. Nothing promised answers it.
   "getMyAccountSecurity",
@@ -290,6 +318,10 @@ export const sharedOperations: SharedOperations = {
     // Where notifications go through, and what was delivered.
     "listNotificationChannels",
     "listNotificationDeliveries",
+    // A customer's tax details are the account's own, and the accounts are the instance's.
+    "getCustomerTaxProfile",
+    "setCustomerTaxProfile",
+    "confirmCustomerVatId",
     // A new organisation.
     "createOrganization",
   ],

@@ -17,9 +17,17 @@ import type {
   RecordBinding,
 } from "@/lib/pages/binding";
 
-import { GATEWAY, gatewayRequest, providerOf, type Method, type Provider } from "./gateway";
+import {
+  GATEWAY,
+  gatewayRequest,
+  providerName,
+  providerOf,
+  redirects,
+  type Method,
+  type Provider,
+} from "./gateway";
 import { gatewayConfig, type ProvidersRead } from "./gateway-field";
-import { CredentialsDialog, GatewaySummary } from "./lazy";
+import { CredentialsDialog, GatewaySetup, GatewaySummary } from "./lazy";
 
 type Changes = Body<"updatePaymentMethod">;
 type Created = Body<"createPaymentMethod">;
@@ -56,21 +64,23 @@ const states = (method: Method, { words }: Reading): Chip[] => [
   method.enabled
     ? { label: words("on"), tone: "success" }
     : { label: words("off"), tone: "neutral" },
+  ...(method.configured ? [] : [{ label: words("incomplete"), tone: "danger" as const }]),
   method.isOffline
     ? { label: words("offline-takes-receipt"), tone: "warning" }
     : { label: words("online"), tone: "info" },
   ...(method.deletedAt ? [{ label: words("trashed"), tone: "danger" as const }] : []),
 ];
 
-const list: ListBinding<Method> = {
+/** On, and still not offered: something its provider needs was never filled in. */
+const unoffered = (method: Method) => live(method) && method.enabled && !method.configured;
+
+const listFor = ({ providers }: ProvidersRead): ListBinding<Method> => ({
   kind: "list",
   operation: listPaymentMethods,
   rowId: (method) => method.id,
   rowName: (method) => method.title,
   rowParams: ({ id }) => ({ id }),
-  // The board adds "1 in the trash"; whether `trashed` asks only for those or
-  // for those as well is not in the contract, so the line counts the methods.
-  counts: [{ words: "count-total" }],
+  counts: [{ words: "count-total" }, { words: "count-trash", filters: { trashed: "true" } }],
   filters: {
     kind: {
       key: "offline",
@@ -79,6 +89,7 @@ const list: ListBinding<Method> = {
         { value: "true", label: words("offline") },
       ],
     },
+    created: { key: "created", range: true },
     trash: {
       key: "trashed",
       options: ({ words }) => [{ value: "true", label: words("show-trash") }],
@@ -86,15 +97,26 @@ const list: ListBinding<Method> = {
   },
   columns: {
     t: { value: (method) => ({ title: method.title, subtitle: method.key }) },
-    p: { value: (method) => method.providerKey },
+    p: {
+      value: ({ providerKey }) => ({
+        title: providerName(providers, providerKey),
+        subtitle: providerKey,
+      }),
+    },
+    cf: {
+      value: ({ configured }, { words }) =>
+        configured
+          ? { label: words("complete"), tone: "success" }
+          : { label: words("incomplete"), tone: "danger" },
+    },
     k: { value: kind },
     c: { value: currencies },
     n: { value: (method) => method.transactionCount },
     e: { value: (method) => method.enabled },
   },
-};
+});
 
-const detail: RecordBinding<Method> = {
+const detailFor = ({ providers }: ProvidersRead): RecordBinding<Method> => ({
   kind: "record",
   source: {
     operation: getPaymentMethod,
@@ -104,18 +126,30 @@ const detail: RecordBinding<Method> = {
   subtitle: (method, { words }) =>
     words("detail-sub", {
       key: method.key,
-      provider: method.providerKey,
+      provider: providerName(providers, method.providerKey),
       order: method.sortOrder ?? 0,
     }),
   chips: states,
   blocks: {
+    callout: { kind: "callout", when: unoffered },
+    "overview.list": { kind: "custom", Component: GatewaySetup },
+    "overview.no-refund-through-the-gateway": {
+      kind: "callout",
+      when: (method: Method) => redirects(providerOf(providers, method.providerKey)),
+    },
+    "credentials.callout": { kind: "callout" },
     "overview.method": {
       kind: "fields",
       rows: {
         key: { value: (method: Method) => method.key },
         title: { value: (method: Method) => method.title },
         "display-title": { value: (method: Method) => method.displayTitle },
-        provider: { value: (method: Method) => method.providerKey },
+        provider: {
+          value: ({ providerKey: key }: Method, { words }: Reading) => {
+            const name = providerName(providers, key);
+            return name === key ? key : words("provider-with-key", { name, key });
+          },
+        },
         offline: { value: (method: Method) => Boolean(method.isOffline) },
         currencies: {
           value: (method: Method, { locale }: Reading) =>
@@ -136,13 +170,13 @@ const detail: RecordBinding<Method> = {
     "overview.stats": {
       kind: "stats",
       items: {
-        "this-provider-s-payments": { value: (method: Method) => method.transactionCount },
+        "this-method-s-payments": { value: (method: Method) => method.transactionCount },
       },
     },
     "overview.one-language-for-all": { kind: "callout" },
     "credentials.plain-settings": { kind: "custom", Component: GatewaySummary },
   },
-};
+});
 
 const fieldsFor = (read: ProvidersRead): FieldBindings => ({
   provider: {
@@ -157,7 +191,7 @@ const fieldsFor = (read: ProvidersRead): FieldBindings => ({
         provider.key
           ? {
               value: provider.key,
-              label: provider.localizedLabel || provider.label || provider.key,
+              label: provider.localizedLabel || provider.key,
             }
           : null,
     },
@@ -265,8 +299,9 @@ const trash: ConfirmDialogBinding<Method> = {
 /** The page, over the providers the server has answered so far. */
 export const bindingFor = (read: ProvidersRead): PageBinding => ({
   recordName: (method: Method) => method.title,
-  views: { list, detail, form: formFor(read) },
+  views: { list: listFor(read), detail: detailFor(read), form: formFor(read) },
   actions: {
+    "complete-it": { when: (method: Method) => live(method) && !method.configured },
     edit: { when: live },
     "switch-off": { when: (method: Method) => live(method) && method.enabled },
     "move-to-trash": { when: live },

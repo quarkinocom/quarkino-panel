@@ -21,7 +21,16 @@ import { sheetBody, sheetErrors, sheetFields, sheetValues } from "./specs";
 
 registerPageFields();
 
-function Sheet({ sheet, onClose }: { sheet: Specs; onClose: () => void }) {
+function Sheet({
+  sheet,
+  onClose,
+  onConflict,
+}: {
+  sheet: Specs;
+  onClose: () => void;
+  /** Somebody saved the sheet after it was opened here. */
+  onConflict: () => void;
+}) {
   const { config, perform, reading, t } = usePage();
   const tPages = useTranslations("pages");
   const dialog = config.dialogs.specs!;
@@ -44,6 +53,7 @@ function Sheet({ sheet, onClose }: { sheet: Specs; onClose: () => void }) {
         try {
           await perform(setEntrySpecs, { body: sheetBody(values, sheet) });
         } catch (error) {
+          if (isAppError(error) && error.changedSinceRead) onConflict();
           throw isAppError(error) && error.fields
             ? { ...error, fields: sheetErrors(error.fields, sheet) }
             : error;
@@ -56,8 +66,16 @@ function Sheet({ sheet, onClose }: { sheet: Specs; onClose: () => void }) {
 
 export function SpecsDialog({ onClose }: CustomDialogProps) {
   const { config, reading, t } = usePage();
-  const { record, error, refetch } = useRecord(specs);
+  const { record, error, isFetching, refetch } = useRecord(specs);
   const dialog = config.dialogs.specs!;
+  const [conflict, setConflict] = React.useState(false);
+  // Each reading is a form of its own, so a newer sheet is opened and not mixed in.
+  const [round, setRound] = React.useState(0);
+  const reload = async () => {
+    await refetch();
+    setRound((now) => now + 1);
+    setConflict(false);
+  };
   return (
     <Modal isOpen onClose={onClose} layout="sections">
       <DialogHeading dialog={dialog} />
@@ -67,7 +85,30 @@ export function SpecsDialog({ onClose }: CustomDialogProps) {
         )}
         {record ? (
           record.form ? (
-            <Sheet sheet={record} onClose={onClose} />
+            <>
+              {conflict && (
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-theme-sm text-foreground font-medium">
+                    {reading.words("specs-conflict")}
+                  </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    loading={isFetching}
+                    onClick={() => void reload()}
+                  >
+                    {reading.words("reload")}
+                  </Button>
+                </div>
+              )}
+              <Sheet
+                key={round}
+                sheet={record}
+                onClose={onClose}
+                onConflict={() => setConflict(true)}
+              />
+            </>
           ) : (
             <EmptyState title={reading.words("no-spec-form")} action={null} />
           )

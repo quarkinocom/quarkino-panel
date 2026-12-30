@@ -345,11 +345,19 @@ export function userAnswers(): FixtureAnswer[] {
     [
       listUsers,
       (request) => {
-        const { role, status } = request.query;
+        const { group, ids, role, status } = request.query;
+        const wanted = ids?.split(",");
         return paged(
           "users",
           users
-            .filter((one) => (!role || one.role === role) && (!status || one.status === status))
+            .filter(
+              (one) =>
+                (!role || one.role === role) &&
+                (!status || one.status === status) &&
+                (!wanted || wanted.includes(one.id)) &&
+                // Invented: one group has one member here, and the others nobody.
+                (!group || (group === "grp_wholesale" && one.id === "usr_negar")),
+            )
             .map(listed),
           request,
         );

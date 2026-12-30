@@ -11,27 +11,19 @@
   "omit": [
     {
       "at": "views.edit.callout",
-      "why": "Nothing draws a callout above a form, and how many schedules deliver here is not on the destination."
-    },
-    {
-      "at": "views.list.columns.used",
-      "why": "The contract does not say how many schedules deliver to a destination; the schedules answer names the destination, but it is another screen's list."
-    },
-    {
-      "at": "views.detail.tabs.overview.side.scheduled-exports-using-it",
-      "why": "A sample of schedules. The destination does not list its schedules, and the server names the number when it refuses a delete."
-    },
-    {
-      "at": "views.detail.tabs.history",
-      "why": "No operation answers the changes made to one destination; the audit log is its own screen."
+      "why": "A block above a form is not drawn; the same words are beside it."
     },
     {
       "at": "dialogs.deleteInUse.blocks",
-      "why": "A sample of schedules; the server names the number when it refuses."
+      "why": "A sample. The schedules are read from the server's refusal and drawn by the dialog's own component."
     },
     {
-      "at": "dialogs.deleteInUse.callout",
-      "why": "It describes schedules this operator cannot see; the server's refusal names the number."
+      "at": "dialogs.moveSchedule.fields.destinationId.options.accounting-archive",
+      "why": "A sample. The destinations are read from the server."
+    },
+    {
+      "at": "dialogs.moveSchedule.fields.destinationId.options.test-backup",
+      "why": "A sample. The destinations are read from the server."
     }
   ],
   "text": {
@@ -39,21 +31,58 @@
       "فایل‌ها زیر این پیشوند در سطل ذخیره می‌شوند.",
       "Files are stored under this prefix in the bucket."
     ],
-    "dialogs.deleteInUse.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
-    "dialogs.deleteInUse.body": [
-      "فایل‌هایی که در سطل هستند همان‌جا می‌مانند. تا خروجی شبانه‌ای به این مقصد می‌فرستد حذف نمی‌شود؛ ابتدا آن خروجی‌ها را حذف کنید.",
-      "Files already in the bucket stay there. While a scheduled export still delivers here the delete is refused; delete those exports first."
-    ],
-    "dialogs.deleteInUse.confirm.label": ["حذف", "Delete"],
     "dialogs.delete.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
     "dialogs.delete.confirm.label": ["حذف", "Delete"],
-    "dialogs.deleteInUse.toast": ["مقصد حذف شد", "Destination deleted"]
+    "dialogs.deleteInUse.title": ["«{name}» حذف نشد", "“{name}” was not deleted"],
+    "dialogs.moveSchedule.title": ["انتقال «{name}»", "Move “{name}”"],
+    "dialogs.deleteSchedule.title": ["حذف «{name}»؟", "Delete “{name}”?"]
   },
   "words": {
     "sealed": ["ذخیره و قفل شده؛ دیگر نمایش داده نمی‌شود", "Stored sealed; never shown again"],
     "count-total": [
       "{count, plural, other {# مقصد}}",
       "{count, plural, one {# destination} other {# destinations}}"
+    ],
+    "in-use-seen": ["آن‌هایی که می‌بینید", "Those you can see"],
+    "in-use-hidden": [
+      "{count, plural, other {# زمان‌بندی دیگر}}",
+      "{count, plural, one {# more schedule} other {# more schedules}}"
+    ],
+    "in-use-hidden-why": ["شما آن را نمی‌بینید", "You cannot see it"],
+    "in-use-off": ["ماژولش خاموش است؛ منتقل نمی‌شود", "Its module is off; it cannot be moved"],
+    "in-use-free": ["دیگر چیزی به اینجا تحویل نمی‌دهد.", "Nothing delivers here any more."],
+    "in-use-move": ["انتقال به مقصد دیگر", "Move to another destination"],
+    "in-use-back": ["بازگشت", "Back"],
+    "no-schedules": [
+      "هیچ خروجی زمان‌بندی‌شده‌ای که ببینید به اینجا تحویل نمی‌دهد.",
+      "No scheduled export you can see delivers here."
+    ],
+    "schedules-hidden": [
+      "نقش شما خروجی‌های زمان‌بندی‌شده را نمی‌بیند.",
+      "Your role cannot see scheduled exports."
+    ],
+    "on": ["روشن", "On"],
+    "off": ["خاموش", "Off"],
+    "history-by": ["{name} · {what}", "{name} · {what}"],
+    "history-system": ["سیستم", "System"],
+    "history-none": ["هنوز چیزی ثبت نشده", "Nothing recorded yet"],
+    "history-hidden": [
+      "نقش شما گزارش رویدادها را نمی‌بیند.",
+      "Your role cannot read the audit log."
     ]
-  }
+  },
+  "add": [
+    {
+      "to": "views.edit.side",
+      "entry": {
+        "type": "callout",
+        "tone": "warn",
+        "body": [
+          "هر خروجی زمان‌بندی‌شده‌ای که به اینجا تحویل می‌دهد، از اجرای بعدی‌اش به مقدارهای تازه تحویل می‌دهد؛ از آن‌ها پرسیده نمی‌شود.",
+          "Every scheduled export that delivers here will deliver to the new values from their next run; they are not asked."
+        ]
+      },
+      "why": "The design's own words, which it puts above the form."
+    }
+  ]
 }

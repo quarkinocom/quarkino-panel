@@ -3,14 +3,19 @@ import {
   abandonStocktake,
   completeStocktake,
   createProductVariant,
+  createStockLocation,
   createStockReason,
   deleteStockReason,
   getInventoryItemBySerial,
+  getInventoryItemWarranty,
   getStocktake,
   listMovementKinds,
   listProductOptionImages,
+  listProductUnitLocations,
+  listProductUnitMovements,
   listProductUnits,
   listStock,
+  listStockLocations,
   listStockReasons,
   listStocktakeLines,
   listStocktakes,
@@ -22,6 +27,7 @@ import {
   setProductUnitThresholds,
   transferProductUnitStock,
   updateProductUnit,
+  updateStockLocation,
   updateStockReason,
 } from "@/lib/api/generated/quarkino-operations";
 import type { PageConfig } from "@/lib/pages/schema";
@@ -34,14 +40,19 @@ export const config: PageConfig = {
     abandonStocktake,
     completeStocktake,
     createProductVariant,
+    createStockLocation,
     createStockReason,
     deleteStockReason,
     getInventoryItemBySerial,
+    getInventoryItemWarranty,
     getStocktake,
     listMovementKinds,
     listProductOptionImages,
+    listProductUnitLocations,
+    listProductUnitMovements,
     listProductUnits,
     listStock,
+    listStockLocations,
     listStockReasons,
     listStocktakeLines,
     listStocktakes,
@@ -53,6 +64,7 @@ export const config: PageConfig = {
     setProductUnitThresholds,
     transferProductUnitStock,
     updateProductUnit,
+    updateStockLocation,
     updateStockReason,
   ],
   views: {
@@ -96,6 +108,10 @@ export const config: PageConfig = {
         {
           id: "stock",
           label: "views.stock.filters.stock.label",
+        },
+        {
+          id: "location",
+          label: "views.stock.filters.location.label",
         },
         {
           id: "retired",
@@ -155,6 +171,13 @@ export const config: PageConfig = {
           to: "view:units",
         },
         {
+          id: "ledger-and-locations",
+          label: "views.stock.rowActions.ledger-and-locations.label",
+          icon: "history",
+          operation: listProductUnitMovements,
+          to: "view:unit",
+        },
+        {
           id: "record-stock",
           label: "views.stock.rowActions.record-stock.label",
           icon: "plus",
@@ -183,6 +206,13 @@ export const config: PageConfig = {
           to: "view:unitForm",
         },
         {
+          id: "make-the-first-variant",
+          label: "views.stock.rowActions.make-the-first-variant.label",
+          icon: "layers",
+          operation: createProductVariant,
+          to: "dialog:variantFirst",
+        },
+        {
           id: "retire-variant",
           label: "views.stock.rowActions.retire-variant.label",
           icon: "archive",
@@ -196,6 +226,81 @@ export const config: PageConfig = {
         title: "views.stock.empty.title",
         body: "views.stock.empty.body",
         icon: "boxes",
+      },
+    },
+    stockAt: {
+      kind: "list",
+      title: "views.stockAt.title",
+      path: "/commerce/inventory/locations/[id]",
+      back: "locations",
+      search: "views.stockAt.search",
+      filters: [
+        {
+          id: "stock",
+          label: "views.stockAt.filters.stock.label",
+        },
+      ],
+      columns: [
+        {
+          id: "p",
+          label: "views.stockAt.columns.p.label",
+          kind: "title",
+        },
+        {
+          id: "code",
+          label: "views.stockAt.columns.code.label",
+          kind: "code",
+        },
+        {
+          id: "here",
+          label: "views.stockAt.columns.here.label",
+          kind: "num",
+        },
+        {
+          id: "qty",
+          label: "views.stockAt.columns.qty.label",
+          kind: "num",
+        },
+        {
+          id: "av",
+          label: "views.stockAt.columns.av.label",
+          kind: "chip",
+        },
+      ],
+      card: {
+        title: "p",
+        sub: "code",
+        chips: ["av"],
+        meta: ["qty"],
+        end: "here",
+      },
+      rowActions: [
+        {
+          id: "move-out-of-here",
+          label: "views.stockAt.rowActions.move-out-of-here.label",
+          icon: "truck",
+          operation: transferProductUnitStock,
+          to: "dialog:transferFrom",
+        },
+        {
+          id: "ledger-and-locations",
+          label: "views.stockAt.rowActions.ledger-and-locations.label",
+          icon: "history",
+          operation: listProductUnitMovements,
+          to: "view:unit",
+        },
+      ],
+      open: "view:unit",
+      empty: {
+        title: "views.stockAt.empty.title",
+        body: "views.stockAt.empty.body",
+        icon: "boxes",
+        action: {
+          id: "stock-locations",
+          label: "views.stockAt.empty.action.label",
+          icon: "home",
+          to: "view:locations",
+        },
       },
     },
     units: {
@@ -218,6 +323,13 @@ export const config: PageConfig = {
           primary: true,
           operation: createProductVariant,
           to: "dialog:variant",
+        },
+        {
+          id: "first-variant",
+          label: "views.units.actions.first-variant.label",
+          icon: "plus",
+          operation: createProductVariant,
+          to: "dialog:variantFirst",
         },
       ],
       more: [
@@ -261,6 +373,12 @@ export const config: PageConfig = {
                   kind: "text",
                 },
                 {
+                  id: "mx",
+                  label:
+                    "views.units.tabs.variants.main.variants-in-display-order.columns.mx.label",
+                  kind: "num",
+                },
+                {
                   id: "c",
                   label: "views.units.tabs.variants.main.variants-in-display-order.columns.c.label",
                   kind: "bool",
@@ -272,6 +390,14 @@ export const config: PageConfig = {
                 },
               ],
               rowActions: [
+                {
+                  id: "ledger-and-locations",
+                  label:
+                    "views.units.tabs.variants.main.variants-in-display-order.rowActions.ledger-and-locations.label",
+                  icon: "history",
+                  operation: listProductUnitMovements,
+                  to: "view:unit",
+                },
                 {
                   id: "record-stock",
                   label:
@@ -369,7 +495,275 @@ export const config: PageConfig = {
             },
           ],
         },
+        {
+          id: "stock-ledger",
+          label: "views.units.tabs.stock-ledger.label",
+          main: [
+            {
+              id: "this-product-s-stock-ledger",
+              type: "custom",
+              design: "empty",
+              title: "views.units.tabs.stock-ledger.main.this-product-s-stock-ledger.title",
+            },
+          ],
+        },
       ],
+    },
+    unit: {
+      kind: "detail",
+      title: "views.unit.title",
+      path: "/commerce/inventory/units/[id]",
+      back: "stock",
+      actions: [
+        {
+          id: "move-between-locations",
+          label: "views.unit.actions.move-between-locations.label",
+          icon: "truck",
+          operation: transferProductUnitStock,
+          to: "dialog:transfer",
+        },
+        {
+          id: "record-stock",
+          label: "views.unit.actions.record-stock.label",
+          icon: "plus",
+          primary: true,
+          operation: recordProductUnitMovement,
+          to: "dialog:movement",
+        },
+      ],
+      more: [
+        {
+          id: "thresholds",
+          label: "views.unit.more.thresholds.label",
+          icon: "sliders",
+          operation: setProductUnitThresholds,
+          to: "dialog:thresholds",
+        },
+      ],
+      tabs: [
+        {
+          id: "ledger",
+          label: "views.unit.tabs.ledger.label",
+          main: [
+            {
+              id: "lines-newest-first",
+              type: "table",
+              title: "views.unit.tabs.ledger.main.lines-newest-first.title",
+              columns: [
+                {
+                  id: "r",
+                  label: "views.unit.tabs.ledger.main.lines-newest-first.columns.r.label",
+                  kind: "title",
+                },
+                {
+                  id: "q",
+                  label: "views.unit.tabs.ledger.main.lines-newest-first.columns.q.label",
+                  kind: "text",
+                },
+                {
+                  id: "loc",
+                  label: "views.unit.tabs.ledger.main.lines-newest-first.columns.loc.label",
+                  kind: "text",
+                },
+                {
+                  id: "w",
+                  label: "views.unit.tabs.ledger.main.lines-newest-first.columns.w.label",
+                  kind: "text",
+                },
+                {
+                  id: "d",
+                  label: "views.unit.tabs.ledger.main.lines-newest-first.columns.d.label",
+                  kind: "text",
+                },
+                {
+                  id: "t",
+                  label: "views.unit.tabs.ledger.main.lines-newest-first.columns.t.label",
+                  kind: "date",
+                },
+              ],
+              card: {
+                title: "r",
+                meta: ["loc", "w", "t"],
+                end: "q",
+              },
+            },
+          ],
+          side: [
+            {
+              id: "stats",
+              type: "stats",
+              items: [
+                {
+                  id: "all-lines-add-up-to",
+                  label: "views.unit.tabs.ledger.side.stats.items.all-lines-add-up-to.label",
+                  kind: "text",
+                },
+              ],
+            },
+            {
+              id: "callout",
+              type: "callout",
+              tone: "info",
+              body: "views.unit.tabs.ledger.side.callout.body",
+            },
+          ],
+        },
+        {
+          id: "locations",
+          label: "views.unit.tabs.locations.label",
+          main: [
+            {
+              id: "what-each-location-holds",
+              type: "table",
+              title: "views.unit.tabs.locations.main.what-each-location-holds.title",
+              actions: [
+                {
+                  id: "stock-locations",
+                  label:
+                    "views.unit.tabs.locations.main.what-each-location-holds.actions.stock-locations.label",
+                  icon: "home",
+                  operation: listStockLocations,
+                  to: "view:locations",
+                },
+                {
+                  id: "refresh",
+                  label:
+                    "views.unit.tabs.locations.main.what-each-location-holds.actions.refresh.label",
+                  icon: "refresh",
+                  operation: listProductUnitLocations,
+                },
+              ],
+              columns: [
+                {
+                  id: "l",
+                  label: "views.unit.tabs.locations.main.what-each-location-holds.columns.l.label",
+                  kind: "title",
+                },
+                {
+                  id: "k",
+                  label: "views.unit.tabs.locations.main.what-each-location-holds.columns.k.label",
+                  kind: "chip",
+                },
+                {
+                  id: "q",
+                  label: "views.unit.tabs.locations.main.what-each-location-holds.columns.q.label",
+                  kind: "num",
+                },
+              ],
+              card: {
+                title: "l",
+                chips: ["k"],
+                end: "q",
+              },
+            },
+          ],
+          side: [
+            {
+              id: "callout",
+              type: "callout",
+              tone: "info",
+              body: "views.unit.tabs.locations.side.callout.body",
+            },
+            {
+              id: "you-have-only-one-location",
+              type: "callout",
+              title: "views.unit.tabs.locations.side.you-have-only-one-location.title",
+              tone: "info",
+              body: "views.unit.tabs.locations.side.you-have-only-one-location.body",
+              action: {
+                id: "add-a-location",
+                label: "views.unit.tabs.locations.side.you-have-only-one-location.action.label",
+                icon: "plus",
+                operation: createStockLocation,
+                to: "dialog:locationNew",
+              },
+            },
+          ],
+        },
+      ],
+    },
+    locations: {
+      kind: "list",
+      title: "views.locations.title",
+      path: "/commerce/inventory/locations",
+      back: "stock",
+      actions: [
+        {
+          id: "add-a-location",
+          label: "views.locations.actions.add-a-location.label",
+          icon: "plus",
+          primary: true,
+          operation: createStockLocation,
+          to: "dialog:locationNew",
+        },
+      ],
+      columns: [
+        {
+          id: "n",
+          label: "views.locations.columns.n.label",
+          kind: "title",
+        },
+        {
+          id: "key",
+          label: "views.locations.columns.key.label",
+          kind: "code",
+        },
+        {
+          id: "d",
+          label: "views.locations.columns.d.label",
+          kind: "text",
+        },
+        {
+          id: "s",
+          label: "views.locations.columns.s.label",
+          kind: "chip",
+        },
+        {
+          id: "r",
+          label: "views.locations.columns.r.label",
+          kind: "date",
+        },
+      ],
+      card: {
+        title: "n",
+        sub: "key",
+        chips: ["s"],
+        meta: ["d"],
+      },
+      rowActions: [
+        {
+          id: "what-it-holds",
+          label: "views.locations.rowActions.what-it-holds.label",
+          icon: "boxes",
+          operation: listStock,
+          to: "view:stockAt",
+        },
+        {
+          id: "rename",
+          label: "views.locations.rowActions.rename.label",
+          icon: "edit",
+          operation: updateStockLocation,
+          to: "dialog:locationEdit",
+        },
+        {
+          id: "bring-back",
+          label: "views.locations.rowActions.bring-back.label",
+          icon: "undo",
+          operation: updateStockLocation,
+          toast: "views.locations.rowActions.bring-back.toast",
+        },
+        {
+          id: "retire",
+          label: "views.locations.rowActions.retire.label",
+          icon: "archive",
+          tone: "danger",
+          operation: updateStockLocation,
+          to: "dialog:locationRetire",
+        },
+      ],
+      empty: {
+        title: "views.locations.empty.title",
+      },
     },
     unitForm: {
       kind: "form",
@@ -544,6 +938,11 @@ export const config: PageConfig = {
           kind: "title",
         },
         {
+          id: "loc",
+          label: "views.stocktakes.columns.loc.label",
+          kind: "text",
+        },
+        {
           id: "s",
           label: "views.stocktakes.columns.s.label",
           kind: "chip",
@@ -572,7 +971,7 @@ export const config: PageConfig = {
       card: {
         title: "n",
         chips: ["s"],
-        meta: ["o"],
+        meta: ["loc", "o"],
         end: "l",
       },
       rowActions: [
@@ -745,6 +1144,11 @@ export const config: PageConfig = {
               title: "views.stocktake.tabs.lines.side.this-count.title",
               rows: [
                 {
+                  id: "location",
+                  label: "views.stocktake.tabs.lines.side.this-count.rows.location.label",
+                  kind: "text",
+                },
+                {
                   id: "note",
                   label: "views.stocktake.tabs.lines.side.this-count.rows.note.label",
                   kind: "text",
@@ -862,6 +1266,14 @@ export const config: PageConfig = {
           to: "dialog:serial",
         },
       ],
+      more: [
+        {
+          id: "this-piece-s-unit-2",
+          label: "views.item.more.this-piece-s-unit-2.label",
+          icon: "boxes",
+          operation: listStock,
+        },
+      ],
       tabs: [
         {
           id: "piece",
@@ -871,6 +1283,7 @@ export const config: PageConfig = {
               id: "what-we-know-about-this-piece",
               type: "fields",
               title: "views.item.tabs.piece.main.what-we-know-about-this-piece.title",
+              note: "views.item.tabs.piece.main.what-we-know-about-this-piece.note",
               rows: [
                 {
                   id: "serial",
@@ -902,6 +1315,11 @@ export const config: PageConfig = {
                   kind: "text",
                 },
                 {
+                  id: "cost",
+                  label: "views.item.tabs.piece.main.what-we-know-about-this-piece.rows.cost.label",
+                  kind: "money",
+                },
+                {
                   id: "note",
                   label: "views.item.tabs.piece.main.what-we-know-about-this-piece.rows.note.label",
                   kind: "text",
@@ -909,10 +1327,10 @@ export const config: PageConfig = {
               ],
             },
             {
-              id: "orders",
-              type: "custom",
-              design: "empty",
-              title: "views.item.tabs.piece.main.orders.title",
+              id: "orders-that-name-this-piece",
+              type: "list",
+              title: "views.item.tabs.piece.main.orders-that-name-this-piece.title",
+              items: [],
             },
           ],
           side: [
@@ -922,6 +1340,12 @@ export const config: PageConfig = {
               title: "views.item.tabs.piece.side.exact-match.title",
               tone: "info",
               body: "views.item.tabs.piece.side.exact-match.body",
+            },
+            {
+              id: "callout",
+              type: "callout",
+              tone: "info",
+              body: "views.item.tabs.piece.side.callout.body",
             },
           ],
         },
@@ -933,6 +1357,15 @@ export const config: PageConfig = {
               id: "warranty-registration",
               type: "fields",
               title: "views.item.tabs.warranty.main.warranty-registration.title",
+              actions: [
+                {
+                  id: "refresh",
+                  label:
+                    "views.item.tabs.warranty.main.warranty-registration.actions.refresh.label",
+                  icon: "refresh",
+                  operation: getInventoryItemWarranty,
+                },
+              ],
               rows: [
                 {
                   id: "registered-with",
@@ -958,6 +1391,12 @@ export const config: PageConfig = {
                 },
               ],
             },
+            {
+              id: "callout",
+              type: "callout",
+              tone: "info",
+              body: "views.item.tabs.warranty.main.callout.body",
+            },
           ],
         },
       ],
@@ -969,7 +1408,7 @@ export const config: PageConfig = {
       icon: "boxes",
       title: "dialogs.movement.title",
       callout: {
-        tone: "warning",
+        tone: "info",
         body: "dialogs.movement.callout.body",
       },
       fields: [
@@ -986,6 +1425,11 @@ export const config: PageConfig = {
           kind: "number",
           required: true,
           help: "dialogs.movement.fields.qty.help",
+        },
+        {
+          id: "loc",
+          label: "dialogs.movement.fields.loc.label",
+          kind: "select",
         },
         {
           id: "note",
@@ -1006,6 +1450,10 @@ export const config: PageConfig = {
       icon: "sliders",
       title: "dialogs.thresholds.title",
       body: "dialogs.thresholds.body",
+      callout: {
+        tone: "info",
+        body: "dialogs.thresholds.callout.body",
+      },
       fields: [
         {
           id: "low",
@@ -1021,6 +1469,13 @@ export const config: PageConfig = {
           width: "half",
           help: "dialogs.thresholds.fields.stop.help",
         },
+        {
+          id: "max",
+          label: "dialogs.thresholds.fields.max.label",
+          kind: "number",
+          width: "half",
+          help: "dialogs.thresholds.fields.max.help",
+        },
       ],
       confirm: {
         id: "confirm",
@@ -1028,6 +1483,173 @@ export const config: PageConfig = {
         operation: setProductUnitThresholds,
       },
       toast: "dialogs.thresholds.toast",
+    },
+    transfer: {
+      kind: "form",
+      icon: "truck",
+      title: "dialogs.transfer.title",
+      fields: [
+        {
+          id: "from",
+          label: "dialogs.transfer.fields.from.label",
+          kind: "select",
+          required: true,
+          width: "half",
+        },
+        {
+          id: "to",
+          label: "dialogs.transfer.fields.to.label",
+          kind: "select",
+          required: true,
+          width: "half",
+        },
+        {
+          id: "qty",
+          label: "dialogs.transfer.fields.qty.label",
+          kind: "number",
+          required: true,
+          width: "half",
+          help: "dialogs.transfer.fields.qty.help",
+        },
+        {
+          id: "note",
+          label: "dialogs.transfer.fields.note.label",
+          kind: "text",
+          width: "half",
+          placeholder: "dialogs.transfer.fields.note.placeholder",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.transfer.confirm.label",
+        operation: transferProductUnitStock,
+      },
+      toast: "dialogs.transfer.toast",
+    },
+    transferFrom: {
+      kind: "form",
+      icon: "truck",
+      title: "dialogs.transferFrom.title",
+      fields: [
+        {
+          id: "unit",
+          label: "dialogs.transferFrom.fields.unit.label",
+          kind: "readonly",
+          help: "dialogs.transferFrom.fields.unit.help",
+        },
+        {
+          id: "to",
+          label: "dialogs.transferFrom.fields.to.label",
+          kind: "select",
+          required: true,
+          width: "half",
+        },
+        {
+          id: "qty",
+          label: "dialogs.transferFrom.fields.qty.label",
+          kind: "number",
+          required: true,
+          width: "half",
+          help: "dialogs.transferFrom.fields.qty.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.transferFrom.confirm.label",
+        operation: transferProductUnitStock,
+      },
+      toast: "dialogs.transferFrom.toast",
+    },
+    locationNew: {
+      kind: "form",
+      icon: "plus",
+      title: "dialogs.locationNew.title",
+      callout: {
+        tone: "info",
+        body: "dialogs.locationNew.callout.body",
+      },
+      fields: [
+        {
+          id: "name",
+          label: "dialogs.locationNew.fields.name.label",
+          kind: "text",
+          required: true,
+          help: "dialogs.locationNew.fields.name.help",
+        },
+        {
+          id: "key",
+          label: "dialogs.locationNew.fields.key.label",
+          kind: "text",
+          required: true,
+          ltr: true,
+          help: "dialogs.locationNew.fields.key.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.locationNew.confirm.label",
+        operation: createStockLocation,
+      },
+      toast: "dialogs.locationNew.toast",
+    },
+    locationEdit: {
+      kind: "form",
+      icon: "edit",
+      title: "dialogs.locationEdit.title",
+      fields: [
+        {
+          id: "name",
+          label: "dialogs.locationEdit.fields.name.label",
+          kind: "text",
+          required: true,
+        },
+        {
+          id: "key",
+          label: "dialogs.locationEdit.fields.key.label",
+          kind: "readonly",
+          help: "dialogs.locationEdit.fields.key.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.locationEdit.confirm.label",
+        operation: updateStockLocation,
+      },
+      toast: "dialogs.locationEdit.toast",
+    },
+    locationRetire: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.locationRetire.title",
+      body: "dialogs.locationRetire.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.locationRetire.confirm.label",
+        operation: updateStockLocation,
+        to: "dialog:locationHoldsStock",
+      },
+    },
+    locationHoldsStock: {
+      kind: "confirm",
+      icon: "alert",
+      title: "dialogs.locationHoldsStock.title",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.locationHoldsStock.confirm.label",
+        operation: listStock,
+        to: "view:stockAt",
+      },
+    },
+    locationCounted: {
+      kind: "confirm",
+      icon: "alert",
+      title: "dialogs.locationCounted.title",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.locationCounted.confirm.label",
+        operation: listStocktakes,
+        to: "view:stocktakes",
+      },
     },
     retire: {
       kind: "form",
@@ -1104,6 +1726,37 @@ export const config: PageConfig = {
       },
       toast: "dialogs.variant.toast",
     },
+    variantFirst: {
+      kind: "form",
+      icon: "plus",
+      title: "dialogs.variantFirst.title",
+      callout: {
+        tone: "warning",
+        body: "dialogs.variantFirst.callout.body",
+      },
+      fields: [
+        {
+          id: "options",
+          label: "dialogs.variantFirst.fields.options.label",
+          kind: "keyvalue",
+          required: true,
+          help: "dialogs.variantFirst.fields.options.help",
+        },
+        {
+          id: "code",
+          label: "dialogs.variantFirst.fields.code.label",
+          kind: "text",
+          ltr: true,
+          width: "half",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.variantFirst.confirm.label",
+        operation: createProductVariant,
+      },
+      toast: "dialogs.variantFirst.toast",
+    },
     optionImages: {
       kind: "form",
       icon: "image",
@@ -1128,6 +1781,13 @@ export const config: PageConfig = {
       },
       fields: [
         {
+          id: "loc",
+          label: "dialogs.openStocktake.fields.loc.label",
+          kind: "select",
+          required: true,
+          help: "dialogs.openStocktake.fields.loc.help",
+        },
+        {
           id: "note",
           label: "dialogs.openStocktake.fields.note.label",
           kind: "textarea",
@@ -1140,6 +1800,17 @@ export const config: PageConfig = {
         operation: openStocktake,
       },
       toast: "dialogs.openStocktake.toast",
+    },
+    stocktakeOverlap: {
+      kind: "confirm",
+      icon: "alert",
+      title: "dialogs.stocktakeOverlap.title",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.stocktakeOverlap.confirm.label",
+        operation: getStocktake,
+        to: "view:stocktake",
+      },
     },
     counts: {
       kind: "form",
@@ -1216,10 +1887,9 @@ export const config: PageConfig = {
       toast: "dialogs.serial.toast",
     },
     kinds: {
-      kind: "form",
+      kind: "confirm",
       icon: "list",
       title: "dialogs.kinds.title",
-      design: ["table", "callout"],
       confirm: {
         id: "confirm",
         label: "dialogs.kinds.confirm.label",
@@ -1242,6 +1912,7 @@ export const config: PageConfig = {
           label: "dialogs.newReason.fields.name.label",
           kind: "text",
           required: true,
+          help: "dialogs.newReason.fields.name.help",
         },
         {
           id: "key",
@@ -1291,6 +1962,7 @@ export const config: PageConfig = {
           label: "dialogs.reason.fields.name.label",
           kind: "text",
           required: true,
+          help: "dialogs.reason.fields.name.help",
         },
         {
           id: "order",
@@ -1324,52 +1996,6 @@ export const config: PageConfig = {
         operation: deleteStockReason,
       },
       toast: "dialogs.deleteReason.toast",
-    },
-    transfer: {
-      kind: "form",
-      icon: "truck",
-      title: "dialogs.transfer.title",
-      callout: {
-        tone: "info",
-        body: "dialogs.transfer.callout.body",
-      },
-      fields: [
-        {
-          id: "from",
-          label: "dialogs.transfer.fields.from.label",
-          kind: "select",
-          required: true,
-          width: "half",
-          help: "dialogs.transfer.fields.from.help",
-        },
-        {
-          id: "to",
-          label: "dialogs.transfer.fields.to.label",
-          kind: "select",
-          required: true,
-          width: "half",
-          help: "dialogs.transfer.fields.to.help",
-        },
-        {
-          id: "qty",
-          label: "dialogs.transfer.fields.qty.label",
-          kind: "number",
-          required: true,
-          help: "dialogs.transfer.fields.qty.help",
-        },
-        {
-          id: "note",
-          label: "dialogs.transfer.fields.note.label",
-          kind: "textarea",
-          help: "dialogs.transfer.fields.note.help",
-        },
-      ],
-      confirm: {
-        id: "confirm",
-        label: "dialogs.transfer.confirm.label",
-        operation: transferProductUnitStock,
-      },
-      toast: "dialogs.transfer.toast",
     },
   },
 };

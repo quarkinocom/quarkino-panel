@@ -247,6 +247,45 @@ test("a part left out needs a reason, and is gone with one", () => {
   assert.doesNotMatch(JSON.stringify(page.messages), /Remove/);
 });
 
+/** The parts of a converted view these look at. */
+type Drawn = Record<string, { back?: string; actions?: { to?: string }[] }>;
+
+test("a view drawn with another one leads there, and needs a reason", () => {
+  const two = {
+    ...spec(),
+    views: {
+      list: { ...spec().views.list, actions: [{ label: ["ویرایش", "Edit"], to: "view:edit" }] },
+      edit: { kind: "form" },
+    },
+  };
+  const same = [{ at: "edit", as: "list", why: "One page has both." }];
+  const { config, errors } = convert(two, recipe({ same }));
+  assert.deepEqual(errors, []);
+  assert.deepEqual(Object.keys(config.views), ["list"]);
+  assert.equal((config.views as Drawn).list!.actions![0]!.to, "view:list");
+  assert.match(
+    convert(two, recipe({ same: [{ at: "edit", as: "list" }] })).errors.join("\n"),
+    /without a reason/,
+  );
+  assert.match(convert(spec(), recipe({ same })).errors.join("\n"), /which are not both views/);
+});
+
+test("a view may lead back to another than the spec's, with a reason", () => {
+  const { back, ...list } = spec().views.list as Record<string, unknown>;
+  void back;
+  const two = { ...spec(), views: { list, other: { ...list, back: "view:nowhere" } } };
+  const paths = { list: "/system/things", other: "/system/others" };
+  const { config } = convert(
+    two,
+    recipe({ paths, back: [{ at: "views.other", to: "list", why: "It has no parent here." }] }),
+  );
+  assert.equal((config.views as Drawn).other!.back, "list");
+  assert.match(
+    convert(two, recipe({ paths, back: [{ at: "views.other", to: "list" }] })).errors.join("\n"),
+    /without a reason/,
+  );
+});
+
 test("a word that is also a group of words would lose the group, and is said", () => {
   const words = { level: ["سطح", "Level"], "level.TOP": ["بالا", "Top"] };
   assert.match(convert(spec(), recipe({ words })).errors.join("\n"), /words\.level: is a word and/);

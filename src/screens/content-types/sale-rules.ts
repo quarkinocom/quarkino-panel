@@ -75,7 +75,12 @@ export const ordered = ({ panels }: SaleRules): Panel[] =>
   panels.toSorted((a, b) => a.sortOrder - b.sortOrder);
 
 /** One group for each panel, after the switch that turns selling on. */
-export function formOf(rules: SaleRules, values: FormValues, reading: Reading): FieldMetadata[] {
+export function formOf(
+  rules: SaleRules,
+  values: FormValues,
+  reading: Reading,
+  sells = true,
+): FieldMetadata[] {
   const { words } = reading;
   return [
     {
@@ -90,6 +95,7 @@ export function formOf(rules: SaleRules, values: FormValues, reading: Reading): 
           label: words("is-sold"),
           help: words("is-sold-help"),
           required: false,
+          readOnly: !sells || undefined,
         },
       ],
     },

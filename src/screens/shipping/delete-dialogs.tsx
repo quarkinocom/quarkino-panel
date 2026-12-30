@@ -9,7 +9,7 @@ import type { CustomDialogProps } from "@/lib/pages/binding";
 import { PageIcon } from "@/lib/pages/icons";
 import { usePage } from "@/lib/pages/PageProvider";
 
-import type { Carrier, Zone } from "./shipping";
+import { zoneName, type Carrier, type Zone } from "./shipping";
 
 /** Neither comes back, so the name or the key is typed. */
 function TypedDelete({
@@ -50,8 +50,10 @@ function TypedDelete({
 }
 
 export function DeleteZoneDialog({ record, onClose }: CustomDialogProps) {
-  const { id, name } = record as Zone;
-  const { perform } = usePage();
+  const zone = record as Zone;
+  const { id } = zone;
+  const { perform, reading } = usePage();
+  const name = zoneName(zone, reading);
   return (
     <TypedDelete
       id="deleteZone"

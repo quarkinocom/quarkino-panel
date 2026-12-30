@@ -9,16 +9,8 @@
   },
   "omit": [
     {
-      "at": "views.list.filters.created",
-      "why": "The list takes a search and a sort, and no date range."
-    },
-    {
       "at": "views.list.filters.updated",
-      "why": "The list takes a search and a sort, and no date range."
-    },
-    {
-      "at": "views.form.side.how-they-combine",
-      "why": "How campaigns combine is not in the contract, so the panel does not describe it."
+      "why": "A list has one pair of days in its address, and Created is the one asked for."
     },
     {
       "at": "views.form.side.summary",
@@ -26,7 +18,7 @@
     },
     {
       "at": "views.edit.callout",
-      "why": "Nothing draws a notice that depends on whether the campaign is running."
+      "why": "Nothing draws a notice above a form: it is beside it, only while the campaign is on prices."
     },
     {
       "at": "views.edit.secondary",
@@ -34,36 +26,17 @@
     },
     {
       "at": "views.edit.side.stats",
-      "why": "The state is the list's status column; there is no one-campaign read to build figures from."
-    },
-    {
-      "at": "views.edit.side.history",
-      "why": "No operation reads the audit trail of one campaign."
+      "why": "The state is a chip beside the title, and when it ends is said in the notice."
     }
   ],
-  "kinds": [
-    {
-      "at": "views.form.sections.on-what.fields.targets",
-      "kind": "tags",
-      "why": "Terms live inside their taxonomies and nothing searches them across taxonomies, so a term is named by its id."
-    },
-    {
-      "at": "views.edit.sections.how-much-on-what.fields.targets",
-      "kind": "tags",
-      "why": "Terms live inside their taxonomies and nothing searches them across taxonomies, so a term is named by its id."
-    }
-  ],
+  "kinds": [],
   "text": {
-    "views.form.subtitle": [
-      "تا وقتی روشن است و در بازه‌اش قرار دارد، قیمت را کم می‌کند.",
-      "While it is switched on and inside its window, it lowers the price."
-    ],
     "views.edit.title": ["ویرایش کمپین", "Edit campaign"],
     "views.edit.subtitle": ["کلید را نمی‌شود عوض کرد.", "The key cannot be changed."],
     "views.form.sections.how-much.fields.value.label": ["مقدار", "Percent or amount"],
     "views.form.sections.how-much.fields.value.help": [
-      "برای تخفیف درصدی، یک درصد (۱۲٫۵ هم درست است)؛ برای دو نوع دیگر، مبلغی به ارز زیر.",
-      "For percent off, a percent (12.5 works too); for the other two, an amount in the currency below."
+      "برای درصد، خود درصد (۱۲٫۵ هم می‌شود) و نه بیش از سقف نوع محتوا؛ برای دو نوع دیگر، مبلغ به ارز پایین.",
+      "For percent off, a percent (12.5 works too), no higher than the content type’s ceiling; for the other two, an amount in the currency below."
     ],
     "views.edit.sections.how-much-on-what.fields.value.label": ["مقدار", "Percent or amount"],
     "views.form.sections.how-much.fields.currency.help": [
@@ -71,46 +44,26 @@
       "Not needed for percent off; a fixed amount or a price override must name its currency."
     ],
     "views.form.sections.on-what.fields.targets.help": [
-      "شناسهٔ هر دسته را بنویسید؛ تا ۵۰۰ مورد.",
-      "Type each term's id; up to 500."
+      "با نام پیدا کنید؛ تا ۵۰۰ مورد. موردی که نام ندارد پاک شده یا از شما پنهان است.",
+      "Find them by name; up to 500. One with no name is gone or hidden from you."
     ],
-    "views.form.sections.priority-and-stacking.fields.stack.help": [
-      "اجازه می‌دهد با کمپین‌های ترکیب‌پذیر دیگر با هم اعمال شود.",
-      "Lets it apply together with other stackable campaigns."
-    ],
-    "views.form.sections.priority-and-stacking.fields.prio.help": [
-      "عدد بزرگ‌تر اولویت بیشتری دارد.",
-      "A higher number has more priority."
-    ],
-    "views.form.sections.name-and-badge.fields.key.help": [
-      "بعداً عوض نمی‌شود.",
-      "It cannot be changed later."
-    ],
-    "views.form.submit.toast": ["کمپین ساخته شد", "Campaign created"],
-    "views.edit.submit.toast": ["تغییرات ذخیره شد", "Changes saved"],
     "views.form.submit.label": ["ساخت کمپین", "Create campaign"],
     "views.edit.submit.label": ["ذخیره", "Save"],
     "dialogs.stop.title": ["«{name}» متوقف شود؟", "Stop “{name}”?"],
-    "dialogs.stop.body": [
-      "کمپین خاموش می‌شود و دیگر قیمت را کم نمی‌کند. هر وقت بخواهید دوباره روشنش می‌کنید؛ کلید و تنظیماتش می‌ماند.",
-      "The campaign is switched off and stops lowering prices. You can switch it on again; its key and settings stay."
-    ],
     "dialogs.stop.confirm.label": ["توقف", "Stop"],
-    "dialogs.stop.toast": ["کمپین متوقف شد", "Campaign stopped"],
     "dialogs.delete.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
-    "dialogs.delete.body": [
-      "کمپین حذف می‌شود و دیگر قیمت را کم نمی‌کند. حذف برگشت ندارد. اگر فقط می‌خواهید قیمت‌ها به حالت عادی برگردد، کمپین را متوقف کنید.",
-      "The campaign is deleted and stops lowering prices. This cannot be undone. If you only want prices back to normal, stop the campaign instead."
-    ],
     "dialogs.delete.callout.body": [
       "بیشتر وقت‌ها «توقف» کافی است.",
       "Most of the time “Stop” is enough."
     ],
     "dialogs.delete.confirm.label": ["حذف", "Delete"],
     "dialogs.delete.toast": ["کمپین حذف شد", "Campaign deleted"],
-    "views.list.rowActions.switch-on.toast": ["کمپین روشن شد", "Campaign switched on"],
-    "views.form.sections.on-what.fields.targets.label": ["شناسهٔ دسته‌ها", "Term ids"],
-    "views.edit.sections.how-much-on-what.fields.targets.label": ["شناسهٔ دسته‌ها", "Term ids"]
+    "views.form.sections.on-what.fields.targets.label": ["دسته‌ها", "Terms"],
+    "views.edit.sections.how-much-on-what.fields.targets.label": ["دسته‌ها", "Terms"],
+    "views.edit.sections.how-much-on-what.fields.targets.help": [
+      "با نام پیدا کنید؛ تا ۵۰۰ مورد. موردی که نام ندارد پاک شده یا از شما پنهان است.",
+      "Find them by name; up to 500. One with no name is gone or hidden from you."
+    ]
   },
   "ids": {},
   "words": {
@@ -135,7 +88,10 @@
     "until-date": ["تا {date}", "Until {date}"],
     "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
     "edit-submit": ["ذخیره", "Save"],
-    "edit-toast": ["تغییرات ذخیره شد", "Changes saved"],
+    "edit-toast": [
+      "ذخیره شد؛ قیمت‌ها در خواندن بعدی عوض می‌شوند",
+      "Saved; prices change at the next read"
+    ],
     "typed-note": ["برای تأیید، کلید کمپین را بنویسید.", "To confirm, type the campaign’s key."],
     "kind-percent": ["تخفیف درصدی", "Percent off"],
     "kind-fixed": ["مبلغ ثابت کمتر", "Fixed amount off"],
@@ -147,7 +103,16 @@
     "figure-running": ["در جریان", "Running"],
     "figure-scheduled": ["زمان‌بندی‌شده", "Scheduled"],
     "figure-ended": ["تمام‌شده", "Ended"],
-    "figure-off": ["خاموش", "Off"]
+    "figure-off": ["خاموش", "Off"],
+    "history-by": ["{name} · {what}", "{name} · {what}"],
+    "history-system": ["سیستم", "System"],
+    "history-none": ["هنوز چیزی ثبت نشده", "Nothing recorded yet"],
+    "history-hidden": [
+      "نقش شما گزارش رویدادها را نمی‌بیند.",
+      "Your role cannot read the audit log."
+    ],
+    "one-target": ["{scope}: {name}", "{scope}: {name}"],
+    "nameless": ["بی‌نام ({id})", "No name ({id})"]
   },
   "add": [
     {
@@ -227,6 +192,20 @@
         "help": ["از لیست انتخاب کنید؛ تا ۵۰۰ مورد.", "Pick from the list; up to 500."]
       },
       "why": "Each scope names its own kind of target, so each is chosen from its own list; the field shows only for its scope."
+    },
+    {
+      "to": "views.edit.side",
+      "index": 0,
+      "entry": {
+        "type": "callout",
+        "tone": "warn",
+        "title": ["این کمپین همین حالا روی قیمت‌هاست", "This campaign is on prices right now"],
+        "body": [
+          "هر تغییر در خواندن بعدی قیمت اعمال می‌شود. سبدهای باز دوباره قیمت می‌خورند؛ سفارش‌های ثبت‌شده قیمتشان را نگه می‌دارند.",
+          "Every change applies at the next price read. Open carts are priced again; placed orders keep their price."
+        ]
+      },
+      "why": "The notice the design has above the form, drawn only while the campaign runs."
     }
   ]
 }

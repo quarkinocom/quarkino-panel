@@ -2,6 +2,7 @@
 import {
   createCampaign,
   deleteCampaign,
+  getCampaign,
   listCampaigns,
   updateCampaign,
 } from "@/lib/api/generated/quarkino-operations";
@@ -11,7 +12,7 @@ export const config: PageConfig = {
   id: "campaigns",
   nav: "commerce.campaigns",
   title: "title",
-  operations: [createCampaign, deleteCampaign, listCampaigns, updateCampaign],
+  operations: [createCampaign, deleteCampaign, getCampaign, listCampaigns, updateCampaign],
   views: {
     list: {
       kind: "list",
@@ -29,6 +30,16 @@ export const config: PageConfig = {
         },
       ],
       search: "views.list.search",
+      filters: [
+        {
+          id: "state",
+          label: "views.list.filters.state.label",
+        },
+        {
+          id: "created",
+          label: "views.list.filters.created.label",
+        },
+      ],
       columns: [
         {
           id: "name",
@@ -78,6 +89,13 @@ export const config: PageConfig = {
         meta: ["scope", "when"],
       },
       rowActions: [
+        {
+          id: "open",
+          label: "views.list.rowActions.open.label",
+          icon: "eye",
+          operation: getCampaign,
+          to: "view:edit",
+        },
         {
           id: "edit",
           label: "views.list.rowActions.edit.label",
@@ -246,7 +264,7 @@ export const config: PageConfig = {
             {
               id: "targets",
               label: "views.form.sections.on-what.fields.targets.label",
-              kind: "tags",
+              kind: "multiselect",
               width: "half",
               help: "views.form.sections.on-what.fields.targets.help",
             },
@@ -325,6 +343,13 @@ export const config: PageConfig = {
       ],
       side: [
         {
+          id: "how-they-combine",
+          type: "callout",
+          title: "views.form.side.how-they-combine.title",
+          tone: "info",
+          body: "views.form.side.how-they-combine.body",
+        },
+        {
           id: "no-preview",
           type: "callout",
           title: "views.form.side.no-preview.title",
@@ -396,8 +421,9 @@ export const config: PageConfig = {
             {
               id: "targets",
               label: "views.edit.sections.how-much-on-what.fields.targets.label",
-              kind: "tags",
+              kind: "multiselect",
               width: "half",
+              help: "views.edit.sections.how-much-on-what.fields.targets.help",
             },
             {
               id: "target-types",
@@ -452,6 +478,7 @@ export const config: PageConfig = {
               id: "stack",
               label: "views.edit.sections.time-priority.fields.stack.label",
               kind: "toggle",
+              help: "views.edit.sections.time-priority.fields.stack.help",
             },
             {
               id: "on",
@@ -460,6 +487,21 @@ export const config: PageConfig = {
               help: "views.edit.sections.time-priority.fields.on.help",
             },
           ],
+        },
+      ],
+      side: [
+        {
+          id: "this-campaign-is-on-prices-right-now",
+          type: "callout",
+          title: "views.edit.side.this-campaign-is-on-prices-right-now.title",
+          tone: "warning",
+          body: "views.edit.side.this-campaign-is-on-prices-right-now.body",
+        },
+        {
+          id: "history",
+          type: "timeline",
+          title: "views.edit.side.history.title",
+          note: "views.edit.side.history.note",
         },
       ],
       submit: {

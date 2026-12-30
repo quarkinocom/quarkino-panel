@@ -1,4 +1,5 @@
 import {
+  getExportPreset,
   getExportSchedule,
   listExportDestinations,
   listExportJobs,
@@ -13,10 +14,9 @@ import { fromPairs, toPairs } from "@/lib/forms/key-value";
 import type { FormValues } from "@/lib/forms/types";
 import type {
   Chip,
-  ConfirmDialogBinding,
-  FieldBindings,
   FormBinding,
   FormDialogBinding,
+  RecordSource,
   ListBinding,
   PageBinding,
   PageParams,
@@ -26,7 +26,10 @@ import type {
 } from "@/lib/pages/binding";
 
 import { collectable, directionChip, nameOf, running, stateChip, type Listed } from "./jobs";
+import { DownloadPage } from "./DownloadPage";
 import { JobPage } from "./JobPage";
+import { QuotaDialog, QuotaLine } from "./QuotaLine";
+import { ScheduleNote, ToggleScheduleDialog } from "./schedule-dialogs";
 import {
   BeforeYouOpenIt,
   columnsOfChosen,
@@ -35,6 +38,7 @@ import {
   EXPORT_FILTERS,
   filtersOfChosen,
   filtersToSend,
+  type TickedColumns,
   Quota,
 } from "./new-export";
 
@@ -50,6 +54,8 @@ const text = (value: unknown) => (typeof value === "string" ? value.trim() : "")
 
 /* ---- Jobs ---------------------------------------------------------------- */
 
+const only = (status: string) => () => ({ status });
+
 const STATUSES = ["QUEUED", "RUNNING", "PREVIEWED", "READY", "FAILED", "CANCELLED"] as const;
 
 const jobs: ListBinding<Listed> = {
@@ -58,7 +64,20 @@ const jobs: ListBinding<Listed> = {
   rowId: (job) => job.id!,
   rowName: (job) => nameOf(job),
   rowParams: ({ id }) => ({ id: id! }),
+  Above: QuotaLine,
   counts: [{ words: "count-total" }, { words: "count-running", filters: { status: "RUNNING" } }],
+  // The server keeps no views of this list: the board's tabs are all it has.
+  savedViews: {
+    resource: "export-jobs",
+    presets: {
+      operation: listExportJobs,
+      items: [
+        { id: "running", label: "running", filters: only("RUNNING") },
+        { id: "ready", label: "ready", filters: only("READY") },
+        { id: "failed", label: "failed", filters: only("FAILED") },
+      ],
+    },
+  },
   columns: {
     file: {
       value: (job) => ({ title: nameOf(job), subtitle: job.fileName ? job.definitionKey : null }),
@@ -87,7 +106,7 @@ const jobs: ListBinding<Listed> = {
 const exporters = {
   operation: listExporters,
   pick: (answer: Answer<"listExporters">) => answer.exporters ?? [],
-  choice: (exporter: Exporter, _page: PageParams, _about: never, { words }: Reading) =>
+  choice: (exporter: Exporter) =>
     exporter.key ? { value: exporter.key, label: exporter.label ?? exporter.key ?? "" } : null,
 };
 
@@ -102,8 +121,20 @@ const presets = {
 
 const FORMATS = { csv: "csv", xlsx: "xlsx", jsonl: "jsonl", json: "json" } as const;
 
-const create: FormBinding<unknown> = {
+const thisPreset = (id: string): RecordSource<Preset> => ({
+  operation: getExportPreset,
+  params: () => ({ id }),
+  pick: ({ preset }: Answer<"getExportPreset">) => preset,
+});
+
+const create: FormBinding<Preset> = {
   kind: "form",
+  // `?preset=` is how "use in an export" says which column set.
+  from: ({ preset }) => (preset ? thisPreset(preset) : undefined),
+  initialFrom: (preset) => ({
+    format: "csv",
+    ...(preset && { definitionKey: preset.exporterKey, presetId: preset.id }),
+  }),
   fields: {
     definitionKey: { name: "definitionKey", choices: exporters },
     format: { name: "format", values: FORMATS, required: false },
@@ -114,7 +145,10 @@ const create: FormBinding<unknown> = {
       control: EXPORT_COLUMNS,
       follows: true,
       choices: columnsOfChosen,
-      config: ({ words }) => ({ prompt: words("pick-list-first") }),
+      config: ({ words }, _about, values) => ({
+        prompt: words("pick-list-first"),
+        list: values.definitionKey,
+      }),
     },
     filters: {
       name: "filters",
@@ -125,7 +159,6 @@ const create: FormBinding<unknown> = {
     },
     reason: { name: "reason", rules: { minLength: 3, maxLength: 500 }, required: false },
   },
-  initial: { format: "csv" },
   request: (values: FormValues) => {
     // None ticked is every column this operator may take, which is what the server does unasked.
     const columns = Array.isArray(values.columns) ? (values.columns as string[]) : [];
@@ -204,6 +237,23 @@ const columnsOf = {
       : null,
 };
 
+/** Keeps the columns ticked in the new export; nothing else of it is kept. */
+const savePreset: FormDialogBinding<TickedColumns> = {
+  kind: "form",
+  fields: {
+    name: { name: "name", rules: { maxLength: 120 } },
+    cols: { name: "columnKeys" },
+  },
+  initial: ({ labels }) => ({ columnKeys: labels.join(", ") }),
+  request: (values, _page, { exporterKey, columnKeys }) => ({
+    body: {
+      name: text(values.name),
+      exporterKey,
+      columnKeys: [...columnKeys],
+    } satisfies Body<"createExportPreset">,
+  }),
+};
+
 const editPreset: FormDialogBinding<Preset> = {
   kind: "form",
   fields: {
@@ -252,9 +302,6 @@ const repeats = (schedule: Repeats, { words, locale }: Reading) => {
   }
 };
 
-const switchWord = (schedule: Pick<ScheduleRow, "isEnabled">) =>
-  schedule.isEnabled ? "switch-off" : "switch-on";
-
 const destinationOf = (schedule: Pick<ScheduleRow, "destination">) =>
   [schedule.destination?.label, schedule.destination?.kind].filter(Boolean).join(" · ");
 
@@ -275,7 +322,7 @@ const schedules: ListBinding<ScheduleRow> = {
     next: { value: (schedule) => (schedule.isEnabled ? schedule.nextRunAt : null) },
     on: {
       value: (schedule) => schedule.isEnabled === true,
-      toggle: { on: "switch-off-or-on", off: "switch-off-or-on" },
+      toggle: { on: "switch-on", off: "switch-off" },
     },
   },
 };
@@ -290,14 +337,17 @@ const filtersOf = (schedule: Pick<ScheduleRow, "filters">) =>
     .map(([key, value]) => `${key}=${String(value)}`)
     .join(", ");
 
+const RUNS: Readonly<Record<string, [word: string, tone: Chip["tone"]]>> = {
+  DELIVERED: ["run-delivered", "success"],
+  FAILED: ["run-failed", "danger"],
+  SKIPPED: ["run-skipped", "neutral"],
+  PENDING: ["run-pending", "info"],
+};
+
 const runChip = (run: Run, { words }: Reading): Chip =>
-  run.status === "FAILED"
-    ? { label: words("run-failed"), tone: "danger" }
-    : run.status === "PENDING"
-      ? { label: words("run-pending"), tone: "info" }
-      : run.finishedAt
-        ? { label: words("run-delivered"), tone: "success" }
-        : { label: run.status ?? "", tone: "neutral" };
+  RUNS[run.status ?? ""]
+    ? { label: words(RUNS[run.status!]![0]), tone: RUNS[run.status!]![1] }
+    : { label: run.status ?? "", tone: "neutral" };
 
 const runs: TableBlockBinding<Run> = {
   kind: "table",
@@ -335,6 +385,14 @@ const schedule: RecordBinding<Schedule> = {
       : { label: words("no-personal"), tone: "neutral" },
   ],
   blocks: {
+    callout: { kind: "callout" },
+    "overview.this-export-is-switched-off": {
+      kind: "callout",
+      when: ({ isEnabled }: Schedule) => isEnabled === false,
+      values: ({ disabledReason }: Schedule, { words }) => ({
+        reason: disabledReason || words("off-by-hand"),
+      }),
+    },
     "overview.what-is-sent": {
       kind: "fields",
       rows: {
@@ -427,17 +485,47 @@ const createSchedule: FormBinding<unknown> = {
       } satisfies Scheduled,
     };
   },
+  blocks: { callout: { kind: "custom", Component: ScheduleNote } },
+  // The same file to the same place is there already: the way to it.
+  leadsTo: ({ key, details }, { words }) => {
+    const twin = details?.schedule as { id?: string; name?: string } | undefined;
+    return key === "transfer.schedule.duplicate" && twin?.id
+      ? {
+          label: words("open-twin", { name: twin.name ?? twin.id }),
+          view: "schedule",
+          params: { id: twin.id },
+        }
+      : null;
+  },
   after: (answer: Answer<"createExportSchedule">, tools) =>
     tools.go("schedule", { id: answer.schedule!.id! }),
 };
 
-const toggle: ConfirmDialogBinding<ScheduleRow> = {
-  kind: "confirm",
-  request: (one) => ({
+/** The other destinations of this organisation. What is sent, and when, stays as it is. */
+const move: FormDialogBinding<ScheduleRow> = {
+  kind: "form",
+  fields: {
+    now: { name: "now" },
+    destinationId: {
+      name: "destinationId",
+      choices: {
+        operation: listExportDestinations,
+        pick: (answer: Answer<"listExportDestinations">) => answer.destinations ?? [],
+        choice: (
+          { id, label }: Row<"listExportDestinations", "destinations">,
+          _page: PageParams,
+          about: ScheduleRow,
+        ) => (id && id !== about.destination?.id ? { value: id, label: label ?? id } : null),
+      },
+    },
+  },
+  initial: (one) => ({ now: destinationOf(one) }),
+  request: (values, _page, one) => ({
     params: { id: one.id! },
-    body: { isEnabled: !one.isEnabled } satisfies Body<"updateExportSchedule">,
+    body: {
+      destinationId: text(values.destinationId),
+    } satisfies Body<"updateExportSchedule">,
   }),
-  values: (one, { words }) => ({ action: words(switchWord(one)) }),
 };
 
 export const binding: PageBinding = {
@@ -445,6 +533,7 @@ export const binding: PageBinding = {
     jobs,
     new: create,
     job: { kind: "custom", Component: JobPage },
+    dlPreparing: { kind: "custom", Component: DownloadPage },
     presets: columnSets,
     schedules,
     schedule,
@@ -452,7 +541,11 @@ export const binding: PageBinding = {
   },
   actions: {
     download: { when: collectable, request: ({ id }: Listed) => ({ params: { id: id! } }) },
-    cancel: { when: running },
+    // An import is stopped on its own page, which says what becomes of what it wrote.
+    cancel: { when: (job: Listed) => running(job) && job.direction !== "IMPORT" },
+    "use-in-an-export": { query: ({ id }: Preset) => ({ preset: id! }) },
+    "switch-on": { when: (one: ScheduleRow) => one.isEnabled === false },
+    "switch-off": { when: (one: ScheduleRow) => one.isEnabled === true },
   },
   dialogs: {
     cancel: {
@@ -464,7 +557,11 @@ export const binding: PageBinding = {
       kind: "confirm",
       request: ({ id }: Preset) => ({ params: { id: id! } }),
     },
-    schedToggle: toggle,
+    quota: { kind: "custom", Component: QuotaDialog },
+    schedToggle: { kind: "custom", Component: ToggleScheduleDialog },
+    creatorLacksRight: { kind: "custom", Component: ToggleScheduleDialog },
+    presetSave: savePreset as FormDialogBinding<unknown>,
+    schedMove: move as FormDialogBinding<unknown>,
     schedDelete: {
       kind: "confirm",
       request: ({ id }: ScheduleRow) => ({ params: { id: id! } }),

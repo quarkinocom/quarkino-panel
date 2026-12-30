@@ -39,8 +39,8 @@ test("a rule the server does not describe is kept as it came, and is never held 
   assert.deepEqual(keys(rule), []);
   assert.deepEqual(keys({ type: "nowhere", config: {} }), []);
   assert.equal(sum(rule), "sum.module");
-  // Nothing can be added of a type that describes nothing to fill in.
-  assert.ok(!offeredTypes(types, "rate").some(({ type }) => type === "lottery"));
+  // A type that describes no fields can be added all the same: its settings are typed whole.
+  assert.ok(offeredTypes(types, "rate").some(({ type }) => type === "lottery"));
 });
 
 test("the rules come back whether the form holds them alone or with their types", () => {

@@ -5,12 +5,14 @@ import {
   deleteGlossaryTerm,
   estimateBulkTranslation,
   getBulkTranslation,
+  getLocaleDefaultImpact,
   getTranslatableFields,
   getTranslationCoverage,
   getTranslationMemorySavings,
   getTranslationReview,
   importGlossaryTerms,
   listGlossaryTerms,
+  listTranslatableTypes,
   listTranslationMemory,
   listTranslationReviews,
   rejectTranslationReview,
@@ -30,12 +32,14 @@ export const config: PageConfig = {
     deleteGlossaryTerm,
     estimateBulkTranslation,
     getBulkTranslation,
+    getLocaleDefaultImpact,
     getTranslatableFields,
     getTranslationCoverage,
     getTranslationMemorySavings,
     getTranslationReview,
     importGlossaryTerms,
     listGlossaryTerms,
+    listTranslatableTypes,
     listTranslationMemory,
     listTranslationReviews,
     rejectTranslationReview,
@@ -111,6 +115,11 @@ export const config: PageConfig = {
           kind: "code",
         },
         {
+          id: "s",
+          label: "views.review.columns.s.label",
+          kind: "chip",
+        },
+        {
           id: "n",
           label: "views.review.columns.n.label",
           kind: "num",
@@ -129,6 +138,7 @@ export const config: PageConfig = {
       card: {
         title: "t",
         sub: "l",
+        chips: ["s"],
         meta: ["u"],
         end: "n",
       },
@@ -157,6 +167,10 @@ export const config: PageConfig = {
         },
       ],
       open: "view:sheet",
+      callout: {
+        tone: "info",
+        body: "views.review.callout.body",
+      },
       empty: {
         title: "views.review.empty.title",
         body: "views.review.empty.body",
@@ -346,6 +360,12 @@ export const config: PageConfig = {
               body: "views.memory.tabs.all.main.callout.body",
             },
             {
+              id: "callout-2",
+              type: "callout",
+              tone: "info",
+              body: "views.memory.tabs.all.main.callout-2.body",
+            },
+            {
               id: "units-newest-first",
               type: "table",
               title: "views.memory.tabs.all.main.units-newest-first.title",
@@ -392,6 +412,13 @@ export const config: PageConfig = {
           label: "views.run.actions.refresh.label",
           icon: "refresh",
           operation: getBulkTranslation,
+        },
+        {
+          id: "try-again",
+          label: "views.run.actions.try-again.label",
+          icon: "sparkles",
+          operation: estimateBulkTranslation,
+          to: "dialog:bulk",
         },
         {
           id: "go-to-review",
@@ -446,12 +473,17 @@ export const config: PageConfig = {
                 {
                   id: "estimate",
                   label: "views.run.tabs.all.main.cost.rows.estimate.label",
+                  kind: "money",
+                },
+                {
+                  id: "characters-estimated",
+                  label: "views.run.tabs.all.main.cost.rows.characters-estimated.label",
                   kind: "code",
                 },
                 {
                   id: "quoted-at-start",
                   label: "views.run.tabs.all.main.cost.rows.quoted-at-start.label",
-                  kind: "code",
+                  kind: "money",
                 },
                 {
                   id: "actually-bought",
@@ -484,6 +516,31 @@ export const config: PageConfig = {
               ],
             },
             {
+              id: "left-out",
+              type: "list",
+              title: "views.run.tabs.all.main.left-out.title",
+              items: [
+                {
+                  id: "ent-5k1t",
+                  label: "views.run.tabs.all.main.left-out.items.ent-5k1t.label",
+                  description: "views.run.tabs.all.main.left-out.items.ent-5k1t.description",
+                  icon: "lock",
+                },
+                {
+                  id: "ent-8w3b",
+                  label: "views.run.tabs.all.main.left-out.items.ent-8w3b.label",
+                  description: "views.run.tabs.all.main.left-out.items.ent-8w3b.description",
+                  icon: "check",
+                },
+                {
+                  id: "ent-1c6r",
+                  label: "views.run.tabs.all.main.left-out.items.ent-1c6r.label",
+                  description: "views.run.tabs.all.main.left-out.items.ent-1c6r.description",
+                  icon: "clock",
+                },
+              ],
+            },
+            {
               id: "callout",
               type: "callout",
               tone: "warning",
@@ -495,6 +552,15 @@ export const config: PageConfig = {
     },
   },
   dialogs: {
+    kinds: {
+      kind: "confirm",
+      icon: "languages",
+      title: "dialogs.kinds.title",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.kinds.confirm.label",
+      },
+    },
     bulk: {
       kind: "form",
       icon: "sparkles",
@@ -554,6 +620,46 @@ export const config: PageConfig = {
       },
       toast: "dialogs.quote.toast",
     },
+    quoteNone: {
+      kind: "confirm",
+      icon: "coins",
+      title: "dialogs.quoteNone.title",
+      callout: {
+        tone: "warning",
+        body: "dialogs.quoteNone.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.quoteNone.confirm.label",
+      },
+    },
+    runEmpty: {
+      kind: "confirm",
+      icon: "check",
+      title: "dialogs.runEmpty.title",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.runEmpty.confirm.label",
+      },
+    },
+    runBusy: {
+      kind: "confirm",
+      icon: "clock",
+      title: "dialogs.runBusy.title",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.runBusy.confirm.label",
+      },
+    },
+    runNoPublish: {
+      kind: "confirm",
+      icon: "lock",
+      title: "dialogs.runNoPublish.title",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.runNoPublish.confirm.label",
+      },
+    },
     approve: {
       kind: "confirm",
       icon: "check",
@@ -567,10 +673,18 @@ export const config: PageConfig = {
       toast: "dialogs.approve.toast",
     },
     reject: {
-      kind: "confirm",
+      kind: "form",
       tone: "danger",
       title: "dialogs.reject.title",
       body: "dialogs.reject.body",
+      fields: [
+        {
+          id: "reason",
+          label: "dialogs.reject.fields.reason.label",
+          kind: "textarea",
+          help: "dialogs.reject.fields.reason.help",
+        },
+      ],
       confirm: {
         id: "confirm",
         label: "dialogs.reject.confirm.label",
@@ -613,6 +727,10 @@ export const config: PageConfig = {
       kind: "form",
       icon: "edit",
       title: "dialogs.termEdit.title",
+      callout: {
+        tone: "warning",
+        body: "dialogs.termEdit.callout.body",
+      },
       fields: [
         {
           id: "term",

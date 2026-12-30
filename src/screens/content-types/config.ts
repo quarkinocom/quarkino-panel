@@ -24,6 +24,7 @@ import {
   setContentTypeSaleRules,
   updateContentField,
   updateContentType,
+  updateContentTypeField,
   updateFieldSet,
 } from "@/lib/api/generated/quarkino-operations";
 import type { PageConfig } from "@/lib/pages/schema";
@@ -57,6 +58,7 @@ export const config: PageConfig = {
     setContentTypeSaleRules,
     updateContentField,
     updateContentType,
+    updateContentTypeField,
     updateFieldSet,
   ],
   views: {
@@ -93,6 +95,10 @@ export const config: PageConfig = {
         {
           id: "kind",
           label: "views.list.filters.kind.label",
+        },
+        {
+          id: "active",
+          label: "views.list.filters.active.label",
         },
         {
           id: "created",
@@ -262,13 +268,12 @@ export const config: PageConfig = {
                   to: "view:fieldForm",
                 },
                 {
-                  id: "move-up",
+                  id: "edit-in-this-type",
                   label:
-                    "views.detail.tabs.fields.main.fields-in-form-order.rowActions.move-up.label",
-                  icon: "chevUp",
-                  operation: reorderContentTypeFields,
-                  toast:
-                    "views.detail.tabs.fields.main.fields-in-form-order.rowActions.move-up.toast",
+                    "views.detail.tabs.fields.main.fields-in-form-order.rowActions.edit-in-this-type.label",
+                  icon: "edit",
+                  operation: updateContentTypeField,
+                  to: "dialog:fieldHere",
                 },
                 {
                   id: "move-down",
@@ -278,6 +283,15 @@ export const config: PageConfig = {
                   operation: reorderContentTypeFields,
                   toast:
                     "views.detail.tabs.fields.main.fields-in-form-order.rowActions.move-down.toast",
+                },
+                {
+                  id: "move-up",
+                  label:
+                    "views.detail.tabs.fields.main.fields-in-form-order.rowActions.move-up.label",
+                  icon: "chevUp",
+                  operation: reorderContentTypeFields,
+                  toast:
+                    "views.detail.tabs.fields.main.fields-in-form-order.rowActions.move-up.toast",
                 },
                 {
                   id: "detach-from-this-type",
@@ -294,11 +308,11 @@ export const config: PageConfig = {
           ],
           side: [
             {
-              id: "changing-required-or-a-condition",
+              id: "edit-without-detaching",
               type: "callout",
-              title: "views.detail.tabs.fields.side.changing-required-or-a-condition.title",
+              title: "views.detail.tabs.fields.side.edit-without-detaching.title",
               tone: "info",
-              body: "views.detail.tabs.fields.side.changing-required-or-a-condition.body",
+              body: "views.detail.tabs.fields.side.edit-without-detaching.body",
             },
             {
               id: "type-shape",
@@ -346,6 +360,17 @@ export const config: PageConfig = {
                 },
               ],
               rows: [
+                {
+                  id: "page-address",
+                  label: "views.detail.tabs.configuration.main.behaviour.rows.page-address.label",
+                  kind: "code",
+                },
+                {
+                  id: "list-card-fields",
+                  label:
+                    "views.detail.tabs.configuration.main.behaviour.rows.list-card-fields.label",
+                  kind: "text",
+                },
                 {
                   id: "inherits-from",
                   label: "views.detail.tabs.configuration.main.behaviour.rows.inherits-from.label",
@@ -517,6 +542,20 @@ export const config: PageConfig = {
               kind: "toggle",
             },
             {
+              id: "pathPattern",
+              label: "views.settings.sections.general.fields.pathPattern.label",
+              kind: "text",
+              ltr: true,
+              help: "views.settings.sections.general.fields.pathPattern.help",
+              placeholder: "views.settings.sections.general.fields.pathPattern.placeholder",
+            },
+            {
+              id: "keepOld",
+              label: "views.settings.sections.general.fields.keepOld.label",
+              kind: "toggle",
+              help: "views.settings.sections.general.fields.keepOld.help",
+            },
+            {
               id: "search",
               label: "views.settings.sections.general.fields.search.label",
               kind: "toggle",
@@ -526,6 +565,26 @@ export const config: PageConfig = {
               label: "views.settings.sections.general.fields.active.label",
               kind: "toggle",
               help: "views.settings.sections.general.fields.active.help",
+            },
+          ],
+        },
+        {
+          id: "list-card",
+          title: "views.settings.sections.list-card.title",
+          description: "views.settings.sections.list-card.description",
+          fields: [
+            {
+              id: "card",
+              label: "views.settings.sections.list-card.fields.card.label",
+              kind: "repeater",
+              help: "views.settings.sections.list-card.fields.card.help",
+              columns: [
+                {
+                  id: "field",
+                  label: "views.settings.sections.list-card.fields.card.columns.field.label",
+                },
+              ],
+              add: "views.settings.sections.list-card.fields.card.add",
             },
           ],
         },
@@ -589,6 +648,18 @@ export const config: PageConfig = {
               kind: "number",
               width: "half",
               help: "views.settings.sections.tree-and-layout.fields.depth.help",
+            },
+            {
+              id: "composed",
+              label: "views.settings.sections.tree-and-layout.fields.composed.label",
+              kind: "toggle",
+              help: "views.settings.sections.tree-and-layout.fields.composed.help",
+            },
+            {
+              id: "keepOldTree",
+              label: "views.settings.sections.tree-and-layout.fields.keepOldTree.label",
+              kind: "toggle",
+              help: "views.settings.sections.tree-and-layout.fields.keepOldTree.help",
             },
             {
               id: "layout",
@@ -661,12 +732,12 @@ export const config: PageConfig = {
       ],
       filters: [
         {
-          id: "created",
-          label: "views.fields.filters.created.label",
+          id: "inactive-fields",
+          label: "views.fields.filters.inactive-fields.label",
         },
         {
-          id: "inactive-ones",
-          label: "views.fields.filters.inactive-ones.label",
+          id: "created",
+          label: "views.fields.filters.created.label",
         },
       ],
       columns: [
@@ -838,6 +909,18 @@ export const config: PageConfig = {
               id: "from",
               label: "views.fieldForm.sections.options.fields.from.label",
               kind: "select",
+              help: "views.fieldForm.sections.options.fields.from.help",
+              options: [
+                {
+                  id: "item",
+                  label: "views.fieldForm.sections.options.fields.from.options.item.label",
+                },
+                {
+                  id: "kinds-of-item-this-shop-sells",
+                  label:
+                    "views.fieldForm.sections.options.fields.from.options.kinds-of-item-this-shop-sells.label",
+                },
+              ],
             },
             {
               id: "facet",
@@ -849,6 +932,57 @@ export const config: PageConfig = {
               id: "variant",
               label: "views.fieldForm.sections.options.fields.variant.label",
               kind: "toggle",
+            },
+          ],
+        },
+        {
+          id: "text-format",
+          title: "views.fieldForm.sections.text-format.title",
+          description: "views.fieldForm.sections.text-format.description",
+          fields: [
+            {
+              id: "pattern",
+              label: "views.fieldForm.sections.text-format.fields.pattern.label",
+              kind: "text",
+              ltr: true,
+              width: "half",
+              help: "views.fieldForm.sections.text-format.fields.pattern.help",
+              placeholder: "views.fieldForm.sections.text-format.fields.pattern.placeholder",
+            },
+            {
+              id: "checksum",
+              label: "views.fieldForm.sections.text-format.fields.checksum.label",
+              kind: "select",
+              width: "half",
+              help: "views.fieldForm.sections.text-format.fields.checksum.help",
+              options: [
+                {
+                  id: "none",
+                  label: "views.fieldForm.sections.text-format.fields.checksum.options.none.label",
+                },
+                {
+                  id: "card-number-luhn",
+                  label:
+                    "views.fieldForm.sections.text-format.fields.checksum.options.card-number-luhn.label",
+                },
+                {
+                  id: "weighted-remainder-by-11-mod11-descending",
+                  label:
+                    "views.fieldForm.sections.text-format.fields.checksum.options.weighted-remainder-by-11-mod11-descending.label",
+                },
+              ],
+            },
+            {
+              id: "least",
+              label: "views.fieldForm.sections.text-format.fields.least.label",
+              kind: "number",
+              width: "half",
+            },
+            {
+              id: "most",
+              label: "views.fieldForm.sections.text-format.fields.most.label",
+              kind: "number",
+              width: "half",
             },
           ],
         },
@@ -881,18 +1015,6 @@ export const config: PageConfig = {
               width: "half",
             },
             {
-              id: "least",
-              label: "views.fieldForm.sections.rules.fields.least.label",
-              kind: "number",
-              width: "half",
-            },
-            {
-              id: "most",
-              label: "views.fieldForm.sections.rules.fields.most.label",
-              kind: "number",
-              width: "half",
-            },
-            {
               id: "set",
               label: "views.fieldForm.sections.rules.fields.set.label",
               kind: "select",
@@ -912,6 +1034,12 @@ export const config: PageConfig = {
           type: "list",
           title: "views.fieldForm.side.settings-by-type.title",
           items: [
+            {
+              id: "text-textarea",
+              label: "views.fieldForm.side.settings-by-type.items.text-textarea.label",
+              description: "views.fieldForm.side.settings-by-type.items.text-textarea.description",
+              icon: "fileText",
+            },
             {
               id: "reference",
               label: "views.fieldForm.side.settings-by-type.items.reference.label",
@@ -1204,6 +1332,10 @@ export const config: PageConfig = {
       kind: "form",
       icon: "plus",
       title: "dialogs.attach.title",
+      callout: {
+        tone: "info",
+        body: "dialogs.attach.callout.body",
+      },
       fields: [
         {
           id: "field",
@@ -1222,6 +1354,33 @@ export const config: PageConfig = {
           label: "dialogs.attach.fields.group.label",
           kind: "select",
           width: "half",
+          help: "dialogs.attach.fields.group.help",
+          options: [
+            {
+              id: "general",
+              label: "dialogs.attach.fields.group.options.general.label",
+            },
+            {
+              id: "contact",
+              label: "dialogs.attach.fields.group.options.contact.label",
+            },
+            {
+              id: "address",
+              label: "dialogs.attach.fields.group.options.address.label",
+            },
+            {
+              id: "billing",
+              label: "dialogs.attach.fields.group.options.billing.label",
+            },
+            {
+              id: "preferences",
+              label: "dialogs.attach.fields.group.options.preferences.label",
+            },
+            {
+              id: "internal",
+              label: "dialogs.attach.fields.group.options.internal.label",
+            },
+          ],
         },
         {
           id: "req",
@@ -1247,6 +1406,7 @@ export const config: PageConfig = {
           label: "dialogs.attach.fields.perm.label",
           kind: "text",
           ltr: true,
+          help: "dialogs.attach.fields.perm.help",
         },
         {
           id: "write",
@@ -1262,6 +1422,95 @@ export const config: PageConfig = {
         operation: attachContentTypeField,
       },
       toast: "dialogs.attach.toast",
+    },
+    fieldHere: {
+      kind: "form",
+      icon: "edit",
+      title: "dialogs.fieldHere.title",
+      body: "dialogs.fieldHere.body",
+      fields: [
+        {
+          id: "label",
+          label: "dialogs.fieldHere.fields.label.label",
+          kind: "text",
+          width: "half",
+          help: "dialogs.fieldHere.fields.label.help",
+          placeholder: "dialogs.fieldHere.fields.label.placeholder",
+        },
+        {
+          id: "group",
+          label: "dialogs.fieldHere.fields.group.label",
+          kind: "select",
+          width: "half",
+          options: [
+            {
+              id: "general",
+              label: "dialogs.fieldHere.fields.group.options.general.label",
+            },
+            {
+              id: "contact",
+              label: "dialogs.fieldHere.fields.group.options.contact.label",
+            },
+            {
+              id: "address",
+              label: "dialogs.fieldHere.fields.group.options.address.label",
+            },
+            {
+              id: "billing",
+              label: "dialogs.fieldHere.fields.group.options.billing.label",
+            },
+            {
+              id: "preferences",
+              label: "dialogs.fieldHere.fields.group.options.preferences.label",
+            },
+            {
+              id: "internal",
+              label: "dialogs.fieldHere.fields.group.options.internal.label",
+            },
+          ],
+        },
+        {
+          id: "req",
+          label: "dialogs.fieldHere.fields.req.label",
+          kind: "toggle",
+          help: "dialogs.fieldHere.fields.req.help",
+        },
+        {
+          id: "when",
+          label: "dialogs.fieldHere.fields.when.label",
+          kind: "select",
+          ltr: true,
+          help: "dialogs.fieldHere.fields.when.help",
+        },
+        {
+          id: "equals",
+          label: "dialogs.fieldHere.fields.equals.label",
+          kind: "text",
+          help: "dialogs.fieldHere.fields.equals.help",
+        },
+        {
+          id: "read",
+          label: "dialogs.fieldHere.fields.read.label",
+          kind: "text",
+          ltr: true,
+          width: "half",
+          help: "dialogs.fieldHere.fields.read.help",
+        },
+        {
+          id: "write",
+          label: "dialogs.fieldHere.fields.write.label",
+          kind: "text",
+          ltr: true,
+          width: "half",
+          help: "dialogs.fieldHere.fields.write.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.fieldHere.confirm.label",
+        operation: updateContentTypeField,
+      },
+      toast: "dialogs.fieldHere.toast",
     },
     detach: {
       kind: "confirm",
@@ -1290,6 +1539,19 @@ export const config: PageConfig = {
         operation: updateContentType,
       },
       toast: "dialogs.deactivateType.toast",
+    },
+    composedOff: {
+      kind: "confirm",
+      tone: "danger",
+      icon: "link",
+      title: "dialogs.composedOff.title",
+      body: "dialogs.composedOff.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.composedOff.confirm.label",
+        operation: updateContentType,
+      },
+      toast: "dialogs.composedOff.toast",
     },
     deactivateField: {
       kind: "confirm",
@@ -1325,7 +1587,7 @@ export const config: PageConfig = {
       title: "dialogs.renameForce.title",
       body: "dialogs.renameForce.body",
       callout: {
-        tone: "warning",
+        tone: "info",
         body: "dialogs.renameForce.callout.body",
       },
       confirm: {
@@ -1334,6 +1596,22 @@ export const config: PageConfig = {
         operation: updateContentField,
       },
       toast: "dialogs.renameForce.toast",
+    },
+    optionForce: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.optionForce.title",
+      body: "dialogs.optionForce.body",
+      callout: {
+        tone: "warning",
+        body: "dialogs.optionForce.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.optionForce.confirm.label",
+        operation: updateContentField,
+      },
+      toast: "dialogs.optionForce.toast",
     },
     deleteFieldSet: {
       kind: "confirm",

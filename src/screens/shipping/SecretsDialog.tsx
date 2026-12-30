@@ -9,6 +9,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { Modal, ModalBody, ModalFooter } from "@/components/ui/modal";
 import { PasswordInput } from "@/components/ui/password-input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { isAppError } from "@/lib/api/app-error";
 import { updateShippingCarrier } from "@/lib/api/generated/quarkino-operations";
@@ -17,14 +18,15 @@ import type { CustomDialogProps } from "@/lib/pages/binding";
 import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 
+import { useProvider } from "./lists";
 import type { Carrier } from "./shipping";
 
 /**
- * The secrets of a carrier: one field for each that is set, and one for another.
+ * The secrets of a carrier: one field for each its provider asks for or that is set.
  * What is left empty is not sent and stays; what is taken away is sent as `null`.
  */
 export function SecretsDialog({ record, onClose }: CustomDialogProps) {
-  const { credentialFields, id } = record as Carrier;
+  const { credentialFields: held, id, providerKey } = record as Carrier;
   const { config, perform, reading, t } = usePage();
   const { words } = reading;
   const tPages = useTranslations("pages");
@@ -36,6 +38,17 @@ export function SecretsDialog({ record, onClose }: CustomDialogProps) {
   const [failure, setFailure] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
   const dialog = config.dialogs.secrets!;
+  // What the provider asks for, and anything held that it no longer names. One
+  // that says nothing of its secrets takes them by a name typed here.
+  const { provider, loading } = useProvider(providerKey);
+  const declared = provider?.credentialFields ?? null;
+  const fields = [
+    ...(declared ?? []),
+    ...held
+      .filter((key) => !declared?.some((one) => one.key === key))
+      .map((key) => ({ key, label: key, required: false })),
+  ];
+  const isHeld = (key: string) => held.includes(key);
 
   const save = async () => {
     if ((name.trim() === "") !== (value === "")) return setFailure(words("secret-pair"));
@@ -79,41 +92,54 @@ export function SecretsDialog({ record, onClose }: CustomDialogProps) {
               <Alert variant="danger" title={tPages("not-saved")} message={failure} />
             </div>
           )}
-          {credentialFields.map((field) => (
-            <FormField key={field} label={field} description={words("keep-secret")}>
+          {fields.map(({ key, label, required }) => (
+            <FormField
+              key={key}
+              label={label}
+              description={isHeld(key) ? words("keep-secret") : undefined}
+              required={required && !isHeld(key)}
+            >
               <PasswordInput
                 dir="ltr"
                 autoComplete="new-password"
-                value={typed[field] ?? ""}
-                disabled={saving || removed.includes(field)}
-                onChange={({ target }) => setTyped((now) => ({ ...now, [field]: target.value }))}
+                value={typed[key] ?? ""}
+                disabled={saving || removed.includes(key)}
+                onChange={({ target }) => setTyped((now) => ({ ...now, [key]: target.value }))}
               />
             </FormField>
           ))}
-          <FormField label={words("new-secret-name")}>
-            <Input
-              dir="ltr"
-              autoComplete="off"
-              spellCheck={false}
-              value={name}
-              disabled={saving}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </FormField>
-          <FormField label={words("new-secret-value")}>
-            <PasswordInput
-              dir="ltr"
-              autoComplete="new-password"
-              value={value}
-              disabled={saving}
-              onChange={(event) => setValue(event.target.value)}
-            />
-          </FormField>
-          {credentialFields.length > 0 && (
+          {loading && <Skeleton className="h-11 w-full" />}
+          {declared === null && !loading && (
+            <>
+              <FormField label={words("new-secret-name")}>
+                <Input
+                  dir="ltr"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={name}
+                  disabled={saving}
+                  onChange={(event) => setName(event.target.value)}
+                />
+              </FormField>
+              <FormField label={words("new-secret-value")}>
+                <PasswordInput
+                  dir="ltr"
+                  autoComplete="new-password"
+                  value={value}
+                  disabled={saving}
+                  onChange={(event) => setValue(event.target.value)}
+                />
+              </FormField>
+            </>
+          )}
+          {held.length > 0 && (
             <CheckboxGroup
               legend={words("remove-secrets")}
               disabled={saving}
-              options={credentialFields.map((field) => ({ value: field, label: field }))}
+              options={held.map((key) => ({
+                value: key,
+                label: fields.find((one) => one.key === key)?.label ?? key,
+              }))}
               value={[...removed]}
               onValueChange={setRemoved}
             />

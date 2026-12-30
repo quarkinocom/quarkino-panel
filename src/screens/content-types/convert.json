@@ -26,6 +26,21 @@
       "at": "dialogs.attach.fields.when",
       "kind": "select",
       "why": "The controlling field is one of those attached, so it is chosen and not typed."
+    },
+    {
+      "at": "dialogs.fieldHere.fields.when",
+      "kind": "select",
+      "why": "The controlling field is one of those attached, so it is chosen and not typed."
+    },
+    {
+      "at": "views.settings.sections.general.fields.keepOld",
+      "kind": "toggle",
+      "why": "One box that is ticked or not is a yes or no."
+    },
+    {
+      "at": "views.settings.sections.tree-and-layout.fields.keepOldTree",
+      "kind": "toggle",
+      "why": "One box that is ticked or not is a yes or no."
     }
   ],
   "add": [
@@ -48,14 +63,6 @@
       "to": "ops",
       "entry": "listFieldOptionSources",
       "why": "A choice field may take its options from one of the ready lists the enabled modules offer."
-    },
-    {
-      "to": "views.fields.filters",
-      "entry": {
-        "k": ["خاموش‌ها", "Inactive ones"],
-        "v": ["—", "—"]
-      },
-      "why": "The design's saved view, as the filter the contract has."
     },
     {
       "to": "views.fieldSets.filters",
@@ -249,6 +256,36 @@
         "w": "half"
       },
       "why": "Reading and writing are two permissions."
+    },
+    {
+      "to": "views.settings.sections.3.fields",
+      "index": 3,
+      "entry": {
+        "k": "keepOldTree",
+        "label": ["نشانی‌های قدیمی", "Old addresses"],
+        "type": "checks",
+        "value": [0],
+        "options": [["نشانی‌های قدیمی هم کار کنند", "Keep the old addresses working"]],
+        "help": [
+          "یک قانون برای همه‌ی نشانی‌های قبلی «صفحه» در «پیوندها و تغییر مسیرها» ساخته می‌شود. بدون تیک، آن نشانی‌ها «پیدا نشد» می‌دهند.",
+          "One rule for every old address of Page is made under Links and redirects. Unticked, those addresses answer “not found”."
+        ]
+      },
+      "why": "The design draws it on the page of a type whose addresses come from its tree; the form is one."
+    },
+    {
+      "to": "dialogs.fieldHere.fields",
+      "index": 4,
+      "entry": {
+        "k": "equals",
+        "label": ["برابر با", "Equals"],
+        "type": "text",
+        "help": [
+          "برای بله/خیر true یا false، و برای چندانتخابی مقدارها با ویرگول.",
+          "For yes/no write true or false, and for several choices their values with commas."
+        ]
+      },
+      "why": "A condition is a field and a value: the design writes both in one box."
     }
   ],
   "omit": [
@@ -263,10 +300,6 @@
     {
       "at": "views.list.views",
       "why": "The tabs are the binding's: one for each kind, as the kind filter offers them, each counted by the server."
-    },
-    {
-      "at": "views.fields.views",
-      "why": "The filter above the list says the same with what the contract has."
     },
     {
       "at": "views.fields.open",
@@ -303,6 +336,26 @@
     {
       "at": "dialogs.salePreview.blocks",
       "why": "Drawn by the dialog itself, from the answer."
+    },
+    {
+      "at": "views.fieldText",
+      "why": "The field's one form, on a text field."
+    },
+    {
+      "at": "views.settingsTree",
+      "why": "The settings' one form, on a type whose addresses come from its tree."
+    },
+    {
+      "at": "dialogs.attachTaken",
+      "why": "The dialog that attaches says a refusal itself, with what was chosen still in it."
+    },
+    {
+      "at": "views.settings.sections.list-card.fields.card.columns.key",
+      "why": "A field is chosen by its name and key together."
+    },
+    {
+      "at": "views.settings.sections.list-card.fields.card.columns.item",
+      "why": "Every row of a repeater has its own way to be removed."
     }
   ],
   "text": {
@@ -365,7 +418,44 @@
     "views.fieldForm.sections.basics.fields.type.help": [
       "چه نوع مقداری در این فیلد نگه داشته می‌شود.",
       "What kind of value this field holds."
-    ]
+    ],
+    "views.settings.sections.general.fields.pathPattern.help": [
+      "با / شروع و با /'{slug}' تمام می‌شود؛ '{key}' هم مجاز است. خالی یعنی /'{slug}'. وقتی نشانی از روی درخت ساخته می‌شود، اینجا بسته است.",
+      "Starts with / and ends with /'{slug}'; '{key}' is allowed too. Empty means /'{slug}'. Closed while addresses are composed from the tree."
+    ],
+    "views.settings.sections.general.fields.pathPattern.placeholder": ["/'{slug}'", "/'{slug}'"],
+    "views.settings.sections.general.fields.keepOld.label": [
+      "نشانی‌های قدیمی هم کار کنند",
+      "Keep the old addresses working"
+    ],
+    "views.settings.sections.general.fields.keepOld.help": [
+      "یک قانون برای همه‌ی نشانی‌های قبلی این نوع در «پیوندها و تغییر مسیرها» ساخته می‌شود. اگر خاموش باشد، آن نشانی‌ها «پیدا نشد» می‌دهند.",
+      "One rule for every old address of this type is made under Links and redirects. Switched off, those addresses answer “not found”."
+    ],
+    "views.settings.sections.tree-and-layout.fields.keepOldTree.label": [
+      "نشانی‌های قدیمی هم کار کنند",
+      "Keep the old addresses working"
+    ],
+    "views.settings.sections.tree-and-layout.fields.keepOldTree.help": [
+      "یک قانون برای همه‌ی نشانی‌های قبلی این نوع در «پیوندها و تغییر مسیرها» ساخته می‌شود. اگر خاموش باشد، آن نشانی‌ها «پیدا نشد» می‌دهند.",
+      "One rule for every old address of this type is made under Links and redirects. Switched off, those addresses answer “not found”."
+    ],
+    "dialogs.fieldHere.title": ["ویرایش «{name}» در این نوع", "Edit “{name}” in this type"],
+    "dialogs.fieldHere.fields.when.label": ["نمایش وقتی فیلدِ", "Show when the field"],
+    "dialogs.composedOff.body": [
+      "نشانی‌های فعلی «{name}» که از روی درخت ساخته شده‌اند از کار می‌افتند و تغییرمسیری هم ساخته نمی‌شود. هر پیوندی به آن‌ها «پیدا نشد» می‌دهد.",
+      "The present addresses of {name}, made from the tree, stop working, and no redirect is made. Every link to them answers “not found”."
+    ],
+    "dialogs.composedOff.confirm.label": ["خاموش کردن", "Switch off"],
+    "dialogs.optionForce.title": [
+      "گزینه با وجود مقدارها برداشته شود؟",
+      "Remove the option despite its values?"
+    ],
+    "dialogs.optionForce.callout.body": [
+      "آنچه در نوشته‌ها هست می‌ماند؛ فقط دیگر نمی‌شود انتخابش کرد.",
+      "What entries hold stays; it can only no longer be chosen."
+    ],
+    "dialogs.optionForce.body": ["{reason}", "{reason}"]
   },
   "ids": {
     "views.fieldSet.tabs.members.side.used-in-4-places": "everywhere"
@@ -492,6 +582,12 @@
     "tab-SINGLETON": ["تک‌صفحه", "Singletons"],
     "tab-BLOCK": ["بلوک", "Blocks"],
     "figure-active": ["فعال", "Active"],
-    "figure-inactive": ["غیرفعال", "Inactive"]
+    "figure-inactive": ["غیرفعال", "Inactive"],
+    "composed-addresses": ["از روی درخت", "From the tree"],
+    "check-luhn": ["شمارهٔ کارت (luhn)", "Card number (luhn)"],
+    "check-mod11_descending": [
+      "وزنی، باقی‌مانده بر ۱۱ (mod11_descending)",
+      "Weighted, remainder by 11 (mod11_descending)"
+    ]
   }
 }

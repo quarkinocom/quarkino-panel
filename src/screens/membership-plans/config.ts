@@ -8,6 +8,7 @@ import {
   listMembershipPlanCategories,
   listMembershipPlanEntitlements,
   listMembershipPlans,
+  listMemberships,
   updateMembershipPlan,
 } from "@/lib/api/generated/quarkino-operations";
 import type { PageConfig } from "@/lib/pages/schema";
@@ -25,6 +26,7 @@ export const config: PageConfig = {
     listMembershipPlanCategories,
     listMembershipPlanEntitlements,
     listMembershipPlans,
+    listMemberships,
     updateMembershipPlan,
   ],
   views: {
@@ -34,6 +36,13 @@ export const config: PageConfig = {
       subtitle: "views.list.subtitle",
       path: "/commerce/membership-plans",
       actions: [
+        {
+          id: "memberships",
+          label: "views.list.actions.memberships.label",
+          icon: "idCard",
+          operation: listMemberships,
+          to: "view:memberships",
+        },
         {
           id: "categories",
           label: "views.list.actions.categories.label",
@@ -119,6 +128,13 @@ export const config: PageConfig = {
           to: "view:edit",
         },
         {
+          id: "members-of-this-plan",
+          label: "views.list.rowActions.members-of-this-plan.label",
+          icon: "idCard",
+          operation: listMemberships,
+          to: "view:memberships",
+        },
+        {
           id: "deactivate",
           label: "views.list.rowActions.deactivate.label",
           icon: "pause",
@@ -154,6 +170,13 @@ export const config: PageConfig = {
       back: "list",
       actions: [
         {
+          id: "members",
+          label: "views.plan.actions.members.label",
+          icon: "idCard",
+          operation: listMemberships,
+          to: "view:memberships",
+        },
+        {
           id: "edit",
           label: "views.plan.actions.edit.label",
           icon: "edit",
@@ -164,11 +187,26 @@ export const config: PageConfig = {
       ],
       more: [
         {
+          id: "what-a-plan-can-unlock",
+          label: "views.plan.more.what-a-plan-can-unlock.label",
+          icon: "key",
+          operation: listMembershipPlanEntitlements,
+          to: "dialog:entitlements",
+        },
+        {
           id: "deactivate",
           label: "views.plan.more.deactivate.label",
           icon: "pause",
           operation: updateMembershipPlan,
           to: "dialog:deactivate",
+        },
+        {
+          id: "delete",
+          label: "views.plan.more.delete.label",
+          icon: "trash",
+          tone: "danger",
+          operation: deleteMembershipPlan,
+          to: "dialog:inUse",
         },
       ],
       tabs: [
@@ -176,6 +214,22 @@ export const config: PageConfig = {
           id: "overview",
           label: "views.plan.tabs.overview.label",
           main: [
+            {
+              id: "stats",
+              type: "stats",
+              items: [
+                {
+                  id: "active-holders",
+                  label: "views.plan.tabs.overview.main.stats.items.active-holders.label",
+                  kind: "text",
+                },
+                {
+                  id: "ending-in-7-days",
+                  label: "views.plan.tabs.overview.main.stats.items.ending-in-7-days.label",
+                  kind: "text",
+                },
+              ],
+            },
             {
               id: "membership",
               type: "fields",
@@ -214,6 +268,35 @@ export const config: PageConfig = {
                 },
               ],
             },
+            {
+              id: "unlocks",
+              type: "list",
+              title: "views.plan.tabs.overview.main.unlocks.title",
+              items: [
+                {
+                  id: "free-delivery",
+                  label: "views.plan.tabs.overview.main.unlocks.items.free-delivery.label",
+                  description:
+                    "views.plan.tabs.overview.main.unlocks.items.free-delivery.description",
+                  icon: "truck",
+                },
+                {
+                  id: "early-access-to-content",
+                  label:
+                    "views.plan.tabs.overview.main.unlocks.items.early-access-to-content.label",
+                  description:
+                    "views.plan.tabs.overview.main.unlocks.items.early-access-to-content.description",
+                  icon: "clock",
+                },
+                {
+                  id: "members-content",
+                  label: "views.plan.tabs.overview.main.unlocks.items.members-content.label",
+                  description:
+                    "views.plan.tabs.overview.main.unlocks.items.members-content.description",
+                  icon: "fileText",
+                },
+              ],
+            },
           ],
           side: [
             {
@@ -240,6 +323,59 @@ export const config: PageConfig = {
               title: "views.plan.tabs.overview.side.changes-and-holders.title",
               tone: "info",
               body: "views.plan.tabs.overview.side.changes-and-holders.body",
+            },
+          ],
+        },
+        {
+          id: "holders",
+          label: "views.plan.tabs.holders.label",
+          main: [
+            {
+              id: "latest-memberships",
+              type: "table",
+              title: "views.plan.tabs.holders.main.latest-memberships.title",
+              actions: [
+                {
+                  id: "all-in-memberships",
+                  label:
+                    "views.plan.tabs.holders.main.latest-memberships.actions.all-in-memberships.label",
+                  icon: "external",
+                  to: "view:memberships",
+                },
+              ],
+              columns: [
+                {
+                  id: "u",
+                  label: "views.plan.tabs.holders.main.latest-memberships.columns.u.label",
+                  kind: "person",
+                },
+                {
+                  id: "src",
+                  label: "views.plan.tabs.holders.main.latest-memberships.columns.src.label",
+                  kind: "chip",
+                },
+                {
+                  id: "st",
+                  label: "views.plan.tabs.holders.main.latest-memberships.columns.st.label",
+                  kind: "chip",
+                },
+                {
+                  id: "end",
+                  label: "views.plan.tabs.holders.main.latest-memberships.columns.end.label",
+                  kind: "text",
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "history",
+          label: "views.plan.tabs.history.label",
+          main: [
+            {
+              id: "timeline",
+              type: "timeline",
+              note: "views.plan.tabs.history.main.timeline.note",
             },
           ],
         },
@@ -300,6 +436,31 @@ export const config: PageConfig = {
           title: "views.form.sections.term-or-allowance.title",
           fields: [
             {
+              id: "vol",
+              label: "views.form.sections.term-or-allowance.fields.vol.label",
+              kind: "radio",
+              options: [
+                {
+                  id: "time",
+                  label: "views.form.sections.term-or-allowance.fields.vol.options.time.label",
+                  description:
+                    "views.form.sections.term-or-allowance.fields.vol.options.time.description",
+                },
+                {
+                  id: "allowance",
+                  label: "views.form.sections.term-or-allowance.fields.vol.options.allowance.label",
+                  description:
+                    "views.form.sections.term-or-allowance.fields.vol.options.allowance.description",
+                },
+                {
+                  id: "both",
+                  label: "views.form.sections.term-or-allowance.fields.vol.options.both.label",
+                  description:
+                    "views.form.sections.term-or-allowance.fields.vol.options.both.description",
+                },
+              ],
+            },
+            {
               id: "count",
               label: "views.form.sections.term-or-allowance.fields.count.label",
               kind: "number",
@@ -328,6 +489,19 @@ export const config: PageConfig = {
                   label: "views.form.sections.term-or-allowance.fields.unit.options.year.label",
                 },
               ],
+            },
+            {
+              id: "qamount",
+              label: "views.form.sections.term-or-allowance.fields.qamount.label",
+              kind: "number",
+              width: "half",
+            },
+            {
+              id: "qunit",
+              label: "views.form.sections.term-or-allowance.fields.qunit.label",
+              kind: "text",
+              width: "half",
+              help: "views.form.sections.term-or-allowance.fields.qunit.help",
             },
             {
               id: "grace",
@@ -438,6 +612,14 @@ export const config: PageConfig = {
           ],
         },
       ],
+      side: [
+        {
+          id: "who-holds-this-plan",
+          type: "list",
+          title: "views.edit.side.who-holds-this-plan.title",
+          items: [],
+        },
+      ],
       submit: {
         id: "submit",
         label: "views.edit.submit.label",
@@ -462,15 +644,102 @@ export const config: PageConfig = {
         },
       ],
     },
+    memberships: {
+      kind: "list",
+      title: "views.memberships.title",
+      path: "/commerce/membership-plans/memberships",
+      back: "list",
+      filters: [
+        {
+          id: "plan",
+          label: "views.memberships.filters.plan.label",
+        },
+        {
+          id: "status",
+          label: "views.memberships.filters.status.label",
+        },
+        {
+          id: "source",
+          label: "views.memberships.filters.source.label",
+        },
+        {
+          id: "ends-before",
+          label: "views.memberships.filters.ends-before.label",
+        },
+      ],
+      columns: [
+        {
+          id: "u",
+          label: "views.memberships.columns.u.label",
+          kind: "person",
+        },
+        {
+          id: "p",
+          label: "views.memberships.columns.p.label",
+          kind: "text",
+        },
+        {
+          id: "src",
+          label: "views.memberships.columns.src.label",
+          kind: "chip",
+        },
+        {
+          id: "st",
+          label: "views.memberships.columns.st.label",
+          kind: "chip",
+        },
+        {
+          id: "end",
+          label: "views.memberships.columns.end.label",
+          kind: "text",
+        },
+      ],
+      card: {
+        title: "u",
+        sub: "p",
+        chips: ["st"],
+        meta: ["end"],
+      },
+      rowActions: [
+        {
+          id: "renewals",
+          label: "views.memberships.rowActions.renewals.label",
+          icon: "refresh",
+          operation: listMemberships,
+          to: "dialog:renewals",
+        },
+        {
+          id: "open-the-person-to-give-or-revoke",
+          label: "views.memberships.rowActions.open-the-person-to-give-or-revoke.label",
+          icon: "user",
+          toast: "views.memberships.rowActions.open-the-person-to-give-or-revoke.toast",
+        },
+      ],
+      empty: {
+        title: "views.memberships.empty.title",
+        body: "views.memberships.empty.body",
+        icon: "idCard",
+      },
+    },
   },
   dialogs: {
+    renewals: {
+      kind: "form",
+      icon: "refresh",
+      title: "dialogs.renewals.title",
+      design: ["table", "timeline"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.renewals.confirm.label",
+      },
+    },
     deactivate: {
       kind: "confirm",
       icon: "pause",
       title: "dialogs.deactivate.title",
       body: "dialogs.deactivate.body",
       callout: {
-        tone: "danger",
+        tone: "info",
         body: "dialogs.deactivate.callout.body",
       },
       confirm: {
@@ -491,6 +760,18 @@ export const config: PageConfig = {
         operation: deleteMembershipPlan,
       },
       toast: "dialogs.deletePlan.toast",
+    },
+    inUse: {
+      kind: "confirm",
+      icon: "alert",
+      title: "dialogs.inUse.title",
+      body: "dialogs.inUse.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.inUse.confirm.label",
+        operation: updateMembershipPlan,
+      },
+      toast: "dialogs.inUse.toast",
     },
     newCategory: {
       kind: "form",
@@ -535,6 +816,18 @@ export const config: PageConfig = {
         operation: deleteMembershipPlanCategory,
       },
       toast: "dialogs.deleteCategory.toast",
+    },
+    entitlements: {
+      kind: "form",
+      icon: "key",
+      title: "dialogs.entitlements.title",
+      body: "dialogs.entitlements.body",
+      design: ["list"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.entitlements.confirm.label",
+        operation: listMembershipPlanEntitlements,
+      },
     },
   },
 };

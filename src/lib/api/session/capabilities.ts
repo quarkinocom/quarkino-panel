@@ -112,6 +112,8 @@ export function restoreSession(value: unknown): Session | null {
 export interface Access {
   /** The workspace the backend says it answered for. */
   workspace: string | null;
+  /** The id its records carry, which is not the name a request gives it. */
+  workspaceId?: string | null;
   /** The coarse vocabulary. What navigation and `can()` compare. */
   capabilities: readonly string[];
   /** The fine one, which operations name. Compared by `covers()`, never by equality. */
@@ -124,6 +126,7 @@ export function readAccess(body: unknown): Access | null {
   if (!record || !asString(record.id)) return null;
   return {
     workspace: asString(asRecord(record.organization)?.key),
+    workspaceId: asString(asRecord(record.organization)?.id),
     capabilities: strings(record.capabilities),
     permissions: strings(record.permissions),
   };
@@ -135,6 +138,7 @@ export function restoreAccess(value: unknown): Access | null {
   if (!record || !Array.isArray(record.capabilities)) return null;
   return {
     workspace: asString(record.workspace),
+    workspaceId: asString(record.workspaceId),
     capabilities: strings(record.capabilities),
     permissions: strings(record.permissions),
   };

@@ -21,6 +21,7 @@ import {
   setContentTypeSaleRules,
   updateContentField,
   updateContentType,
+  updateContentTypeField,
   updateFieldSet,
 } from "../generated/quarkino-operations.ts";
 import type { Answer, Body, Row } from "../shapes.ts";
@@ -187,6 +188,7 @@ const ARTICLE = [
   attached(field("cfd_27", "words", "Words", "NUMBER"), 7, {
     computed: { op: "concat", args: [{ field: "body" }] },
   }),
+  attached(field("cfd_28", "price_cents", "Base price", "NUMBER"), 8),
 ];
 const HERO = [
   attached(field("cfd_30", "heading", "Heading", "TEXT", { maxLength: 80 }), 0, {
@@ -463,6 +465,19 @@ export function contentTypeAnswers(): FixtureAnswer[] {
       },
     ],
     [
+      updateContentTypeField,
+      ({ params, body }) => {
+        const contentType = changeType(params.id, ({ fields: own = [] }) => ({
+          fields: own.map((one) =>
+            one.fieldId === params.fieldId
+              ? { ...one, ...(body as Body<"updateContentTypeField">) }
+              : one,
+          ),
+        }));
+        return contentType ? ok({ contentType }) : missing();
+      },
+    ],
+    [
       reorderContentTypeFields,
       ({ params, body }) => {
         const { fieldIds } = body as Body<"reorderContentTypeFields">;
@@ -490,7 +505,11 @@ export function contentTypeAnswers(): FixtureAnswer[] {
       previewContentTypeSaleRules,
       ({ params, body }) => {
         const held = rulesOf(params.key);
-        const { values = {} } = body as Body<"previewContentTypeSaleRules">;
+        const { enabled, values = {} } = body as Body<"previewContentTypeSaleRules">;
+        const sold =
+          enabled === undefined || enabled === held.enabled
+            ? []
+            : [{ key: "enabled", panel: "enabled", from: held.enabled, to: enabled }];
         const changes = PANELS.flatMap((panel) =>
           panel.fields
             .filter(({ key }) => key in values)
@@ -512,7 +531,7 @@ export function contentTypeAnswers(): FixtureAnswer[] {
               ...fromType(values),
             },
           },
-          changes,
+          changes: [...sold, ...changes],
         });
       },
     ],

@@ -70,7 +70,7 @@ test("an exact rule has no order, and a refused address is said on its field", a
 test("a paused rule says what it stops, and is taken up again", async () => {
   const { sent } = renderScreen(<LinksScreen view="redirect" params={{ id: "red_4" }} />, all);
   assert.ok(await screen.findByRole("heading", { level: 1, name: "/winter-sale → /sale" }));
-  assert.ok(screen.getByText("A paused exact rule also stops patterns"));
+  assert.ok(screen.getByText("This rule is paused"));
   assert.ok(screen.queryByRole("button", { name: "Pause" }) === null);
   fireEvent.click(screen.getByRole("button", { name: "Resume" }));
   await agree("Resume");
@@ -166,4 +166,95 @@ test("a short link's page counts its clicks, and its key is typed before it goes
   fireEvent.click(forever);
   await waitFor(() => assert.deepEqual(pushed, ["/content/links/short"]));
   assert.equal(writes(sent)[0]!.method, "DELETE");
+});
+
+test("a rule for old addresses is told by its type, and only its code and note are changed", async () => {
+  const address = { ...all, permissions: [...all.permissions, "content_types.*"] };
+  const list = renderScreen(<LinksScreen view="redirects" />, address);
+  const [link] = await screen.findAllByRole("link", { name: "Old addresses of Product" });
+  assert.equal(link!.getAttribute("href"), "/content/links/redirects/red_6");
+  list.unmount();
+
+  const page = renderScreen(<LinksScreen view="redirect" params={{ id: "red_6" }} />, address);
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "Old addresses of Product" }));
+  assert.ok(screen.getByText("Content type Product"));
+  assert.equal(
+    screen.getByRole("link", { name: "Open that type or taxonomy" }).getAttribute("href"),
+    "/content/types/cty_1",
+  );
+  page.unmount();
+
+  const { sent } = renderScreen(
+    <LinksScreen view="redirectEdit" params={{ id: "red_6" }} />,
+    address,
+  );
+  type(await screen.findByLabelText(/^Note/), "The shop moved");
+  assert.equal(screen.queryByLabelText(/^Source path/), null);
+  assert.equal(screen.queryByLabelText(/^Target/), null);
+  submit();
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { note: "The shop moved" });
+});
+
+test("a rule that is edited sends what was changed, and becomes a pattern with an order", async () => {
+  const { sent } = renderScreen(<LinksScreen view="redirectEdit" params={{ id: "red_5" }} />, all);
+  type(await screen.findByLabelText(/^Note/), "Ends in spring");
+  submit();
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  // The outside target is not judged again for a note.
+  assert.deepEqual(writes(sent)[0]!.body, { note: "Ends in spring" });
+});
+
+test("an address with a rule of its own leads to that rule, or leaves the queue", async () => {
+  const { sent } = renderScreen(<LinksScreen view="notFound" />, {
+    ...all,
+    answer: ({ method, path, query }) => {
+      if (method === "POST" && path.endsWith("/nfp_1/redirect")) {
+        return {
+          ok: false,
+          status: 409,
+          body: {
+            error: {
+              code: "CONFLICT",
+              key: "redirect.source_exists",
+              message: "A redirect from that path already exists.",
+            },
+          },
+        };
+      }
+      if (query?.search !== "/products/old-item") return null;
+      const rule = { id: "red_9", sourcePath: "/products/old-item", target: "/shop/new-item" };
+      return {
+        ok: true,
+        status: 200,
+        body: { redirects: [rule], total: 1, page: 1, pageSize: 100 },
+      };
+    },
+  });
+  fireEvent.click((await screen.findAllByRole("button", { name: "/products/old-item" }))[0]!);
+  const form = await screen.findByRole("dialog");
+  type(within(form).getByLabelText(/^To/), "/shop/other");
+  fireEvent.submit(form.querySelector("form")!);
+  assert.ok(await screen.findByText("A redirect from that path already exists."));
+  const rule = await screen.findByRole("link", { name: "Open that rule" });
+  assert.equal(rule.getAttribute("href"), "/content/links/redirects/red_9");
+  assert.ok(screen.getByText("/shop/new-item"));
+  fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.match(writes(sent)[1]!.path, /nfp_1\/dismiss$/);
+});
+
+test("campaigns are asked for this link alone, and by whoever may read reports", async () => {
+  const mine = renderScreen(<LinksScreen view="shortLink" params={{ id: "shl_1" }} />, all);
+  assert.ok(await screen.findByText("instagram"));
+  assert.ok(screen.getByText("No name"));
+  const asked = mine.sent.find(({ path }) => path.includes("links.short_link_campaigns"));
+  assert.equal(asked?.query?.key, "spring");
+  mine.unmount();
+
+  const other = renderScreen(<LinksScreen view="shortLink" params={{ id: "shl_1" }} />, {
+    permissions: ["links.view"],
+  });
+  assert.ok(await screen.findByText("51 clicks in this window · 1,204 lifetime"));
+  assert.ok(!other.sent.some(({ path }) => path.includes("/admin/reports")));
 });

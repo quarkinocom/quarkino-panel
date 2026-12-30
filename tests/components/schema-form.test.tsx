@@ -368,3 +368,28 @@ test("a value that misses its pattern is told the shape the field declares", asy
   assert.ok(await view.findByText("Two capital letters, like IR."));
   assert.ok(view.queryByText("This does not match the expected format.") === null);
 });
+
+test("a field that comes later opens on its own default, not on nothing", async () => {
+  registerBasicFields();
+  const sent: unknown[] = [];
+  const more: FieldMetadata = { key: "keep", type: "BOOLEAN", label: "Keep", required: false };
+  function Form() {
+    const [shown, setShown] = React.useState(false);
+    return (
+      <SchemaForm
+        fields={shown ? [FIELDS[0]!, more] : [FIELDS[0]!]}
+        defaultValues={{ [FIELDS[0]!.key]: "a@example.test", keep: true }}
+        submitLabel="Save"
+        successMessage="Saved"
+        onChange={() => setShown(true)}
+        onSubmit={async (values) => void sent.push(values)}
+      />
+    );
+  }
+  renderPanel(<Form />);
+  const user = userEvent.setup();
+  await user.type(screen.getByRole("textbox"), "b");
+  assert.equal((await screen.findByRole("switch")).getAttribute("aria-checked"), "true");
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => assert.equal((sent[0] as { keep: boolean }).keep, true));
+});

@@ -39,7 +39,7 @@ export interface BulkRunOptions {
   /** Attributable, where the action requires it. */
   reason?: string;
   /** What the action asked for before it ran, by the server's own names. */
-  params?: Readonly<Record<string, string>>;
+  params?: Readonly<Record<string, string | number>>;
 }
 
 /**
@@ -50,8 +50,10 @@ export interface BulkAsk {
   /** The key it is sent under in `params`. */
   key: string;
   label: string;
-  /** `select` offers `options`; `text` is typed. */
-  kind: "select" | "text";
+  /** One line under it. */
+  help?: string;
+  /** `select` offers `options`; the others are typed, and a `number` is sent as one. */
+  kind: "select" | "text" | "number" | "datetime";
   options?: readonly { value: string; label: string }[];
   /** The options are still being read. */
   loading?: boolean;
@@ -81,6 +83,8 @@ export interface BulkAction {
   requiresReason?: boolean;
   /** The endpoint accepts `dryRun` for this action, so a preview is offered. */
   supportsDryRun?: boolean;
+  /** For a destructive one: what its confirmation says beside the count, and the word to type. */
+  warning?: { body: string; typed?: string };
   /** What it asks for before it runs, sent as `params`. */
   asks?: readonly BulkAsk[];
 }

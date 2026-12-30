@@ -34,6 +34,7 @@ import {
   type Entry,
   type Price,
 } from "../../src/screens/entries/entries.ts";
+import { unpublishedIn } from "../../src/screens/entries/ask-dialogs.tsx";
 import { EntriesScreen } from "../../src/screens/entries/EntriesScreen.tsx";
 // The screen loads its two forms when one is drawn. Loaded here first, so a
 // test waits on the server's answer and not on the module being compiled.
@@ -332,7 +333,6 @@ test("a translation is asked for the way the server tells the three apart", () =
   assert.deepEqual(translationBody({ to: ["fa"], mode: "stale", only: ["body"] }), {
     targetLocales: ["fa"],
     staleOnly: true,
-    force: true,
   });
   assert.deepEqual(translationBody({ to: ["fa"], mode: "overwrite" }), {
     targetLocales: ["fa"],
@@ -535,7 +535,7 @@ test("a page reads its own type's fields, and says a save is live", async () => 
   assert.ok(await screen.findByText("What is new this spring, and how it was made."));
   assert.ok(await screen.findByText("banner-home.jpg"));
   assert.ok(screen.getByText("Every save goes live at once"));
-  assert.ok(await screen.findByText("Nothing comes from the parent page"));
+  assert.ok(await screen.findByText("Nothing comes from the parent chain"));
 });
 
 test("a reader is offered nothing that writes", async () => {
@@ -728,7 +728,7 @@ test("a translation that is started is opened, and found again on the page", asy
   assert.ok((await screen.findAllByText("Not made yet")).length > 0);
   fireEvent.click(screen.getByRole("button", { name: "Machine translate" }));
   const form = await screen.findByRole("dialog");
-  fireEvent.click(await within(form).findByLabelText("Persian"));
+  fireEvent.click(await within(form).findByLabelText(/^Persian/));
   fireEvent.submit(form.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.deepEqual(writes(sent)[0]!.body, { targetLocales: ["fa"] });
@@ -835,7 +835,7 @@ test("a label is put on many entries at once, sent by its key", async () => {
   const { sent } = renderScreen(<EntriesScreen view="list" />, all);
   const row = await screen.findByRole("row", { name: /Spring collection/ });
   fireEvent.click(within(row).getByRole("checkbox"));
-  fireEvent.click(await screen.findByRole("button", { name: "Apply a label" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Apply label" }));
   const dialog = await screen.findByRole("dialog");
   await within(dialog).findByRole("option", { name: /VIP/ });
   // A label this operator may not put on anything is not offered.
@@ -898,11 +898,10 @@ test("the board's own tabs come before any saved view, each counted, and mine sa
   };
   const drawn = await names();
   assert.match(drawn[0]!, /^All/);
-  assert.match(drawn[1]!, /^Drafts \d+$/);
-  assert.match(drawn[2]!, /^Published \d+$/);
-  assert.match(drawn[3]!, /^Templates \d+$/);
-  assert.match(drawn[4]!, /^My entries/);
-  assert.match(drawn[5]!, /^Spring drafts/);
+  // The drafts and the published ones are figures over the list, and not tabs too.
+  assert.match(drawn[1]!, /^Templates \d+$/);
+  assert.match(drawn[2]!, /^My entries/);
+  assert.match(drawn[3]!, /^Spring drafts/);
   assert.ok(within(tabs).getByRole("button", { name: /^My entries Only me/ }));
   // A preset is the screen's, not the operator's: nothing offers to save over it.
   fireEvent.click(within(tabs).getByRole("button", { name: /^Templates/ }));
@@ -953,4 +952,278 @@ test("an entry is offered to be pinned, and not unpinned when nothing says it is
   fireEvent.keyDown(menu, { key: "Enter" });
   assert.ok(await screen.findByRole("menuitem", { name: "Pin to the top" }));
   assert.equal(screen.queryByRole("menuitem", { name: "Unpin" }), null);
+});
+
+/* ---- After rc.5 --------------------------------------------------------- */
+
+/** May write an entry, and not put one on the site or take it off. */
+const WRITER = ["content.*.view", "content.*.list", "content.*.create", "content.*.edit"];
+
+/** Answers one write in the test's own way, and leaves the rest to the samples. */
+const refusing =
+  (path: RegExp, status: number, error: Record<string, unknown>) => (spec: RequestSpec) =>
+    spec.method !== "GET" && path.test(spec.path)
+      ? { ok: false as const, status, body: { error: { code: "X", ...error } } }
+      : null;
+
+test("the list is narrowed by a schedule, a language and a label", async () => {
+  const { sent } = renderScreen(<EntriesScreen view="list" />, {
+    ...all,
+    search: "?f.locale=en&f.schedule=publish",
+  });
+  assert.ok((await screen.findAllByText("Summer plans")).length > 0);
+  assert.ok(
+    sent.some(({ query }) => query?.locale === "en" && query?.schedule === "publish"),
+    JSON.stringify(sent.map(({ query }) => query)),
+  );
+  assert.ok(await screen.findByPlaceholderText("Search English entries"));
+  assert.equal(screen.queryByText("Spring collection"), null);
+});
+
+test("a pinned entry says until when, and is taken down in every language", async () => {
+  const { sent } = renderScreen(<EntriesScreen view="list" />, all);
+  assert.ok((await screen.findAllByText(/^Pinned until /)).length > 0);
+  await choose("Opening hours", "Unpin");
+  // A write with no words of its own to warn with is still asked about once.
+  fireEvent.click(
+    within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Unpin" }),
+  );
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(writes(sent)[0]!.method, "DELETE");
+  assert.match(writes(sent)[0]!.path, /ent_5\/pin$/);
+  assert.ok((await screen.findAllByText("Unpinned: one entry across all languages")).length > 0);
+});
+
+test("a pin counts every language it reached, and opens on the one there is", async () => {
+  const first = renderScreen(<EntriesScreen view="detail" params={spring} />, all);
+  await choose("Spring collection", "Pin to the top");
+  const form = await screen.findByRole("dialog");
+  fireEvent.click(await within(form).findByRole("button", { name: "Pin" }));
+  await waitFor(() => assert.equal(writes(first.sent).length, 1));
+  assert.ok((await screen.findAllByText("Pinned: 2 entries across all languages")).length > 0);
+  first.unmount();
+
+  renderScreen(<EntriesScreen view="detail" params={{ id: "ent_5" }} />, all);
+  assert.ok(await screen.findByText(/^Order 1 · until /));
+  await choose("Opening hours", "Pin to the top");
+  const again = within(await screen.findByRole("dialog"));
+  assert.ok(await again.findByDisplayValue("1"));
+});
+
+test("many are pinned with an order that is sent as a number", async () => {
+  const { sent } = renderScreen(<EntriesScreen view="list" />, all);
+  const row = await screen.findByRole("row", { name: /Summer plans/ });
+  fireEvent.click(within(row).getByRole("checkbox"));
+  fireEvent.click(await screen.findByRole("button", { name: "Pin" }));
+  const dialog = await screen.findByRole("dialog");
+  type(within(dialog).getByLabelText(/^Order among pins/), "2");
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    action: "pin",
+    ids: ["ent_2"],
+    params: { order: 2 },
+  });
+});
+
+test("a type that is not pinned has no pin, and one that is not sold no prices", async () => {
+  renderScreen(<EntriesScreen view="detail" params={{ id: "clothes" }} />, all);
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "Clothes" }));
+  await waitFor(() => assert.equal(screen.queryByRole("tab", { name: "Prices" }), null));
+  const menu = screen.getAllByRole("button", { name: "Actions for Clothes" })[0]!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  assert.ok(await screen.findByRole("menuitem", { name: "Schedule" }));
+  assert.equal(screen.queryByRole("menuitem", { name: "Pin to the top" }), null);
+});
+
+test("the spec sheet has no tab where the install has no specs", async () => {
+  renderScreen(<EntriesScreen view="detail" params={spring} />, {
+    ...all,
+    answer: ({ path }) =>
+      /\/specs$/.test(path)
+        ? {
+            ok: false,
+            status: 404,
+            body: { error: { code: "NOT_FOUND", key: "feature.not_found", message: "Off." } },
+          }
+        : null,
+  });
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "Spring collection" }));
+  await waitFor(() => assert.equal(screen.queryByRole("tab", { name: "Specs" }), null));
+});
+
+test("a page says its labels, its base price and who changed what", async () => {
+  renderScreen(<EntriesScreen view="detail" params={spring} />, all);
+  assert.ok(await screen.findByText("Phone follow-up"));
+  await openTab("Prices");
+  assert.ok(await screen.findByText(/^Base price: .*1,300,000/));
+  await openTab("Change history");
+  assert.ok(await screen.findByText("Title changed"));
+  assert.ok(screen.getByText(/Spring → Spring collection/));
+  assert.ok(screen.getByText(/Search and sharing: Not recorded → Not recorded/));
+});
+
+test("a page that points at a draft is not published, and the draft is a step away", async () => {
+  renderScreen(<EntriesScreen view="detail" params={{ id: "ent_2" }} />, {
+    ...all,
+    answer: refusing(/\/publish$/, 422, {
+      key: "reference.publish_unpublished_refs",
+      message: "Some of what it points at is not published.",
+      details: {
+        fields: { related: "Not published yet: Spring notes" },
+        fieldParams: { related: { titles: "Spring notes", entryIds: "ent_9" } },
+      },
+    }),
+  });
+  await choose("Summer plans", "Publish");
+  const dialog = within(await screen.findByRole("alertdialog"));
+  fireEvent.click(dialog.getByRole("button", { name: "Publish" }));
+  assert.ok(await dialog.findByText("Some of what it points at is not published."));
+  assert.ok(await dialog.findByText("Related article"));
+  const link = dialog.getByRole("link", { name: "Open “Spring notes”" });
+  assert.match(link.getAttribute("href")!, /\/content\/entries\/ent_9$/);
+});
+
+test("a title with a comma in it is not cut in two", () => {
+  const error = {
+    details: { fieldParams: { a: { titles: "One, two", entryIds: "e1" } } },
+  } as never;
+  assert.deepEqual(unpublishedIn(error, "a"), [{ id: "e1", name: "One, two" }]);
+  const many = {
+    details: { fieldParams: { a: { titles: "One, two, three", entryIds: "e1,e2" } } },
+  } as never;
+  assert.deepEqual(unpublishedIn(many, "a"), [
+    { id: "e1", name: "e1" },
+    { id: "e2", name: "e2" },
+  ]);
+});
+
+test("a version whose tax class is gone is refused, and can be read instead", async () => {
+  renderScreen(<EntriesScreen view="versions" params={spring} />, {
+    ...all,
+    answer: refusing(/\/rollback$/, 422, {
+      key: "validation.failed",
+      message: "Check the fields.",
+      details: { fields: { tax_class: "There is no tax class “old”." } },
+    }),
+  });
+  await choose("Version 1", "Roll back to this");
+  fireEvent.click(await screen.findByRole("button", { name: "Roll back" }));
+  assert.ok(await screen.findByText("Not rolled back to this version"));
+  assert.ok(screen.getByText("There is no tax class “old”."));
+  fireEvent.click(screen.getByRole("button", { name: "View and compare" }));
+  assert.ok(await screen.findByText("To be written."));
+});
+
+test("a sheet somebody else saved is read again before it is written over", async () => {
+  const { sent } = renderScreen(<EntriesScreen view="detail" params={spring} />, {
+    ...all,
+    answer: refusing(/\/specs$/, 409, {
+      key: "common.changed_since_read",
+      message: "Somebody saved it after you opened it.",
+    }),
+  });
+  await openTab("Specs");
+  fireEvent.click(await screen.findByRole("button", { name: "Fill values" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  type(await dialog.findByDisplayValue("180"), "200");
+  fireEvent.click(dialog.getByRole("button", { name: "Save specs" }));
+  assert.ok(await dialog.findByText("The spec sheet was not saved"));
+  const reads = () => sent.filter(({ method, path }) => method === "GET" && /specs$/.test(path));
+  const before = reads().length;
+  fireEvent.click(dialog.getByRole("button", { name: "Reload" }));
+  assert.ok(await dialog.findByDisplayValue("180"));
+  assert.ok(reads().length > before);
+});
+
+test("rewriting a translation on the site is warned of, and needs the right to publish", async () => {
+  const open = async () => {
+    await openTab("Translations");
+    // Its cards are there once what they draw is read.
+    assert.ok((await screen.findAllByText("English")).length > 0);
+    fireEvent.click(await screen.findByRole("button", { name: "Machine translate" }));
+    return within(await screen.findByRole("dialog"));
+  };
+  const first = renderScreen(<EntriesScreen view="detail" params={{ id: "ent_3" }} />, all);
+  const dialog = await open();
+  fireEvent.click(await dialog.findByLabelText(/^English/));
+  assert.equal(dialog.queryByText(/leaves it until it is reviewed/), null);
+  fireEvent.click(dialog.getByRole("radio", { name: /^Overwrite/ }));
+  assert.ok(await dialog.findByText(/leaves it until it is reviewed.*English/));
+  first.unmount();
+
+  renderScreen(<EntriesScreen view="detail" params={{ id: "ent_3" }} />, {
+    permissions: ["content.*.view", "content.*.list", "content.*.create", "content.*.edit"],
+  });
+  const narrower = await open();
+  assert.ok(await narrower.findByRole("radio", { name: /^Only missing/ }));
+  assert.equal(narrower.queryByRole("radio", { name: /^Overwrite/ }), null);
+  assert.ok(narrower.getByText(/needs the right to publish/));
+});
+
+test("a template says how many rows the page would have", async () => {
+  renderScreen(<EntriesScreen view="layout" params={spring} />, all);
+  fireEvent.click(await screen.findByRole("button", { name: /template/i }));
+  const dialog = within(await screen.findByRole("dialog"));
+  const option = (await dialog.findAllByRole("option")).find((one) =>
+    Boolean((one as HTMLOptionElement).value),
+  ) as HTMLOptionElement;
+  fireEvent.change(dialog.getByLabelText(/^Template/), { target: { value: option.value } });
+  assert.ok(await dialog.findByText(/This page has 2 rows and 3 blocks/));
+});
+
+test("a suggestion is edited, kept, and said to take the page off the site", async () => {
+  const { sent } = renderScreen(<EntriesScreen view="edit" params={spring} />, all);
+  fireEvent.click(await screen.findByRole("button", { name: "Summarise this entry" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  const box = await dialog.findByDisplayValue("Light cotton for spring, in five colours.");
+  assert.equal(writes(sent).length, 1);
+  type(box, "Light cotton, five colours.");
+  fireEvent.click(dialog.getByRole("button", { name: /off the site/ }));
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.match(writes(sent)[1]!.path, /entry\.summarise\/accept$/);
+  const body = writes(sent)[1]!.body as Record<string, unknown>;
+  assert.equal(body.value, "Light cotton, five colours.");
+  assert.equal(body.suggestion, "Light cotton for spring, in five colours.");
+  assert.ok(body.usageId);
+  assert.ok((await screen.findAllByText("Text saved; the entry is a draft now")).length > 0);
+  // The form is on the entry as it is now, and not on what it was opened with.
+  assert.ok(await screen.findByDisplayValue("Light cotton, five colours."));
+});
+
+test("who may not publish copies a suggestion for a live page, and does not keep it", async () => {
+  renderScreen(<EntriesScreen view="edit" params={spring} />, {
+    permissions: [...all.permissions.filter((one) => one !== "content.*.*"), ...WRITER],
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Summarise this entry" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  assert.ok(await dialog.findByRole("button", { name: "Copy the text" }));
+  assert.equal(dialog.queryByRole("button", { name: /Accept/ }), null);
+});
+
+test("a suggestion waits until the form is saved", async () => {
+  renderScreen(<EntriesScreen view="edit" params={spring} />, all);
+  const action = await screen.findByRole("button", { name: "Summarise this entry" });
+  type(await screen.findByDisplayValue("Spring collection"), "Spring, at last");
+  await waitFor(() => assert.ok((action as HTMLButtonElement).disabled));
+});
+
+test("a refusal lands on the form's own field, whatever the server calls it", async () => {
+  renderScreen(<EntriesScreen view="edit" params={spring} />, {
+    ...all,
+    answer: refusing(/ent_1$/, 422, {
+      key: "validation.failed",
+      message: "Check the fields.",
+      details: {
+        fields: {
+          summary: "Not in the shape this field asks for.",
+          visibleToRoleIds: "Pick one of your own roles too.",
+        },
+      },
+    }),
+  });
+  type(await screen.findByDisplayValue("Spring collection"), "Spring, at last");
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  assert.ok((await screen.findAllByText("Not in the shape this field asks for.")).length > 0);
+  assert.ok((await screen.findAllByText("Pick one of your own roles too.")).length > 0);
 });

@@ -1,8 +1,7 @@
-import { locales } from "@/i18n/config";
-import { formatLanguage } from "@/lib/format";
 import {
   getSpecForm,
   listFieldSets,
+  listLabels,
   listSpecForms,
   updateSpecFormKey,
 } from "@/lib/api/generated/quarkino-operations";
@@ -20,10 +19,12 @@ import type {
   RecordBinding,
 } from "@/lib/pages/binding";
 
+import { ClearTranslationDialog, translateDialog } from "../translation/lazy";
+import { Coverage } from "./Coverage";
 import { Groups } from "./Groups";
 import { KEY_TYPES, thisForm, typeOptions } from "./spec-forms";
 import type { Group, Key, KeyRow, KeyType, SpecForm } from "./spec-forms";
-import { TranslateKeyDialog } from "./TranslateKeyDialog";
+import { UsedBy } from "./UsedBy";
 
 type Listed = Row<"listSpecForms", "forms">;
 type Config = NonNullable<Body<"addSpecFormKey">["config"]>;
@@ -43,7 +44,19 @@ const list: ListBinding<Listed> = {
   rowName: (form) => form.name,
   rowParams: ({ id }) => ({ id }),
   counts: [{ words: "count-total" }],
-  filters: { created: { key: "created", range: true } },
+  filters: {
+    created: { key: "created", range: true },
+    label: {
+      key: "label",
+      choices: {
+        operation: listLabels,
+        choice: (label: Row<"listLabels", "labels">) => ({
+          value: label.key,
+          label: label.displayName ?? label.name,
+        }),
+      },
+    },
+  },
   columns: {
     n: { value: (form) => form.name },
     k: { value: (form) => form.key, sort: "key" },
@@ -65,6 +78,8 @@ const detail: RecordBinding<SpecForm> = {
   chips: (form, reading) => [state(form, reading)],
   blocks: {
     "structure.keys": { kind: "custom", Component: Groups },
+    "structure.where-it-is-used": { kind: "custom", Component: UsedBy },
+    "translations.coverage": { kind: "custom", Component: Coverage },
     "structure.form": {
       kind: "fields",
       rows: {
@@ -108,6 +123,11 @@ const form: FormBinding<never> = {
 
 /* ---- One key ------------------------------------------------------------ */
 
+const isNumber = ({ type }: FormValues) => type === "NUMBER";
+const isText = ({ type }: FormValues) => type === "TEXT" || type === "TEXTAREA";
+const isChoice = ({ type }: FormValues) => type === "SELECT" || type === "MULTISELECT";
+const isGroup = ({ type }: FormValues) => type === "GROUP";
+
 /** Where a new key goes, or the key that is changed and where it is. */
 interface Opened {
   groupId: string;
@@ -119,7 +139,9 @@ const rowsOf = (value: unknown) =>
 
 const subFields: FieldBinding = {
   name: "subFields",
-  errors: ["config.subFields"],
+  errors: ["config.subFields", "spec.group_requires_subfield", "spec.subfield_has_values"],
+  // A set brings its own.
+  when: (values) => isGroup(values) && !text(values.fieldSetKey),
   rules: { max: 50 },
   newRow: { key: "", label: "", type: "TEXT" },
   columns: {
@@ -143,6 +165,8 @@ const rulesOf = (config: Key["config"]) => ({
   help: typeof config.help === "string" ? config.help : "",
   min: numberOf(config.min) ?? null,
   max: numberOf(config.max) ?? null,
+  maxLength: numberOf(config.maxLength) ?? null,
+  placeholder: typeof config.placeholder === "string" ? config.placeholder : "",
   subFields: rowsOf(config.subFields),
 });
 
@@ -150,21 +174,18 @@ const rulesOf = (config: Key["config"]) => ({
 const configFrom = (values: FormValues): Config => {
   const min = numberOf(values.min);
   const max = numberOf(values.max);
+  const maxLength = numberOf(values.maxLength);
   const rows = rowsOf(values.subFields);
   return {
     ...(values.required === true ? { required: true } : {}),
     ...(text(values.help) ? { help: text(values.help) } : {}),
     ...(min === undefined ? {} : { min }),
     ...(max === undefined ? {} : { max }),
+    ...(maxLength === undefined ? {} : { maxLength }),
+    ...(text(values.placeholder) ? { placeholder: text(values.placeholder) } : {}),
     ...(rows.length > 0 ? { subFields: rows } : {}),
   };
 };
-
-/** What the form has no place for. The server replaces the rules whole, so it is sent back. */
-const untouched = ({ maxLength, placeholder }: Key["config"]): Config => ({
-  ...(typeof maxLength === "number" ? { maxLength } : {}),
-  ...(typeof placeholder === "string" ? { placeholder } : {}),
-});
 
 const same = (one: unknown, other: unknown) => JSON.stringify(one) === JSON.stringify(other);
 
@@ -183,7 +204,7 @@ const keyForm: FormBinding<Opened> = {
       options: (reading) => typeOptions(KEY_TYPES, reading),
       createOnly: true,
     },
-    unit: { name: "unit", rules: { maxLength: 40 } },
+    unit: { name: "unit", rules: { maxLength: 40 }, when: isNumber },
     group: {
       name: "groupId",
       choices: {
@@ -193,11 +214,18 @@ const keyForm: FormBinding<Opened> = {
       },
       createOnly: true,
     },
-    min: { name: "min", errors: ["config.min"] },
-    max: { name: "max", errors: ["config.max"] },
+    min: { name: "min", errors: ["config.min"], when: isNumber },
+    max: { name: "max", errors: ["config.max"], when: isNumber },
+    maxLength: {
+      name: "maxLength",
+      rules: { min: 1 },
+      errors: ["config.maxLength"],
+      when: isText,
+    },
+    ph: { name: "placeholder", errors: ["config.placeholder"] },
     req: { name: "required", errors: ["config.required"] },
     help: { name: "help", errors: ["config.help"] },
-    opts: { name: "options", errors: ["spec.option_has_values"] },
+    opts: { name: "options", errors: ["spec.option_has_values"], when: isChoice },
     sub: subFields,
     set: {
       name: "fieldSetKey",
@@ -206,7 +234,7 @@ const keyForm: FormBinding<Opened> = {
         choice: (set: Row<"listFieldSets", "fieldSets">) =>
           set.key ? { value: set.key, label: set.key } : null,
       },
-      createOnly: true,
+      when: isGroup,
     },
     active: { name: "isActive" },
   },
@@ -256,21 +284,29 @@ const keyForm: FormBinding<Opened> = {
       unit: key!.unit ?? "",
       options: key!.options,
       isActive: key!.isActive,
+      fieldSetKey: key!.fieldSetKey ?? "",
       ...rulesOf(key!.config),
     }),
     request: (values, _page, { key }) => {
       const before = key!;
       const options = (values.options as string[] | undefined) ?? [];
-      const was = configFrom(rulesOf(before.config));
       const now = configFrom(values);
+      const was = configFrom(rulesOf(before.config));
+      // A set brings its own sub-keys, so they are not the form's to say.
+      if (text(values.fieldSetKey)) delete was.subFields;
       return {
         body: {
           label: text(values.label),
           isActive: values.isActive === true,
           // The rest only where it changed: products may already hold these options.
-          ...(text(values.unit) !== (before.unit ?? "") ? { unit: text(values.unit) || null } : {}),
-          ...(same(options, before.options) ? {} : { options }),
-          ...(same(now, was) ? {} : { config: { ...untouched(before.config), ...now } }),
+          ...(isNumber(before) && text(values.unit) !== (before.unit ?? "")
+            ? { unit: text(values.unit) || null }
+            : {}),
+          ...(isGroup(before) && text(values.fieldSetKey) !== (before.fieldSetKey ?? "")
+            ? { fieldSetKey: text(values.fieldSetKey) || null }
+            : {}),
+          ...(!isChoice(before) || same(options, before.options) ? {} : { options }),
+          ...(same(now, was) ? {} : { config: now }),
         } satisfies Body<"updateSpecFormKey">,
       };
     },
@@ -315,40 +351,6 @@ const editGroup: FormDialogBinding<Group> = {
   }),
 };
 
-const translated: FieldBindings = {
-  loc: {
-    name: "locale",
-    options: (reading) =>
-      locales.map((locale) => ({ value: locale, label: formatLanguage(locale, reading) })),
-  },
-  name: { name: "name" },
-  desc: { name: "description" },
-};
-
-const translation = (values: FormValues) =>
-  ({
-    name: text(values.name),
-    ...(text(values.description) ? { description: text(values.description) } : {}),
-  }) satisfies Body<"setSpecFormTranslation"> & Body<"setSpecFormGroupTranslation">;
-
-const translateForm: FormDialogBinding<SpecForm> = {
-  kind: "form",
-  fields: translated,
-  request: (values) => ({
-    params: { locale: text(values.locale) },
-    body: translation(values),
-  }),
-};
-
-const translateGroup: FormDialogBinding<Group> = {
-  kind: "form",
-  fields: translated,
-  request: (values, _page, group) => ({
-    params: { groupId: group.id, locale: text(values.locale) },
-    body: translation(values),
-  }),
-};
-
 export const binding: PageBinding = {
   recordName: (one: SpecForm) => one.name,
   views: { list, detail, form, keyForm },
@@ -357,9 +359,10 @@ export const binding: PageBinding = {
     editForm,
     addGroup,
     editGroup,
-    translateForm,
-    translateGroup,
-    translateKey: { kind: "custom", Component: TranslateKeyDialog },
+    translateForm: { kind: "custom", Component: translateDialog("translateForm", "specForm") },
+    translateGroup: { kind: "custom", Component: translateDialog("translateGroup", "specGroup") },
+    translateKey: { kind: "custom", Component: translateDialog("translateKey", "specKey") },
+    clearTranslation: { kind: "custom", Component: ClearTranslationDialog },
     deleteForm: {
       kind: "confirm",
       typed: (one: Listed) => one.key,

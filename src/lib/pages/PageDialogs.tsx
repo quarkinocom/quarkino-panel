@@ -6,7 +6,7 @@ import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Modal, ModalBody, ModalHeader, ModalMedallion } from "@/components/ui/modal";
-import { isAppError } from "@/lib/api/app-error";
+import { isAppError, type AppError } from "@/lib/api/app-error";
 
 import { usePageActions } from "./actions";
 import type { FormDialogBinding } from "./binding";
@@ -94,6 +94,7 @@ function FormDialog({
   // A second Enter before the first answer is not a second request: what this
   // sends may move money or stock, and nothing on the server tells the two apart.
   const sending = React.useRef(false);
+  const answered = React.useRef<Record<string, string | number>>({});
 
   if (ended !== null) {
     return (
@@ -121,7 +122,7 @@ function FormDialog({
           initial={binding.initial?.(subject.record)}
           about={subject.record}
           submitLabel={t(dialog.confirm.label)}
-          successMessage={t(toast, values)}
+          successMessage={() => t(toast, { ...values, ...answered.current })}
           cancel={
             <Button type="button" variant="outline" onClick={onClose}>
               {tPages("cancel")}
@@ -152,8 +153,21 @@ function FormDialog({
                 // The form has gone, and must not say that anything was saved.
                 return new Promise<never>(() => {});
               }
+              const said = isAppError(error) && error.key && binding.refusals?.[error.key];
+              if (said && isAppError(error)) {
+                tools.open(said, { error, record: subject.record }, subject.name);
+                return new Promise<never>(() => {});
+              }
+              const own = isAppError(error) && binding.saysInstead?.[error.key ?? ""];
+              if (own) {
+                const message = reading.words(own.words);
+                throw { ...(error as AppError), message, fields: { [own.field]: message } };
+              }
+              const more = isAppError(error) && binding.saysAlso?.(error, reading);
+              if (more) throw { ...(error as AppError), message: `${error.message} ${more}` };
               throw error;
             }
+            answered.current = binding.answered?.(answer as never) ?? {};
             onClose();
             binding.after?.(answer as never, tools, sent);
           }}
@@ -166,7 +180,7 @@ function FormDialog({
 function Confirmation({ open, onClose }: { open: OpenDialog; onClose: () => void }) {
   const { config, t } = usePage();
   const tPages = useTranslations("pages");
-  const { call, confirm, dialogValues, typedFor } = usePageActions();
+  const { call, confirm, describe, dialogValues, leadsFor, typedFor } = usePageActions();
   const { subject } = open;
   const shared = {
     open: true,
@@ -199,14 +213,8 @@ function Confirmation({ open, onClose }: { open: OpenDialog; onClose: () => void
       typed={typedFor(id, subject)}
       icon={dialog.icon && <PageIcon name={dialog.icon} className="size-6" />}
       title={t(dialog.title, values)}
-      description={
-        <>
-          {dialog.body && t(dialog.body, values)}
-          {dialog.callout && (
-            <span className="text-foreground mt-3 block">{t(dialog.callout.body, values)}</span>
-          )}
-        </>
-      }
+      description={describe(id, subject)}
+      afterRefusal={leadsFor(id, subject)}
       confirmLabel={t(dialog.confirm.label)}
       onConfirm={() => confirm(id, subject)}
     />

@@ -13,7 +13,7 @@ import EditorSurface from "@/components/ui/editor-surface";
 import type { FieldControlProps } from "@/lib/forms/registry";
 import { constraintsOf } from "@/lib/forms/validate";
 import { sanitizeHtml } from "@/lib/html/sanitize";
-import type { MediaAsset } from "@/lib/media/policy";
+import { isServed, type MediaAsset } from "@/lib/media/policy";
 
 import { asText, insertionsOf } from "./options";
 import { useFieldServices } from "./services";
@@ -149,9 +149,12 @@ function srcOf(asset: MediaAsset): string | null {
   return asset.variants?.full?.url ?? asset.url;
 }
 
-/** `null` for a private picture: there is no address to put in the text. */
+/**
+ * `null` for a private picture, which has no address to put in the text, and for
+ * one the virus scanner has not cleared, whose address answers nobody.
+ */
 function imageOf(asset: MediaAsset, locale: string): EditorImage | null {
-  const src = srcOf(asset);
+  const src = isServed(asset) ? srcOf(asset) : null;
   if (src === null) return null;
   const full = asset.variants?.full;
   const width = full?.width ?? asset.width ?? undefined;

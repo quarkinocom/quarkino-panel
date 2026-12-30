@@ -8,6 +8,7 @@ import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { FactList } from "@/components/ui/fact-list";
+import { FilterBar } from "@/components/ui/filter-bar";
 import { FormField } from "@/components/ui/form-field";
 import { Heading, HeadingLevelProvider, useHeadingLevel } from "@/components/ui/heading-level";
 import {
@@ -244,7 +245,7 @@ function TableBlock({
     block.title || others?.length ? (
       <BlockHead block={block} subject={subject} level={level} actions={others} />
     ) : undefined;
-  const { narrowedBy } = binding;
+  const { narrowedBy, within } = binding;
   const { byId } = useChoices(narrowedBy ? [{ id: "narrow", choices: narrowedBy.choices }] : []);
   const chosen = narrowedBy && query.filters?.[narrowedBy.key];
   const body = (
@@ -254,6 +255,7 @@ function TableBlock({
       card={block.card}
       bindings={binding.columns}
       rowActions={block.rowActions}
+      open={block.open}
       label={t(block.title ?? "title")}
       rows={rows}
       query={query}
@@ -270,6 +272,15 @@ function TableBlock({
       >
         {/* The rows' own headings sit under the card's title. */}
         <HeadingLevelProvider level="nested">
+          {within && (
+            <FilterBar
+              filters={[{ key: "range", kind: "date-range", label: reading.words(within) }]}
+              // Its days are the only thing narrowed here: the search box is a list's.
+              endpoint={{ ...rows.endpoint, searchable: false }}
+              query={query}
+              onQueryChange={setQuery}
+            />
+          )}
           {narrowedBy && byId.narrow!.length > 1 && (
             <FormField label={reading.words(narrowedBy.label)} className="max-w-xs">
               <NativeSelect
@@ -278,6 +289,7 @@ function TableBlock({
                   setQuery((now) => ({
                     ...emptyListQuery(TABLE_ROWS),
                     sort: now.sort,
+                    range: now.range,
                     filters: value ? { [narrowedBy.key]: value } : {},
                   }))
                 }

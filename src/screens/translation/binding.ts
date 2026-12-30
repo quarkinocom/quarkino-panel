@@ -24,6 +24,9 @@ import type {
 
 import { CoveragePage } from "./CoveragePage";
 import { ImportDialog } from "./ImportDialog";
+import { KindsDialog } from "./KindsDialog";
+import { LeftOut } from "./LeftOut";
+import { NotPriced, refusedRun } from "./run-refused";
 import { QuoteDialog, type Quote } from "./QuoteDialog";
 import { RecordForm } from "./RecordForm";
 import { RunProgress } from "./RunProgress";
@@ -62,7 +65,18 @@ const review: ListBinding<Waiting> = {
   rowParams: ({ id }) => ({ id }),
   counts: [{ words: "count-review" }],
   columns: {
-    t: { value: ({ title }) => ({ title }) },
+    t: {
+      value: ({ title, rejectionReason }, { words }) => ({
+        title,
+        subtitle: rejectionReason && words("rejected-because", { reason: rejectionReason }),
+      }),
+    },
+    s: {
+      value: ({ rejectedAt }, { words }): Chip =>
+        rejectedAt
+          ? { label: words("state-rejected"), tone: "warning" }
+          : { label: words("state-waiting"), tone: "info" },
+    },
     l: { value: ({ locale }) => locale },
     n: { value: ({ machineFields }) => machineFields },
     p: {
@@ -129,16 +143,26 @@ const approve: ConfirmDialogBinding<Judged> = {
   values: (judged) => ({
     count: "fields" in judged ? judged.fields.length : judged.machineFields,
   }),
-  request: (judged) => ({ params: { id: idOf(judged) } }),
+  request: (judged) => ({
+    params: { id: idOf(judged) },
+    // A row of the queue does not say which version it is of; the sheet does.
+    ...("version" in judged && {
+      body: { version: judged.version } satisfies Body<"approveTranslationReview">,
+    }),
+  }),
   // What is approved has left the queue, and its page has nothing more to show.
   after: (_answer, tools, judged) => {
     if ("entryId" in judged) tools.go("review");
   },
 };
 
-const reject: ConfirmDialogBinding<Judged> = {
-  kind: "confirm",
-  request: (judged) => ({ params: { id: idOf(judged) } }),
+const reject: FormDialogBinding<Judged> = {
+  kind: "form",
+  fields: { reason: { name: "reason", rules: { maxLength: 500 } } },
+  request: ({ reason }, _page, judged) => ({
+    params: { id: idOf(judged) },
+    body: (text(reason) ? { reason: text(reason) } : {}) satisfies Body<"rejectTranslationReview">,
+  }),
 };
 
 /* ---- Glossary ----------------------------------------------------------- */
@@ -314,9 +338,13 @@ const run: RecordBinding<Run> = {
       kind: "fields",
       rows: {
         estimate: {
-          value: ({ estimatedCostMinor, estimatedUnits, currencyCode }: Run, reading) => ({
+          value: ({ estimatedCostMinor, currencyCode }: Run, reading) => ({
             title: reading.money(estimatedCostMinor, currencyCode),
-            subtitle: characters(estimatedUnits, reading),
+          }),
+        },
+        "characters-estimated": {
+          value: ({ estimatedUnits }: Run, reading) => ({
+            title: characters(estimatedUnits, reading),
           }),
         },
         "quoted-at-start": {
@@ -350,6 +378,7 @@ const run: RecordBinding<Run> = {
         s: { value: statusChip },
       },
     },
+    "all.left-out": { kind: "custom", Component: LeftOut },
     "all.callout": { kind: "callout" },
   },
 };
@@ -365,7 +394,7 @@ const askedFor = (values: FormValues): Asked => {
 };
 
 /** Asks the price, which is free. The dialog after it is the one that buys. */
-const bulk: FormDialogBinding<unknown> = {
+const bulk: FormDialogBinding<Run | Partial<Quote> | undefined> = {
   kind: "form",
   fields: {
     entryIds: {
@@ -390,10 +419,21 @@ const bulk: FormDialogBinding<unknown> = {
     },
     force: { name: "force" },
   },
-  initial: () => ({ entryIds: [], targetLocales: [], force: false }),
+  // From a run it is the same again, and from a refused one the choice to change.
+  initial: (from) => ({
+    entryIds:
+      from && "jobs" in from
+        ? [...new Set([...from.jobs, ...from.skipped].map(({ entryId }) => entryId))]
+        : (from?.asked?.entryIds ?? []),
+    targetLocales: from && "jobs" in from ? from.targetLocales : (from?.asked?.targetLocales ?? []),
+    force: from && "jobs" in from ? from.force : (from?.asked?.force ?? false),
+  }),
   request: (values) => ({ body: askedFor(values) }),
   after: (estimate: Estimate, tools, values) =>
-    tools.open("quote", { asked: askedFor(values), estimate } satisfies Quote),
+    tools.open(estimate.providerConfigured ? "quote" : "quoteNone", {
+      asked: askedFor(values),
+      estimate,
+    } satisfies Quote),
 };
 
 export const binding: PageBinding = {
@@ -416,6 +456,11 @@ export const binding: PageBinding = {
   dialogs: {
     bulk,
     quote: { kind: "custom", Component: QuoteDialog },
+    quoteNone: { kind: "custom", Component: NotPriced },
+    runEmpty: { kind: "custom", Component: refusedRun("runEmpty") },
+    runBusy: { kind: "custom", Component: refusedRun("runBusy") },
+    runNoPublish: { kind: "custom", Component: refusedRun("runNoPublish") },
+    kinds: { kind: "custom", Component: KindsDialog },
     approve,
     reject,
     term,

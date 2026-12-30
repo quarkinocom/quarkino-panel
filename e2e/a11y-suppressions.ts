@@ -246,6 +246,8 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
     "engagement/ugc/[id]",
     "commerce/inventory/products/[entryId]",
     "commerce/inventory/products/[entryId]/units/[id]/edit",
+    "commerce/inventory/units/[id]",
+    "commerce/inventory/locations/[id]",
     "commerce/inventory/stocktakes/[id]",
     "commerce/inventory/stocktakes/[id]/count",
     "commerce/inventory/items/[serial]",
@@ -253,6 +255,7 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
     "commerce/shipping/methods/[id]/edit",
     "commerce/shipping/zones/[id]/edit",
     "commerce/shipping/carriers/[id]",
+    "commerce/shipping/gift-packaging/[id]/edit",
     "commerce/shipping/carriers/[id]/edit",
     "commerce/payment-methods/[id]",
     "content/collections/[id]",
@@ -292,10 +295,11 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
     ["commerce/coupons/promotions/[id]/edit", "coupon-promotions"],
     ["commerce/customer-groups/customers/[userId]", "customer-groups"],
     ["commerce/tax/customers/[userId]", "tax"],
+    ["data/exports/download/[token]", "exports"],
   ].map(([route, test]) => ({
     file: `src/app/(admin)/${route}/page.tsx`,
     reason:
-      "A dynamic segment has no address until an order, promotion or customer is chosen. " +
+      "A dynamic segment has no address until an order, promotion, customer or file is chosen. " +
       `tests/screens/${test}.test.tsx draws it on a fixture record, with its states and actions.`,
   })),
   ...[

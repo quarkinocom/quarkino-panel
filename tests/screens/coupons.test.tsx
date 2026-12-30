@@ -162,7 +162,7 @@ test("a legacy rule and one nobody lists are shown, kept, and sent back untouche
   const { sent } = renderScreen(editing("cpn_points"), as);
   assert.ok(await screen.findByText(/These 2 rules are kept as they are/));
   assert.ok(screen.getByText(/Some come from an older version/));
-  assert.ok(screen.getByText("Gift with purchase"));
+  assert.ok(await screen.findByText("Gift with purchase"));
   assert.ok(screen.getByText("LOYALTY_POINTS"));
   // A legacy type is never offered for adding.
   const offered = screen
@@ -366,7 +366,7 @@ test("a code's page says its rules in one sentence, and what it keeps", async ()
   renderScreen(detail("cpn_points"), as);
   fireEvent.mouseDown(await screen.findByRole("tab", { name: "Rules" }), { button: 0 });
   assert.ok(await screen.findByText(/These 2 rules are kept as they are/));
-  assert.ok(screen.getByText("Gift with purchase"));
+  assert.ok(await screen.findByText("Gift with purchase"));
 });
 
 test("a code's page says its rules in one sentence", async () => {
@@ -406,4 +406,77 @@ test("the form is in the design's parts: who and when, on what, and what for", a
   const who = within(screen.getByRole("group", { name: "Who and when" }));
   assert.ok(who.getByRole("option", { name: "Customer group" }));
   assert.equal(who.queryByRole("option", { name: "Minimum order total" }), null);
+});
+
+test("a rule the server refuses is marked at its setting", async () => {
+  renderScreen(editing("cpn_yalda"), {
+    ...as,
+    answer: ({ method }) =>
+      method === "PATCH"
+        ? {
+            ok: false,
+            status: 400,
+            body: {
+              error: {
+                code: "BAD_REQUEST",
+                key: "coupon.rules_invalid",
+                message: "Rule 4 cannot be saved.",
+                details: { fields: { "rules[3].config.percent": "Twenty is too much today." } },
+              },
+            },
+          }
+        : null,
+  });
+  fireEvent.change(await screen.findByLabelText(/^Percentage/), { target: { value: "25" } });
+  fireEvent.submit(document.querySelector("form")!);
+  const said = await screen.findAllByText("Twenty is too much today.");
+  assert.ok(said.length > 0);
+  await waitFor(() =>
+    assert.equal(screen.getByLabelText(/^Percentage/).getAttribute("aria-invalid"), "true"),
+  );
+});
+
+test("a code under a promotion says the promotion's rules, and leads to it", async () => {
+  renderScreen(detail("cpn_promotion"), as);
+  assert.ok(await screen.findByText("The promotion decides this code’s rules"));
+  const link = await screen.findByRole("link", { name: "Open the promotion" });
+  assert.equal(link.getAttribute("href"), "/commerce/coupons/promotions/rb_yalda");
+  assert.ok(await screen.findByText("Yalda · Version 3"));
+  assert.ok(await screen.findByText("20% off on orders of at least 500,000 Toman."));
+});
+
+test("rules a promotion took over meanwhile lead to it, with what was typed kept", async () => {
+  renderScreen(editing("cpn_yalda"), {
+    ...as,
+    answer: ({ method }) =>
+      method === "PATCH"
+        ? {
+            ok: false,
+            status: 409,
+            body: {
+              error: {
+                code: "CONFLICT",
+                key: "coupon.rules_governed_by_rulebook",
+                message: "This code's terms come from its promotion.",
+              },
+            },
+          }
+        : null,
+  });
+  fireEvent.change(await screen.findByLabelText(/^Percentage/), { target: { value: "25" } });
+  fireEvent.submit(document.querySelector("form")!);
+  const dialog = await screen.findByRole("dialog");
+  assert.ok(within(dialog).getByText("This code's terms come from its promotion."));
+  assert.equal(
+    within(dialog).getByRole("link", { name: "Open the promotion" }).getAttribute("href"),
+    "/commerce/coupons/promotions/rb_cpn_yalda",
+  );
+});
+
+test("the list names each code's promotion, and asks for one promotion's codes", async () => {
+  const { sent } = renderScreen(list, { ...as, search: "f.rulebookId=rb_yalda" });
+  const row = await screen.findByRole("row", { name: /SPRING10/ });
+  assert.ok(await within(row).findByText("Yalda"));
+  assert.equal(screen.queryByRole("link", { name: "YALDA20" }), null);
+  assert.ok(sent.some(({ query }) => query?.rulebookId === "rb_yalda"));
 });

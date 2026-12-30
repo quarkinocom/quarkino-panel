@@ -7,7 +7,10 @@
     "stocktake": "/commerce/inventory/stocktakes/[id]",
     "count": "/commerce/inventory/stocktakes/[id]/count",
     "reasons": "/commerce/inventory/reasons",
-    "item": "/commerce/inventory/items/[serial]"
+    "item": "/commerce/inventory/items/[serial]",
+    "unit": "/commerce/inventory/units/[id]",
+    "locations": "/commerce/inventory/locations",
+    "stockAt": "/commerce/inventory/locations/[id]"
   },
   "editPaths": {
     "unitForm": "/commerce/inventory/products/[entryId]/units/[id]/edit"
@@ -25,8 +28,7 @@
   "ids": {
     "views.unitForm.sections.identity.fields.size": "options",
     "dialogs.variant.fields.size": "options",
-    "views.stocktake.actions.close-and-correct-14-figures": "close-and-correct",
-    "views.item.tabs.piece.main.no-order-names-this-piece": "orders"
+    "views.stocktake.actions.close-and-correct-14-figures": "close-and-correct"
   },
   "kinds": [
     {
@@ -36,6 +38,11 @@
     },
     {
       "at": "dialogs.variant.fields.options",
+      "kind": "keyvalue",
+      "why": "The contract does not say which options a product type has, so their names are typed beside their values."
+    },
+    {
+      "at": "dialogs.variantFirst.fields.options",
       "kind": "keyvalue",
       "why": "The contract does not say which options a product type has, so their names are typed beside their values."
     }
@@ -102,10 +109,6 @@
       "why": "A gallery of one sample value. Each value's pictures are named in the dialog that sets them."
     },
     {
-      "at": "views.units.tabs.stock-ledger",
-      "why": "No operation lists a unit's movements, and the panel has no stock reports page to send anybody to."
-    },
-    {
       "at": "views.unitForm.subtitle",
       "why": "Sample names. The page's own title says which variant it is."
     },
@@ -150,18 +153,6 @@
       "why": "The page has its own button, which is about the counts waiting on it."
     },
     {
-      "at": "views.item.tabs.piece.main.what-we-know-about-this-piece.rows.cost",
-      "why": "The contract answers the cost without its currency, so it cannot be written as an amount."
-    },
-    {
-      "at": "views.item.tabs.piece.main.what-we-know-about-this-piece.note",
-      "why": "It is about the cost, which is left out."
-    },
-    {
-      "at": "views.item.more.this-piece-s-unit",
-      "why": "The answer names the unit's translation group and not the product's entry, which is what the page's address needs."
-    },
-    {
       "at": "dialogs.retire.dry",
       "why": "Nothing in the contract counts the carts or orders a variant is in. The dialog says the stock the server gave."
     },
@@ -180,6 +171,122 @@
     {
       "at": "dialogs.serial.blocks",
       "why": "It shows the found piece. The panel opens its page instead."
+    },
+    {
+      "at": "views.noLocation",
+      "why": "The refusal is the page's own error, in the server's words."
+    },
+    {
+      "at": "views.stockAt.callout",
+      "why": "Drawn above the list with the location's name, which the list does not carry."
+    },
+    {
+      "at": "views.stockAt.filters.location",
+      "why": "The page is of one location."
+    },
+    {
+      "at": "views.stockAt.filters.retired",
+      "why": "A retired unit that still holds stock keeps the location too, so all are listed."
+    },
+    {
+      "at": "views.locations.callout",
+      "why": "Drawn above the list."
+    },
+    {
+      "at": "views.unit.tabs.locations.main.what-each-location-holds.rowActions",
+      "why": "The page's own button moves this unit's stock."
+    },
+    {
+      "at": "views.unit.tabs.ledger.main.lines-newest-first.actions",
+      "why": "The reason and the dates are chosen above the table."
+    },
+    {
+      "at": "dialogs.movementOut",
+      "why": "The same dialog, with a reason that takes stock out."
+    },
+    {
+      "at": "dialogs.transfer.blocks",
+      "why": "What each location holds stands beside its name in the form."
+    },
+    {
+      "at": "dialogs.stocktakeOverlap.blocks",
+      "why": "The count in the way is named by the refusal, and drawn from it."
+    },
+    {
+      "at": "dialogs.stocktakeOverlap.body",
+      "why": "The server's own sentence stands there."
+    },
+    {
+      "at": "dialogs.locationHoldsStock.body",
+      "why": "The server's own sentence stands there."
+    },
+    {
+      "at": "dialogs.locationCounted.body",
+      "why": "The server's own sentence stands there."
+    },
+    {
+      "at": "dialogs.kinds.blocks",
+      "why": "The kinds are read from the server and drawn by the dialog."
+    },
+    {
+      "at": "dialogs.variantFirst.fields.colour",
+      "why": "One field holds every option, because the contract does not say which options a product type has."
+    },
+    {
+      "at": "dialogs.movement.fields.loc.options.shop-floor-default-0",
+      "why": "A sample. The locations are the server's."
+    },
+    {
+      "at": "dialogs.movement.fields.loc.options.store-room-0",
+      "why": "A sample. The locations are the server's."
+    },
+    {
+      "at": "dialogs.movement.fields.loc.options.central-warehouse-0",
+      "why": "A sample. The locations are the server's."
+    },
+    {
+      "at": "dialogs.transfer.fields.from.options.shop-floor-15",
+      "why": "A sample. The locations are the server's."
+    },
+    {
+      "at": "dialogs.transfer.fields.from.options.store-room-4",
+      "why": "A sample. The locations are the server's."
+    },
+    {
+      "at": "dialogs.transfer.fields.to.options.store-room",
+      "why": "A sample. The locations are the server's."
+    },
+    {
+      "at": "dialogs.transfer.fields.to.options.central-warehouse",
+      "why": "A sample. The locations are the server's."
+    },
+    {
+      "at": "dialogs.transferFrom.fields.to.options.shop-floor-default",
+      "why": "A sample. The locations are the server's."
+    },
+    {
+      "at": "dialogs.transferFrom.fields.to.options.central-warehouse",
+      "why": "A sample. The locations are the server's."
+    },
+    {
+      "at": "dialogs.openStocktake.fields.loc.options.shop-floor-default",
+      "why": "A sample. The locations are the server's."
+    },
+    {
+      "at": "dialogs.openStocktake.fields.loc.options.store-room",
+      "why": "A sample. The locations are the server's."
+    },
+    {
+      "at": "dialogs.openStocktake.fields.loc.options.central-warehouse",
+      "why": "A sample. The locations are the server's."
+    },
+    {
+      "at": "views.item.tabs.piece.main.orders-that-name-this-piece.items.qk-10377",
+      "why": "A sample. The orders are the piece's own."
+    },
+    {
+      "at": "views.item.more.this-piece-s-unit",
+      "why": "The answer names the unit and not the product's entry, so the unit's own page is opened, added below."
     }
   ],
   "text": {
@@ -248,10 +355,6 @@
       "کد واحد",
       "Unit code"
     ],
-    "views.item.tabs.piece.main.orders.title": [
-      "سفارش‌هایی که این قطعه را نام برده‌اند",
-      "Orders that name this piece"
-    ],
     "views.item.tabs.piece.side.exact-match.body": [
       "سریال را دقیقاً همان‌طور که حک شده وارد کنید؛ بخشی از آن کافی نیست.",
       "Type the serial exactly as engraved; part of it is not enough."
@@ -297,8 +400,8 @@
       "Each option’s name and its value, such as size and M. Later variants have the same options as the first."
     ],
     "dialogs.variant.callout.body": [
-      "گونهٔ تازه بدون موجودی شروع می‌شود. اولین گونهٔ یک محصول ساده همان واحد خود محصول است و موجودی و سابقهٔ آن را نگه می‌دارد.",
-      "A new variant starts with no stock. The first variant of a plain product is the product’s own unit, and keeps its stock and history."
+      "بعد از ساخت، موجودی‌اش را ثبت کنید تا در فروش بیاید.",
+      "Record its stock afterwards to put it on sale."
     ],
     "dialogs.optionImages.title": ["تصویرهای این مقدار", "Pictures of this value"],
     "dialogs.optionImages.body": [
@@ -308,8 +411,8 @@
     "dialogs.optionImages.toast": ["تصویرها ذخیره شد", "Pictures saved"],
     "dialogs.openStocktake.body": ["{scope}", "{scope}"],
     "dialogs.openStocktake.callout.body": [
-      "رقم هر واحد همین لحظه یادداشت می‌شود و فروش ادامه دارد. واحدهایی که موجودی‌شان شمرده نمی‌شود در آن نمی‌آیند. دو شمارش باز از یک قفسه ممکن است یک اختلاف را دو بار اصلاح کنند.",
-      "Each unit’s figure is written down at this moment, and selling goes on. Units whose quantity is not counted are left out. Two open stocktakes of one shelf may correct the same difference twice."
+      "رقم هر واحد همین لحظه یادداشت می‌شود و فروش ادامه دارد. اگر میان واحدها یکی بازنشسته یا بدون شمارش باشد، شمارش باز نمی‌شود و همان‌ها نشان داده می‌شوند. واحدی که در شمارش باز دیگری از همین محل است هم پذیرفته نمی‌شود.",
+      "Each unit’s figure is written down at this moment, and selling goes on. If a chosen unit is retired or not counted, nothing opens and those units are shown. A unit on another open count of the same location is refused too."
     ],
     "dialogs.counts.title": ["شمارش «{name}»", "Count “{name}”"],
     "dialogs.counts.fields.note.help": [
@@ -341,12 +444,48 @@
       "A short name in Latin letters, such as water_damage. Cannot change after saving."
     ],
     "dialogs.reason.title": ["ویرایش «{name}»", "Edit “{name}”"],
-    "dialogs.reason.fields.active.help": [
-      "دلیل خاموش دیگر هنگام ثبت موجودی پیشنهاد نمی‌شود.",
-      "A reason that is off is no longer offered when stock is recorded."
-    ],
     "dialogs.deleteReason.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
-    "dialogs.transfer.title": ["جابه‌جایی موجودی · {name}", "Move stock · {name}"]
+    "dialogs.transfer.title": ["انتقال بین محل‌ها · {name}", "Move between locations · {name}"],
+    "views.locations.empty.title": ["هنوز محل انباری نیست", "There is no stock location yet"],
+    "views.unit.title": ["واحد انبار", "Stock unit"],
+    "views.stockAt.title": ["موجودی این محل انبار", "Stock at this location"],
+    "views.locations.rowActions.retire.label": ["بازنشسته کردن", "Retire"],
+    "dialogs.locationEdit.title": ["تغییر نام «{name}»", "Rename “{name}”"],
+    "dialogs.locationRetire.title": ["«{name}» بازنشسته شود؟", "Retire “{name}”?"],
+    "dialogs.locationRetire.confirm.label": ["بازنشسته کردن", "Retire"],
+    "dialogs.locationHoldsStock.title": ["«{name}» بازنشسته نشد", "“{name}” was not retired"],
+    "dialogs.locationCounted.title": ["«{name}» بازنشسته نشد", "“{name}” was not retired"],
+    "dialogs.transfer.confirm.label": ["انتقال موجودی", "Move it"],
+    "dialogs.transfer.toast": [
+      "{count, plural, other {# عدد منتقل شد}}؛ جمع موجودی همان {total, number} است",
+      "{count, number} moved; the total is still {total, number}"
+    ],
+    "dialogs.transfer.fields.qty.help": ["حداکثر {count, number} عدد", "{count, number} at most"],
+    "dialogs.transferFrom.title": ["انتقال موجودی از «{name}»", "Move stock out of “{name}”"],
+    "dialogs.transferFrom.confirm.label": ["انتقال موجودی", "Move it"],
+    "dialogs.transferFrom.fields.unit.help": [
+      "اینجا {count, number} عدد دارد.",
+      "This location holds {count, number}."
+    ],
+    "dialogs.transferFrom.fields.qty.help": [
+      "حداکثر {count, number} عدد",
+      "{count, number} at most"
+    ],
+    "dialogs.transferFrom.toast": [
+      "{count, plural, other {# عدد منتقل شد}}",
+      "{count, number} moved"
+    ],
+    "dialogs.variantFirst.title": ["اولین گونهٔ این محصول", "First variant of this product"],
+    "dialogs.variantFirst.callout.body": [
+      "این محصول هنوز گونه ندارد. {count, number} عدد موجودی، رزروها و سفارش‌هایش مال همین گونه می‌شود.",
+      "This product has no variant yet. Its {count, number} in stock, its holds and its orders become this variant’s."
+    ],
+    "dialogs.variantFirst.confirm.label": ["ساختن گونه", "Create variant"],
+    "dialogs.variantFirst.fields.options.help": [
+      "نام هر گزینه و مقدارش، مثلاً size و M. گونه‌های بعدی همین گزینه‌ها را دارند.",
+      "Each option’s name and its value, such as size and M. Later variants have the same options."
+    ],
+    "dialogs.stocktakeOverlap.confirm.label": ["باز کردن همان شمارش", "Open that count"]
   },
   "words": {
     "in-stock": ["موجود", "In stock"],
@@ -478,7 +617,6 @@
     ],
     "move-item": ["واحد", "Unit"],
     "move-place": ["محل", "Place"],
-    "default-place": ["محل پیش‌فرض انبار سازمان", "The organisation’s default stock location"],
     "move-now": ["موجودی فعلی", "In stock now"],
     "no-answer": [
       "پاسخی نیامد و معلوم نیست ثبت شده است یا نه. می‌توانید دوباره بفرستید؛ هر چند بار هم فرستاده شود، فقط یک بار ثبت می‌شود.",
@@ -488,37 +626,18 @@
       "موجودی این گونه {count, number} است و بازنشستگی آن را کم نمی‌کند.",
       "This variant has {count, number} in stock, and retiring does not take it out."
     ],
-    "kind.stock_in": ["ورود", "Stock in"],
-    "kind.sold_out": ["فروخته‌شده", "Sold out"],
-    "kind.returned_in": ["برگشتی", "Returned in"],
-    "kind.returned_to_supplier": ["برگشت به تأمین‌کننده", "Returned to supplier"],
-    "kind.written_off": ["از دست‌رفته", "Written off"],
-    "kind.adjustment": ["اصلاح", "Adjustment"],
     "piece-AVAILABLE": ["موجود", "Available"],
     "piece-RESERVED": ["رزروشده", "Held"],
     "piece-SOLD": ["فروخته‌شده", "Sold"],
     "piece-WITHDRAWN": ["کنارگذاشته‌شده", "Withdrawn"],
-    "transfer-same": [
-      "مقصد باید انباری غیر از مبدأ باشد.",
-      "Choose a location other than the one it leaves."
-    ],
     "transfer-short": [
-      "انبار مبدأ این تعداد را ندارد.",
-      "The location it leaves does not hold that many."
-    ],
-    "transfer-no-place": [
-      "یکی از این دو انبار برای این کالا پیدا نشد. انبارها دوباره خوانده شدند؛ دوباره انتخاب کنید.",
-      "One of the two locations was not found for this unit. The locations have been read again: choose again."
+      "این محل فقط {count, number} عدد دارد.",
+      "There are only {count, number} here."
     ],
     "location-default": ["{name} (پیش‌فرض)", "{name} (default)"],
-    "location-unlisted": ["{id} (دیگر فهرست نمی‌شود)", "{id} (no longer listed)"],
     "no-locations": [
-      "هنوز هیچ انباری تعریف نشده است، پس جایی برای جابه‌جایی نیست.",
+      "هنوز هیچ محل انباری نیست، پس جایی برای انتقال نیست.",
       "There are no stock locations yet, so there is nowhere to move stock."
-    ],
-    "one-location": [
-      "هر سازمان فقط یک انبار دارد، پس جای دیگری برای جابه‌جایی نیست.",
-      "Each organisation has only one stock location, so there is nowhere else to move stock to."
     ],
     "locations-hidden": [
       "شما اجازه‌ی دیدن انبارها را ندارید، پس نمی‌توانید موجودی را جابه‌جا کنید.",
@@ -538,89 +657,175 @@
       "{count, plural, other {# شمارش}}",
       "{count, plural, one {# stocktake} other {# stocktakes}}"
     ],
-    "count-open-stocktakes": ["{count, plural, other {# باز}}", "{count, plural, other {# open}}"]
+    "count-open-stocktakes": ["{count, plural, other {# باز}}", "{count, plural, other {# open}}"],
+    "default-place": ["محل پیش‌فرض انبار سازمان", "The organisation’s default stock location"],
+    "at-location": ["محل انبار", "Location"],
+    "location": ["محل", "Location"],
+    "every-location": ["همهٔ محل‌ها", "Every location"],
+    "here": ["{count, number} عدد در این محل", "{count, number} at this location"],
+    "at-named": ["محل انبار: {name}", "Location: {name}"],
+    "stock-at-note": [
+      "تا این محل انبار خالی نشود، بازنشسته نمی‌شود. موجودی هر واحد را به محل دیگری منتقل کنید. مرتب‌سازی و فیلتر موجودی با کل موجودی واحد کار می‌کنند، نه با آنچه اینجاست.",
+      "This location cannot be retired until it is empty. Move each unit’s stock to another location. The sort and the Stock filter go by the unit’s total, not by what is here."
+    ],
+    "locations-note": [
+      "آنچه دستی و بی‌نام محل ثبت شود، به محل پیش‌فرض می‌رود. فروش هم از همان برداشته می‌شود، مگر آنجا کم باشد؛ آن‌وقت از محلی که بیشتر از همه دارد. محل حذف نمی‌شود؛ بازنشسته می‌شود و دفتر انبار نامش را نگه می‌دارد.",
+      "Stock recorded by hand without a location goes to the default one. A sale is taken from it too, unless it holds too little; then from the one that holds most. A location is never deleted: it is retired, and the stock ledger keeps its name."
+    ],
+    "in-use": ["در کار", "In use"],
+    "is-default": ["پیش‌فرض", "Default"],
+    "unit-warn": ["هشدار در {count, number}", "warn at {count, number}"],
+    "unit-stop": ["توقف در {count, number}", "stop at {count, number}"],
+    "unit-most": ["حداکثر {count, number} در هر سفارش", "at most {count, number} per order"],
+    "pieces": ["{count, plural, other {# عدد}}", "{count, plural, one {# piece} other {# pieces}}"],
+    "no-movements": ["هنوز خطی در دفتر نیست.", "There is no line in the ledger yet."],
+    "any-reason": ["همهٔ دلیل‌ها", "Any reason"],
+    "when": ["زمان", "When"],
+    "by-the-system": ["سیستم", "System"],
+    "document.reservation": ["فروش", "Sale"],
+    "document.claim": ["مرجوعی", "Return"],
+    "document.stocktake": ["شمارش", "Stocktake"],
+    "document.stock_transfer": ["انتقال", "Transfer"],
+    "document.composite": ["محصول ترکیبی", "Composite product"],
+    "document.cost_correction": ["اصلاح قیمت خرید", "Purchase price correction"],
+    "ledger-of": ["دفتر {name}", "Ledger of {name}"],
+    "choose-location": ["انتخاب محل", "Choose a location"],
+    "location-holds": ["{name} · {count, number}", "{name} · {count, number}"],
+    "stock-becomes": [
+      "موجودی: {from, number} ← {to, number}",
+      "Stock: {from, number} → {to, number}"
+    ],
+    "from-which": ["از کدام محل", "From which location"],
+    "one-location": [
+      "فقط یک محل انبار هست. برای انتقال موجودی، اول محل دوم را بسازید.",
+      "There is only one stock location. To move stock, add a second one first."
+    ],
+    "nothing-to-move": [
+      "هیچ محلی از این واحد موجودی ندارد.",
+      "No location holds any of this unit."
+    ],
+    "count-location": ["کدام محل", "Which location"],
+    "units-refused": ["این واحدها:", "These units:"],
+    "unit-unknown": ["واحد {id}", "Unit {id}"],
+    "that-count": ["آن شمارش", "That count"],
+    "count-note-label": ["یادداشت", "Note"],
+    "opened-by-label": ["باز کرد", "Opened by"],
+    "close-at": [
+      "اصلاح‌ها فقط در «{name}» ثبت می‌شود.",
+      "The corrections are written at “{name}” only."
+    ],
+    "below-zero": [
+      "رقم این خط‌ها زیر صفر می‌رود. دوباره بشماریدشان:",
+      "These lines would fall below zero. Count them again:"
+    ],
+    "below-line": ["{name}: {count, number}", "{name}: {count, number}"],
+    "not-in-count": ["در این شمارش نیست", "Not in this count"],
+    "queued": ["در صف", "Waiting"],
+    "nothing-recorded": ["هیچ شمارشی ثبت نشد", "No count was recorded"],
+    "take-red": [
+      "ردیف‌های علامت‌خورده را از صف بردارید و دوباره بفرستید.",
+      "Take the marked rows out of the queue and send again."
+    ],
+    "clock-off": [
+      "ساعت این دستگاه با سامانه جور نیست. زمان شمارش‌ها کنار گذاشته شد؛ دوباره بفرستید تا با زمان ارسال ثبت شوند.",
+      "This device’s clock does not agree with the server. The times of the counts were set aside: send again, and they are recorded with the time they are sent."
+    ],
+    "no-order-recorded": ["سفارشی ثبت نشده", "No order recorded"],
+    "open-order": ["باز کردن سفارش {number}", "Open order {number}"],
+    "cost-note": [
+      "بها فقط برای کسی که اجازهٔ دیدن بها دارد نشان داده می‌شود.",
+      "The cost shows only to someone allowed to see costs."
+    ],
+    "any-kind": ["همهٔ نوع‌ها", "Any kind"],
+    "reasons-elsewhere": [
+      "دلیل‌ها میان همهٔ سازمان‌ها مشترک‌اند و از سازمان اصلی سامانه عوض می‌شوند.",
+      "The reasons are shared by every organisation and are changed from the instance’s own."
+    ],
+    "system-stays-on": [
+      "دلیل سیستمی خاموش نمی‌شود؛ فقط نامش عوض می‌شود.",
+      "A system reason cannot be switched off; only renamed."
+    ]
   },
   "add": [
     {
-      "to": "views.stock.rowActions",
-      "index": 2,
+      "to": "views.unit.tabs.1.side",
       "entry": {
-        "label": ["جابه‌جایی بین انبارها", "Move between locations"],
-        "icon": "truck",
-        "to": "dialog:transfer",
-        "op": "transferProductUnitStock",
+        "type": "callout",
+        "tone": "info",
+        "title": ["فقط یک محل دارید", "You have only one location"],
+        "body": [
+          "برای انتقال موجودی، اول محل دوم را بسازید.",
+          "To move stock, add a second location first."
+        ],
+        "action": {
+          "label": ["افزودن محل", "Add a location"],
+          "icon": "plus",
+          "to": "dialog:locationNew",
+          "op": "createStockLocation",
+          "perm": "inventory.config"
+        }
+      },
+      "why": "The page of a unit with one location says it."
+    },
+    {
+      "to": "views.units.actions",
+      "entry": {
+        "label": ["اولین گونه", "First variant"],
+        "icon": "plus",
+        "to": "dialog:variantFirst",
+        "op": "createProductVariant",
         "perm": "inventory.config"
       },
-      "why": "Core moves a unit's stock from one location to another in one write, and the design has no place for it yet: beside recording stock, on the same unit."
+      "why": "The first variant takes the product's own unit, and its dialog says so."
     },
     {
-      "to": "views.units.tabs.0.main.1.rowActions",
-      "index": 1,
+      "to": "dialogs.variantFirst.fields",
+      "index": 0,
       "entry": {
-        "label": ["جابه‌جایی بین انبارها", "Move between locations"],
-        "icon": "truck",
-        "to": "dialog:transfer",
-        "op": "transferProductUnitStock"
+        "k": "options",
+        "label": ["گزینه‌ها", "Options"],
+        "type": "text",
+        "req": true
       },
-      "why": "Core moves a unit's stock from one location to another in one write, and the design has no place for it yet: beside recording stock, on the same unit."
+      "why": "The contract does not say which options a product type has, so their names are typed beside their values."
     },
     {
-      "to": "dialogs",
-      "key": "transfer",
+      "to": "views.item.more",
       "entry": {
-        "icon": "truck",
-        "title": ["جابه‌جایی موجودی", "Move stock"],
-        "fields": [
-          {
-            "k": "from",
-            "label": ["از انبار", "From location"],
-            "type": "select",
-            "req": true,
-            "w": "half",
-            "help": ["انباری که موجودی از آن برداشته می‌شود.", "The location the stock leaves."]
-          },
-          {
-            "k": "to",
-            "label": ["به انبار", "To location"],
-            "type": "select",
-            "req": true,
-            "w": "half",
-            "help": [
-              "انباری که موجودی به آن می‌رود؛ با مبدأ یکی نباشد.",
-              "The location it goes to; not the same as the first."
-            ]
-          },
-          {
-            "k": "qty",
-            "label": ["چند عدد", "How many"],
-            "type": "number",
-            "req": true,
-            "help": [
-              "از ۱ تا ۱٬۰۰۰٬۰۰۰. موجودی کل واحد تغییر نمی‌کند.",
-              "From 1 to 1,000,000. The unit's total does not change."
-            ]
-          },
-          {
-            "k": "note",
-            "label": ["یادداشت", "Note"],
-            "type": "textarea",
-            "help": ["تا ۵۰۰ نویسه.", "Up to 500 characters."]
-          }
-        ],
-        "callout": {
-          "tone": "info",
-          "body": [
-            "موجودی یک انبار کم و دیگری زیاد می‌شود و کل موجودی همان می‌ماند. اگر پاسخی نیامد، همان را دوباره بفرستید؛ فقط یک بار انجام می‌شود.",
-            "One location gives and the other takes, and the total stays as it is. If no answer comes, send the same one again: it is moved once."
-          ]
-        },
-        "confirm": {
-          "label": ["جابه‌جایی", "Move it"],
-          "op": "transferProductUnitStock"
-        },
-        "toast": ["موجودی جابه‌جا شد.", "The stock was moved."]
+        "label": ["واحد این قطعه", "This piece’s unit"],
+        "icon": "boxes",
+        "op": "listStock"
       },
-      "why": "Moving stock has to ask from where, to where and how many."
+      "why": "The piece names its unit, which has a page of its own."
+    }
+  ],
+  "same": [
+    {
+      "at": "unitOnePlace",
+      "as": "unit",
+      "why": "The same page: what it says of a single location is drawn when the unit has one."
+    },
+    {
+      "at": "countRefused",
+      "as": "count",
+      "why": "The counting page after the server refused what was sent."
+    }
+  ],
+  "perms": [
+    {
+      "at": "views.stock.more.0",
+      "why": "The locations are read with the right to see stock; each change of them asks for its own."
+    },
+    {
+      "at": "views.unit.tabs.1.main.0.actions.0",
+      "why": "The same page of locations."
+    }
+  ],
+  "back": [
+    {
+      "at": "views.unit",
+      "to": "stock",
+      "why": "The page is opened from a unit's own row, and a unit whose product cannot be opened has no page of its product."
     }
   ]
 }

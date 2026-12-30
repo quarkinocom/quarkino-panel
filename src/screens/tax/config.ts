@@ -4,6 +4,8 @@ import {
   createTaxClass,
   createTaxRate,
   createTaxZone,
+  deleteTaxClass,
+  deleteTaxRate,
   deleteTaxZone,
   getCustomerTaxProfile,
   getTaxClass,
@@ -30,6 +32,8 @@ export const config: PageConfig = {
     createTaxClass,
     createTaxRate,
     createTaxZone,
+    deleteTaxClass,
+    deleteTaxRate,
     deleteTaxZone,
     getCustomerTaxProfile,
     getTaxClass,
@@ -73,6 +77,11 @@ export const config: PageConfig = {
           id: "rates",
           label: "views.hub.tabs.rates.label",
           main: [
+            {
+              id: "list",
+              type: "list",
+              items: [],
+            },
             {
               id: "rates",
               type: "table",
@@ -119,7 +128,7 @@ export const config: PageConfig = {
                   id: "open",
                   label: "views.hub.tabs.rates.main.rates.rowActions.open.label",
                   icon: "eye",
-                  operation: listTaxRates,
+                  operation: getTaxRate,
                   to: "view:rate",
                 },
                 {
@@ -140,9 +149,16 @@ export const config: PageConfig = {
                   id: "switch-off",
                   label: "views.hub.tabs.rates.main.rates.rowActions.switch-off.label",
                   icon: "pause",
-                  tone: "danger",
                   operation: updateTaxRate,
                   to: "dialog:offRate",
+                },
+                {
+                  id: "delete",
+                  label: "views.hub.tabs.rates.main.rates.rowActions.delete.label",
+                  icon: "trash",
+                  tone: "danger",
+                  operation: deleteTaxRate,
+                  to: "dialog:deleteRate",
                 },
               ],
               foot: "new-rate",
@@ -154,10 +170,15 @@ export const config: PageConfig = {
           label: "views.hub.tabs.classes.label",
           main: [
             {
+              id: "callout",
+              type: "callout",
+              tone: "info",
+              body: "views.hub.tabs.classes.main.callout.body",
+            },
+            {
               id: "tax-classes",
               type: "table",
               title: "views.hub.tabs.classes.main.tax-classes.title",
-              note: "views.hub.tabs.classes.main.tax-classes.note",
               actions: [
                 {
                   id: "new-class",
@@ -184,11 +205,21 @@ export const config: PageConfig = {
                   kind: "bool",
                 },
                 {
+                  id: "s",
+                  label: "views.hub.tabs.classes.main.tax-classes.columns.s.label",
+                  kind: "chip",
+                },
+                {
                   id: "o",
                   label: "views.hub.tabs.classes.main.tax-classes.columns.o.label",
                   kind: "num",
                 },
               ],
+              card: {
+                title: "n",
+                chips: ["s"],
+                meta: ["o"],
+              },
               rowActions: [
                 {
                   id: "edit",
@@ -196,6 +227,28 @@ export const config: PageConfig = {
                   icon: "edit",
                   operation: updateTaxClass,
                   to: "dialog:class",
+                },
+                {
+                  id: "retire",
+                  label: "views.hub.tabs.classes.main.tax-classes.rowActions.retire.label",
+                  icon: "archive",
+                  operation: updateTaxClass,
+                  to: "dialog:retireClass",
+                },
+                {
+                  id: "restore",
+                  label: "views.hub.tabs.classes.main.tax-classes.rowActions.restore.label",
+                  icon: "undo",
+                  operation: updateTaxClass,
+                  toast: "views.hub.tabs.classes.main.tax-classes.rowActions.restore.toast",
+                },
+                {
+                  id: "delete",
+                  label: "views.hub.tabs.classes.main.tax-classes.rowActions.delete.label",
+                  icon: "trash",
+                  tone: "danger",
+                  operation: deleteTaxClass,
+                  to: "dialog:deleteClass",
                 },
               ],
               foot: "new-class",
@@ -207,11 +260,11 @@ export const config: PageConfig = {
           label: "views.hub.tabs.zones.label",
           main: [
             {
-              id: "two-default-zones",
+              id: "one-zone-is-the-default",
               type: "callout",
-              title: "views.hub.tabs.zones.main.two-default-zones.title",
-              tone: "warning",
-              body: "views.hub.tabs.zones.main.two-default-zones.body",
+              title: "views.hub.tabs.zones.main.one-zone-is-the-default.title",
+              tone: "info",
+              body: "views.hub.tabs.zones.main.one-zone-is-the-default.body",
             },
             {
               id: "tax-zones",
@@ -270,6 +323,75 @@ export const config: PageConfig = {
             },
           ],
         },
+        {
+          id: "check",
+          label: "views.hub.tabs.check.label",
+          main: [
+            {
+              id: "what-would-be-charged",
+              type: "form",
+              title: "views.hub.tabs.check.main.what-would-be-charged.title",
+              width: "half",
+              fields: [
+                {
+                  id: "country",
+                  label: "views.hub.tabs.check.main.what-would-be-charged.fields.country.label",
+                  kind: "text",
+                  width: "half",
+                },
+                {
+                  id: "region",
+                  label: "views.hub.tabs.check.main.what-would-be-charged.fields.region.label",
+                  kind: "text",
+                  width: "half",
+                },
+                {
+                  id: "post",
+                  label: "views.hub.tabs.check.main.what-would-be-charged.fields.post.label",
+                  kind: "text",
+                  ltr: true,
+                  width: "half",
+                },
+                {
+                  id: "class",
+                  label: "views.hub.tabs.check.main.what-would-be-charged.fields.class.label",
+                  kind: "select",
+                  width: "half",
+                },
+                {
+                  id: "type",
+                  label: "views.hub.tabs.check.main.what-would-be-charged.fields.type.label",
+                  kind: "select",
+                  help: "views.hub.tabs.check.main.what-would-be-charged.fields.type.help",
+                },
+                {
+                  id: "kind",
+                  label: "views.hub.tabs.check.main.what-would-be-charged.fields.kind.label",
+                  kind: "select",
+                  width: "half",
+                },
+                {
+                  id: "at",
+                  label: "views.hub.tabs.check.main.what-would-be-charged.fields.at.label",
+                  kind: "datetime",
+                  width: "half",
+                },
+                {
+                  id: "user",
+                  label: "views.hub.tabs.check.main.what-would-be-charged.fields.user.label",
+                  kind: "select",
+                  help: "views.hub.tabs.check.main.what-would-be-charged.fields.user.help",
+                },
+              ],
+              submit: {
+                id: "check",
+                label: "views.hub.tabs.check.main.what-would-be-charged.submit.label",
+                icon: "search",
+                operation: resolveTax,
+              },
+            },
+          ],
+        },
       ],
     },
     rate: {
@@ -306,9 +428,16 @@ export const config: PageConfig = {
           id: "switch-off",
           label: "views.rate.more.switch-off.label",
           icon: "pause",
-          tone: "danger",
           operation: updateTaxRate,
           to: "dialog:offRate",
+        },
+        {
+          id: "delete-rate",
+          label: "views.rate.more.delete-rate.label",
+          icon: "trash",
+          tone: "danger",
+          operation: deleteTaxRate,
+          to: "dialog:deleteRate",
         },
       ],
       tabs: [
@@ -316,6 +445,11 @@ export const config: PageConfig = {
           id: "overview",
           label: "views.rate.tabs.overview.label",
           main: [
+            {
+              id: "list",
+              type: "list",
+              items: [],
+            },
             {
               id: "components",
               type: "table",
@@ -398,6 +532,24 @@ export const config: PageConfig = {
                   kind: "text",
                 },
               ],
+            },
+            {
+              id: "callout",
+              type: "callout",
+              tone: "info",
+              body: "views.rate.tabs.overview.side.callout.body",
+            },
+          ],
+        },
+        {
+          id: "periods-of-this-class-and-zone",
+          label: "views.rate.tabs.periods-of-this-class-and-zone.label",
+          main: [
+            {
+              id: "periods",
+              type: "list",
+              title: "views.rate.tabs.periods-of-this-class-and-zone.main.periods.title",
+              items: [],
             },
           ],
         },
@@ -506,6 +658,20 @@ export const config: PageConfig = {
           ],
         },
       ],
+      side: [
+        {
+          id: "leave-no-gap",
+          type: "callout",
+          title: "views.rateForm.side.leave-no-gap.title",
+          tone: "warning",
+          body: "views.rateForm.side.leave-no-gap.body",
+          action: {
+            id: "rate-ending-alert-setting",
+            label: "views.rateForm.side.leave-no-gap.action.label",
+            icon: "external",
+          },
+        },
+      ],
       submit: {
         id: "submit",
         label: "views.rateForm.submit.label",
@@ -568,6 +734,20 @@ export const config: PageConfig = {
           ],
         },
       ],
+      side: [
+        {
+          id: "callout",
+          type: "callout",
+          tone: "info",
+          body: "views.zoneForm.side.callout.body",
+          action: {
+            id: "check",
+            label: "views.zoneForm.side.callout.action.label",
+            icon: "search",
+            operation: resolveTax,
+          },
+        },
+      ],
       submit: {
         id: "submit",
         label: "views.zoneForm.submit.label",
@@ -598,6 +778,20 @@ export const config: PageConfig = {
         },
       ],
       more: [
+        {
+          id: "check-a-number",
+          label: "views.customer.more.check-a-number.label",
+          icon: "search",
+          operation: validateVatId,
+          to: "dialog:validate",
+        },
+        {
+          id: "what-is-this-customer-charged",
+          label: "views.customer.more.what-is-this-customer-charged.label",
+          icon: "percent",
+          operation: resolveTax,
+          to: "view:hub",
+        },
         {
           id: "user-page",
           label: "views.customer.more.user-page.label",
@@ -652,6 +846,12 @@ export const config: PageConfig = {
                 {
                   id: "checked-on",
                   label: "views.customer.tabs.tax-details.main.vat-number.rows.checked-on.label",
+                  kind: "text",
+                },
+                {
+                  id: "confirmation-note",
+                  label:
+                    "views.customer.tabs.tax-details.main.vat-number.rows.confirmation-note.label",
                   kind: "text",
                 },
               ],
@@ -792,6 +992,7 @@ export const config: PageConfig = {
           label: "dialogs.class.fields.kind.label",
           kind: "select",
           width: "half",
+          help: "dialogs.class.fields.kind.help",
         },
         {
           id: "order",
@@ -804,6 +1005,12 @@ export const config: PageConfig = {
           label: "dialogs.class.fields.def.label",
           kind: "toggle",
           help: "dialogs.class.fields.def.help",
+        },
+        {
+          id: "act",
+          label: "dialogs.class.fields.act.label",
+          kind: "toggle",
+          help: "dialogs.class.fields.act.help",
         },
       ],
       confirm: {
@@ -897,7 +1104,7 @@ export const config: PageConfig = {
     },
     offRate: {
       kind: "confirm",
-      tone: "danger",
+      icon: "pause",
       title: "dialogs.offRate.title",
       body: "dialogs.offRate.body",
       confirm: {
@@ -906,6 +1113,48 @@ export const config: PageConfig = {
         operation: updateTaxRate,
       },
       toast: "dialogs.offRate.toast",
+    },
+    deleteRate: {
+      kind: "confirm",
+      tone: "danger",
+      icon: "trash",
+      title: "dialogs.deleteRate.title",
+      body: "dialogs.deleteRate.body",
+      callout: {
+        tone: "warning",
+        body: "dialogs.deleteRate.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.deleteRate.confirm.label",
+        operation: deleteTaxRate,
+      },
+      toast: "dialogs.deleteRate.toast",
+    },
+    deleteClass: {
+      kind: "confirm",
+      tone: "danger",
+      icon: "trash",
+      title: "dialogs.deleteClass.title",
+      body: "dialogs.deleteClass.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.deleteClass.confirm.label",
+        operation: deleteTaxClass,
+      },
+      toast: "dialogs.deleteClass.toast",
+    },
+    retireClass: {
+      kind: "confirm",
+      icon: "archive",
+      title: "dialogs.retireClass.title",
+      body: "dialogs.retireClass.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.retireClass.confirm.label",
+        operation: updateTaxClass,
+      },
+      toast: "dialogs.retireClass.toast",
     },
     profile: {
       kind: "form",
@@ -935,6 +1184,7 @@ export const config: PageConfig = {
           id: "exempt",
           label: "dialogs.profile.fields.exempt.label",
           kind: "toggle",
+          help: "dialogs.profile.fields.exempt.help",
         },
         {
           id: "ref",
@@ -1009,6 +1259,25 @@ export const config: PageConfig = {
       },
       toast: "dialogs.confirmVat.toast",
     },
+    validate: {
+      kind: "form",
+      icon: "search",
+      title: "dialogs.validate.title",
+      fields: [
+        {
+          id: "vat",
+          label: "dialogs.validate.fields.vat.label",
+          kind: "text",
+          required: true,
+          ltr: true,
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.validate.confirm.label",
+        operation: validateVatId,
+      },
+    },
     lookup: {
       kind: "form",
       icon: "user",
@@ -1026,6 +1295,16 @@ export const config: PageConfig = {
         id: "confirm",
         label: "dialogs.lookup.confirm.label",
         operation: getCustomerTaxProfile,
+      },
+    },
+    classInUse: {
+      kind: "confirm",
+      tone: "danger",
+      icon: "trash",
+      title: "dialogs.classInUse.title",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.classInUse.confirm.label",
       },
     },
   },

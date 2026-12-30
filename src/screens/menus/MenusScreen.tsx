@@ -6,6 +6,11 @@ import { PageFromSpec } from "@/lib/pages/PageFromSpec";
 
 import { binding } from "./binding";
 import { config } from "./config";
+import { registerPlaceField } from "./place-field";
+import { registerImageField } from "../settings/image-field";
+
+registerImageField();
+registerPlaceField();
 
 export function MenusScreen({
   view,

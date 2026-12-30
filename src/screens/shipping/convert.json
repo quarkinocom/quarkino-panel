@@ -5,12 +5,14 @@
     "methodForm": "/commerce/shipping/methods/new",
     "zoneForm": "/commerce/shipping/zones/[id]/edit",
     "carrier": "/commerce/shipping/carriers/[id]",
-    "carrierForm": "/commerce/shipping/carriers/new"
+    "carrierForm": "/commerce/shipping/carriers/new",
+    "giftForm": "/commerce/shipping/gift-packaging/new"
   },
   "editPaths": {
     "methodForm": "/commerce/shipping/methods/[id]/edit",
     "zoneForm": "/commerce/shipping/zones/[id]/edit",
-    "carrierForm": "/commerce/shipping/carriers/[id]/edit"
+    "carrierForm": "/commerce/shipping/carriers/[id]/edit",
+    "giftForm": "/commerce/shipping/gift-packaging/[id]/edit"
   },
   "custom": [
     {
@@ -23,7 +25,6 @@
     "views.method.tabs.overview.main.rules-in-the-order-they-run": "rules",
     "views.method.tabs.calendar-and-slots.main.slots.rowActions.switch-off": "slot-off",
     "views.method.tabs.calendar-and-slots.main.slots.rowActions.edit": "edit-slot",
-    "views.method.tabs.calendar-and-slots.main.slots.rowActions.delete": "delete-slot",
     "views.method.tabs.rates.main.fee-in-each-zone.rowActions.delete": "delete-rate"
   },
   "kinds": [
@@ -71,10 +72,6 @@
       "why": "Sample rules. The method's own are drawn by the screen."
     },
     {
-      "at": "views.method.tabs.overview.main.rules.items.price-free-over-threshold",
-      "why": "Sample rules. The method's own are drawn by the screen."
-    },
-    {
       "at": "views.method.tabs.overview.side.callout",
       "why": "Nothing in the contract translates a method's title, so there is no page to send anybody to."
     },
@@ -111,20 +108,8 @@
       "why": "The server keeps no list of the secrets a connection takes, and the one it has, manual, takes none. They are given by name on the carrier's page, once it is there."
     },
     {
-      "at": "dialogs.deleteMethod.dry",
-      "why": "Nothing in the contract counts beforehand what goes with a deletion. The body says what goes."
-    },
-    {
       "at": "dialogs.deleteZone.dry",
       "why": "Nothing in the contract counts beforehand what goes with a deletion. The body says what goes."
-    },
-    {
-      "at": "dialogs.deleteSlot.dry",
-      "why": "Nothing in the contract counts beforehand what goes with a deletion. The body says what goes."
-    },
-    {
-      "at": "dialogs.deleteMethod.callout",
-      "why": "A confirmation from a menu shows its body only, so the words are there."
     },
     {
       "at": "dialogs.deleteZone.callout",
@@ -151,12 +136,72 @@
       "why": "Each rule is drawn as a card with its own inputs and a line that says what it does. No operation prices a basket against rules that are not saved yet."
     },
     {
-      "at": "views.methodForm.sections.pricing-and-gate-rules.fields.rules.columns.fee-after-this-rule",
-      "why": "Each rule is drawn as a card with its own inputs and a line that says what it does. No operation prices a basket against rules that are not saved yet."
-    },
-    {
       "at": "views.methodForm.sections.pricing-and-gate-rules.fields.rules.add",
       "why": "A rule is added by its type, which the field asks for beside its own button."
+    },
+    {
+      "at": "views.methodForm.side.rules",
+      "why": "What each kind of rule is for, a module's included, is drawn beside the form from what the server describes."
+    },
+    {
+      "at": "views.carrierForm.sections.account.fields.provider.options.sample-connection",
+      "why": "A sample. The connections are the server's."
+    },
+    {
+      "at": "dialogs.rule",
+      "why": "A rule is added where the rules are, and its fields are filled in its own card."
+    },
+    {
+      "at": "dialogs.ruleRaw",
+      "why": "The settings of a rule that declares none are written in its own card."
+    },
+    {
+      "at": "dialogs.rulesPreview",
+      "why": "The fee after each rule stands on the method's page, beside the rule."
+    },
+    {
+      "at": "dialogs.zoneInfo",
+      "why": "The list of zones shows all of it."
+    },
+    {
+      "at": "dialogs.rateInfo",
+      "why": "The list of rates shows all of it."
+    },
+    {
+      "at": "dialogs.deleteUnused.dry",
+      "why": "What goes with a method is said on its page, and in the body."
+    },
+    {
+      "at": "dialogs.deleteMethod.body",
+      "why": "The server's own sentence stands there."
+    },
+    {
+      "at": "dialogs.deleteMethod.blocks",
+      "why": "What goes with a method is said on its page."
+    },
+    {
+      "at": "dialogs.deleteSlot.body",
+      "why": "The server's own sentence stands there."
+    },
+    {
+      "at": "dialogs.slot.blocks",
+      "why": "The bookings of the first day that goes over are drawn once the server says there is one."
+    },
+    {
+      "at": "views.method.more.delete-method",
+      "why": "It opens the confirmation, and the refusal has the other dialog: whether a delivery is still to come is the server's to say when it is asked."
+    },
+    {
+      "at": "views.method.tabs.calendar-and-slots.main.slots.rowActions.delete",
+      "why": "The same: one way to ask, and the refusal has the other dialog."
+    },
+    {
+      "at": "views.method.tabs.next-days.main.bookings-on-thu-24-dec-afternoon",
+      "why": "The bookings of the day and slot pressed in the table above it, which draws them."
+    },
+    {
+      "at": "views.carrierForm.sections.account.fields.provider.options.manual-manual",
+      "why": "The connections are the server's."
     }
   ],
   "text": {
@@ -230,11 +275,6 @@
       "It is no longer offered. The edit form switches it on again."
     ],
     "dialogs.disableMethod.confirm.label": ["خاموش کردن", "Switch off"],
-    "dialogs.deleteMethod.title": ["حذف «{name}»؟", "Delete “{name}”?"],
-    "dialogs.deleteMethod.body": [
-      "این کار برگشت ندارد. نرخ‌ها، تقویم، نوبت‌ها و رزروهای گذشته‌اش هم حذف می‌شوند. روشی که برای امروز یا بعد رزرو دارد حذف نمی‌شود؛ به‌جای آن خاموشش کنید.",
-      "This cannot be undone. Its rates, calendar, slots and past bookings are deleted with it. A method booked for today or later is not deleted: switch it off instead."
-    ],
     "dialogs.newZone.fields.name.help": ["نام لازم نیست یکتا باشد.", "Names need not be unique."],
     "dialogs.newZone.body": [
       "استان‌ها و اتحادیه را پس از ساخت اضافه کنید.",
@@ -244,8 +284,8 @@
     "dialogs.newZone.fields.post.help": ["مثل 79* یا 7941?", "Such as 79* or 7941?"],
     "dialogs.deleteZone.title": ["حذف منطقهٔ «{name}»؟", "Delete the “{name}” zone?"],
     "dialogs.deleteZone.body": [
-      "این کار برگشت ندارد. نرخ‌های این منطقه هم حذف می‌شوند و نشانی‌هایش به منطقهٔ بعدی می‌افتند که آن‌ها را در بر بگیرد.",
-      "This cannot be undone. Its rates are deleted with it, and its addresses fall to the next zone that covers them."
+      "این کار برگشت ندارد. نرخ‌های این منطقه هم حذف می‌شوند و نشانی‌هایش با منطقه‌های دیگری که آن‌ها را در بر می‌گیرند قیمت می‌گیرند.",
+      "This cannot be undone. Its rates are deleted with it, and its addresses are priced by the other zones that cover them."
     ],
     "dialogs.deleteZone.confirm.label": ["حذف منطقه", "Delete zone"],
     "dialogs.newZone.toast": ["منطقه ساخته شد", "Zone created"],
@@ -257,8 +297,8 @@
     ],
     "dialogs.deleteRate.title": ["حذف نرخ {name}؟", "Delete the rate of {name}?"],
     "dialogs.deleteRate.body": [
-      "این روش دیگر در این منطقه عرضه نمی‌شود، مگر قاعدهٔ قیمت داشته باشد.",
-      "The method is no longer offered in this zone, unless it has a price rule."
+      "نشانی‌های این منطقه با نرخ منطقهٔ بزرگ‌تری قیمت می‌گیرند که این روش در آن نرخ دارد؛ اگر هیچ منطقه‌ای نرخ نداشته باشد، روش آنجا عرضه نمی‌شود. سفارش‌های ثبت‌شده کرایهٔ خود را نگه می‌دارند.",
+      "Addresses here are priced by a larger zone’s rate for this method; if no zone has one, the method is not offered there. Placed orders keep their fee."
     ],
     "dialogs.window.fields.adv.help": [
       "۱ تا ۳۶۵. باید از اطلاع قبلی کمتر نباشد.",
@@ -289,11 +329,6 @@
       "Existing bookings are not moved. The days that hold more than the new seats are shown after saving."
     ],
     "dialogs.slot.toast": ["نوبت ذخیره شد", "Slot saved"],
-    "dialogs.deleteSlot.title": ["حذف نوبت «{name}»؟", "Delete the “{name}” slot?"],
-    "dialogs.deleteSlot.body": [
-      "این کار برگشت ندارد و رزروهای گذشتهٔ نوبت هم حذف می‌شوند. نوبتی که برای امروز یا بعد رزرو دارد حذف نمی‌شود؛ به‌جای آن خاموشش کنید.",
-      "This cannot be undone, and its past bookings are deleted with it. A slot booked for today or later is not deleted: switch it off instead."
-    ],
     "dialogs.deleteCarrier.title": ["حذف «{name}»؟", "Delete “{name}”?"],
     "dialogs.deleteCarrier.body": [
       "حساب و رمزهایش حذف می‌شوند و این کار برگشت ندارد. مرسوله‌هایش می‌مانند. قاعده‌های قیمتی که کلیدش را نام می‌برند دیگر قیمت نمی‌دهند.",
@@ -324,14 +359,6 @@
       "بین دو منطقه که به یک اندازه دقیق‌اند، عدد کوچک‌تر برنده است.",
       "Between two zones that match equally well, the smaller number wins."
     ],
-    "views.zoneForm.side.a-narrow-zone-hides-methods.title": [
-      "منطقهٔ باریک، روش‌های کمتر",
-      "A narrow zone hides methods"
-    ],
-    "views.zoneForm.side.a-narrow-zone-hides-methods.body": [
-      "هر نشانی فقط در یک منطقه قرار می‌گیرد. روشی که در آن منطقه نرخ ندارد و قاعدهٔ قیمت هم ندارد، آنجا عرضه نمی‌شود.",
-      "An address falls in one zone only. A method with no rate in it, and no price rule, is not offered there."
-    ],
     "views.carrier.tabs.overview.side.changing-the-key.title": ["تغییر کلید", "Changing the key"],
     "views.carrier.tabs.overview.side.changing-the-key.body": [
       "قاعدهٔ قیمتی که این کلید را نام می‌برد دیگر حمل‌کننده‌ای پیدا نمی‌کند و روش آن عرضه نمی‌شود.",
@@ -341,7 +368,49 @@
       "هر تنظیم یک نام و یک مقدار دارد: متن، عدد یا بله و خیر. رمز را اینجا ننویسید؛ رمزها جدا ثبت می‌شوند.",
       "Each setting has a name and a value: text, a number, or yes and no. Do not put a secret here; secrets are set on their own."
     ],
-    "views.zoneForm.sections.places.fields.countries.label": ["کشورها", "Countries"]
+    "views.zoneForm.sections.places.fields.countries.label": ["کشورها", "Countries"],
+    "dialogs.deleteUnused.title": ["حذف «{name}»؟", "Delete “{name}”?"],
+    "dialogs.deleteUnused.body": [
+      "این کار برگشت ندارد. نرخ‌ها، تقویم، نوبت‌ها و رزروهای گذشته‌اش هم حذف می‌شوند؛ سفارش‌ها عنوان و تاریخ را نگه می‌دارند.",
+      "This cannot be undone. Its rates, calendar, slots and past bookings are deleted with it; orders keep the title and the date."
+    ],
+    "dialogs.deleteUnused.callout.body": [
+      "اگر این تنها روش مجاز فروشگاه باشد، با حذفش همهٔ روش‌های روشن عرضه می‌شوند. به‌جای آن خاموشش کنید.",
+      "If this is the shop’s only allowed method, deleting it offers every method that is on. Switch it off instead."
+    ],
+    "dialogs.deleteMethod.title": ["«{name}» هنوز حذف نمی‌شود", "“{name}” cannot be deleted yet"],
+    "dialogs.deleteMethod.confirm.label": ["خاموش کردن", "Switch off"],
+    "dialogs.deleteSlotFree.title": ["حذف نوبت «{name}»؟", "Delete the “{name}” slot?"],
+    "dialogs.deleteSlotFree.body": [
+      "نوبت و رزروهای گذشته‌اش حذف می‌شوند و این کار برگشت ندارد.",
+      "The slot and its past bookings are deleted, and this cannot be undone."
+    ],
+    "dialogs.deleteSlotFree.confirm.label": ["حذف نوبت", "Delete slot"],
+    "dialogs.deleteSlotFree.callout.body": [
+      "تقویم همهٔ رزروها را نشان نمی‌دهد. اگر سفارشی روی این نوبت باشد حذف نمی‌شود؛ آن وقت خاموشش کنید.",
+      "The calendar does not show every booking. If an order is on this slot, deletion is refused; switch it off then."
+    ],
+    "dialogs.deleteSlot.confirm.label": ["خاموش کردن", "Switch off"],
+    "dialogs.giftOff.title": ["«{name}» خاموش شود؟", "Switch off “{name}”?"],
+    "dialogs.giftOff.confirm.label": ["خاموش کردن", "Switch off"],
+    "dialogs.deleteGift.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
+    "dialogs.deleteGift.confirm.label": ["حذف", "Delete"],
+    "views.giftForm.sections.price-per-currency.description": [
+      "برای هر ارز یک ردیف. ارزی که ردیف ندارد این بسته‌بندی را نمی‌بیند. صفر یعنی رایگان.",
+      "One row per currency. A currency without a row does not see this wrapping. 0 means free."
+    ],
+    "views.giftForm.side.callout.body": [
+      "بسته‌بندی در سفارش یک ردیف جداست؛ وزن ندارد و در ارسال رایگان حساب نمی‌شود. ذخیره، همهٔ قیمت‌های قبلی را با همین ردیف‌ها جایگزین می‌کند و سفارش‌های ثبت‌شده نام و قیمت خود را نگه می‌دارند.",
+      "On the order the wrapping is a line of its own: it has no weight and does not count towards free delivery. Saving replaces every earlier price with these rows, and placed orders keep their name and price."
+    ],
+    "views.giftForm.sections.price-per-currency.fields.prices.columns.price.label": [
+      "قیمت",
+      "Price"
+    ],
+    "views.zoneForm.side.this-zone-s-rate-comes-first.body": [
+      "نرخ منطقهٔ دقیق‌تر اول می‌آید. روشی که اینجا نرخ ندارد با منطقهٔ بزرگ‌تری قیمت می‌گیرد که این نشانی در آن هم هست.",
+      "The rate of the more exact zone comes first. A method with no rate here is priced by a larger zone the address is in too."
+    ]
   },
   "words": {
     "tab-methods": ["روش‌ها", "Methods"],
@@ -804,7 +873,102 @@
     ],
     "class-name.standard": ["نرخ استاندارد", "Standard rate"],
     "class-name.zero": ["نرخ صفر", "Zero-rated"],
-    "class-name.exempt": ["معاف", "Exempt"]
+    "class-name.exempt": ["معاف", "Exempt"],
+    "state.draft": ["پیش‌نویس", "Draft"],
+    "state.pending_payment": ["در انتظار پرداخت", "Pending payment"],
+    "state.paid": ["پرداخت‌شده", "Paid"],
+    "state.handed_to_courier": ["تحویل به پیک", "Handed to courier"],
+    "state.shipped": ["ارسال‌شده", "Shipped"],
+    "state.out_for_delivery": ["در راه تحویل", "Out for delivery"],
+    "state.delivered": ["تحویل‌شده", "Delivered"],
+    "state.cancelled": ["لغوشده", "Cancelled"],
+    "state.refunded": ["بازپرداخت‌شده", "Refunded"],
+    "payment.PENDING": ["پرداخت‌نشده", "Unpaid"],
+    "payment.PARTIALLY_PAID": ["بخشی پرداخت‌شده", "Partly paid"],
+    "payment.PAID": ["پرداخت کامل", "Paid in full"],
+    "payment.FAILED": ["پرداخت ناموفق", "Payment failed"],
+    "payment.REFUNDED": ["بازپرداخت‌شده", "Refunded"],
+    "tab-gift": ["بسته‌بندی هدیه", "Gift packaging"],
+    "gift": ["بسته‌بندی‌های فروشگاه", "The shop’s wrappings"],
+    "wrapping": ["بسته‌بندی", "Wrapping"],
+    "price-per-currency": ["قیمت در هر ارز", "Price per currency"],
+    "missing-currencies": ["ارزهای بی‌قیمت", "Missing currencies"],
+    "position": ["جایگاه", "Position"],
+    "no-price-in": ["بدون {code}", "No {code}"],
+    "no-gift": ["هنوز بسته‌بندی‌ای نیست.", "There are no wrappings yet."],
+    "new-gift": ["بسته‌بندی تازه", "New wrapping"],
+    "gift-note": [
+      "خریدار برای کل سبد یک بسته‌بندی انتخاب می‌کند. هر کدام فقط در ارزی عرضه می‌شود که به آن قیمت داده‌اید. قیمت صفر یعنی رایگان.",
+      "The buyer picks one wrapping for the whole basket. Each is offered only in a currency you gave it a price in. A price of 0 means free."
+    ],
+    "gift-switched-on": ["بسته‌بندی روشن شد", "Wrapping switched on"],
+    "edit-gift": ["ویرایش «{name}»", "Edit “{name}”"],
+    "edit-gift-page": ["ویرایش بسته‌بندی", "Edit a wrapping"],
+    "gift-saved": ["بسته‌بندی ذخیره شد", "Wrapping saved"],
+    "price-from": ["از {amount}", "from {amount}"],
+    "in-zones": [
+      "{count, plural, other {در # منطقه}}",
+      "{count, plural, one {in # zone} other {in # zones}}"
+    ],
+    "by-basket": ["بسته به سبد", "Depends on the basket"],
+    "by-rules": ["قیمت با قاعده‌ها", "priced by rules"],
+    "not-offered.disabled": ["خاموش است", "It is off"],
+    "not-offered.shipping_inactive": ["فروشگاه ارسال ندارد", "The shop does not ship"],
+    "not-offered.not_allowed": ["در روش‌های مجاز نیست", "Not among the allowed methods"],
+    "not-offered.unknown_rule": ["قاعده‌ای ناشناخته دارد", "Has an unknown rule"],
+    "not-offered.no_zone": ["هیچ منطقه‌ای نیست", "There is no zone"],
+    "not-offered.no_price": ["نرخ ندارد", "No rate"],
+    "not-offered.other": ["عرضه نمی‌شود", "Not offered"],
+    "zones-note": [
+      "هر منطقه‌ای که نشانی در آن است به نوبت پرسیده می‌شود: کدپستی، بعد تقسیمات (عمیق‌تر اول)، استان، کشور، اتحادیه و بعد ترتیب. روشی که در منطقهٔ دقیق‌تر نرخ ندارد با منطقهٔ بزرگ‌تر قیمت می‌گیرد.",
+      "Every zone an address is in is asked in turn: postcode, then division (deeper first), region, country, union; then order. A method with no rate in the more exact zone is priced by the larger one."
+    ],
+    "key": ["کلید", "Key"],
+    "any-method": ["روش", "Method"],
+    "any-zone": ["منطقه", "Zone"],
+    "zone-name.european_union": ["اتحادیهٔ اروپا", "European Union"],
+    "zone-name.home_country": ["داخل کشور", "Home country"],
+    "count-rates": ["{count, number}", "{count, number}"],
+    "to-come": [
+      "{count, plural, other {# تحویل}}",
+      "{count, plural, one {# delivery} other {# deliveries}}"
+    ],
+    "fee-after": ["کرایه پس از این قاعده: {amount}", "Fee after this rule: {amount}"],
+    "undoes": ["قاعده‌های بالا را بی‌اثر می‌کند", "Undoes the rules above"],
+    "sample": [
+      "کرایه‌ها برای یک مرسولهٔ نمونه‌اند: {quantity, plural, other {# عدد}}، {weight, number} کیلوگرم، به ارزش {value}.",
+      "The fees are for a sample parcel: {quantity, plural, one {# piece} other {# pieces}}, {weight, number} kg, worth {value}."
+    ],
+    "bookings-on": ["رزروهای {day}، {slot}", "Bookings on {day}, {slot}"],
+    "see-bookings": ["دیدن رزروهای {day}، {slot}", "See the bookings on {day}, {slot}"],
+    "no-bookings": ["در این روز و نوبت رزروی نیست.", "There is no booking on this day and slot."],
+    "order-number": ["سفارش", "Order"],
+    "order-state": ["وضعیت", "State"],
+    "order-payment": ["پرداخت", "Payment"],
+    "bookings-cut": [
+      "فقط {count, number} رزرو اول روز خوانده شد.",
+      "Only the day’s first {count, number} bookings were read."
+    ],
+    "rule-currency": ["ارز مبلغ‌های این قاعده", "Currency of this rule’s amounts"],
+    "rule-currency-help": [
+      "مبلغ‌ها با نرخ ذخیره‌شده به ارز سفارش تبدیل می‌شوند. بدون نرخ، این روش عرضه نمی‌شود.",
+      "The amounts are converted to the order’s currency at the stored rate. With no rate, the method is not offered."
+    ],
+    "order-currency": ["ارز خود سفارش", "The order’s own currency"],
+    "raw-config": ["تنظیمات (config)", "Settings (config)"],
+    "raw-config-help": [
+      "این قاعده فیلدی اعلام نمی‌کند. تنظیماتش را همان‌طور که سازندهٔ ماژول گفته به‌شکل JSON بنویسید.",
+      "This rule declares no fields. Write its settings as JSON, the way the module’s maker says."
+    ],
+    "problem.raw": ["این یک شیء JSON درست نیست.", "This is not a valid JSON object."],
+    "switched-off-slot": [
+      "نوبت خاموش شد؛ رزروهای موجود می‌مانند",
+      "Slot off; existing bookings stay"
+    ],
+    "only-manual": [
+      "این سامانه فقط اتصال «دستی» را می‌شناسد. قاعدهٔ «قیمت از حمل‌کننده» تا ماژولی که قیمت می‌دهد نصب نشود، چیزی قیمت نمی‌دهد.",
+      "This instance knows only the “manual” connection. A “carrier quote” rule prices nothing until a module that quotes is installed."
+    ]
   },
   "add": [
     {
@@ -819,50 +983,23 @@
       "why": "A method that is off is switched on again where it is read, at once and with an undo, as it is from its row."
     },
     {
-      "to": "dialogs.newSlot.fields",
-      "index": 4,
+      "to": "views.method.more",
       "entry": {
-        "k": "days",
-        "label": ["روزهای ارائه", "Days offered"],
-        "type": "checks",
-        "help": [
-          "اگر هیچ روزی انتخاب نشود، این نوبت در همهٔ روزهای کاری روش ارائه می‌شود.",
-          "None ticked means every day the method delivers."
-        ],
-        "options": [
-          ["شنبه", "Saturday"],
-          ["یکشنبه", "Sunday"],
-          ["دوشنبه", "Monday"],
-          ["سه‌شنبه", "Tuesday"],
-          ["چهارشنبه", "Wednesday"],
-          ["پنجشنبه", "Thursday"],
-          ["جمعه", "Friday"]
-        ]
+        "label": ["حذف روش", "Delete method"],
+        "icon": "trash",
+        "tone": "bad",
+        "to": "dialog:deleteUnused",
+        "op": "deleteShippingMethod",
+        "perm": "shipping.destroy"
       },
-      "why": "A slot may be offered on some days of the week only (ISO weekdays, none for every day)."
-    },
+      "why": "The confirmation that asks for the key."
+    }
+  ],
+  "same": [
     {
-      "to": "dialogs.slot.fields",
-      "index": 4,
-      "entry": {
-        "k": "days",
-        "label": ["روزهای ارائه", "Days offered"],
-        "type": "checks",
-        "help": [
-          "اگر هیچ روزی انتخاب نشود، این نوبت در همهٔ روزهای کاری روش ارائه می‌شود.",
-          "None ticked means every day the method delivers."
-        ],
-        "options": [
-          ["شنبه", "Saturday"],
-          ["یکشنبه", "Sunday"],
-          ["دوشنبه", "Monday"],
-          ["سه‌شنبه", "Tuesday"],
-          ["چهارشنبه", "Wednesday"],
-          ["پنجشنبه", "Thursday"],
-          ["جمعه", "Friday"]
-        ]
-      },
-      "why": "A slot may be offered on some days of the week only (ISO weekdays, none for every day)."
+      "at": "giftEdit",
+      "as": "giftForm",
+      "why": "One form makes and edits a wrapping."
     }
   ]
 }

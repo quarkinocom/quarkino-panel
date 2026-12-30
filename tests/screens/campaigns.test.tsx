@@ -230,9 +230,47 @@ test("the targets are chosen from the list the scope names, and only for that sc
   assert.equal(screen.queryByLabelText(/^Price lists/), null);
   fireEvent.change(scope, { target: { value: "PRICE_LIST" } });
   assert.ok(await screen.findByLabelText(/^Price lists/));
-  assert.equal(screen.queryByLabelText(/^Term ids/), null);
+  assert.equal(screen.queryByLabelText(/^Terms/), null);
   // The form is drawn again once the price lists are read: the scope is asked for afresh.
   fireEvent.change(screen.getByLabelText(/^Scope/), { target: { value: "CONTENT_TYPE" } });
   assert.ok(await screen.findByLabelText(/^Content types/));
   assert.equal(screen.queryByLabelText(/^Price lists/), null);
+});
+
+test("terms are found by name in every vocabulary, and sent by id", async () => {
+  const { sent } = renderScreen(<CampaignsScreen view="form" />, {
+    permissions: ["coupons.*", "currencies.list", "taxonomy.list"],
+  });
+  fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Care week" } });
+  fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "care" } });
+  fireEvent.change(screen.getByLabelText(/^Percent or amount/), { target: { value: "10" } });
+  fireEvent.change(screen.getByLabelText(/^Scope/), { target: { value: "TERM" } });
+  const box = await screen.findByRole("combobox", { name: /^Terms/ });
+  fireEvent.focus(box);
+  fireEvent.change(box, { target: { value: "Care" } });
+  fireEvent.pointerDown(await screen.findByRole("option", { name: "Care · Tags" }));
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.deepEqual([body.scope, body.targets], ["TERM", ["trm_3"]]);
+});
+
+test("the edit page names the saved targets, and says when a change moves prices", async () => {
+  renderScreen(<CampaignsScreen view="edit" editing params={{ id: "cmp_nuts" }} />, {
+    permissions: ["coupons.*", "taxonomy.list"],
+  });
+  assert.ok(await screen.findByText("Nuts"));
+  assert.ok(await screen.findByText("This campaign is on prices right now"));
+});
+
+test("a campaign on no price has no such notice", async () => {
+  renderScreen(<CampaignsScreen view="edit" editing params={{ id: "cmp_old" }} />, as);
+  assert.ok(await screen.findByDisplayValue("Old promotion"));
+  assert.equal(screen.queryByText("This campaign is on prices right now"), null);
+});
+
+test("the list can be asked for one state, and names a single target", async () => {
+  const { sent } = renderScreen(list, { ...as, search: "f.state=running" });
+  assert.ok(await screen.findByText("Term: Nuts"));
+  assert.ok(sent.some(({ query }) => query?.state === "running"));
 });

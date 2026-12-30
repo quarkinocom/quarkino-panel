@@ -10,9 +10,12 @@ type Standing = Pick<Job, "status" | "filePurgedAt" | "expiresAt">;
 export type JobState =
   "queued" | "running" | "previewed" | "ready" | "failed" | "cancelled" | "expired";
 
-/** Whether the work is still going: the page asks again until it is not. */
-export const running = (job: Pick<Job, "status">) =>
-  job.status === "QUEUED" || job.status === "RUNNING";
+/**
+ * Whether the work is still going: the page asks again until it is not. An import
+ * that is queued waits for the operator to check it, not for the server.
+ */
+export const running = (job: Pick<Job, "status" | "direction">) =>
+  job.status === "RUNNING" || (job.status === "QUEUED" && job.direction !== "IMPORT");
 
 export function stateOf(job: Standing): JobState {
   switch (job.status) {

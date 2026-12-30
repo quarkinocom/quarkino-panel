@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
 
+import { Button } from "@/components/ui/button";
 import { SkeletonText } from "@/components/ui/skeleton";
 import {
   Table,
@@ -12,12 +13,16 @@ import {
   TableRow,
   TableScroll,
 } from "@/components/ui/table";
-import { getShippingMethodAvailability } from "@/lib/api/generated/quarkino-operations";
+import {
+  getShippingMethodAvailability,
+  listOrderDeliveries,
+} from "@/lib/api/generated/quarkino-operations";
 import { formatDay } from "@/lib/format";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { Chips } from "@/lib/pages/cells";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
+import { Bookings, type Seat } from "./Bookings";
 import { slotName, type Availability } from "./shipping";
 
 type DaySlot = Availability["days"][number]["slots"][number];
@@ -28,14 +33,37 @@ const slotsOf = ({ days }: Availability): DaySlot[] =>
     // Told apart by their first hour, which is text of one length.
     .toSorted((one, other) => one.startTime.localeCompare(other.startTime));
 
-function Seats({ slot }: { slot: DaySlot | undefined }) {
+function Seats({
+  slot,
+  day,
+  open,
+  onOpen,
+}: {
+  slot: DaySlot | undefined;
+  day: string;
+  open: boolean;
+  /** Left out where the bookings are not the operator's to see. */
+  onOpen?: () => void;
+}) {
   const { words } = usePage().reading;
   if (!slot) return null;
+  const left = words("left-of", { left: slot.remaining, capacity: slot.capacity });
   return (
     <span className="flex flex-wrap items-center gap-2">
-      <span className="tabular-nums">
-        {words("left-of", { left: slot.remaining, capacity: slot.capacity })}
-      </span>
+      {onOpen && slot.booked > 0 ? (
+        <Button
+          type="button"
+          size="sm"
+          variant={open ? "outline" : "ghost"}
+          aria-expanded={open}
+          aria-label={`${left}. ${words("see-bookings", { day, slot: slotName(slot) })}`}
+          onClick={onOpen}
+        >
+          <span className="tabular-nums">{left}</span>
+        </Button>
+      ) : (
+        <span className="tabular-nums">{left}</span>
+      )}
       {slot.remaining < 0 && <Chips chips={[{ label: words("over-by"), tone: "danger" }]} />}
       {slot.remaining === 0 && <Chips chips={[{ label: words("full"), tone: "warning" }]} />}
     </span>
@@ -44,7 +72,8 @@ function Seats({ slot }: { slot: DaySlot | undefined }) {
 
 /** What is left of each slot on each bookable day, as the server counts it. */
 export function SeatsLeft() {
-  const { reading, t } = usePage();
+  const { offered, params, reading, t } = usePage();
+  const [seat, setSeat] = React.useState<Seat | null>(null);
   const { locale, words } = reading;
   const { record, error, refetch } = useRecord<Availability>({
     operation: getShippingMethodAvailability,
@@ -67,35 +96,65 @@ export function SeatsLeft() {
         : null;
   if (missing) return <p className="text-theme-sm text-foreground-muted">{words(missing)}</p>;
   const label = t("views.method.tabs.next-days.main.seats-left-per-slot.title");
+  const mayOpen = offered(listOrderDeliveries);
   return (
-    <TableScroll label={label} pinFirstColumn>
-      <Table>
-        <TableCaption visuallyHidden>{label}</TableCaption>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{words("day")}</TableHead>
-            {slots.map((slot) => (
-              <TableHead key={slot.slotId}>
-                <bdi>
-                  {slot.enabled ? slotName(slot) : words("slot-is-off", { name: slotName(slot) })}
-                </bdi>
-              </TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {record.days.map((day) => (
-            <TableRow key={day.date}>
-              <TableHead scope="row">{formatDay(day.date, { locale, weekday: "short" })}</TableHead>
-              {slots.map(({ slotId }) => (
-                <TableCell key={slotId}>
-                  <Seats slot={day.slots.find((slot) => slot.slotId === slotId)} />
-                </TableCell>
+    <div className="flex flex-col gap-6">
+      <TableScroll label={label} pinFirstColumn>
+        <Table>
+          <TableCaption visuallyHidden>{label}</TableCaption>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{words("day")}</TableHead>
+              {slots.map((slot) => (
+                <TableHead key={slot.slotId}>
+                  <bdi>
+                    {slot.enabled ? slotName(slot) : words("slot-is-off", { name: slotName(slot) })}
+                  </bdi>
+                </TableHead>
               ))}
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </TableScroll>
+          </TableHeader>
+          <TableBody>
+            {record.days.map((day) => {
+              const named = formatDay(day.date, { locale, weekday: "short" });
+              return (
+                <TableRow key={day.date}>
+                  <TableHead scope="row">{named}</TableHead>
+                  {slots.map((slot) => {
+                    const { slotId } = slot;
+                    const open = seat?.day === day.date && seat.slotId === slotId;
+                    return (
+                      <TableCell key={slotId}>
+                        <Seats
+                          slot={day.slots.find((one) => one.slotId === slotId)}
+                          day={named}
+                          open={open}
+                          onOpen={
+                            mayOpen
+                              ? () =>
+                                  setSeat(
+                                    open
+                                      ? null
+                                      : {
+                                          day: day.date,
+                                          methodId: params.id!,
+                                          slotId,
+                                          slot: slotName(slot),
+                                        },
+                                  )
+                              : undefined
+                          }
+                        />
+                      </TableCell>
+                    );
+                  })}
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </TableScroll>
+      {seat && <Bookings seat={seat} />}
+    </div>
   );
 }

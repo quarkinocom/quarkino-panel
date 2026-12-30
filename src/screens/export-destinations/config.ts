@@ -2,9 +2,11 @@
 import {
   createExportDestination,
   deleteExportDestination,
+  deleteExportSchedule,
   getExportDestination,
   listExportDestinations,
   updateExportDestination,
+  updateExportSchedule,
 } from "@/lib/api/generated/quarkino-operations";
 import type { PageConfig } from "@/lib/pages/schema";
 
@@ -15,9 +17,11 @@ export const config: PageConfig = {
   operations: [
     createExportDestination,
     deleteExportDestination,
+    deleteExportSchedule,
     getExportDestination,
     listExportDestinations,
     updateExportDestination,
+    updateExportSchedule,
   ],
   views: {
     list: {
@@ -57,6 +61,11 @@ export const config: PageConfig = {
           kind: "code",
         },
         {
+          id: "used",
+          label: "views.list.columns.used.label",
+          kind: "num",
+        },
+        {
           id: "upd",
           label: "views.list.columns.upd.label",
           kind: "date",
@@ -67,6 +76,7 @@ export const config: PageConfig = {
         sub: "bucket",
         chips: ["kind"],
         meta: ["upd"],
+        end: "used",
       },
       rowActions: [
         {
@@ -202,10 +212,44 @@ export const config: PageConfig = {
           ],
           side: [
             {
+              id: "scheduled-exports-you-can-see",
+              type: "list",
+              title: "views.detail.tabs.overview.side.scheduled-exports-you-can-see.title",
+              items: [
+                {
+                  id: "orders-for-the-warehouse",
+                  label:
+                    "views.detail.tabs.overview.side.scheduled-exports-you-can-see.items.orders-for-the-warehouse.label",
+                  description:
+                    "views.detail.tabs.overview.side.scheduled-exports-you-can-see.items.orders-for-the-warehouse.description",
+                  icon: "clock",
+                },
+                {
+                  id: "weekly-customers",
+                  label:
+                    "views.detail.tabs.overview.side.scheduled-exports-you-can-see.items.weekly-customers.label",
+                  description:
+                    "views.detail.tabs.overview.side.scheduled-exports-you-can-see.items.weekly-customers.description",
+                  icon: "clock",
+                },
+              ],
+            },
+            {
               id: "callout",
               type: "callout",
               tone: "warning",
               body: "views.detail.tabs.overview.side.callout.body",
+            },
+          ],
+        },
+        {
+          id: "history",
+          label: "views.detail.tabs.history.label",
+          main: [
+            {
+              id: "changes",
+              type: "timeline",
+              title: "views.detail.tabs.history.main.changes.title",
             },
           ],
         },
@@ -364,6 +408,14 @@ export const config: PageConfig = {
           ],
         },
       ],
+      side: [
+        {
+          id: "callout",
+          type: "callout",
+          tone: "warning",
+          body: "views.edit.side.callout.body",
+        },
+      ],
       submit: {
         id: "submit",
         label: "views.edit.submit.label",
@@ -394,7 +446,40 @@ export const config: PageConfig = {
         id: "confirm",
         label: "dialogs.deleteInUse.confirm.label",
       },
-      toast: "dialogs.deleteInUse.toast",
+    },
+    moveSchedule: {
+      kind: "form",
+      icon: "cloud",
+      title: "dialogs.moveSchedule.title",
+      body: "dialogs.moveSchedule.body",
+      fields: [
+        {
+          id: "destinationId",
+          label: "dialogs.moveSchedule.fields.destinationId.label",
+          kind: "select",
+          required: true,
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.moveSchedule.confirm.label",
+        operation: updateExportSchedule,
+        to: "dialog:deleteInUse",
+      },
+      toast: "dialogs.moveSchedule.toast",
+    },
+    deleteSchedule: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.deleteSchedule.title",
+      body: "dialogs.deleteSchedule.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.deleteSchedule.confirm.label",
+        operation: deleteExportSchedule,
+        to: "dialog:deleteInUse",
+      },
+      toast: "dialogs.deleteSchedule.toast",
     },
   },
 };

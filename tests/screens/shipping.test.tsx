@@ -7,6 +7,7 @@ import test from "node:test";
 import * as React from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
+import { refuse } from "../../src/lib/api/fixtures/screen-answers.ts";
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { ShippingScreen } from "../../src/screens/shipping/ShippingScreen.tsx";
 // The screen loads its dialogs and its views' parts when drawn. Loaded here
@@ -70,8 +71,49 @@ test("the methods say what they need, what prices them and what is missing", asy
   assert.ok(row.getByText("No charge"));
   assert.equal(row.getByRole("switch", { name: /: On$/ }).getAttribute("aria-checked"), "false");
   const post = within(screen.getByRole("row", { name: /Standard post/ }));
-  assert.ok(post.getByText("1 rule"));
+  assert.ok(post.getByText("Depends on the basket"));
   assert.equal(post.getByRole("link").getAttribute("href"), "/commerce/shipping/methods/mth_post");
+});
+
+test("a method's lowest fees stand side by side, and why nobody is offered it is said", async () => {
+  const plain = {
+    id: "mth_bike",
+    key: "bike",
+    title: "Bike",
+    deliveryType: "HOME_DELIVERY",
+    enabled: true,
+    sortOrder: 0,
+    chargesRate: true,
+    pricedBy: "rates",
+    zoneCount: 2,
+    priceFrom: [
+      { amountMinor: 900, currencyCode: "EUR" },
+      { amountMinor: 45_000, currencyCode: "IRT" },
+    ],
+    notOfferedReason: "not_allowed",
+  };
+  renderScreen(hub, {
+    ...as,
+    answer: ({ method, path }) =>
+      method === "GET" && path === "/admin/shipping/methods"
+        ? {
+            ok: true,
+            status: 200,
+            body: {
+              methods: [plain, { ...plain, id: "b", title: "Van", notOfferedReason: "a_new_one" }],
+              total: 2,
+              page: 1,
+              pageSize: 20,
+            },
+          }
+        : null,
+  });
+  const row = within(await screen.findByRole("row", { name: /Bike/ }));
+  assert.ok(row.getByText(/^from .*9.*from .*45,000/));
+  assert.ok(row.getByText("in 2 zones"));
+  assert.ok(row.getByText("Not among the allowed methods"));
+  // A reason the panel does not know is still a reason.
+  assert.ok(within(screen.getByRole("row", { name: /Van/ })).getByText("Not offered"));
 });
 
 test("a method is switched off from its row at once, and its toast switches it back", async () => {
@@ -306,10 +348,16 @@ test("a slot a delivery is booked in is not deleted, and the dialog says why", a
   await openRowMenu(/Afternoon/);
   await choose("Delete");
   const dialog = within(await screen.findByRole("alertdialog"));
-  fireEvent.change(dialog.getByRole("textbox"), { target: { value: "Afternoon" } });
   fireEvent.click(dialog.getByRole("button", { name: "Delete slot" }));
-  assert.ok(await dialog.findByText("A delivery is still booked in this slot."));
-  assert.equal(call(writes(sent)[0]!), "DELETE /admin/shipping/slots/slt_afternoon");
+  const refused = within(await screen.findByRole("dialog"));
+  assert.ok(await refused.findByText("A delivery is still booked in this slot."));
+  fireEvent.click(refused.getByRole("button", { name: "Switch off" }));
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.deepEqual(writes(sent).map(call), [
+    "DELETE /admin/shipping/slots/slt_afternoon",
+    "PATCH /admin/shipping/slots/slt_afternoon",
+  ]);
+  assert.deepEqual(writes(sent)[1]!.body, { enabled: false });
 });
 
 test("a rule is named by what it does and says it in a line, and the form explains each type", async () => {
@@ -342,7 +390,7 @@ test("a rule is added from a list, filled in its own words and sent in the serve
   assert.equal(call(writes(sent)[0]!), "PATCH /admin/shipping/methods/mth_post");
   assert.deepEqual(writes(sent)[0]!.body, {
     rules: [
-      { type: "free_over_threshold", config: { thresholdMinor: 3_000_000 } },
+      { type: "free_over_threshold", config: { thresholdMinor: 3_000_000, currency: "IRT" } },
       {
         type: "tiered_by_weight",
         config: { tiers: [{ upToGrams: 2000, amountMinor: 70_000 }, { amountMinor: 120_000 }] },
@@ -539,12 +587,13 @@ test("a carrier's secrets are named and never shown, and only what is typed is s
   assert.ok(await within(dialog).findByText("Nothing has changed."));
   const [first] = within(dialog).getAllByLabelText(/^apiKey/);
   assert.equal((first as HTMLInputElement).value, "");
-  fill(within(dialog), /^Name of a new secret/, "accountId");
-  fill(within(dialog), /^Value of the new secret/, "abc");
+  // Its provider says which secrets it takes, so none is named by hand.
+  assert.ok(within(dialog).queryByLabelText(/^Name of a new secret/) === null);
+  fireEvent.change(first!, { target: { value: "abc" } });
   fireEvent.submit(dialog.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.equal(call(writes(sent)[0]!), "PATCH /admin/shipping/carriers/car_sample");
-  assert.deepEqual(writes(sent)[0]!.body, { credentials: { accountId: "abc" } });
+  assert.deepEqual(writes(sent)[0]!.body, { credentials: { apiKey: "abc" } });
 });
 
 test("a refusal to delete a carrier is said in the dialog", async () => {
@@ -590,7 +639,7 @@ test("a slot's days are ticked as it has them and sent as ISO weekdays, all of t
   assert.ok(await dialog.findByRole("button", { name: "Remove Monday" }));
   assert.ok(dialog.queryByRole("button", { name: "Remove Friday" }) === null);
   fireEvent.click(dialog.getByRole("button", { name: "Remove Saturday" }));
-  const days = dialog.getByLabelText(/^Days offered/);
+  const days = dialog.getByLabelText(/^Days/);
   fireEvent.focus(days);
   fireEvent.change(days, { target: { value: "Fri" } });
   fireEvent.pointerDown(await screen.findByRole("option", { name: "Friday" }));
@@ -686,7 +735,7 @@ test("a product kind a module adds is offered by the server's name for it", asyn
 test("an amount the server reads in the order's currency says so", async () => {
   renderScreen(<ShippingScreen view="methodForm" editing params={{ id: "mth_post" }} />, as);
   fireEvent.change(await screen.findByLabelText(/^New rule/), {
-    target: { value: "free_over_threshold" },
+    target: { value: "pallet_surcharge" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Add rule" }));
   assert.ok(await screen.findByText(/^In the currency of the order being priced/));
@@ -723,9 +772,9 @@ test("a new carrier is given its provider's settings as soon as the provider is 
   assert.ok(await screen.findByRole("button", { name: /Add a setting/ }));
   fireEvent.click(screen.getByRole("button", { name: /Add a setting/ }));
   fill(page, /^Setting, row 1/, "colour");
-  const provider = await screen.findByRole("option", { name: "parcel_example" });
-  // The core's own provider is named; a module's is shown by its key.
-  assert.ok(screen.getByRole("option", { name: "Manual with no carrier connection" }));
+  const provider = await screen.findByRole("option", { name: "Parcel lockers" });
+  // Each is named by the server, a module's too.
+  assert.ok(screen.getByRole("option", { name: "Manual" }));
   fireEvent.change(provider.closest("select")!, { target: { value: "parcel_example" } });
   const level = (await screen.findByLabelText(/^Service level/)) as HTMLSelectElement;
   assert.ok(screen.queryByRole("button", { name: /Add a setting/ }) === null);
@@ -768,4 +817,240 @@ test("the screen is Persian for a Persian reader", async () => {
   renderScreen(hub, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "ارسال" }));
   assert.ok(await screen.findByRole("tab", { name: "منطقه‌ها" }));
+});
+
+test("a method's page says what hangs on it and the fee after each rule", async () => {
+  renderScreen(<ShippingScreen view="method" params={{ id: "mth_post" }} />, as);
+  await screen.findByRole("heading", { level: 1, name: "Standard post" });
+  assert.ok(await screen.findByText("What hangs on this method"));
+  assert.ok(await screen.findByText("0 deliveries"));
+  assert.ok(await screen.findByText(/^Fee after this rule: .*70,000/));
+  assert.ok(screen.getByText(/^The fees are for a sample parcel: 1 piece, 1 kg/));
+});
+
+test("a method with a delivery to come is not deleted, and is switched off instead", async () => {
+  const { sent, pushed } = renderScreen(courier, as);
+  await screen.findByRole("heading", { level: 1, name: "Store courier" });
+  const more = screen
+    .getAllByRole("button")
+    .find((one) => one.getAttribute("aria-haspopup") === "menu")!;
+  fireEvent.keyDown(more, { key: "Enter" });
+  await choose("Delete method");
+  const dialog = within(await screen.findByRole("alertdialog"));
+  fireEvent.change(dialog.getByRole("textbox"), { target: { value: "courier" } });
+  fireEvent.click(dialog.getByRole("button", { name: "Delete forever" }));
+  const refused = within(await screen.findByRole("dialog"));
+  assert.ok(await refused.findByText("A delivery is still booked on this method."));
+  fireEvent.click(refused.getByRole("button", { name: "Switch off" }));
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.equal(call(writes(sent)[1]!), "PATCH /admin/shipping/methods/mth_courier");
+  assert.deepEqual(writes(sent)[1]!.body, { enabled: false });
+  assert.deepEqual(pushed, []);
+});
+
+test("a seat that is taken opens the orders waiting on it", async () => {
+  const { sent } = renderScreen(courier, {
+    permissions: [...as.permissions, "orders.list", "orders.view"],
+  });
+  await tab("Next days");
+  fireEvent.click(
+    (await screen.findAllByRole("button", { name: /See the bookings on .*Morning/ }))[0]!,
+  );
+  const list = within(await screen.findByRole("region", { name: /^Bookings on .*Morning/ }));
+  const [order] = await list.findAllByRole("link");
+  assert.match(order!.getAttribute("href")!, /^\/commerce\/orders\/.+/);
+  const asked = sent.find(({ path }) => path === "/admin/orders/deliveries")!;
+  assert.equal(asked.query!.methodId, "mth_courier");
+  assert.equal(asked.query!.from, "2026-12-23");
+  assert.equal(asked.query!.to, "2026-12-23");
+});
+
+test("the seats are only read by one who may not see the orders", async () => {
+  renderScreen(courier, as);
+  await tab("Next days");
+  assert.ok((await screen.findAllByText("8 of 8")).length > 0);
+  assert.equal(screen.queryAllByRole("button", { name: /See the bookings/ }).length, 0);
+});
+
+test("the server's word on one rule stands in that rule", async () => {
+  renderScreen(<ShippingScreen view="methodForm" editing params={{ id: "mth_courier" }} />, {
+    ...as,
+    answer: ({ method }) =>
+      method === "PATCH"
+        ? refuse(
+            422,
+            "VALIDATION_ERROR",
+            "shipping.rules_invalid",
+            "One or more shipping rules are invalid.",
+            {
+              fields: { rules: "Rule 2 (“flat”): amountMinor is required." },
+              fieldParams: { rules: { index: 1, type: "flat", field: "amountMinor" } },
+            },
+          )
+        : null,
+  });
+  const title = await screen.findByLabelText(/^Title/);
+  await screen.findByRole("button", { name: "Move rule 2 up" });
+  fireEvent.change(title, { target: { value: "Courier" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() =>
+    assert.ok(
+      within(document.querySelector<HTMLElement>('[data-rule="1"]')!).getByText(
+        /^Rule 2 .*is required/,
+      ),
+    ),
+  );
+  assert.ok(
+    within(document.querySelector<HTMLElement>('[data-rule="0"]')!).queryByText(/is required/) ===
+      null,
+  );
+});
+
+test("a rule's amounts are moved to another currency as they read", async () => {
+  const { sent } = renderScreen(
+    <ShippingScreen view="methodForm" editing params={{ id: "mth_courier" }} />,
+    as,
+  );
+  const currency = (await screen.findByLabelText(
+    /^Currency of this rule’s amounts/,
+  )) as HTMLSelectElement;
+  await waitFor(() => assert.equal(currency.value, "EUR"));
+  await waitFor(() => assert.ok([...currency.options].some(({ value }) => value === "IRT")));
+  fireEvent.change(currency, { target: { value: "IRT" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual((writes(sent)[0]!.body as { rules: unknown[] }).rules[1], {
+    type: "flat",
+    config: { amountMinor: 13, currency: "IRT" },
+  });
+});
+
+test("a rule that declares no fields takes its settings as JSON", async () => {
+  const { sent } = renderScreen(
+    <ShippingScreen view="methodForm" editing params={{ id: "mth_post" }} />,
+    as,
+  );
+  fireEvent.change(await screen.findByLabelText(/^New rule/), { target: { value: "lottery" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add rule" }));
+  const box = await screen.findByLabelText(/^Settings \(config\)/);
+  fireEvent.change(box, { target: { value: '{ "odds": ' } });
+  assert.ok(await screen.findByText("This is not a valid JSON object."));
+  fireEvent.submit(document.querySelector("form")!);
+  assert.equal(writes(sent).length, 0);
+  fireEvent.change(box, { target: { value: '{ "odds": 7 }' } });
+  assert.equal((box as HTMLTextAreaElement).value, '{ "odds": 7 }');
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual((writes(sent)[0]!.body as { rules: unknown[] }).rules[1], {
+    type: "lottery",
+    config: { odds: 7 },
+  });
+});
+
+test("the rates are narrowed to one method by the server", async () => {
+  const { sent } = renderScreen(hub, as);
+  await tab("Rates");
+  await screen.findByRole("row", { name: /Store courier.*Tehran/ });
+  const filter = await screen.findByRole("combobox", { name: "Method" });
+  await within(filter).findByRole("option", { name: "Standard post" });
+  fireEvent.change(filter, { target: { value: "mth_post" } });
+  await waitFor(() =>
+    assert.ok(
+      sent.some(
+        ({ path, query }) => path === "/admin/shipping/rates" && query?.methodId === "mth_post",
+      ),
+    ),
+  );
+});
+
+test("a wrapping says what it costs in each currency and where it is not offered", async () => {
+  const { sent } = renderScreen(hub, as);
+  await tab("Gift packaging");
+  const row = within(await screen.findByRole("row", { name: /Yalda box/ }));
+  assert.ok(row.getByText(/85,000.*2\.50/));
+  assert.ok(row.getByText("No USD"));
+  await openRowMenu(/Plain paper/);
+  await choose("Switch on");
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(call(writes(sent)[0]!), "PATCH /admin/gift-packaging/gft_plain");
+  assert.deepEqual(writes(sent)[0]!.body, { isActive: true });
+});
+
+test("a wrapping is priced once in each currency, in its smallest unit", async () => {
+  const { sent } = renderScreen(<ShippingScreen view="giftForm" />, as);
+  fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Silk" } });
+  fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "silk" } });
+  const add = await screen.findByRole("button", { name: "Add a currency" });
+  fireEvent.click(add);
+  const first = (await screen.findByLabelText("Currency, row 1")) as HTMLSelectElement;
+  await waitFor(() => assert.ok([...first.options].some(({ value }) => value === "EUR")));
+  fireEvent.change(first, { target: { value: "EUR" } });
+  // A row with no price is not a free one.
+  fireEvent.submit(document.querySelector("form")!);
+  assert.ok(await screen.findByText(/^A row is incomplete/));
+  assert.equal(writes(sent).length, 0);
+  fireEvent.change(screen.getByLabelText("Price, row 1"), { target: { value: "2.5" } });
+  fireEvent.click(add);
+  const second = (await screen.findByLabelText("Currency, row 2")) as HTMLSelectElement;
+  assert.ok([...second.options].every(({ value }) => value !== "EUR"));
+  fireEvent.change(second, { target: { value: "IRT" } });
+  fireEvent.change(screen.getByLabelText("Price, row 2"), { target: { value: "0" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(call(writes(sent)[0]!), "POST /admin/gift-packaging/");
+  assert.deepEqual(writes(sent)[0]!.body, {
+    name: "Silk",
+    key: "silk",
+    nameKey: null,
+    imageAssetId: null,
+    isActive: true,
+    prices: [
+      { currencyCode: "EUR", amountMinor: 250 },
+      { currencyCode: "IRT", amountMinor: 0 },
+    ],
+  });
+});
+
+test("a new zone may be given its key, and one the shop came with is named here", async () => {
+  const { sent } = renderScreen(hub, {
+    ...as,
+    locale: "fa",
+    answer: ({ method, path }) =>
+      method === "GET" && path === "/admin/shipping/zones"
+        ? {
+            ok: true,
+            status: 200,
+            body: {
+              zones: [
+                {
+                  id: "z1",
+                  key: "home_country",
+                  name: "Home country",
+                  countryCodes: ["IR"],
+                  matchesUnion: false,
+                  matchable: true,
+                  sortOrder: 0,
+                },
+                {
+                  id: "z2",
+                  key: "european_union",
+                  name: "Our Europe",
+                  countryCodes: [],
+                  matchesUnion: true,
+                  matchable: true,
+                  sortOrder: 1,
+                },
+              ],
+              total: 2,
+              page: 1,
+              pageSize: 20,
+            },
+          }
+        : null,
+  });
+  await tab("منطقه‌ها");
+  assert.ok(await screen.findByRole("row", { name: /داخل کشور/ }));
+  // Renamed by the shop, so called what the shop calls it.
+  assert.ok(screen.getByRole("row", { name: /Our Europe/ }));
+  assert.equal(writes(sent).length, 0);
 });

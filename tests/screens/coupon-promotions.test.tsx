@@ -149,3 +149,70 @@ test("publishing is offered only to whoever may publish", async () => {
   assert.ok(await screen.findByRole("heading", { level: 1, name: "Yalda" }));
   assert.equal(screen.queryByRole("button", { name: "Publish the draft" }), null);
 });
+
+test("a promotion that would publish nothing new is not offered to be published", async () => {
+  renderScreen(detail("rb_yalda"), {
+    ...as,
+    answer: ({ path }) =>
+      path === "/admin/coupon-rulebooks/rb_yalda"
+        ? {
+            ok: true,
+            status: 200,
+            body: {
+              rulebook: {
+                id: "rb_yalda",
+                name: "Yalda",
+                audienceViewId: null,
+                draftRules: [],
+                publishedVersion: null,
+                hasUnpublishedChanges: false,
+                createdAt: "2026-12-11T08:00:00.000Z",
+              },
+            },
+          }
+        : null,
+  });
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "Yalda" }));
+  assert.equal(screen.queryByRole("button", { name: "Publish the draft" }), null);
+});
+
+test("a promotion's codes are on its page, each a link to its own", async () => {
+  renderScreen(detail("rb_yalda"), as);
+  fireEvent.mouseDown(await screen.findByRole("tab", { name: /^Codes/ }), { button: 0 });
+  const link = await screen.findByRole("link", { name: "SPRING10" });
+  assert.equal(link.getAttribute("href"), "/commerce/coupons/cpn_promotion");
+});
+
+test("codes are minted as they were shown, all at once", async () => {
+  const { sent } = renderScreen(detail("rb_yalda"), as);
+  await screen.findByRole("heading", { level: 1, name: "Yalda" });
+  fireEvent.keyDown(screen.getByRole("button", { name: "Actions for Yalda" }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Mint codes" }));
+  const dialog = await screen.findByRole("alertdialog");
+  const box = within(dialog).getByLabelText<HTMLTextAreaElement>(/^Codes/);
+  assert.equal(box.value.split("\n").length, 10);
+  fireEvent.change(box, { target: { value: "yalda-1\nYALDA-1" } });
+  assert.ok(within(dialog).getByText(/appears twice: at number 1 and number 2/));
+  fireEvent.change(box, { target: { value: "yalda-1\nyalda-2" } });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Mint 2 codes" }));
+  assert.ok(await screen.findByText("2 codes minted"));
+  assert.deepEqual(writes(sent)[0]!.body, { codes: ["YALDA-1", "YALDA-2"], isActive: true });
+});
+
+test("a draft is tried on a cart described here, and a refusal says why", async () => {
+  const { sent } = renderScreen(detail("rb_yalda"), as);
+  fireEvent.click((await screen.findAllByRole("button", { name: "Try it" }))[0]!);
+  const dialog = await screen.findByRole("dialog");
+  const price = await within(dialog).findByLabelText(/^Unit price/);
+  fireEvent.change(price, { target: { value: "100000" } });
+  const ask = within(dialog).getByRole("button", { name: "Try" });
+  await waitFor(() => assert.equal((ask as HTMLButtonElement).disabled, false));
+  fireEvent.click(ask);
+  assert.ok(await within(dialog).findByText("The cart is under the minimum total."));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.equal(body.currency, "IRT");
+  assert.deepEqual(body.lines, [{ unitPriceMinor: 100_000, quantity: 1 }]);
+  fireEvent.change(price, { target: { value: "600000" } });
+  fireEvent.click(ask);
+  assert.ok(await within(dialog).findByText(/120,000/));
+});

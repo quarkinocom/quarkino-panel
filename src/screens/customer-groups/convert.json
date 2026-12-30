@@ -15,40 +15,8 @@
   },
   "omit": [
     {
-      "at": "views.group.tabs.members",
-      "why": "No operation lists who is in a group. Only the count is known, and it is a stat on the overview."
-    },
-    {
       "at": "views.list.filters.updated",
       "why": "The list takes one pair of days, createdFrom and createdTo. A second range, updated, is not something a filter can send."
-    },
-    {
-      "at": "views.group.tabs.history",
-      "why": "No operation returns a group's history. The audit log is another module, and the contract does not link a group's writes to it by name."
-    },
-    {
-      "at": "views.priceListEdit.side.history",
-      "why": "No operation returns a price list's history. The audit log is another module."
-    },
-    {
-      "at": "views.group.tabs.overview.main.stats.items.plans-that-give-this-group",
-      "why": "Counting the plans that give a group needs listMembershipPlans filtered by customerGroupId, which it does not take."
-    },
-    {
-      "at": "views.group.tabs.overview.main.stats.items.price-lists",
-      "why": "A group record carries no count of its price lists. The table beside it lists them."
-    },
-    {
-      "at": "views.group.tabs.overview.side.which-group-counts",
-      "why": "How a customer in several groups is priced is not said by the contract."
-    },
-    {
-      "at": "dialogs.inUse",
-      "why": "A page cannot know whether a group is in use. Delete asks, and the server refuses a group that has members or price lists, and the default group, with its own message."
-    },
-    {
-      "at": "views.group.more.delete",
-      "why": "Deleting is from the list, where the dialog says what the server refuses."
     },
     {
       "at": "views.groupEdit.secondary",
@@ -63,16 +31,20 @@
       "why": "The dialog is the screen's own and asks for the list's real key."
     },
     {
-      "at": "views.priceLists.columns.grp",
-      "why": "A price list row carries the group's id, not its name, and a column cannot read another operation. The Group filter beside the search says whose lists are shown."
-    },
-    {
-      "at": "views.priceListForm.side.next",
-      "why": "It points at the product editor, which is another screen, and nothing here links to it."
-    },
-    {
       "at": "views.list.actions.a-customer-s-groups-and-memberships-2",
       "why": "A customer is found first, in a dialog that searches the users; the page then opens on the one chosen."
+    },
+    {
+      "at": "views.group.more.delete-2",
+      "why": "Delete asks first; what still uses the group is the server's answer to it, and opens the other dialog."
+    },
+    {
+      "at": "dialogs.inUse.body",
+      "why": "Who and what still uses the group is the server's own sentence."
+    },
+    {
+      "at": "dialogs.inUse.toast",
+      "why": "Nothing happened, and the dialog said so."
     }
   ],
   "text": {
@@ -80,19 +52,6 @@
     "views.list.empty.body": [
       "برای عمده‌فروش، کارکنان یا اعضا گروه بسازید و برایش لیست قیمت بگذارید.",
       "Make a group for the trade, staff or members, then give it a price list."
-    ],
-    "views.list.columns.order.label": ["ترتیب", "Order"],
-    "views.group.tabs.overview.side.settings.rows.strength.label": ["ترتیب", "Order"],
-    "views.groupForm.side.next.body": [
-      "گروه تازه عضو ندارد. برایش لیست قیمت بسازید، یا یک طرح عضویت را به آن وصل کنید.",
-      "A new group has nobody in it. Give it a price list, or link a membership plan to it."
-    ],
-    "views.groupForm.sections.group.fields.order.label": ["ترتیب", "Order"],
-    "views.groupForm.sections.group.fields.order.help": ["یک عدد صحیح.", "A whole number."],
-    "views.groupEdit.sections.group.fields.order.label": ["ترتیب", "Order"],
-    "views.groupForm.sections.group.fields.key.help": [
-      "بعداً عوض نمی‌شود.",
-      "It cannot be changed later."
     ],
     "views.groupForm.sections.tax-and-price-display.fields.tax.help": [
       "اعضای این گروه مالیات نمی‌پردازند.",
@@ -107,15 +66,10 @@
       "The current default stops being one: an instance has exactly one, and it is where a guest is put."
     ],
     "views.groupEdit.submit.toast": ["ذخیره شد", "Saved"],
-    "views.priceLists.columns.when.label": ["معتبر تا", "Valid until"],
     "views.priceLists.rowActions.switch-off.toast": ["لیست خاموش شد", "List switched off"],
     "views.priceListForm.side.no-group-means-everybody.body": [
       "لیستی که گروه ندارد برای هر خریداری است، بازدیدکنندگان هم.",
       "A list with no group applies to every buyer, visitors included."
-    ],
-    "views.priceListForm.sections.list.fields.cur.help": [
-      "بعداً عوض نمی‌شود.",
-      "It cannot be changed later."
     ],
     "views.priceListForm.sections.list.fields.grp.help": [
       "خالی: برای هر خریداری.",
@@ -166,20 +120,17 @@
     "dialogs.taxExempt.confirm.label": ["دریافت مالیات", "Charge tax"],
     "dialogs.deleteGroup.title": ["گروه «{name}» حذف شود؟", "Delete the group “{name}”?"],
     "dialogs.deleteGroup.body": [
-      "گروه حذف‌شده برنمی‌گردد؛ ساختن دوباره، گروه دیگری است. تا وقتی کسی در گروه است یا لیست قیمتی برایش هست، و برای گروه پیش‌فرض، سرور حذف را نمی‌پذیرد و دلیلش را می‌گوید.",
-      "A deleted group does not come back; making it again makes another group. While anybody is in it or a price list is for it, and always for the default group, the server refuses and says why."
+      "گروه حذف‌شده برنمی‌گردد؛ ساختن دوباره، گروه دیگری است. گروهی که هنوز به کار است حذف نمی‌شود.",
+      "A deleted group does not come back; making it again makes another group. One that is still in use is not deleted."
     ],
     "dialogs.deleteGroup.confirm.label": ["حذف", "Delete"],
-    "dialogs.deletePriceList.title": [
-      "لیست «{name}» با قیمت‌هایش حذف شود؟",
-      "Delete “{name}” and its prices?"
-    ],
+    "dialogs.deletePriceList.title": ["لیست «{name}» حذف شود؟", "Delete the list “{name}”?"],
     "dialogs.deletePriceList.body": [
-      "همهٔ قیمت‌های این لیست با آن پاک می‌شوند. برگشت ندارد: قیمت‌ها باید دوباره وارد شوند.",
-      "Every price of this list goes with it. This cannot be undone: the prices must be typed again."
+      "لیست حذف‌شده برنمی‌گردد. اگر قیمتی در آن باشد، پیش از حذف تعدادش را می‌گوییم.",
+      "A deleted list does not come back. If it holds prices, you are told how many before anything is deleted."
     ],
     "dialogs.deletePriceList.confirm.label": ["حذف لیست و قیمت‌ها", "Delete list and prices"],
-    "dialogs.deletePriceList.toast": ["لیست و قیمت‌هایش حذف شد", "List and its prices deleted"],
+    "dialogs.deletePriceList.toast": ["لیست حذف شد", "List deleted"],
     "views.groupEdit.sections.group.fields.def.help": [
       "روشن کردنش این گروه را پیش‌فرض می‌کند و پیش‌فرضِ فعلی دیگر پیش‌فرض نیست. پیش‌فرض با پیش‌فرض کردن گروه دیگری برداشته می‌شود.",
       "Switching it on makes this the default group, and the current one stops being it. The default is taken away by making another group the default."
@@ -194,40 +145,38 @@
       "If the group is stronger than the one in force, prices and tax change now; otherwise nothing changes."
     ],
     "dialogs.removeGroup.title": ["بیرون آوردن از «{name}»؟", "Remove from “{name}”?"],
-    "dialogs.removeGroup.body": [
-      "اگر این گروه را عضویتی داده، بیرون آوردن گروه را می‌گیرد هرچند عضویت ادامه دارد، و چیزی آن را برنمی‌گرداند.",
-      "If a membership gave this group, removing it takes the group away although the membership lasts, and nothing puts it back."
-    ],
     "dialogs.grant.title": ["دادن عضویت به {name}", "Give {name} a membership"],
     "dialogs.grant.fields.plan.help": [
-      "فقط طرح‌های فعال. اگر در همین دسته عضویت فعالی دارد، داده نمی‌شود.",
-      "Active plans only. Refused if they hold an active one in the same category."
+      "فقط طرح‌های فعال. هر مشتری در هر دسته یک عضویت فعال دارد.",
+      "Active plans only. A customer holds one active membership in each category."
     ],
     "dialogs.grant.callout.body": [
       "بدون پرداخت داده می‌شود؛ دسترسی‌ها و گروه طرح همان لحظه اعمال می‌شوند. دورهٔ آزمایشی مشتری مصرف نمی‌شود.",
       "Given without payment; the plan’s entitlements and group apply at once. The customer’s one trial is not used up."
     ],
     "dialogs.revoke.title": ["پس گرفتن عضویت «{name}»؟", "Revoke the “{name}” membership?"],
-    "dialogs.revoke.body": [
-      "دسترسی‌ها از درخواست بعدی بسته می‌شود و گروهی که این عضویت داده بود گرفته می‌شود (حتی اگر عضویت دیگری همان گروه را بدهد). ردیف عضویت می‌ماند.",
-      "Access closes at the next request and the group this membership gave is taken away (even if another membership gives the same group). The row stays."
-    ],
-    "dialogs.revoke.callout.body": [
-      "برای عضویت خریده‌شده پولی برنمی‌گردد. بازپرداخت کار جداگانه‌ای از صفحهٔ سفارش است.",
-      "Nothing is refunded for a bought membership. A refund is a separate job, from the order."
-    ],
     "dialogs.removeGroup.confirm.label": ["خارج کردن از گروه", "Remove"],
-    "dialogs.revoke.confirm.label": ["لغو عضویت", "Revoke"]
+    "dialogs.revoke.confirm.label": ["لغو عضویت", "Revoke"],
+    "dialogs.inUse.title": ["«{name}» هنوز حذف نمی‌شود", "“{name}” cannot be deleted yet"],
+    "dialogs.removeMember.title": [
+      "خارج کردن {name} از «{group}»؟",
+      "Take {name} out of “{group}”?"
+    ],
+    "dialogs.removeMember.confirm.label": ["خارج کردن از گروه", "Take out"],
+    "dialogs.usage.title": ["ثبت مصرف از «{name}»", "Record use of “{name}”"],
+    "dialogs.usage.fields.amount.help": [
+      "سقف این طرح {amount, number} {unit} است. مانده را پس از ثبت می‌بینید.",
+      "This plan allows {amount, number} {unit}. What is left shows after you record."
+    ],
+    "dialogs.usage.toast": ["ثبت شد", "Recorded"],
+    "dialogs.renewals.title": ["دوره‌های تمدید «{name}»", "Renewals of “{name}”"]
   },
   "words": {
     "default": ["پیش‌فرض", "Default"],
     "tax-free": ["بدون مالیات", "Tax-free"],
     "including-tax": ["با مالیات", "Including tax"],
     "excluding-tax": ["بدون مالیات", "Excluding tax"],
-    "group-sub": [
-      "{key} · {count, plural, one {# عضو} other {# عضو}} · ترتیب {order, number}",
-      "{key} · {count, plural, one {# member} other {# members}} · order {order, number}"
-    ],
+    "group-sub": ["{key} · قدرت {order, number}", "{key} · strength {order, number}"],
     "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
     "edit-submit": ["ذخیره", "Save"],
     "edit-toast": ["ذخیره شد", "Saved"],
@@ -262,13 +211,78 @@
     "figure-running": ["در جریان", "Running"],
     "figure-scheduled": ["زمان‌بندی‌شده", "Scheduled"],
     "figure-ended": ["تمام‌شده", "Ended"],
-    "figure-off": ["خاموش", "Off"]
+    "figure-off": ["خاموش", "Off"],
+    "grace-until": ["{end} · مهلت تا {until}", "{end} · grace to {until}"],
+    "no-end": ["بدون پایان", "No end"],
+    "renewal.OPEN": ["باز", "Open"],
+    "renewal.PAID": ["پرداخت‌شده", "Paid"],
+    "renewal.FAILED": ["ناموفق", "Failed"],
+    "attempt.PENDING": ["در انتظار", "Pending"],
+    "attempt.SUCCEEDED": ["موفق", "Succeeded"],
+    "attempt.SOFT_DECLINE": ["رد موقت", "Declined for now"],
+    "attempt.HARD_DECLINE": ["رد قطعی", "Declined for good"],
+    "attempt.AUTHENTICATION_REQUIRED": ["نیازمند تأیید بانک", "The bank asks for confirmation"],
+    "attempt.ERROR": ["بی‌پاسخ", "No answer"],
+    "renewal-cycle": ["دورهٔ {number, number}", "Cycle {number, number}"],
+    "renewal-period": ["{from} تا {to}", "{from} to {to}"],
+    "renewal-invoice": ["فاکتور {number}", "Invoice {number}"],
+    "renewal-no-invoice": ["فاکتور ندارد", "No invoice"],
+    "renewal-attempts": [
+      "تلاش‌های پرداخت دورهٔ {number, number}",
+      "Attempts of cycle {number, number}"
+    ],
+    "renewals-none": ["هنوز دورهٔ تمدیدی نیست", "No renewal yet"],
+    "history-by": ["{name} · {what}", "{name} · {what}"],
+    "history-system": ["سیستم", "System"],
+    "history-none": ["هنوز چیزی ثبت نشده", "Nothing recorded yet"],
+    "history-hidden": [
+      "نقش شما گزارش رویدادها را نمی‌بیند.",
+      "Your role cannot read the audit log."
+    ],
+    "members-count": [
+      "{count, plural, other {# عضو}}",
+      "{count, plural, one {# member} other {# members}}"
+    ],
+    "figure-members": ["عضو", "Members"],
+    "figure-lists": ["لیست قیمت", "Price lists"],
+    "figure-plans": ["طرح‌هایی که این گروه را می‌دهند", "Plans that give this group"],
+    "no-members": ["کسی در این گروه نیست", "Nobody is in this group"],
+    "member-active": ["فعال", "Active"],
+    "member-disabled": ["غیرفعال", "Disabled"],
+    "valid-from": ["از {from}", "From {from}"],
+    "valid-to": ["تا {to}", "Until {to}"],
+    "valid-both": ["{from} تا {to}", "{from} to {to}"],
+    "valid-always": ["همیشه", "Always"],
+    "list-has-prices": [
+      "قیمت‌های این لیست در همهٔ سازمان‌ها با آن پاک می‌شوند و باید دوباره وارد شوند.",
+      "Its prices, in every organisation, go with it and must be typed or imported again."
+    ],
+    "see-members": ["دیدن اعضا", "See the members"],
+    "open-order": ["باز کردن سفارش", "Open the order"],
+    "used-left": [
+      "ثبت شد؛ {left, number} از {all, number} مانده",
+      "Recorded; {left, number} of {all, number} left"
+    ],
+    "already-in-category": [
+      "این مشتری در همین دسته یک عضویت فعال دارد. اول آن را لغو کنید یا طرحی از دستهٔ دیگر انتخاب کنید.",
+      "This customer already has an active membership in this category. Revoke it first, or choose a plan of another category."
+    ]
   },
   "kinds": [
     {
       "at": "views.groupEdit.sections.group.fields.mode",
       "kind": "radio",
       "why": "The same choice as on the new group's form, drawn the same way: two options read better side by side than behind a select."
+    },
+    {
+      "at": "views.priceLists.columns.when",
+      "kind": "text",
+      "why": "It is a span of days, or no end."
+    },
+    {
+      "at": "views.customer.tabs.memberships.main.bought-and-given-newest-first.columns.to",
+      "kind": "text",
+      "why": "It says until when the membership is held after it ends, or that it has no end."
     }
   ],
   "add": [
@@ -305,6 +319,19 @@
         }
       },
       "why": "A customer's groups are reached by finding the customer first."
+    },
+    {
+      "to": "views.group.more",
+      "index": 2,
+      "entry": {
+        "label": ["حذف", "Delete"],
+        "icon": "trash",
+        "tone": "bad",
+        "to": "dialog:deleteGroup",
+        "op": "deleteCustomerGroup",
+        "perm": "customer_groups.edit"
+      },
+      "why": "The same dialog as on the list."
     }
   ]
 }

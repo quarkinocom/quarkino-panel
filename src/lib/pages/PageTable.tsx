@@ -123,6 +123,17 @@ export function useRows(
 }
 
 /** The columns a config draws and a binding fills, with the row's own menu last. */
+/** The ids a column's rows carry, each once and in one order, as a filter takes them. */
+function idsIn(rows: readonly unknown[], valueOf: (row: unknown) => CellValue): string {
+  const ids = new Set<string>();
+  for (const row of rows) {
+    const value = valueOf(row);
+    if (typeof value === "string" && value) ids.add(value);
+    else if (Array.isArray(value)) for (const { label } of value as readonly Chip[]) ids.add(label);
+  }
+  return [...ids].toSorted().join(",");
+}
+
 export function PageTable({
   source,
   columns,
@@ -196,7 +207,11 @@ export function PageTable({
     columns.flatMap(({ id }) => {
       const choices = bindings[id]?.names;
       // Names this role may not read stay ids: asking would be refused.
-      return choices && offered(choices.operation) ? [{ id, choices }] : [];
+      if (!choices || !offered(choices.operation)) return [];
+      if (!choices.byIds) return [{ id, choices }];
+      const held = idsIn(rows.result?.items ?? [], (row) => bindings[id]!.value(row, reading));
+      const filters = { [choices.byIds]: held };
+      return held ? [{ id, choices: { ...choices, query: () => ({ filters }) } }] : [];
     }),
   );
   const known = JSON.stringify(byId);

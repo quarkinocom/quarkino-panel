@@ -64,7 +64,12 @@ export function ImportDialog({ onClose }: CustomDialogProps) {
       onClose();
     } catch (error) {
       if (!isAppError(error)) throw error;
-      setFailure(error.message);
+      // It names a row from zero, and a file's own rows are under its heading.
+      const [at, reason] = Object.entries(error.fields ?? {})[0] ?? [];
+      const row = at && /^rows\.(\d+)/.exec(at)?.[1];
+      setFailure(
+        row && reason ? words("row-refused", { row: Number(row) + 1, reason }) : error.message,
+      );
     } finally {
       setBusy(false);
     }

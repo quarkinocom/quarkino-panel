@@ -2,6 +2,7 @@ import {
   abandonStocktake,
   completeStocktake,
   createProductVariant,
+  createStockLocation,
   createStockReason,
   deleteStockReason,
   getInventoryItemBySerial,
@@ -9,6 +10,8 @@ import {
   getStocktake,
   listMovementKinds,
   listProductOptionImages,
+  listProductUnitLocations,
+  listProductUnitMovements,
   listProductUnits,
   listStock,
   listStockLocations,
@@ -23,6 +26,7 @@ import {
   setProductUnitThresholds,
   transferProductUnitStock,
   updateProductUnit,
+  updateStockLocation,
   updateStockReason,
 } from "../generated/quarkino-operations.ts";
 import type { Answer } from "../shapes.ts";
@@ -32,6 +36,8 @@ import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 type Listed = Answer<"listStock">["units"][number];
 type Unit = Answer<"listProductUnits">["units"][number];
 type Reason = Answer<"listStockReasons">["reasons"][number];
+type StockLocation = Answer<"listStockLocations">["locations"][number];
+type Movement = Answer<"listProductUnitMovements">["movements"][number];
 type Stocktake = Answer<"getStocktake">["stocktake"];
 type Line = Answer<"listStocktakeLines">["lines"][number];
 type Pictured = Answer<"listProductOptionImages">["optionImages"][number];
@@ -163,6 +169,9 @@ const seedReasons = (): Reason[] => [
   reason("water_damage", "written_off", "Water damage", 3, false),
   reason("show_sample", "written_off", "Show sample", 4, false, false),
   reason("reconciliation", "adjustment", "Reconciliation", 0),
+  reason("correction", "adjustment", "Manual correction", 1),
+  reason("transfer", "adjustment", "Transfer between locations", 9),
+  reason("opening_balance", "stock_in", "Opening balance", 8),
 ];
 
 const person = (id: string, displayName: string) => ({
@@ -172,8 +181,28 @@ const person = (id: string, displayName: string) => ({
   deleted: false,
 });
 
-/** Where stock is kept unless somebody says otherwise. */
-const MAIN = { id: "loc_main", key: "main", name: "Main store" };
+const place = (
+  id: string,
+  key: string,
+  name: string,
+  own: Partial<StockLocation> = {},
+): StockLocation => ({
+  id,
+  key,
+  name,
+  isDefault: false,
+  organizationId: "org_root",
+  retiredAt: null,
+  ...own,
+});
+/** The default first, as the server orders them. */
+const seedPlaces = (): StockLocation[] => [
+  place("loc_main", "main", "Main warehouse", { isDefault: true }),
+  place("loc_shop", "shop", "Shop floor"),
+  place("loc_fair", "fair-stand", "Fair stand", { retiredAt: "2026-11-03T09:00:00.000Z" }),
+];
+const named = ({ id, key, name }: StockLocation) => ({ id, key, name });
+const MAIN = named(seedPlaces()[0]!);
 
 const seedStocktakes = (): Stocktake[] => [
   {
@@ -303,20 +332,58 @@ export function inventoryAnswers(): FixtureAnswer[] {
     },
   });
 
-  /**
-   * What each location holds of a unit. The default location holds all of it
-   * at first, and the shop floor nothing: no read says either, so only a
-   * transfer's answer shows them.
-   */
-  const PLACES = [
-    { id: "loc_main", key: "main", name: "Main warehouse", isDefault: true, retiredAt: null },
-    { id: "loc_shop", key: "shop", name: "Shop floor", isDefault: false, retiredAt: null },
-  ].map((place) => ({ ...place, organizationId: "org_root" }));
-  const LOCATIONS = PLACES.map(({ id }) => id);
+  let places = seedPlaces();
+  /** What each location holds of a unit: all of it in the default one, until it is moved. */
   const held = new Map<string, Record<string, number>>();
   const holding = (unit: Listed) => {
-    const known = held.get(unit.id) ?? { loc_main: unit.quantity, loc_shop: 0 };
+    const known = held.get(unit.id) ?? { loc_main: unit.quantity };
     held.set(unit.id, known);
+    return known;
+  };
+  const heldAt = (unit: Listed, id: string) => holding(unit)[id] ?? 0;
+  const move = (unit: Listed, id: string, quantity: number) => {
+    holding(unit)[id] = heldAt(unit, id) + quantity;
+  };
+
+  /** The lines of each unit's ledger, newest first. Its first is what it started with. */
+  const ledger = new Map<string, Movement[]>();
+  let written = 0;
+  const line = (
+    reasonKey: string,
+    quantity: number,
+    at: StockLocation,
+    own: Partial<Movement> = {},
+  ): Movement => {
+    const why = reasons.find(({ key }) => key === reasonKey)!;
+    return {
+      id: `mov_${++written}`,
+      kind: why.kind,
+      quantity,
+      reason: { key: why.key, name: why.name, label: why.label, labelKey: why.labelKey },
+      location: named(at),
+      actor: person("usr_sara", "Sara Mohammadi"),
+      documentId: null,
+      documentType: null,
+      inventoryItemId: null,
+      note: null,
+      occurredAt: "2026-12-20T08:00:00.000Z",
+      ...own,
+    };
+  };
+  const linesOf = (unit: Listed) => {
+    const known = ledger.get(unit.id) ?? [
+      line("sale", -1, places[0]!, {
+        actor: null,
+        documentType: "reservation",
+        documentId: "res_1",
+        occurredAt: "2026-12-19T12:00:00.000Z",
+      }),
+      line("opening_balance", unit.quantity + 1, places[0]!, {
+        actor: null,
+        occurredAt: "2026-11-22T08:00:00.000Z",
+      }),
+    ];
+    ledger.set(unit.id, known);
     return known;
   };
 
@@ -346,14 +413,114 @@ export function inventoryAnswers(): FixtureAnswer[] {
   };
 
   return [
-    // The default first, as the server orders them.
-    [listStockLocations, () => ok({ locations: PLACES })],
+    [
+      listStockLocations,
+      ({ query }) =>
+        ok({
+          locations: places.filter(
+            ({ retiredAt }) => query.includeRetired === "true" || retiredAt === null,
+          ),
+        }),
+    ],
+    [
+      createStockLocation,
+      ({ body }) => {
+        const { key, name } = body as Pick<StockLocation, "key" | "name">;
+        if (places.some((one) => one.key === key))
+          return conflict(
+            "inventory.location_key_taken",
+            `Another location already uses the key "${key}".`,
+          );
+        const location = place(`loc_new_${places.length}`, key, name);
+        places = [...places, location];
+        return ok({ location }, 201);
+      },
+    ],
+    [
+      updateStockLocation,
+      ({ params, body }) => {
+        const found = places.find(({ id }) => id === params.id);
+        if (!found) return missing("inventory.location");
+        const { name = found.name, retired } = body as { name?: string; retired?: boolean };
+        if (retired) {
+          const holds = units.filter((unit) => heldAt(unit, found.id) !== 0).length;
+          if (found.isDefault)
+            return conflict("inventory.location_is_the_default", "It is the default location.");
+          if (holds > 0)
+            return refuse(
+              409,
+              "CONFLICT",
+              "inventory.location_holds_stock",
+              `This location still holds stock of ${holds} item(s). Move it to another location first.`,
+              { units: holds },
+            );
+          if (
+            stocktakes.some(({ location, state }) => state === "OPEN" && location?.id === found.id)
+          )
+            return conflict(
+              "inventory.location_being_counted",
+              "This location is being counted. Close the count first.",
+            );
+        }
+        const location = {
+          ...found,
+          name,
+          retiredAt:
+            retired === undefined ? found.retiredAt : retired ? "2026-12-20T08:00:00.000Z" : null,
+        };
+        places = places.map((one) => (one === found ? location : one));
+        return ok({ location });
+      },
+    ],
+    [
+      listProductUnitLocations,
+      ({ params }) => {
+        const found = units.find((unit) => unit.id === params.id);
+        if (!found) return missing("inventory.unit");
+        return ok({
+          productUnitId: found.id,
+          locations: places
+            .filter(({ id, retiredAt }) => retiredAt === null || heldAt(found, id) !== 0)
+            .map(({ organizationId: _own, ...one }) => ({
+              ...one,
+              quantity: heldAt(found, one.id),
+            })),
+        } satisfies Answer<"listProductUnitLocations">);
+      },
+    ],
+    [
+      listProductUnitMovements,
+      (request) => {
+        const found = units.find((unit) => unit.id === request.params.id);
+        if (!found) return missing("inventory.unit");
+        const all = linesOf(found);
+        const answer = paged(
+          "movements",
+          all.filter(
+            ({ reason: { key } }) => !request.query.reasonKey || request.query.reasonKey === key,
+          ),
+          { ...request, query: { ...request.query, sort: request.query.sort ?? "-occurredAt" } },
+        );
+        return {
+          ...answer,
+          body: {
+            ...(answer.body as object),
+            balance: all.reduce((sum, { quantity }) => sum + quantity, 0),
+          },
+        };
+      },
+    ],
     [
       listStock,
       (request) => {
-        const { stock, includeRetired } = request.query;
-        const asked = units.filter(
+        const { ids, stock, includeRetired, locationId } = request.query;
+        const seen = locationId
+          ? units.map((unit) => ({ ...unit, quantityAtLocation: heldAt(unit, locationId) }))
+          : units;
+        const asked = seen.filter(
           (unit) =>
+            (!ids || ids.split(",").includes(unit.id)) &&
+            (!locationId || unit.quantityAtLocation !== 0) &&
             (includeRetired === "true" || !unit.retiredAt) &&
             (stock !== "out" || unit.quantity === 0) &&
             (stock !== "low" ||
@@ -407,12 +574,36 @@ export function inventoryAnswers(): FixtureAnswer[] {
     [
       recordProductUnitMovement,
       ({ params, body }) => {
-        const { quantity, reasonKey } = body as { quantity: number; reasonKey: string };
+        const {
+          quantity,
+          reasonKey,
+          note = null,
+          stockLocationId = "loc_main",
+        } = body as {
+          quantity: number;
+          reasonKey: string;
+          note?: string | null;
+          stockLocationId?: string;
+        };
         if (!reasons.some(({ key, isActive }) => key === reasonKey && isActive))
           return unprocessable("inventory.reason_not_declared", "There is no such reason.");
         const found = units.find((unit) => unit.id === params.id);
         if (found && found.quantity + quantity < 0)
           return unprocessable("inventory.stock_below_zero", "The unit does not have that many.");
+        const at = places.find(({ id }) => id === stockLocationId);
+        if (!at)
+          return refuse(404, "NOT_FOUND", "inventory.location_not_found", "No such location.");
+        if (found) {
+          if (quantity < 0 && heldAt(found, at.id) + quantity < 0)
+            return invalid(
+              "stockLocationId",
+              "inventory.location_holds_less",
+              "That location holds less than that. Choose the one the stock leaves.",
+            );
+          linesOf(found);
+          move(found, at.id, quantity);
+          ledger.set(found.id, [line(reasonKey, quantity, at, { note }), ...linesOf(found)]);
+        }
         const moved = change(params.id, (unit) => ({
           ...unit,
           quantity: unit.quantity + quantity,
@@ -439,17 +630,30 @@ export function inventoryAnswers(): FixtureAnswer[] {
         const found = units.find((unit) => unit.id === productUnitId);
         if (!found)
           return refuse(404, "NOT_FOUND", "inventory.unit_not_found", "There is no such unit.");
-        if (!LOCATIONS.includes(fromLocationId) || !LOCATIONS.includes(toLocationId))
+        const from = places.find(({ id }) => id === fromLocationId);
+        const to = places.find(({ id }) => id === toLocationId);
+        if (!from || !to)
           return refuse(404, "NOT_FOUND", "inventory.location_not_found", "No such location.");
-        const balances = holding(found);
-        if (balances[fromLocationId]! < quantity)
+        if (to.retiredAt)
+          return conflict(
+            "inventory.location_retired",
+            "That location is no longer used. Choose another.",
+          );
+        if (heldAt(found, from.id) < quantity)
           return invalid(
             "quantity",
             "inventory.stock_below_zero",
             "That would take stock below nought.",
           );
-        balances[fromLocationId] = balances[fromLocationId]! - quantity;
-        balances[toLocationId] = balances[toLocationId]! + quantity;
+        const document = { documentType: "stock_transfer", documentId: "trf_1" };
+        const lines = [
+          line("transfer", quantity, to, document),
+          line("transfer", -quantity, from, document),
+          ...linesOf(found),
+        ];
+        ledger.set(found.id, lines);
+        move(found, from.id, -quantity);
+        move(found, to.id, quantity);
         return ok(
           {
             transfer: {
@@ -458,7 +662,7 @@ export function inventoryAnswers(): FixtureAnswer[] {
               fromLocationId,
               toLocationId,
               quantity,
-              balances: { from: balances[fromLocationId], to: balances[toLocationId] },
+              balances: { from: heldAt(found, from.id), to: heldAt(found, to.id) },
             },
           },
           201,
@@ -583,8 +787,13 @@ export function inventoryAnswers(): FixtureAnswer[] {
     [
       openStocktake,
       ({ body }) => {
-        const { note = null, productUnitIds } = body as {
+        const {
+          note = null,
+          productUnitIds,
+          stockLocationId = "loc_main",
+        } = body as {
           note?: string | null;
+          stockLocationId?: string;
           productUnitIds?: string[];
         };
         const counted = units.filter(
@@ -599,6 +808,8 @@ export function inventoryAnswers(): FixtureAnswer[] {
             "None of these units has its quantity counted.",
           );
         }
+        const where = places.find(({ id: own }) => own === stockLocationId);
+        if (!where) return missing("inventory.location");
         const id = `stk_new_${stocktakes.length}`;
         const at = "2026-12-20T08:00:00.000Z";
         const made: Stocktake = {
@@ -608,7 +819,7 @@ export function inventoryAnswers(): FixtureAnswer[] {
           lines: counted.length,
           linesCounted: 0,
           linesAdjusted: 0,
-          location: MAIN,
+          location: named(where),
           openedAt: at,
           openedBy: person("usr_sara", "Sara Mohammadi"),
           completedAt: null,
@@ -646,9 +857,16 @@ export function inventoryAnswers(): FixtureAnswer[] {
         };
         const own = lines[found.id] ?? [];
         if (counts.some((count) => !own.some((one) => one.productUnitId === count.productUnitId))) {
-          return unprocessable(
-            "inventory.stocktake_unit_not_listed",
-            "One of these units is not in this stocktake. Nothing was recorded.",
+          return refuse(
+            422,
+            "VALIDATION_FAILED",
+            "inventory.stocktake_line_not_in_count",
+            "That is not part of this stocktake.",
+            {
+              lines: counts
+                .filter((count) => !own.some((one) => one.productUnitId === count.productUnitId))
+                .map(({ productUnitId }) => ({ productUnitId, inventoryItemId: null })),
+            },
           );
         }
         lines[found.id] = own.map((one) => {
@@ -713,7 +931,8 @@ export function inventoryAnswers(): FixtureAnswer[] {
           state: "SOLD",
           condition: "new",
           acquiredAt: "2026-10-06T00:00:00.000Z",
-          acquisitionCostMinor: null,
+          acquisitionCostMinor: 6200,
+          acquisitionCurrencyCode: "EUR",
           note: null,
           productUnitId: "unit_headphones",
           productUnit: { code: "HP-WHT", translationGroupId: "grp_headphones" },

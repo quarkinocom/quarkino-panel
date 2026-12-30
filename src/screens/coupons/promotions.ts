@@ -3,6 +3,7 @@ import * as React from "react";
 import {
   getCouponRulebook,
   listCouponRulebooks,
+  listCoupons,
   listSavedViews,
   updateCouponRulebook,
 } from "@/lib/api/generated/quarkino-operations";
@@ -11,12 +12,12 @@ import { formatDate } from "@/lib/format";
 import type {
   Chip,
   ChoiceSource,
-  ConfirmDialogBinding,
   FormBinding,
   FormDialogBinding,
   ListBinding,
   Reading,
   RecordBinding,
+  TableBlockBinding,
 } from "@/lib/pages/binding";
 
 import { modelOf, readRules, writeRules } from "./rules";
@@ -30,14 +31,13 @@ import { COUPON_RULES } from "./rules-control";
 type Listed = Row<"listCouponRulebooks", "rulebooks">;
 export type Rulebook = Answer<"getCouponRulebook">["rulebook"];
 type Changes = Body<"updateCouponRulebook">;
+type Code = Row<"listCoupons", "coupons">;
 type SavedView = Row<"listSavedViews", "views">;
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
-/** Whether the draft says anything the published version does not. */
-export const draftDiffers = (rulebook: Listed | Rulebook) =>
-  rulebook.publishedVersion !== null &&
-  JSON.stringify(rulebook.draftRules) !== JSON.stringify(rulebook.publishedVersion.rules);
+/** Whether publishing would change anything, as the server compares them: rules and audience. */
+export const draftDiffers = ({ hasUnpublishedChanges }: Listed | Rulebook) => hasUnpublishedChanges;
 
 /** Which version is live, and whether the draft has moved on from it. */
 export function stateOf(rulebook: Listed | Rulebook, { words }: Reading): Chip[] {
@@ -73,7 +73,7 @@ export const viewNames: ChoiceSource = {
 };
 
 /** Read with a promotion's page and never with the list: the rules are said with the builder's words. */
-function lazily<P extends object>(load: () => Promise<React.ComponentType<P>>) {
+export function lazily<P extends object>(load: () => Promise<React.ComponentType<P>>) {
   const Lazy = React.lazy(() => load().then((Component) => ({ default: Component })));
   return function Lazily(props: P) {
     return React.createElement(
@@ -113,6 +113,27 @@ export const rulebooks: ListBinding<Listed> = {
   },
 };
 
+/** Every code behind the promotion, newest first. */
+const codes: TableBlockBinding<Code> = {
+  kind: "table",
+  operation: listCoupons,
+  query: ({ id }) => ({ filters: { rulebookId: id ?? "" } }),
+  rowId: ({ id }) => id,
+  rowName: ({ code }) => code,
+  rowParams: ({ id }) => ({ id }),
+  empty: "rb-no-codes",
+  columns: {
+    c: { value: ({ code }) => code },
+    s: {
+      value: ({ isActive }, { words }) =>
+        isActive
+          ? { label: words("on"), tone: "success" }
+          : { label: words("off"), tone: "neutral" },
+    },
+    u: { value: ({ timesUsed }) => timesUsed },
+  },
+};
+
 export const rulebook: RecordBinding<Rulebook> = {
   kind: "record",
   source: thisRulebook,
@@ -123,9 +144,17 @@ export const rulebook: RecordBinding<Rulebook> = {
   blocks: {
     "draft.draft-rules": { kind: "custom", Component: DraftRules },
     "draft.audience": { kind: "custom", Component: DraftAudience },
+    callout: {
+      kind: "callout",
+      when: (rulebook: Rulebook) => rulebook.publishedVersion !== null && draftDiffers(rulebook),
+    },
+    "codes.this-promotion-s-codes": codes,
     "published-version.version-3": {
       kind: "fields",
       rows: {
+        "published-by": {
+          value: (rulebook: Rulebook) => rulebook.publishedVersion?.publishedBy?.displayName,
+        },
         published: {
           value: (rulebook: Rulebook, reading: Reading) =>
             rulebook.publishedVersion
@@ -202,10 +231,4 @@ export const rename: FormDialogBinding<Rulebook> = {
     params: { id: page.id ?? rulebook.id },
     body: { name: text(values.name) } satisfies Changes,
   }),
-};
-
-export const publish: ConfirmDialogBinding<Listed | Rulebook> = {
-  kind: "confirm",
-  values: (rulebook) => ({ name: rulebook.name }),
-  request: (rulebook) => ({ params: { id: rulebook.id } }),
 };

@@ -1,5 +1,6 @@
 import {
   applyImportJob,
+  cancelImportJob,
   downloadImportFailures,
   downloadImportTemplate,
   listImportJobRecords,
@@ -8,6 +9,7 @@ import {
   uploadImport,
 } from "../generated/quarkino-operations.ts";
 import type { Answer, Body, Row } from "../shapes.ts";
+import { runJob, type DetailedJob, type JobStore } from "./screen-exports.ts";
 import { file, ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
 type Importer = Row<"listImporters", "importers">;
@@ -52,36 +54,49 @@ const IMPORTERS: Importer[] = [
 
 const TOKEN = "preview-token-0123456789abcdef";
 
-const PREVIEW: Answer<"previewImportJob"> = {
-  previewToken: TOKEN,
-  summary: {
-    totalRows: 53,
-    counts: { create: 12, update: 36, skip: 3, error: 2 },
-    extraColumns: ["note"],
-    missingOptional: ["validTo"],
-    samples: {
-      error: [
-        {
-          action: "error",
-          rowNumber: 7,
-          errors: [{ column: "price", key: "transfer.import.cell.not_a_number", value: "abc" }],
-        },
-        {
-          action: "error",
-          rowNumber: 19,
-          errors: [{ column: "sku", key: "transfer.import.future.unheard_of", value: "zzz" }],
-        },
-      ],
-    },
+const SUMMARY: NonNullable<DetailedJob["importPreview"]> = {
+  totalRows: 53,
+  counts: { create: 12, update: 36, skip: 3, error: 2 },
+  extraColumns: ["note"],
+  missingOptional: ["validTo"],
+  samples: {
+    error: [
+      {
+        action: "error",
+        rowNumber: 7,
+        errors: [{ column: "price", key: "transfer.import.cell.not_a_number", value: "abc" }],
+      },
+      {
+        action: "error",
+        rowNumber: 19,
+        errors: [{ column: "sku", key: "transfer.import.future.unheard_of", value: "zzz" }],
+      },
+    ],
+    skip: [
+      {
+        action: "skip",
+        rowNumber: 14,
+        reason: { column: "addressLine1", key: "transfer.import.customer.address_kept" },
+      },
+    ],
   },
 };
+
+const PREVIEW: Answer<"previewImportJob"> = {
+  previewToken: TOKEN,
+  expiresAt: "2099-01-01T00:00:00.000Z",
+  summary: SUMMARY,
+};
+
+const missing = () =>
+  refuse(404, "NOT_FOUND", "transfer.job_not_found", "There is no such export job.");
 
 const TOUCHED: Touched[] = [
   { rowNumber: 2, targetType: "redirect", targetId: "rd_1", id: "tc_1", action: "CREATE" },
   { rowNumber: 3, targetType: "redirect", targetId: "rd_2", id: "tc_2", action: "UPDATE" },
 ];
 
-export function importAnswers(): FixtureAnswer[] {
+export function importAnswers(store: JobStore): FixtureAnswer[] {
   return [
     [listImporters, () => ok({ importers: IMPORTERS })],
     [
@@ -114,13 +129,63 @@ export function importAnswers(): FixtureAnswer[] {
             "The import parameters must be a JSON object naming the values this importer accepts.",
           );
         }
+        const made = store.jobs.find(({ id }) => id === "tj_import")!;
+        Object.assign(made, {
+          definitionKey: params.key,
+          status: "QUEUED",
+          fileName: part.name,
+          rowCount: null,
+        });
         return ok({ job: { id: "tj_import" } }, 201);
       },
     ],
-    [previewImportJob, () => ok(PREVIEW)],
+    [
+      previewImportJob,
+      ({ params, query }) => {
+        const found = store.jobs.find(({ id }) => id === params.id);
+        if (!found) return missing();
+        if (found.status === "RUNNING" || found.status === "READY") {
+          return refuse(
+            409,
+            "CONFLICT",
+            "transfer.import.preview.not_previewable",
+            "That import is running, or has written records, so it can no longer be previewed.",
+          );
+        }
+        const became = {
+          status: "PREVIEWED",
+          importPreview: SUMMARY,
+          importResult: null,
+          errorKey: null,
+          rowCount: SUMMARY.totalRows,
+        } as Partial<DetailedJob>;
+        if (query.background !== "true") {
+          Object.assign(found, became);
+          return ok(PREVIEW);
+        }
+        Object.assign(found, { importPreview: null, importResult: null });
+        runJob(store, found.id!, became);
+        return ok({ previewToken: TOKEN, status: "RUNNING" }, 202);
+      },
+    ],
+    [
+      cancelImportJob,
+      ({ params }) => {
+        const found = store.jobs.find(({ id }) => id === params.id);
+        if (!found) return missing();
+        if (found.status !== "RUNNING") return ok({ cancelled: false });
+        store.next.set(
+          found.id!,
+          found.importPreview
+            ? { status: "FAILED", errorKey: "transfer.import.cancelled" }
+            : { status: "QUEUED", progress: 0 },
+        );
+        return ok({ cancelled: true });
+      },
+    ],
     [
       applyImportJob,
-      ({ body }) => {
+      ({ body, params, query }) => {
         const asked = body as Body<"applyImportJob">;
         if (asked.previewToken !== TOKEN) {
           return refuse(
@@ -130,12 +195,28 @@ export function importAnswers(): FixtureAnswer[] {
             "The preview has expired; check the file again.",
           );
         }
-        return ok({
-          mode: asked.mode ?? "all_or_nothing",
-          counts: { created: 12, updated: 36, skipped: 3, failed: 2 },
-          failedRows: 2,
-          abortedWithoutWriting: false,
-        } satisfies Answer<"applyImportJob">);
+        const mode = asked.mode ?? "all_or_nothing";
+        const did = {
+          mode,
+          counts:
+            mode === "best_effort"
+              ? { created: 12, updated: 36, skipped: 3, failed: 2 }
+              : { created: 0, updated: 0, skipped: 0, failed: 1 },
+          failedRows: mode === "best_effort" ? 2 : 1,
+          abortedWithoutWriting: mode !== "best_effort",
+        };
+        const became = {
+          status: did.abortedWithoutWriting ? "FAILED" : "READY",
+          failedCount: did.failedRows,
+          importResult: did,
+        } as Partial<DetailedJob>;
+        if (query.background !== "true") {
+          const found = store.jobs.find(({ id }) => id === params.id);
+          if (found) Object.assign(found, became);
+          return ok(did);
+        }
+        runJob(store, params.id!, became);
+        return ok({ status: "RUNNING" }, 202);
       },
     ],
     [listImportJobRecords, (request) => paged("records", TOUCHED, request)],

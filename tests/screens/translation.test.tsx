@@ -199,6 +199,8 @@ test("a sheet is approved for its own entry, and the queue is next", async () =>
   fireEvent.click(within(dialog).getByRole("button", { name: "Approve" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.match(writes(sent)[0]!.path, /review\/ent_21\/approve$/);
+  // The draft as it was read: one rewritten since is not approved unseen.
+  assert.deepEqual(writes(sent)[0]!.body, { version: "2026-06-18T08:00:00.000Z" });
   await waitFor(() => assert.deepEqual(pushed, ["/content/translation/review"]));
 });
 
@@ -274,7 +276,10 @@ test("a glossary file is read here, and only a whole one can be sent", async () 
 });
 
 /** Opens the price of two entries. */
-async function quoted(options: Parameters<typeof renderScreen>[1] = {}) {
+async function quoted(
+  options: Parameters<typeof renderScreen>[1] = {},
+  title = "Start translating at this price?",
+) {
   const view = renderScreen(<TranslationScreen view="coverage" />, { ...all, ...options });
   fireEvent.click(await screen.findByRole("button", { name: "Bulk translate entries" }));
   const form = await screen.findByRole("dialog");
@@ -283,7 +288,7 @@ async function quoted(options: Parameters<typeof renderScreen>[1] = {}) {
   fireEvent.pointerDown(await screen.findByRole("option", { name: /^Spring collection/ }));
   fireEvent.pointerDown(await screen.findByRole("option", { name: /^Summer plans/ }));
   fireEvent.submit(form.querySelector("form")!);
-  await screen.findByText("Start translating at this price?");
+  await screen.findByRole("heading", { name: title });
   return { ...view, dialog: screen.getByRole("dialog") };
 }
 
@@ -352,30 +357,103 @@ test("a price that moved is shown again before anything is bought", async () => 
 });
 
 test("without a provider there is no price, and nothing to start", async () => {
-  const { dialog } = await quoted({
-    answer: ({ path }) =>
-      path.endsWith("/estimate")
+  const { dialog } = await quoted(
+    {
+      answer: ({ path }) =>
+        path.endsWith("/estimate")
+          ? {
+              ok: true,
+              status: 200,
+              body: {
+                entries: 2,
+                translatable: 2,
+                targetLocales: ["en"],
+                skipped: [],
+                units: 4000,
+                memoryUnits: 0,
+                currencyCode: "EUR",
+                estimatedCostMinor: 0,
+                estimatedAvoidedCostMinor: 0,
+                providerConfigured: false,
+              },
+            }
+          : null,
+    },
+    "Not priced",
+  );
+  assert.ok(within(dialog).getByText("No translation service is set up"));
+  assert.equal(within(dialog).queryByRole("button", { name: "Start and pay" }), null);
+});
+
+test("a start that was refused says why, and leads back to the choice", async () => {
+  const { sent, dialog } = await quoted({
+    answer: ({ method, path }) =>
+      method === "POST" && /bulk-translate\/?$/.test(path)
         ? {
-            ok: true,
-            status: 200,
+            ok: false,
+            status: 400,
             body: {
-              entries: 2,
-              translatable: 2,
-              targetLocales: ["en"],
-              skipped: [],
-              units: 4000,
-              memoryUnits: 0,
-              currencyCode: "EUR",
-              estimatedCostMinor: 0,
-              estimatedAvoidedCostMinor: 0,
-              providerConfigured: false,
+              error: {
+                code: "VALIDATION_ERROR",
+                key: "translation_bulk.nothing_to_do",
+                message: "Every selected entry is translated already.",
+              },
             },
           }
         : null,
   });
-  assert.ok(within(dialog).getByText("Not priced: machine translation is not set up"));
-  const start = within(dialog).getByRole<HTMLButtonElement>("button", { name: "Start and pay" });
-  assert.ok(start.disabled);
+  fireEvent.click(within(dialog).getByRole("button", { name: "Start and pay" }));
+  assert.ok(await screen.findByText("Every selected entry is translated already."));
+  fireEvent.click(screen.getByRole("button", { name: "Choose other entries" }));
+  // What was chosen is still chosen.
+  const again = within(await screen.findByRole("dialog"));
+  assert.ok(await again.findByRole("heading", { name: "Bulk translate entries" }));
+  assert.ok(again.getAllByText(/ent_1/).length > 0);
+  assert.equal(writes(sent).length, 2);
+});
+
+test("a rejection carries its reason, and the queue shows the one before", async () => {
+  const { sent } = renderScreen(<TranslationScreen view="review" />, all);
+  assert.ok((await screen.findAllByText("Rejected: The tone is too casual.")).length > 0);
+  const row = screen.getByRole("row", { name: /Cotton shirt/ });
+  fireEvent.keyDown(within(row).getByRole("button", { name: /^Actions for/ }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Reject" }));
+  const dialog = await screen.findByRole("dialog");
+  type(within(dialog).getByLabelText(/^Reason/), "Too stiff");
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { reason: "Too stiff" });
+});
+
+test("only the kinds the server allows are asked about, and entries when they are wanted", async () => {
+  const { sent } = renderScreen(<TranslationScreen view="coverage" />, {
+    permissions: all.permissions,
+    capabilities: ["locales:manage"],
+    search: "?language=en",
+    answer: ({ path }) =>
+      /translatable\/?$/.test(path)
+        ? {
+            ok: true,
+            status: 200,
+            body: {
+              types: [
+                { entityType: "entry", translatedAs: "rows", fields: [] },
+                {
+                  entityType: "coupon",
+                  translatedAs: "fields",
+                  fields: [{ field: "description", kind: "text" }],
+                },
+              ],
+            },
+          }
+        : null,
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Count entries" }));
+  assert.ok(await screen.findByText("224 of 342 groups · 118 without English"));
+  const kinds = sent.flatMap(({ query }) => query?.entityType ?? []);
+  assert.deepEqual([...new Set(kinds)], ["coupon"]);
+  fireEvent.click(screen.getByRole("button", { name: "Kinds you may translate" }));
+  assert.ok(within(await screen.findByRole("dialog")).getByText(/one entry per language/));
 });
 
 test("a run says how far it is, and what became of each entry", async () => {
@@ -392,7 +470,7 @@ test("the memory shows what it saved, and who approved each unit", async () => {
   assert.ok(screen.getAllByText("Human edit").length > 0);
 });
 
-test("a kind with a list of its own names its records, and one that is not listed keeps the id", async () => {
+test("a record is called by the name the server gives it, and by its id where it gives none", async () => {
   const coverage = (id: string) => ({
     ok: true as const,
     status: 200,
@@ -402,8 +480,8 @@ test("a kind with a list of its own names its records, and one that is not liste
       total: 2,
       translated: 0,
       missing: [
-        { id, missingFields: ["name"] },
-        { id: "cty_gone", missingFields: ["name"] },
+        { id, name: "Blog post", missingFields: ["name"] },
+        { id: "cty_gone", name: null, missingFields: ["name"] },
       ],
     },
   });

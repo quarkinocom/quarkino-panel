@@ -8,12 +8,14 @@ import { SchemaForm, type SchemaFormProps } from "@/components/ui/schema-form";
 import { isAppError, type AppError } from "@/lib/api/app-error";
 import { emptyListQuery } from "@/lib/api/list-query";
 import { useApi } from "@/lib/api/react/hooks";
+import { RefusedInside } from "@/lib/forms/refused-inside";
 import type { FieldMetadata, FormValues } from "@/lib/forms/types";
 
-import type { FieldBinding, FieldBindings } from "./binding";
+import type { FieldBinding, FieldBindings, FieldChoice } from "./binding";
 import { useChoices } from "./choices";
 import { fieldMetadata, registerPageFields } from "./fields";
 import { usePage } from "./PageProvider";
+import { RefusalProvider } from "./refusal";
 import { fillPath, type PageField } from "./schema";
 
 registerPageFields();
@@ -108,7 +110,8 @@ export function PageForm({
   about?: unknown;
   editing?: boolean;
   submitLabel: string;
-  successMessage: string;
+  /** Asked for once the write has worked, where only its answer has the words. */
+  successMessage: string | (() => string);
   cancel?: React.ReactNode;
   /** For a form that is the page: its buttons stay in view at the foot. */
   saveBar?: SchemaFormProps["saveBar"];
@@ -135,11 +138,31 @@ export function PageForm({
   // another field's pick has.
   const follows =
     says !== undefined ||
-    Object.values(bindings).some((binding) => binding.when || binding.follows);
+    Object.values(bindings).some((binding) => binding.when || binding.held || binding.follows);
   const [typed, setTyped] = React.useState<FormValues | null>(null);
-  const now = typed ? flattened(typed) : (initial ?? {});
+  // What the form was opened with beside its fields: where an address was, say,
+  // for a field that comes once it is another.
+  const names = new Set(Object.values(bindings).map(({ name }) => name));
+  const beside = Object.fromEntries(
+    Object.entries(initial ?? {}).filter(([key]) => !names.has(key)),
+  );
+  const now = typed ? { ...beside, ...flattened(typed) } : (initial ?? {});
   const { byId, failed } = useChoices(asked, about, now);
   const services = useSearch(groups, bindings, about);
+
+  // By property, the options a refusal was about: each says so until the next save.
+  const [refusedOptions, setRefusedOptions] = React.useState<
+    Readonly<Record<string, readonly string[]>>
+  >({});
+  const marked = (binding: FieldBinding, choices: readonly FieldChoice[] | undefined) =>
+    choices?.map((choice) =>
+      refusedOptions[binding.name]?.includes(choice.value)
+        ? {
+            ...choice,
+            label: reading.words(binding.refusedOptions!.words, { name: choice.label }),
+          }
+        : choice,
+    );
 
   const pathOf = new Map<string, string>();
   const drawn: FieldBinding[] = [];
@@ -152,7 +175,7 @@ export function PageForm({
       return fieldMetadata(field, binding, {
         t,
         editing,
-        choices: byId[field.id],
+        choices: marked(binding, byId[field.id]),
         chosen: binding.choices?.search?.chosen?.(about as never, reading),
         reading,
         about,
@@ -178,10 +201,27 @@ export function PageForm({
     for (const group of groups) if (group.title) out[group.id] = flat;
     return out;
   };
+  const [inside, setInside] = React.useState<Readonly<Record<string, string>>>({});
+  const [refusal, setRefusal] = React.useState<AppError | null>(null);
   const submit = async (values: FormValues) => {
+    setInside({});
+    setRefusal(null);
+    setRefusedOptions({});
     try {
       await onSubmit(flattened(values));
     } catch (error) {
+      if (isAppError(error) && error.fields) setInside(error.fields);
+      if (isAppError(error)) {
+        setRefusal(error);
+        setRefusedOptions(
+          Object.fromEntries(
+            drawn.flatMap(({ name, refusedOptions: about }) => {
+              const values = about?.of(error) ?? [];
+              return values.length > 0 ? [[name, values]] : [];
+            }),
+          ),
+        );
+      }
       throw isAppError(error) ? placeRefusal(error, pathOf, drawn) : error;
     }
   };
@@ -196,24 +236,28 @@ export function PageForm({
         />
       )}
       {says?.(now)}
-      <FieldServicesProvider services={services}>
-        <SchemaForm
-          fields={fields}
-          defaultValues={nested(initial)}
-          submitLabel={submitLabel}
-          successMessage={successMessage}
-          cancel={cancel}
-          saveBar={saveBar}
-          // A form that is the page opens on what was wrong, as the design
-          // draws it: the field names at the top, each one a link to its field.
-          errorSummary={saveBar !== undefined}
-          // Held still once the page is sent away, until it has gone.
-          disabled={leaving}
-          // Later, because the form says it while it is being drawn.
-          onChange={follows ? (values) => queueMicrotask(() => setTyped(values)) : undefined}
-          onSubmit={submit}
-        />
-      </FieldServicesProvider>
+      <RefusedInside.Provider value={inside}>
+        <RefusalProvider value={refusal}>
+          <FieldServicesProvider services={services}>
+            <SchemaForm
+              fields={fields}
+              defaultValues={nested(initial)}
+              submitLabel={submitLabel}
+              successMessage={successMessage}
+              cancel={cancel}
+              saveBar={saveBar}
+              // A form that is the page opens on what was wrong, as the design
+              // draws it: the field names at the top, each one a link to its field.
+              errorSummary={saveBar !== undefined}
+              // Held still once the page is sent away, until it has gone.
+              disabled={leaving}
+              // Later, because the form says it while it is being drawn.
+              onChange={follows ? (values) => queueMicrotask(() => setTyped(values)) : undefined}
+              onSubmit={submit}
+            />
+          </FieldServicesProvider>
+        </RefusalProvider>
+      </RefusedInside.Provider>
     </div>
   );
 }

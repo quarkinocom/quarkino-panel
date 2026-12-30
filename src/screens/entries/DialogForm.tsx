@@ -19,6 +19,8 @@ export function DialogForm({
   request,
   ready = true,
   formKey,
+  says,
+  after,
   onClose,
   children,
 }: {
@@ -32,6 +34,10 @@ export function DialogForm({
   ready?: boolean;
   /** The form starts again when this changes. */
   formKey?: React.Key | null;
+  /** What it says of what it holds now. */
+  says?: (values: FormValues) => React.ReactNode;
+  /** Once it has worked and the dialog has gone. */
+  after?: (answer: unknown) => void;
   onClose: () => void;
   /** Above the form: what it waits for, or what is chosen first. */
   children?: React.ReactNode;
@@ -54,6 +60,7 @@ export function DialogForm({
             bindings={bindings}
             initial={initial}
             about={about}
+            says={says}
             submitLabel={t(dialog.confirm.label)}
             successMessage={t(dialog.toast ?? dialog.confirm.label)}
             cancel={
@@ -62,8 +69,9 @@ export function DialogForm({
               </Button>
             }
             onSubmit={async (values) => {
-              await perform(dialog.confirm.operation!, request(values));
+              const answer = await perform(dialog.confirm.operation!, request(values));
               onClose();
+              after?.(answer);
             }}
           />
         )}

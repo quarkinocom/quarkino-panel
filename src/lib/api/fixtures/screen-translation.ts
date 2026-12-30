@@ -9,7 +9,9 @@ import {
   getTranslationMemorySavings,
   getTranslationReview,
   importGlossaryTerms,
+  getLocaleDefaultImpact,
   listGlossaryTerms,
+  listTranslatableTypes,
   listTranslationMemory,
   listTranslationReviews,
   rejectTranslationReview,
@@ -19,6 +21,8 @@ import {
 } from "../generated/quarkino-operations.ts";
 import type { Answer, Body, Row } from "../shapes.ts";
 import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
+import { specWords } from "./screen-spec-forms.ts";
+import { TAXONOMY_NAMES } from "./screen-taxonomies.ts";
 
 type Coverage = Answer<"getTranslationCoverage">;
 type Translatable = Answer<"getTranslatableFields">;
@@ -46,7 +50,26 @@ const text = (field: string, source: string, en?: string): Field => ({
  * not. All that the screen asks for are: a browser writes every refusal in its
  * console, which the browser tests hold to be empty.
  */
+/** Records of other screens, whose words are translated on their own pages. */
+const named = (names: Record<string, string>) =>
+  Object.fromEntries(
+    Object.entries(names).map(([id, name]) => [id, [text("name", name), text("description", "")]]),
+  );
+
+const spec = specWords();
+const said = (field: string, source: string, all: Record<string, Record<string, string>>): Field =>
+  text(field, source, all.en?.[field]);
+const namedIn = ({
+  name,
+  description,
+  translations,
+}: (typeof spec.specForm)[number] | (typeof spec.specGroup)[number]) => [
+  said("name", name, translations),
+  said("description", description ?? "", translations),
+];
+
 const RECORDS: Record<string, Record<string, Field[]>> = {
+  taxonomy: named(TAXONOMY_NAMES.taxonomy),
   coupon: {
     cpn_81A: [text("description", "ده درصد تخفیف برای نخستین خرید")],
     cpn_81B: [text("description", "ارسال رایگان تا پایان هفته")],
@@ -57,9 +80,28 @@ const RECORDS: Record<string, Record<string, Field[]>> = {
     ost_2: [text("name", "آمادهٔ ارسال")],
   },
   term: {
+    ...named(TAXONOMY_NAMES.term),
+    term_cook: [text("name", "Cookware", "Pots and pans"), text("description", "")],
     trm_1: [text("name", "کفش", "Shoes"), text("description", "همهٔ کفش‌ها", "Every shoe")],
   },
+  specForm: Object.fromEntries(spec.specForm.map((one) => [one.id, namedIn(one)])),
+  specGroup: Object.fromEntries(spec.specGroup.map((one) => [one.id, namedIn(one)])),
   specKey: {
+    ...Object.fromEntries(
+      spec.specKey.map((one): [string, Field[]] => [
+        one.id,
+        [
+          said("label", one.label, one.translations),
+          said("unit", one.unit ?? "", one.translations),
+          {
+            field: "options",
+            kind: "json-labels",
+            source: Object.fromEntries(one.options.map((option) => [option, option])),
+            values: { en: one.optionLabels.en ?? {} },
+          },
+        ],
+      ]),
+    ),
     spk_1: [
       text("label", "جنس"),
       text("unit", ""),
@@ -73,9 +115,6 @@ const RECORDS: Record<string, Record<string, Field[]>> = {
   },
   contentType: {},
   contentField: {},
-  taxonomy: {},
-  specForm: {},
-  specGroup: {},
   form: {},
   formField: {},
   campaign: {},
@@ -128,7 +167,12 @@ const waiting = (id: string, title: string, more: Partial<Waiting> = {}): Waitin
 const WAITING: Waiting[] = [
   waiting("ent_21", "Cotton shirt"),
   waiting("ent_22", "Summer sizes", { providerKeys: ["memory"] }),
-  waiting("ent_23", "راهنمای شست‌وشو", { locale: "fa", providerKeys: ["assist"] }),
+  waiting("ent_23", "راهنمای شست‌وشو", {
+    locale: "fa",
+    providerKeys: ["assist"],
+    rejectedAt: AT,
+    rejectionReason: "The tone is too casual.",
+  }),
 ];
 
 const TERMS: Term[] = [
@@ -182,7 +226,10 @@ const RUN: Run = {
     { id: "job_3", entryId: "ent_23", status: "FAILED" },
     { id: "job_4", entryId: "ent_24", status: "RUNNING" },
   ],
-  skipped: [],
+  skipped: [
+    { entryId: "ent_25", reason: "published_needs_publish" },
+    { entryId: "ent_26", reason: "already_running" },
+  ],
 };
 
 const missing = () => refuse(404, "NOT_FOUND", "translation.entity_not_found", "Not found.");
@@ -229,6 +276,33 @@ export function translationAnswers(): FixtureAnswer[] {
   };
 
   return [
+    [
+      listTranslatableTypes,
+      () =>
+        ok({
+          types: [
+            { entityType: "entry", translatedAs: "rows", fields: [] },
+            ...Object.entries(records).map(([entityType, own]) => ({
+              entityType,
+              translatedAs: "fields",
+              fields: (Object.values(own)[0] ?? []).map(({ field, kind }) => ({ field, kind })),
+            })),
+          ],
+        }),
+    ],
+    [
+      getLocaleDefaultImpact,
+      ({ query }) =>
+        ok({
+          locale: String(query.default),
+          isDefault: query.default === SOURCE,
+          enabled: true,
+          types: [
+            { entityType: "entry", groups: 342, withoutLocale: 118 },
+            { entityType: "document", groups: null, withoutLocale: null },
+          ],
+        }),
+    ],
     [
       getTranslationCoverage,
       ({ query }) => {

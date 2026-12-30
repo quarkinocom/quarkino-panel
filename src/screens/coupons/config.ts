@@ -5,9 +5,13 @@ import {
   deleteCoupon,
   getCoupon,
   getCouponRulebook,
+  listCouponRuleTypes,
   listCouponRulebooks,
   listCoupons,
+  mintRulebookCoupons,
+  previewCouponRulebook,
   publishCouponRulebook,
+  runBulkAction,
   updateCoupon,
   updateCouponRulebook,
 } from "@/lib/api/generated/quarkino-operations";
@@ -23,9 +27,13 @@ export const config: PageConfig = {
     deleteCoupon,
     getCoupon,
     getCouponRulebook,
+    listCouponRuleTypes,
     listCouponRulebooks,
     listCoupons,
+    mintRulebookCoupons,
+    previewCouponRulebook,
     publishCouponRulebook,
+    runBulkAction,
     updateCoupon,
     updateCouponRulebook,
   ],
@@ -55,6 +63,10 @@ export const config: PageConfig = {
       search: "views.list.search",
       filters: [
         {
+          id: "promotion",
+          label: "views.list.filters.promotion.label",
+        },
+        {
           id: "created",
           label: "views.list.filters.created.label",
         },
@@ -68,6 +80,11 @@ export const config: PageConfig = {
         {
           id: "desc",
           label: "views.list.columns.desc.label",
+          kind: "text",
+        },
+        {
+          id: "promo",
+          label: "views.list.columns.promo.label",
           kind: "text",
         },
         {
@@ -95,6 +112,7 @@ export const config: PageConfig = {
         title: "code",
         sub: "desc",
         chips: ["status"],
+        meta: ["promo"],
         end: "used",
       },
       rowActions: [
@@ -133,6 +151,15 @@ export const config: PageConfig = {
           tone: "danger",
           operation: deleteCoupon,
           to: "dialog:delete",
+        },
+      ],
+      bulk: [
+        {
+          id: "delete",
+          label: "views.list.bulk.delete.label",
+          icon: "trash",
+          tone: "danger",
+          operation: runBulkAction,
         },
       ],
       open: "view:detail",
@@ -179,6 +206,12 @@ export const config: PageConfig = {
           to: "view:rulebook",
         },
         {
+          id: "copy-the-code",
+          label: "views.detail.more.copy-the-code.label",
+          icon: "copy",
+          toast: "views.detail.more.copy-the-code.toast",
+        },
+        {
           id: "delete",
           label: "views.detail.more.delete.label",
           icon: "trash",
@@ -187,6 +220,19 @@ export const config: PageConfig = {
           to: "dialog:delete",
         },
       ],
+      callout: {
+        id: "callout",
+        type: "callout",
+        title: "views.detail.callout.title",
+        tone: "info",
+        body: "views.detail.callout.body",
+        action: {
+          id: "open-the-promotion",
+          label: "views.detail.callout.action.label",
+          icon: "external",
+          to: "view:rulebook",
+        },
+      },
       tabs: [
         {
           id: "overview",
@@ -202,6 +248,13 @@ export const config: PageConfig = {
                   kind: "text",
                 },
               ],
+            },
+            {
+              id: "rules-in-force-version-3",
+              type: "list",
+              title: "views.detail.tabs.overview.main.rules-in-force-version-3.title",
+              note: "views.detail.tabs.overview.main.rules-in-force-version-3.note",
+              items: [],
             },
           ],
           side: [
@@ -226,11 +279,23 @@ export const config: PageConfig = {
                   kind: "bool",
                 },
                 {
+                  id: "promotion",
+                  label: "views.detail.tabs.overview.side.code.rows.promotion.label",
+                  kind: "text",
+                },
+                {
                   id: "updated",
                   label: "views.detail.tabs.overview.side.code.rows.updated.label",
                   kind: "text",
                 },
               ],
+            },
+            {
+              id: "a-code-leaked",
+              type: "callout",
+              title: "views.detail.tabs.overview.side.a-code-leaked.title",
+              tone: "info",
+              body: "views.detail.tabs.overview.side.a-code-leaked.body",
             },
           ],
         },
@@ -243,6 +308,18 @@ export const config: PageConfig = {
               type: "callout",
               tone: "info",
               body: "views.detail.tabs.the-code-s-own-rules.main.callout.body",
+            },
+          ],
+        },
+        {
+          id: "history",
+          label: "views.detail.tabs.history.label",
+          main: [
+            {
+              id: "from-the-audit-log",
+              type: "timeline",
+              title: "views.detail.tabs.history.main.from-the-audit-log.title",
+              note: "views.detail.tabs.history.main.from-the-audit-log.note",
             },
           ],
         },
@@ -295,6 +372,21 @@ export const config: PageConfig = {
           ],
         },
       ],
+      side: [
+        {
+          id: "no-limit",
+          type: "callout",
+          title: "views.form.side.no-limit.title",
+          tone: "warning",
+          body: "views.form.side.no-limit.body",
+        },
+        {
+          id: "callout",
+          type: "callout",
+          tone: "info",
+          body: "views.form.side.callout.body",
+        },
+      ],
       submit: {
         id: "submit",
         label: "views.form.submit.label",
@@ -345,6 +437,15 @@ export const config: PageConfig = {
               kind: "code",
             },
           ],
+        },
+      ],
+      side: [
+        {
+          id: "free-delivery",
+          type: "callout",
+          title: "views.edit.side.free-delivery.title",
+          tone: "info",
+          body: "views.edit.side.free-delivery.body",
         },
       ],
       submit: {
@@ -438,6 +539,20 @@ export const config: PageConfig = {
           to: "view:rulebookEdit",
         },
         {
+          id: "try-on-a-sample-cart",
+          label: "views.rulebooks.rowActions.try-on-a-sample-cart.label",
+          icon: "play",
+          operation: previewCouponRulebook,
+          to: "dialog:preview",
+        },
+        {
+          id: "mint-codes",
+          label: "views.rulebooks.rowActions.mint-codes.label",
+          icon: "ticket",
+          operation: mintRulebookCoupons,
+          to: "dialog:mint",
+        },
+        {
           id: "publish",
           label: "views.rulebooks.rowActions.publish.label",
           icon: "send",
@@ -465,6 +580,13 @@ export const config: PageConfig = {
       back: "rulebooks",
       actions: [
         {
+          id: "try-it",
+          label: "views.rulebook.actions.try-it.label",
+          icon: "play",
+          operation: previewCouponRulebook,
+          to: "dialog:preview",
+        },
+        {
           id: "edit-the-draft",
           label: "views.rulebook.actions.edit-the-draft.label",
           icon: "edit",
@@ -482,6 +604,13 @@ export const config: PageConfig = {
       ],
       more: [
         {
+          id: "mint-codes",
+          label: "views.rulebook.more.mint-codes.label",
+          icon: "ticket",
+          operation: mintRulebookCoupons,
+          to: "dialog:mint",
+        },
+        {
           id: "rename",
           label: "views.rulebook.more.rename.label",
           icon: "edit",
@@ -489,6 +618,19 @@ export const config: PageConfig = {
           to: "dialog:rename",
         },
       ],
+      callout: {
+        id: "callout",
+        type: "callout",
+        title: "views.rulebook.callout.title",
+        tone: "warning",
+        body: "views.rulebook.callout.body",
+        action: {
+          id: "try-it",
+          label: "views.rulebook.callout.action.label",
+          icon: "play",
+          to: "dialog:preview",
+        },
+      },
       tabs: [
         {
           id: "draft",
@@ -549,6 +691,12 @@ export const config: PageConfig = {
                   kind: "text",
                 },
                 {
+                  id: "published-by",
+                  label:
+                    "views.rulebook.tabs.published-version.main.version-3.rows.published-by.label",
+                  kind: "text",
+                },
+                {
                   id: "audience",
                   label: "views.rulebook.tabs.published-version.main.version-3.rows.audience.label",
                   kind: "text",
@@ -562,6 +710,53 @@ export const config: PageConfig = {
                 "views.rulebook.tabs.published-version.main.rules-of-this-version-immutable.title",
               note: "views.rulebook.tabs.published-version.main.rules-of-this-version-immutable.note",
               items: [],
+            },
+          ],
+        },
+        {
+          id: "codes",
+          label: "views.rulebook.tabs.codes.label",
+          main: [
+            {
+              id: "this-promotion-s-codes",
+              type: "table",
+              title: "views.rulebook.tabs.codes.main.this-promotion-s-codes.title",
+              actions: [
+                {
+                  id: "mint-codes",
+                  label:
+                    "views.rulebook.tabs.codes.main.this-promotion-s-codes.actions.mint-codes.label",
+                  icon: "ticket",
+                  operation: mintRulebookCoupons,
+                  to: "dialog:mint",
+                },
+                {
+                  id: "all-in-the-codes-list",
+                  label:
+                    "views.rulebook.tabs.codes.main.this-promotion-s-codes.actions.all-in-the-codes-list.label",
+                  icon: "external",
+                  operation: listCoupons,
+                  to: "view:list",
+                },
+              ],
+              columns: [
+                {
+                  id: "c",
+                  label: "views.rulebook.tabs.codes.main.this-promotion-s-codes.columns.c.label",
+                  kind: "code",
+                },
+                {
+                  id: "s",
+                  label: "views.rulebook.tabs.codes.main.this-promotion-s-codes.columns.s.label",
+                  kind: "chip",
+                },
+                {
+                  id: "u",
+                  label: "views.rulebook.tabs.codes.main.this-promotion-s-codes.columns.u.label",
+                  kind: "num",
+                },
+              ],
+              open: "view:detail",
             },
           ],
         },
@@ -626,6 +821,18 @@ export const config: PageConfig = {
       },
       toast: "dialogs.delete.toast",
     },
+    rulesGoverned: {
+      kind: "confirm",
+      icon: "alert",
+      title: "dialogs.rulesGoverned.title",
+      body: "dialogs.rulesGoverned.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.rulesGoverned.confirm.label",
+        operation: getCouponRulebook,
+        to: "view:rulebook",
+      },
+    },
     newRulebook: {
       kind: "form",
       icon: "layers",
@@ -665,6 +872,93 @@ export const config: PageConfig = {
       },
       toast: "dialogs.rename.toast",
     },
+    preview: {
+      kind: "form",
+      icon: "play",
+      title: "dialogs.preview.title",
+      body: "dialogs.preview.body",
+      fields: [
+        {
+          id: "cur",
+          label: "dialogs.preview.fields.cur.label",
+          kind: "select",
+          width: "half",
+        },
+        {
+          id: "at",
+          label: "dialogs.preview.fields.at.label",
+          kind: "datetime",
+          width: "half",
+          help: "dialogs.preview.fields.at.help",
+        },
+        {
+          id: "lines",
+          label: "dialogs.preview.fields.lines.label",
+          kind: "repeater",
+          columns: [
+            {
+              id: "unit-price",
+              label: "dialogs.preview.fields.lines.columns.unit-price.label",
+            },
+            {
+              id: "qty",
+              label: "dialogs.preview.fields.lines.columns.qty.label",
+            },
+            {
+              id: "collections",
+              label: "dialogs.preview.fields.lines.columns.collections.label",
+            },
+            {
+              id: "brand",
+              label: "dialogs.preview.fields.lines.columns.brand.label",
+            },
+          ],
+          add: "dialogs.preview.fields.lines.add",
+        },
+        {
+          id: "grp",
+          label: "dialogs.preview.fields.grp.label",
+          kind: "select",
+          width: "half",
+        },
+        {
+          id: "vip",
+          label: "dialogs.preview.fields.vip.label",
+          kind: "toggle",
+          width: "half",
+        },
+        {
+          id: "prior",
+          label: "dialogs.preview.fields.prior.label",
+          kind: "toggle",
+          width: "half",
+        },
+        {
+          id: "aud",
+          label: "dialogs.preview.fields.aud.label",
+          kind: "toggle",
+          width: "half",
+        },
+        {
+          id: "used",
+          label: "dialogs.preview.fields.used.label",
+          kind: "range",
+        },
+        {
+          id: "dest",
+          label: "dialogs.preview.fields.dest.label",
+          kind: "text",
+          ltr: true,
+        },
+      ],
+      design: ["stats", "callout"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.preview.confirm.label",
+        operation: previewCouponRulebook,
+      },
+      toast: "dialogs.preview.toast",
+    },
     publish: {
       kind: "confirm",
       icon: "send",
@@ -680,6 +974,67 @@ export const config: PageConfig = {
         operation: publishCouponRulebook,
       },
       toast: "dialogs.publish.toast",
+    },
+    publishEmpty: {
+      kind: "confirm",
+      icon: "send",
+      title: "dialogs.publishEmpty.title",
+      callout: {
+        tone: "warning",
+        body: "dialogs.publishEmpty.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.publishEmpty.confirm.label",
+        operation: publishCouponRulebook,
+      },
+      toast: "dialogs.publishEmpty.toast",
+    },
+    mint: {
+      kind: "form",
+      icon: "ticket",
+      title: "dialogs.mint.title",
+      callout: {
+        tone: "info",
+        body: "dialogs.mint.callout.body",
+      },
+      fields: [
+        {
+          id: "prefix",
+          label: "dialogs.mint.fields.prefix.label",
+          kind: "text",
+          ltr: true,
+          width: "half",
+        },
+        {
+          id: "count",
+          label: "dialogs.mint.fields.count.label",
+          kind: "number",
+          width: "half",
+          help: "dialogs.mint.fields.count.help",
+        },
+        {
+          id: "codes",
+          label: "dialogs.mint.fields.codes.label",
+          kind: "code",
+        },
+        {
+          id: "desc",
+          label: "dialogs.mint.fields.desc.label",
+          kind: "text",
+        },
+        {
+          id: "on",
+          label: "dialogs.mint.fields.on.label",
+          kind: "toggle",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.mint.confirm.label",
+        operation: mintRulebookCoupons,
+      },
+      toast: "dialogs.mint.toast",
     },
   },
 };

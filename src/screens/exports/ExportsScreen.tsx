@@ -12,7 +12,7 @@ export function ExportsScreen({
   editing,
   params,
 }: {
-  view: "jobs" | "new" | "job" | "presets" | "schedules" | "schedule" | "schedForm";
+  view: "jobs" | "new" | "job" | "dlPreparing" | "presets" | "schedules" | "schedule" | "schedForm";
   editing?: boolean;
   params?: PageParams;
 }) {

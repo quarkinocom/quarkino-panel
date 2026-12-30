@@ -8,15 +8,7 @@
   "omit": [
     {
       "at": "views.list.views",
-      "why": "The tabs are the binding's: each kind and the unfiled files, counted by the server. Nothing in the contract finds a file by its missing alt text."
-    },
-    {
-      "at": "views.list.bulk",
-      "why": "The page has no selection of rows yet, and deleting in bulk asks for another capability than this page does."
-    },
-    {
-      "at": "views.list.rowActions.copy-address",
-      "why": "The page has no action that copies. The file's own page has the address with a button beside it."
+      "why": "The tabs are the binding's: each kind, the unfiled files and the pictures without an alt text, counted by the server."
     },
     {
       "at": "views.video",
@@ -55,16 +47,8 @@
       "why": "A size in the contract has a width, a height and an address, and not whether it was cut."
     },
     {
-      "at": "views.detail.tabs.sizes.main.sizes-cut-by-the-upload-policy.rowActions.copy-address",
-      "why": "The page has no action that copies. The address stands in the row."
-    },
-    {
-      "at": "views.detail.tabs.usages.main.records-this-file-is-attached-to.rowActions.open-the-record",
-      "why": "The contract names the record's type and id, and not where its page is."
-    },
-    {
       "at": "views.orphans.tabs.all.main.files.actions.delete-selected",
-      "why": "The page has no selection of rows yet, and deleting in bulk asks for another capability than this page does."
+      "why": "Rows are ticked on the library's own list. A table inside a page has no selection."
     },
     {
       "at": "dialogs.direct",
@@ -76,11 +60,75 @@
     },
     {
       "at": "dialogs.bulkDelete",
-      "why": "The page has no selection of rows yet."
+      "why": "The bar over the ticked rows asks: its preview is the server's own rehearsal, row by row."
     },
     {
       "at": "dialogs.upload.fields",
       "why": "An upload is one form with one field, the file. A folder is given on the file's own page."
+    },
+    {
+      "at": "views.private",
+      "why": "One page for every file: what it says follows the file. A private one has no address and opens by a link."
+    },
+    {
+      "at": "views.unavailable",
+      "why": "One page for every file: what it says follows the file. Its notice is a callout there."
+    },
+    {
+      "at": "views.checkFailed",
+      "why": "One page for every file: what it says follows the file. Its notice is a callout there."
+    },
+    {
+      "at": "views.list.rowActions.open-2",
+      "why": "One page for every file: what it says follows the file."
+    },
+    {
+      "at": "views.list.rowActions.open-3",
+      "why": "One page for every file: what it says follows the file."
+    },
+    {
+      "at": "views.list.rowActions.open-4",
+      "why": "One page for every file: what it says follows the file."
+    },
+    {
+      "at": "views.list.rowActions.private-link-2",
+      "why": "One dialog makes the link, and says the server's refusal in its own words."
+    },
+    {
+      "at": "views.list.rowActions.private-link-3",
+      "why": "One dialog makes the link, and says the server's refusal in its own words."
+    },
+    {
+      "at": "views.list.rowActions.private-link-4",
+      "why": "One dialog makes the link, and says the server's refusal in its own words."
+    },
+    {
+      "at": "views.list.rowActions.private-link-5",
+      "why": "One dialog makes the link, and says the server's refusal in its own words."
+    },
+    {
+      "at": "dialogs.privateLinkElsewhere",
+      "why": "One dialog makes the link, and says the server's refusal in its own words."
+    },
+    {
+      "at": "dialogs.privateLinkCase",
+      "why": "One dialog makes the link, and says the server's refusal in its own words."
+    },
+    {
+      "at": "dialogs.privateLinkChecking",
+      "why": "One dialog makes the link, and says the server's refusal in its own words."
+    },
+    {
+      "at": "dialogs.privateLinkWithheld",
+      "why": "One dialog makes the link, and says the server's refusal in its own words."
+    },
+    {
+      "at": "dialogs.rescanOff",
+      "why": "What the question about a second check turns into when the server refuses it."
+    },
+    {
+      "at": "dialogs.rescanNotNeeded",
+      "why": "What the question about a second check turns into when the server refuses it."
     }
   ],
   "kinds": [
@@ -117,6 +165,13 @@
     "dialogs.focal.body": [
       "مهم‌ترین بخش تصویر، مثلاً چهره، را با کلیک یا با دو عدد زیر مشخص کنید. اندازه‌های دارای ارتفاع دوباره از همان‌جا بریده می‌شوند.",
       "Mark the part that matters most, a face for example, by a click or with the two numbers. Sizes with a height are cut again around it."
+    ],
+    "dialogs.privateLink.title": ["پیوند خصوصی برای «{name}»", "Private link to “{name}”"],
+    "dialogs.rescan.title": ["بررسی دوباره‌ی «{name}»؟", "Check “{name}” again?"],
+    "dialogs.rescanServed.title": ["بررسی دوباره‌ی «{name}»؟", "Check “{name}” again?"],
+    "views.detail.tabs.sizes.main.sizes-cut-by-the-upload-policy.note": [
+      "اندازه‌ها WebP هستند، مگر سیاست بارگذاری قالب دیگری بخواهد؛ آن وقت قالب کنار نامش می‌آید.",
+      "Sizes are WebP unless the upload policy asks for another format, which then stands beside the name."
     ]
   },
   "words": {
@@ -182,12 +237,6 @@
     "no-pictures": ["تصویری پیدا نشد.", "No pictures were found."],
     "remove-poster": ["برداشتن کاور", "Remove the poster"],
     "poster-removed": ["کاور برداشته شد", "Poster removed"],
-    "private-open": ["باز کردن فایل خصوصی", "Open private file"],
-    "private-help": [
-      "فایل خصوصی نشانی عمومی ندارد. «باز کردن فایل خصوصی» آن را با پیوندی که چند دقیقه کار می‌کند در زبانهٔ تازه باز می‌کند. فایل عمومی را با نشانی خودش باز کنید.",
-      "A private file has no public address. “Open private file” opens it in a new tab through a link that lasts a few minutes. Open a public file by its own address."
-    ],
-    "private-refused": ["این فایل باز نشد", "This file was not opened"],
     "private-blocked": [
       "مرورگر زبانهٔ تازه را باز نکرد. اجازهٔ باز شدن پنجره را برای این پنل بدهید و دوباره امتحان کنید.",
       "The browser did not open a new tab. Allow this panel to open windows, then try again."
@@ -213,6 +262,152 @@
     "is-private": [
       "این فایل خصوصی است و پیش‌نمایش ندارد.",
       "This file is private, so it has no preview."
-    ]
-  }
+    ],
+    "kind-private": ["{kind} · خصوصی", "{kind} · private"],
+    "private": ["خصوصی", "Private"],
+    "public": ["عمومی", "Public"],
+    "scan.CLEAN": ["سالم", "Clean"],
+    "scan.SKIPPED": ["بدون بررسی", "Not scanned"],
+    "scan.PENDING": ["در حال بررسی", "Being checked"],
+    "scan.INFECTED": ["آلوده", "Infected"],
+    "scan.FAILED": ["بررسی ناموفق", "Check failed"],
+    "not-served": [
+      "تا ویروس‌یاب این فایل را نپذیرد، پیش‌نمایشی از آن نشان داده نمی‌شود.",
+      "No preview is shown until the virus scanner clears this file."
+    ],
+    "no-address": ["ندارد؛ فایل خصوصی است", "None; the file is private"],
+    "tab.no-alt": ["بدون متن جایگزین", "No alt text"],
+    "bulk-files": [
+      "{count, plural, one {# فایل انتخاب شده} other {# فایل انتخاب شده}}",
+      "{count, plural, one {# file selected} other {# files selected}}"
+    ],
+    "bulk-delete-body": [
+      "حذف گروهی هرگز اجباری نیست؛ فایل‌های در حال استفاده رد می‌شوند. این کار برگشت ندارد.",
+      "Bulk delete never forces: files in use are refused. This cannot be undone."
+    ],
+    "link-ready": ["پیوند آماده است", "The link is ready"],
+    "link-left": ["زمان باقی‌مانده", "Time left"],
+    "link-over": [
+      "مهلت این پیوند تمام شد. پیوند تازه‌ای بسازید.",
+      "This link has run out. Make a new one."
+    ],
+    "link-copy": ["کپی پیوند", "Copy link"],
+    "link-copied": ["پیوند کپی شد", "Link copied"],
+    "link-none": ["پیوندی ساخته نشد", "No link was made"],
+    "link-retry": ["تلاش دوباره", "Try again"],
+    "scan-label": ["ویروس‌یاب", "Virus scan"],
+    "upload-again": ["بارگذاری دوبارهٔ فایل", "Upload the file again"],
+    "check-again": ["بررسی دوباره", "Check again"],
+    "rescan-off": ["فایل بررسی نشد", "The file was not checked"],
+    "rescan-not-needed": ["این فایل دوباره بررسی نشد", "This file was not checked again"],
+    "state-now": ["وضعیت الان", "State now"],
+    "go-settings": ["رفتن به تنظیمات", "Go to Settings"],
+    "reload": ["بارگذاری دوبارهٔ صفحه", "Reload the page"]
+  },
+  "add": [
+    {
+      "to": "views.detail.tabs.0.main.1.rows",
+      "index": 7,
+      "entry": [["زمان بررسی", "Checked at"], "", "date"],
+      "why": "From the design's page for a file that did not pass."
+    },
+    {
+      "to": "views.detail.tabs.0.main.1.rows",
+      "index": 8,
+      "entry": [["توضیح ویروس‌یاب", "What the scanner said"], "", "code"],
+      "why": "From the same page."
+    },
+    {
+      "to": "views.detail.tabs.0.side",
+      "index": 1,
+      "entry": {
+        "type": "callout",
+        "tone": "info",
+        "title": [
+          "بعضی فایل‌ها از رکورد خودشان باز می‌شوند",
+          "Some files open from their own record"
+        ],
+        "body": [
+          "مدرک پرونده از پرونده، فایل فرم از همان پاسخ، و رسید پرداخت از پرداخت باز می‌شود. اینجا برای آن‌ها پیوندی ساخته نمی‌شود. «کاربردها» مدرک پرونده را نشان می‌دهد، ولی فایل فرم و رسید را نه.",
+          "A case document opens from its case, a form’s file from its submission, and a payment receipt from the payment. No link is made for them here. “Usages” shows a case document, but not a form’s file or a receipt."
+        ]
+      },
+      "why": "From the design's page for a private file."
+    },
+    {
+      "to": "views.detail.tabs.0.main",
+      "index": 0,
+      "entry": {
+        "type": "callout",
+        "tone": "bad",
+        "title": ["ویروس‌یاب این فایل را نپذیرفت", "The virus scanner refused this file"],
+        "body": [
+          "فایل برای هیچ‌کس باز نمی‌شود، روی سایت هم نه. آن را حذف کنید و نسخه‌ی سالمش را دوباره بارگذاری کنید.",
+          "It opens for nobody, on the site either. Delete it and upload a clean copy."
+        ]
+      },
+      "why": "The notice of the design's page for an infected file."
+    },
+    {
+      "to": "views.detail.tabs.0.main",
+      "index": 1,
+      "entry": {
+        "type": "callout",
+        "tone": "warn",
+        "title": ["بررسی این فایل انجام نشد", "This file could not be checked"],
+        "body": [
+          "ویروس‌یاب پاسخ نداد. تا بررسی نشود، فایل برای هیچ‌کس باز نمی‌شود.",
+          "The virus scanner did not answer. Until it is checked, the file opens for nobody."
+        ]
+      },
+      "why": "The notice of the design's page for a file whose check failed."
+    },
+    {
+      "to": "views.detail.tabs.0.main",
+      "index": 2,
+      "entry": {
+        "type": "callout",
+        "tone": "info",
+        "title": ["این فایل در حال بررسی است", "This file is being checked"],
+        "body": [
+          "تا نتیجه نیاید، فایل برای هیچ‌کس باز نمی‌شود.",
+          "Until the result comes, the file opens for nobody."
+        ]
+      },
+      "why": "A file waiting for its verdict is served to nobody, and the page has to say which of the three it is."
+    },
+    {
+      "to": "views.detail.actions",
+      "index": 0,
+      "entry": {
+        "label": ["باز کردن با پیوند خصوصی", "Open by a private link"],
+        "icon": "lock",
+        "to": "dialog:privateLink",
+        "op": "mintMediaPrivateLink"
+      },
+      "why": "From the design's page for a private file."
+    },
+    {
+      "to": "views.detail.actions",
+      "index": 1,
+      "entry": {
+        "label": ["بررسی دوباره", "Check again"],
+        "icon": "shieldCheck",
+        "to": "dialog:rescan",
+        "op": "rescanMedia"
+      },
+      "why": "From the design's page for a file whose check failed."
+    },
+    {
+      "to": "views.detail.actions",
+      "index": 2,
+      "entry": {
+        "label": ["بررسی دوباره", "Check again"],
+        "icon": "shieldCheck",
+        "to": "dialog:rescanServed",
+        "op": "rescanMedia"
+      },
+      "why": "The same for a file that was never checked, which is served until then."
+    }
+  ]
 }

@@ -191,3 +191,116 @@ test("in Persian an importer is named in the server's Persian", async () => {
   assert.equal(screen.queryByText("Prices"), null);
   assert.ok(screen.getByRole("row", { name: /ریدایرکت‌ها/ }));
 });
+
+/** Longer than the two seconds between two reads of a job. */
+const soon = { timeout: 6000 };
+
+test("a big file is checked in the background, and the page follows it to its preview", async () => {
+  const { sent } = renderScreen(job("tj_places_cancelled"), as);
+  fireEvent.click(await screen.findByRole("button", { name: "Check again" }));
+  assert.ok(await screen.findByText("You may leave this page"));
+  assert.ok(screen.getByRole("progressbar", { name: /Rows checked/ }));
+  assert.equal(writes(sent)[0]!.query?.background, "true");
+  assert.ok(await screen.findByText("2 rows have errors", {}, soon));
+  // What a skipped row was left alone for.
+  assert.ok(screen.getByText(/address was kept/));
+});
+
+test("an apply that wrote nothing is told apart from one that stopped halfway", async () => {
+  renderScreen(job("tj_places_cancelled"), as);
+  assert.ok(await screen.findByText("The import was stopped. Nothing was written."));
+  assert.ok(screen.getByRole("button", { name: "Check again" }));
+  renderScreen(job("tj_places_stalled"), as);
+  assert.ok(await screen.findByText(/Part of it may have been written/));
+  assert.ok(screen.getByRole("link", { name: "Upload the file again" }));
+});
+
+test("a stopped best-effort run says what stays and what was not tried", async () => {
+  renderScreen(job("tj_places_stopped"), as);
+  assert.ok(await screen.findByText("6,240 rows were written and stay"));
+  assert.ok(screen.getByText("Not tried"));
+  assert.ok(screen.getByText("12,000"));
+  assert.ok(screen.getByText(/the panel’s value is kept\. \(160\)/));
+});
+
+test("a lost right sends one to who can give it, not to another try alone", async () => {
+  renderScreen(job("tj_places_forbidden"), as);
+  assert.ok(await screen.findByText("You do not hold the right to this import"));
+});
+
+test("addresses kept are counted beside the title and listed with their rows", async () => {
+  renderScreen(job("tj_customers"), as);
+  assert.ok(await screen.findByText("3 addresses kept"));
+  assert.ok(screen.getByText("addressLine1"));
+});
+
+test("stopping says both endings where the job does not say how it writes", async () => {
+  const { sent } = renderScreen(job("tj_places_run"), as);
+  fireEvent.click(await screen.findByRole("button", { name: "Stop" }));
+  const dialog = await screen.findByRole("alertdialog");
+  assert.ok(within(dialog).getByText(/If it is all or nothing, nothing is written/));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Stop" }));
+  assert.ok(await screen.findByText("One moment"));
+  assert.equal(call(writes(sent)[0]!), "POST /admin/imports/jobs/tj_places_run/cancel");
+});
+
+test("a big all-or-nothing apply is asked about again, and the same approval is sent", async () => {
+  let asked = 0;
+  const { sent } = renderScreen(job("tj_import"), {
+    ...as,
+    answer: ({ method, path }) => {
+      if (method !== "POST" || !path.endsWith("/apply") || asked++ > 0) return null;
+      return {
+        ok: false,
+        status: 409,
+        body: {
+          error: {
+            code: "CONFLICT",
+            key: "transfer.import.division.blocking_apply",
+            message: "Too many rows for one go.",
+          },
+        },
+      };
+    },
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Check the file" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Apply" }, soon));
+  const first = await screen.findByRole("alertdialog");
+  fireEvent.change(within(first).getByRole("textbox"), { target: { value: "Apply" } });
+  fireEvent.click(within(first).getByRole("button", { name: "Apply" }));
+  assert.ok(await screen.findByText("This file is big; how should it be applied?"));
+  const second = screen.getByRole("alertdialog");
+  assert.ok(within(second).getByRole("radio", { name: /Best effort/, checked: true }));
+  fireEvent.click(within(second).getByRole("radio", { name: /All or nothing/ }));
+  fireEvent.click(within(second).getByRole("button", { name: "Apply" }));
+  await waitFor(() => assert.equal(writes(sent).length, 3));
+  assert.deepEqual(writes(sent)[2]!.query, { background: "true", acknowledgeBlocking: "true" });
+  assert.deepEqual(writes(sent)[2]!.body, writes(sent)[1]!.body);
+});
+
+test("a job that can no longer be checked says so and leads to a new upload", async () => {
+  renderScreen(job("tj_places_cancelled"), {
+    ...as,
+    answer: ({ method, path }) =>
+      method === "POST" && path.endsWith("/preview")
+        ? {
+            ok: false,
+            status: 409,
+            body: {
+              error: {
+                code: "CONFLICT",
+                key: "transfer.import.preview.not_previewable",
+                message: "It can no longer be previewed.",
+              },
+            },
+          }
+        : null,
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Check again" }));
+  const dialog = await screen.findByRole("dialog");
+  assert.ok(within(dialog).getByText("It can no longer be previewed."));
+  assert.equal(
+    within(dialog).getByRole("link", { name: "Upload the file again" }).getAttribute("href"),
+    "/data/imports/catalog.prices",
+  );
+});

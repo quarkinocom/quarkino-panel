@@ -74,6 +74,41 @@ export const labelsOf = (provider: Provider | undefined): ReadonlyMap<string, st
     ),
   );
 
+/** Among the settings of every gateway that sends the payer to a page of its own, and of no other. */
+const RETURN_ADDRESS = "callback_url";
+
+/**
+ * Whether a payer leaves for the gateway's own page. None of those gives money
+ * back through the gateway, and the answer has no field that says so: it is read
+ * from the return address that only they take.
+ */
+export const redirects = (provider: Provider | undefined): boolean =>
+  (provider?.settingFields ?? []).some(({ key }) => key === RETURN_ADDRESS);
+
+/** The domain of the return address filled in, which is the one to register in place of the API's. */
+export function returnDomain(settings: Record<string, unknown> | undefined): string | null {
+  const address = settings?.[RETURN_ADDRESS];
+  if (typeof address !== "string") return null;
+  try {
+    return new URL(address).host || null;
+  } catch {
+    return null;
+  }
+}
+
+/** What a provider is called, by the server alone. Until it is read, its key. */
+export const providerName = (providers: readonly Provider[] | undefined, key: string): string =>
+  providerOf(providers, key)?.localizedLabel || key;
+
+/** The words for what a required field left out is, by its place in the method. */
+export const missingOf = (provider: Provider | undefined, method: Method) => {
+  const labels = labelsOf(provider);
+  return method.missingFields.map((place) => ({
+    place,
+    label: labels.get(place.slice(place.indexOf(".") + 1)) ?? place,
+  }));
+};
+
 /** The provider a form or a method names, among those the server answered. */
 export const providerOf = (
   providers: readonly Provider[] | undefined,

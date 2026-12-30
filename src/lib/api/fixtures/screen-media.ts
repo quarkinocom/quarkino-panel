@@ -6,6 +6,7 @@ import {
   listMediaUsages,
   listOrphanMedia,
   mintMediaPrivateLink,
+  rescanMedia,
   setMediaFocalPoint,
   setMediaPoster,
   updateMediaMetadata,
@@ -45,6 +46,7 @@ const asset = (id: string, originalName: string, more: Partial<Asset>): Asset =>
     thumb: { url: PICTURE, width: 200, height: 200 },
   },
   poster: null,
+  scan: { status: "CLEAN", scannedAt: "2026-06-10T09:00:05.000Z", detail: null },
   createdAt: "2026-06-10T09:00:00.000Z",
   ...more,
 });
@@ -91,6 +93,42 @@ const ASSETS: Asset[] = [
     isPrivate: true,
     url: null,
   }),
+  // The scanner did not answer: served to nobody until it is asked again.
+  asset("med_6", "old-price-list.xlsx", {
+    ...file,
+    kind: "RAW",
+    mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    sizeBytes: 75 * KILOBYTE,
+    folder: "Documents",
+    isPrivate: true,
+    url: null,
+    scan: {
+      status: "FAILED",
+      scannedAt: "2026-06-09T06:10:00.000Z",
+      detail: "The scanner did not answer.",
+    },
+  }),
+  // Uploaded while nothing was checked, and served since.
+  asset("med_7", "autumn-sale.webp", {
+    mimeType: "image/webp",
+    folder: "Banners",
+    altText: { en: "Autumn sale", fa: "حراج پاییز" },
+    scan: { status: "SKIPPED", scannedAt: null, detail: null },
+  }),
+  asset("med_8", "factory-visit.jpg", {
+    folder: "Banners",
+    scan: { status: "INFECTED", scannedAt: "2026-06-08T07:32:00.000Z", detail: "Eicar-Signature" },
+  }),
+  asset("med_9", "supplier-contract.pdf", {
+    ...file,
+    kind: "RAW",
+    mimeType: "application/pdf",
+    sizeBytes: 940 * KILOBYTE,
+    folder: "Documents",
+    isPrivate: true,
+    url: null,
+    scan: { status: "PENDING", scannedAt: null, detail: null },
+  }),
 ];
 
 const USAGES: Record<string, Usage[]> = {
@@ -120,17 +158,23 @@ export function mediaAnswers(): FixtureAnswer[] {
     [
       listMedia,
       (request) => {
-        const { kind, folder, mimeFamily } = request.query;
-        return paged(
-          "assets",
-          assets.filter(
-            (one) =>
-              (!kind || one.kind === kind) &&
-              (!folder || one.folder === folder) &&
-              (!mimeFamily || one.mimeType.startsWith(`${mimeFamily}/`)),
-          ),
-          request,
+        const { kind, folder, unfiled, mimeFamily, missingAltText, withSize } = request.query;
+        const matching = assets.filter(
+          (one) =>
+            (!kind || one.kind === kind) &&
+            (!folder || one.folder === folder) &&
+            (unfiled !== "true" || one.folder === null) &&
+            (!mimeFamily || one.mimeType.startsWith(`${mimeFamily}/`)) &&
+            (missingAltText !== "true" ||
+              ((one.kind === "IMAGE" || one.kind === "SVG") && !one.altText.fa)),
         );
+        return ok({
+          ...(paged("assets", matching, request).body as object),
+          ...(withSize === "true" && {
+            totalBytes: matching.reduce((sum, { sizeBytes }) => sum + sizeBytes, 0),
+          }),
+          scanningEnabled: true,
+        });
       },
     ],
     [
@@ -248,6 +292,23 @@ export function mediaAnswers(): FixtureAnswer[] {
             "This file is public: use its ordinary address.",
           );
         }
+        const status = found.scan?.status;
+        if (status === "PENDING") {
+          return refuse(
+            409,
+            "CONFLICT",
+            "media.private_link_being_checked",
+            "This file is still being checked. Try again in a moment.",
+          );
+        }
+        if (status === "FAILED" || status === "INFECTED") {
+          return refuse(
+            409,
+            "CONFLICT",
+            "media.private_link_withheld",
+            "This file did not pass its check, or could not be checked, so it is not given out.",
+          );
+        }
         const variant = (body as Body<"mintMediaPrivateLink"> | undefined)?.variant ?? "original";
         return ok(
           {
@@ -258,6 +319,24 @@ export function mediaAnswers(): FixtureAnswer[] {
           },
           201,
         );
+      },
+    ],
+    [
+      rescanMedia,
+      ({ params }) => {
+        const found = find(params.id);
+        if (!found) return missing();
+        const status = found.scan?.status;
+        if (status !== "FAILED" && status !== "SKIPPED") {
+          return refuse(
+            409,
+            "CONFLICT",
+            "media.rescan_not_needed",
+            "Only a file whose check failed, or that was never checked, can be checked again.",
+          );
+        }
+        change(found.id, { scan: { status: "PENDING", scannedAt: null, detail: null } });
+        return ok({ asset: find(found.id) }, 202);
       },
     ],
     [

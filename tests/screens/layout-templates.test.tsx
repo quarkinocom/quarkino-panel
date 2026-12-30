@@ -71,3 +71,47 @@ test("a row's shape is said in the reader's own digits", () => {
   assert.equal(shapeOf("8-4", "fa"), "۸-۴");
   assert.equal(shapeOf("12", "en"), "12");
 });
+
+test("the list says what type each is for, and has a tab for the presets", async () => {
+  const { sent } = renderScreen(<LayoutTemplatesScreen view="list" />, as);
+  assert.ok(within(await screen.findByRole("row", { name: /Product story/ })).getByText("Product"));
+  assert.ok(within(screen.getByRole("row", { name: /Plain page/ })).getByText("Every type"));
+  const tabs = screen.getByRole("group", { name: "Saved views" });
+  fireEvent.click(within(tabs).getByRole("button", { name: /^Presets/ }));
+  await waitFor(() =>
+    assert.ok(
+      sent.some(({ query }) => query?.isSeeded === "true" && String(query.pageSize) !== "1"),
+    ),
+  );
+});
+
+test("the history says what was done and to which fields", async () => {
+  renderScreen(<LayoutTemplatesScreen view="detail" params={{ id: "lt_story" }} />, {
+    permissions: [...as.permissions, "audit.list"],
+    answer: ({ path }) =>
+      path === "/admin/audit-logs/"
+        ? {
+            ok: true,
+            status: 200,
+            body: {
+              page: 1,
+              pageSize: 50,
+              total: 1,
+              logs: [
+                {
+                  id: "aud_9",
+                  action: "layout_template.write",
+                  actionLabel: "Layout template write",
+                  createdAt: "2026-12-20T10:00:00.000Z",
+                  actor: { id: "u1", name: "Negar Rezaei" },
+                  metadata: { operation: "update", fields: ["name", "description"] },
+                },
+              ],
+            },
+          }
+        : null,
+  });
+  fireEvent.mouseDown(await screen.findByRole("tab", { name: "History" }), { button: 0 });
+  assert.ok(await screen.findByText(/edited the template/));
+  assert.ok(screen.getByText("name and description"));
+});

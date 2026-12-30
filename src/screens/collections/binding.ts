@@ -3,6 +3,7 @@ import {
   listCollectionItems,
   listCollections,
   listEntries,
+  listTerms,
   listUsers,
   updateCollection,
 } from "@/lib/api/generated/quarkino-operations";
@@ -36,11 +37,11 @@ const text = (value: unknown) => (typeof value === "string" ? value.trim() : "")
 const typeWord = (member: Pick<Member, "memberType">, { words }: Reading) =>
   words(member.memberType === "user" ? "person" : member.memberType);
 
-/** All the contract gives of a member: what it is and its id. */
+/** What it is called, or what it is and its id where the server gives no name. */
 export const memberName = (member: Member, reading: Reading) =>
-  reading.words("member", { type: typeWord(member, reading), id: member.memberId });
+  member.name ?? reading.words("member", { type: typeWord(member, reading), id: member.memberId });
 
-const thisCollection = {
+export const thisCollection = {
   operation: getCollection,
   pick: (answer: Answer<"getCollection">) => answer.collection,
 };
@@ -61,12 +62,6 @@ const list: ListBinding<Listed> = {
   },
 };
 
-const entryNames = {
-  operation: listEntries,
-  choice: (row: Row<"listEntries", "entries">) =>
-    row.id ? { value: row.id, label: row.title ?? row.slug ?? row.id } : null,
-};
-
 const members: TableBlockBinding<Member> = {
   kind: "table",
   operation: listCollectionItems,
@@ -75,9 +70,12 @@ const members: TableBlockBinding<Member> = {
   empty: "no-members",
   columns: {
     p: { value: (member) => member.position },
-    // The contract gives a member by its id alone. An entry is named from the
-    // entries; another kind of member has no name to be found, and is left out.
-    m: { value: (member) => member.memberId, names: entryNames },
+    m: {
+      value: (member, reading) => ({
+        title: memberName(member, reading),
+        subtitle: member.name === null ? reading.words("nameless") : member.memberId,
+      }),
+    },
     t: {
       value: (member, reading): Chip => ({
         label: typeWord(member, reading),
@@ -178,11 +176,7 @@ const MEMBER_TYPES = { entry: "entry", term: "term", person: "user" } as const;
 
 const of = (memberType: string) => (values: FormValues) => values.memberType === memberType;
 
-/**
- * An entry or a person is found by a search and sent by its id; nobody types an
- * id. A term has no search of its own in the contract, so it is still given by
- * its id.
- */
+/** What is added is found by a search and sent by its id, which nobody types. */
 const add: FormDialogBinding<Collection> = {
   kind: "form",
   fields: {
@@ -208,14 +202,27 @@ const add: FormDialogBinding<Collection> = {
         search: { first: { operation: listUsers } },
       },
     },
-    memberId: { name: "memberId", rules: { maxLength: 64 }, when: of("term") },
+    memberId: {
+      name: "termId",
+      when: of("term"),
+      errors: ["memberId"],
+      choices: {
+        operation: listTerms,
+        // Two taxonomies may each have a term of one name.
+        choice: ({ id, displayName, taxonomy }: Row<"listTerms", "terms">) => ({
+          value: id,
+          label: `${displayName} · ${taxonomy.name}`,
+        }),
+        search: { first: { operation: listTerms } },
+      },
+    },
   },
   initial: () => ({ memberType: "entry" }),
-  request: ({ memberType, entryId, userId, memberId }, _page, collection) => ({
+  request: ({ memberType, entryId, userId, termId }, _page, collection) => ({
     params: { id: collection.id },
     body: {
       memberType: memberType as Body<"addCollectionItem">["memberType"],
-      memberId: text(memberType === "entry" ? entryId : memberType === "user" ? userId : memberId),
+      memberId: text(memberType === "entry" ? entryId : memberType === "user" ? userId : termId),
     } satisfies Body<"addCollectionItem">,
   }),
 };
@@ -224,6 +231,13 @@ export const binding: PageBinding = {
   recordName: (collection: Collection) => collection.title,
   views: { list, detail, form: create, edit },
   actions: {
+    "copy-key": { copies: ({ key }: Collection) => key },
+    // A term has no page without its taxonomy, which a member does not name.
+    "open-the-record": {
+      when: ({ memberType, name }: Member) => name !== null && memberType !== "term",
+      href: ({ memberType, memberId }: Member) =>
+        `${memberType === "entry" ? "/content/entries" : "/people/users"}/${encodeURIComponent(memberId)}`,
+    },
     "save-order": { when: (collection: Collection) => collection.itemCount > 1 },
   },
   dialogs: {

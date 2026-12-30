@@ -9,10 +9,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-export default function Page() {
+export default async function NewCampaignPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { copy } = await searchParams;
   return (
     <RouteMessages namespaces={["screens.campaigns"]}>
-      <CampaignsScreen view="form" />
+      <CampaignsScreen view="form" params={typeof copy === "string" ? { copy } : undefined} />
     </RouteMessages>
   );
 }

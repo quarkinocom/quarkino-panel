@@ -30,6 +30,7 @@ import {
   formatPercent,
   isoDayIn,
 } from "@/lib/format";
+import { useRefusedInside } from "@/lib/forms/refused-inside";
 import type { FieldControlProps } from "@/lib/forms/registry";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { instantOf } from "@/lib/instant";
@@ -43,6 +44,7 @@ import {
   offeredTypes,
   placeOf,
   problemsOf,
+  refusedProblems,
   rowSettings,
   rowsOf,
   typeOf,
@@ -153,7 +155,7 @@ export function useSaying(money: Money, names: Record<string, string>, words: Ru
 }
 
 /** A day and a time on the panel's clock, as one instant. */
-function DayAndTime({
+export function DayAndTime({
   value,
   onChange,
   disabled,
@@ -192,7 +194,7 @@ function DayAndTime({
 }
 
 /** Ids picked from one of the panel's own lists, by searching it. */
-function PickList({
+export function PickList({
   refersTo,
   value,
   multiple,
@@ -261,6 +263,7 @@ function useProblemText(money: Money) {
   const { t } = usePage();
   return (problem: Problem | undefined, setting?: Setting) => {
     if (!problem) return null;
+    if (problem.said) return problem.said;
     const minor = setting?.unit === "minor";
     const values = Object.fromEntries(
       Object.entries(problem.values ?? {}).map(([name, n]) => [
@@ -577,7 +580,7 @@ function RuleRowView({
       <FormField
         label={word("what")}
         description={help ?? undefined}
-        error={row.type ? null : problemText(problemAt(row.id))}
+        error={problemText(problemAt(row.id))}
         required
       >
         <NativeSelect
@@ -664,7 +667,10 @@ export function RulesField({ field, value, onChange, disabled }: FieldControlPro
   const told = group["aria-invalid"] === true;
   const described = useRuleTypes();
   const types = described.types ?? [];
-  const problems = told ? problemsOf({ ...model, types }) : [];
+  const inside = useRefusedInside(field.key);
+  const own = told ? problemsOf({ ...model, types }) : [];
+  // The server's word stands until the form is sent again, or its own check finds something.
+  const problems = own.length > 0 ? own : refusedProblems(model, inside);
   const shop = useShopCurrency();
   const money = useMoney(shop.currency);
   const words = useRuleWords();

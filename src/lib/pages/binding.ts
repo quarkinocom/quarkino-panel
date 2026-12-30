@@ -8,6 +8,8 @@ import type { Operation } from "@/lib/api/operations";
 import type { FormValues } from "@/lib/forms/types";
 import type { SavedView, SavedViewStore } from "@/lib/views/saved-view";
 
+import type { PageIconName } from "./icons";
+
 /**
  * What a screen says about its config: which response field each column reads,
  * which request field each input fills, and what each action sends.
@@ -45,6 +47,8 @@ export interface Titled {
   brief?: true;
   /** For a `thumb`: the picture beside the name. Without one, the place for it. */
   image?: string | null;
+  /** For a `thumb`: the sign drawn where there is no picture. A file's, left out. */
+  icon?: PageIconName;
 }
 
 /** What a cell shows. The config's `kind` says how; nothing at all is shown as missing. */
@@ -151,6 +155,11 @@ export interface FieldChoice {
 /** The options another operation answers. */
 export interface ChoiceSource {
   operation: Operation;
+  /**
+   * For `names`, where there are too many records to read them all: the filter
+   * that takes ids, and only those the rows on the screen carry are asked for.
+   */
+  byIds?: string;
   params?(page: PageParams): PageParams;
   /** What the operation is always asked for, by the record the form is about, if any. */
   query?(page: PageParams, about: never): Pick<ListQuery, "filters" | "sort">;
@@ -212,8 +221,8 @@ export interface FieldBinding {
     search?: {
       /** What is offered before anything is typed. */
       first?: Pick<RowSource<never>, "operation" | "params" | "query">;
-      /** What the form opens on, which no search has found yet. */
-      chosen?(about: never, reading: Reading): FieldChoice | null;
+      /** What the form opens on, which no search has found yet: one, or each of several. */
+      chosen?(about: never, reading: Reading): FieldChoice | readonly FieldChoice[] | null;
     };
   };
   rules?: {
@@ -263,10 +272,19 @@ export interface FieldBinding {
    * `config.options[2].value`.
    */
   errors?: readonly string[];
+  /** Which of its options a refusal is about, and how each is then called, under `words`, given `name`. */
+  refusedOptions?: { of(error: AppError): readonly string[]; words: string };
   /** Drawn, checked and sent only while the rest of the form, by request property, says so. */
   when?(values: FormValues): boolean;
+  /** Shown and not to be changed while the rest of the form, by request property, says so. */
+  held?(values: FormValues): boolean;
   /** Shown and not sent when the form edits a record. */
   createOnly?: true;
+  /**
+   * Why this record holds the field as it is, in place of its help: the default
+   * one stays the default until another is made it. It is shown and not changed.
+   */
+  locked?(about: never, reading: Reading): string | null;
 }
 export type FieldBindings = Readonly<Record<string, FieldBinding>>;
 
@@ -303,6 +321,8 @@ export interface ListBinding<Row> extends RowSource<Row> {
   >;
   /** For rows read all at once: the text a search looks in. */
   searchText?(row: Row, reading: Reading): string;
+  /** What stands in the search box, where it depends on what the list is narrowed to. */
+  searchHint?(query: ListQuery, reading: Reading): string | undefined;
   /** For an operation that only searches: what to say before it is asked, under `words`. */
   needsSearch?: string;
   /** The filter `needsSearch` waits for, where it is not the search box: a key of `ListQuery.filters`. */
@@ -336,6 +356,12 @@ export interface ListBinding<Row> extends RowSource<Row> {
    * pages by cursor or answers a capped few counts nothing, and shows no line.
    */
   counts?: readonly CountBinding[];
+  /** One more part of that line, which is no count of rows: the size of the files, say. */
+  counted?: {
+    source: RecordSource<unknown>;
+    /** `null` where the server did not say. */
+    value(answer: never, reading: Reading): string | null;
+  };
   /**
    * How many rows the list has under each of its own names, for the endpoints
    * that count them (`?counts=`): a button each above the list, that narrows it
@@ -425,10 +451,16 @@ export interface BulkBinding {
   results?(answer: unknown): readonly BulkRecordResult[];
   /** The server's own name for each of the config's acts, by id. */
   acts: Readonly<Record<string, string>>;
+  /** Each act is called what `offered` calls it, in the reader's language. */
+  namedByServer?: true;
   /** How many rows one request may name. */
   most: number;
   /** The word that counts the rows, under `words`: it is given `count`. */
   subject: string;
+  /** The operation takes `dryRun`: each act can be rehearsed first, and writes nothing. */
+  rehearses?: true;
+  /** For an act that destroys, by its id: what its question says, and the word to type. */
+  warns?: Readonly<Record<string, { body: string; typed?: string }>>;
   /** What an act asks for before it runs, by the act's id; sent as `params`. */
   asks?: Readonly<Record<string, readonly BulkAskBinding[]>>;
 }
@@ -439,8 +471,10 @@ export interface BulkAskBinding {
   key: string;
   /** What it is called, under `words`. */
   label: string;
-  /** A choice by default; `text` is typed. */
-  kind?: "select" | "text";
+  /** A choice by default; the others are typed, and sent as what they are. */
+  kind?: "select" | "text" | "number" | "datetime";
+  /** One line under it, under `words`. */
+  help?: string;
   /** Where a choice's options come from. */
   choices?: ChoiceSource;
   /** Or the choices themselves, when they are fixed: a status the contract lists. */
@@ -479,6 +513,11 @@ export interface RecordBinding<T> {
    * own, so a tab whose count failed is still a tab. `null` shows no number.
    */
   counts?: RecordSource<Readonly<Record<string, number | null>>>;
+  /**
+   * A hook naming the tabs this record has nothing for, by id: prices on a type
+   * that is not sold. Asked before the record is there too, with nothing.
+   */
+  useHiddenTabs?(record: T | undefined): readonly string[];
   /** A count beside a tab's name, by the tab's id, read on its own. `null` shows none. */
   tabCounts?: Readonly<Record<string, RecordSource<number | null>>>;
   /**
@@ -510,6 +549,11 @@ export interface FormBinding<T> {
   request?(values: FormValues, page: PageParams, from?: T): RequestParts;
   /** Left out, the operator goes back to the view above. */
   after?(answer: never, tools: PageTools): void;
+  /** Where a refusal leads, as a link over the form: to the one that is there already, say. */
+  leadsTo?(
+    error: AppError,
+    reading: Reading,
+  ): { label: string; view: string; params?: PageParams } | null;
   /** The same form on an existing record. The words are keys under `words`. */
   edit?: {
     source: RecordSource<T>;
@@ -528,6 +572,12 @@ export interface FormBinding<T> {
      * for it, opened with an `AskedAgain`. The form keeps what was typed.
      */
     asksAgain?: Readonly<Record<string, string>>;
+    /**
+     * The dialog to answer before anything is sent, or `null`: a change whose
+     * harm the server does not refuse. It is opened with an `AskedAgain`, and
+     * what it confirms is its own to send.
+     */
+    asksFirst?(values: FormValues, record: T): string | null;
   };
   /** Blocks beside the form, by id. */
   blocks?: Readonly<Record<string, BlockBinding>>;
@@ -567,6 +617,8 @@ export interface TableBlockBinding<Row> extends RowSource<Row> {
   empty: string;
   /** One choice over the rows, sent as a filter: its words are keys under `words`. */
   narrowedBy?: { key: string; label: string; all: string; choices: ChoiceSource };
+  /** The days between which its operation's own date falls: what they are called, under `words`. */
+  within?: string;
 }
 export interface TimelineEntry {
   title: string;
@@ -627,12 +679,34 @@ export type BlockBinding =
   | FormBlockBinding<unknown>
   | CustomBlockBinding;
 
+/** Where the operator is. Left out where nothing says it, as in a backend with one workspace. */
+export interface Place {
+  workspaceId?: string | null;
+}
+
+/** What a dialog that a refused action leads to is opened with. */
+export interface ActionRefused<T> {
+  record: T;
+  /** The server's own sentence. */
+  reason: string;
+}
+
 export interface ActionBinding<T> {
-  /** Whether this record has the action at all. */
-  when?(record: T): boolean;
+  /**
+   * Whether this record has the action at all. `known` is what
+   * `PageBinding.useKnown` answers, and `place` the workspace the operator acts in.
+   */
+  when?(record: T, known: unknown, place: Place): boolean;
+  /**
+   * For an action that calls its operation itself: by `error.key`, the dialog a
+   * refusal leads to, opened with an `ActionRefused`.
+   */
+  refusedTo?: Readonly<Record<string, string>>;
   /** For an action that calls its operation itself. */
   request?(record: T, page: PageParams, asked?: ListQuery): RequestParts;
   after?(record: T, tools: PageTools): void;
+  /** Values for its toast's words, which only the answer has. */
+  answered?(answer: never): Record<string, string | number>;
   /** What sends it back, for an action that is reversible: its toast then offers an undo. */
   undo?(record: T, page: PageParams): RequestParts;
   /** For an action that leads to a page: what its address carries along. */
@@ -657,6 +731,19 @@ interface Named<T> {
   values?(record: T, reading: Reading): Record<string, string | number>;
 }
 
+/** A page that has what a refusal is about, for whoever may read it. */
+export interface Lead {
+  operation: Operation;
+  href: string;
+  label: string;
+}
+
+/** What a dialog named under `refusals` is opened with. */
+export interface Refusal<T = unknown> {
+  error: AppError;
+  record: T;
+}
+
 export interface ConfirmDialogBinding<T> extends Named<T> {
   kind: "confirm";
   /** `asked` is what the list shows now, for an action above one. */
@@ -666,6 +753,13 @@ export interface ConfirmDialogBinding<T> extends Named<T> {
   after?(answer: never, tools: PageTools, record: T, page: PageParams): void;
   /** More values for the toast's words, which only the answer has. */
   answered?(answer: never): Record<string, string | number>;
+  /**
+   * Refusals that are more than a sentence, by `error.key`: the dialog that says
+   * them, opened with a `Refusal` in place of this one.
+   */
+  refusals?: Readonly<Record<string, string>>;
+  /** Where what stands in the way can be seen, out of a refusal that names it. */
+  leads?(error: AppError, record: T, reading: Reading): readonly Lead[];
   /**
    * The `error.key`s that say there is nothing left to do: somebody was faster.
    * The dialog closes, the operator is told, and the page is read again.
@@ -686,6 +780,21 @@ export interface FormDialogBinding<T> extends Named<T> {
    * the page is read again.
    */
   overtaken?: readonly string[];
+  /**
+   * Refusals that are more than a sentence, by `error.key`: the dialog that says
+   * them, opened with a `Refusal` in place of this one.
+   */
+  refusals?: Readonly<Record<string, string>>;
+  /** More values for the toast's words, which only the answer has. */
+  answered?(answer: never): Record<string, string | number>;
+  /**
+   * By `error.key`, for a refusal whose sentence speaks to somebody else, such as
+   * the customer: what the operator is told in its place, as a key under `words`,
+   * and the request's property it is about.
+   */
+  saysInstead?: Readonly<Record<string, { field: string; words: string }>>;
+  /** Said after the server's own sentence, for a refusal that has more to tell than its message. */
+  saysAlso?(error: AppError, reading: Reading): string | null;
   /** `values` are what was sent, for a dialog that leads to another about the same thing. */
   after?(answer: never, tools: PageTools, values: FormValues): void;
 }
@@ -710,6 +819,12 @@ export interface PageBinding {
   /** What the page's own record is called in its dialogs and menus, where not its title. */
   recordName?(record: never): string | undefined;
   views: Readonly<Record<string, ViewBinding>>;
+  /**
+   * A hook for actions that depend on more than their record: what it answers is
+   * given to each action's `when`. Nothing while it is on its way, or where this
+   * role may not read it.
+   */
+  useKnown?(): unknown;
   /** By the action's id, wherever on the page it is. */
   actions?: Readonly<Record<string, ActionBinding<unknown>>>;
   /** Of those, the ones no config has: actions of a view a component draws by hand. */

@@ -231,6 +231,7 @@ export const config: PageConfig = {
               id: "columns",
               label: "views.new.sections.columns.fields.columns.label",
               kind: "checks",
+              help: "views.new.sections.columns.fields.columns.help",
             },
           ],
         },
@@ -270,6 +271,11 @@ export const config: PageConfig = {
             {
               id: "rows-in-30-days",
               label: "views.new.side.your-quota.items.rows-in-30-days.label",
+              kind: "text",
+            },
+            {
+              id: "requests-allowed-an-hour",
+              label: "views.new.side.your-quota.items.requests-allowed-an-hour.label",
               kind: "text",
             },
           ],
@@ -341,6 +347,13 @@ export const config: PageConfig = {
         end: "n",
       },
       rowActions: [
+        {
+          id: "use-in-an-export",
+          label: "views.presets.rowActions.use-in-an-export.label",
+          icon: "download",
+          operation: getExportPreset,
+          to: "view:new",
+        },
         {
           id: "edit",
           label: "views.presets.rowActions.edit.label",
@@ -427,11 +440,25 @@ export const config: PageConfig = {
           to: "view:schedule",
         },
         {
-          id: "switch-off-or-on",
-          label: "views.schedules.rowActions.switch-off-or-on.label",
+          id: "switch-off",
+          label: "views.schedules.rowActions.switch-off.label",
           icon: "pause",
           operation: updateExportSchedule,
           to: "dialog:schedToggle",
+        },
+        {
+          id: "switch-on",
+          label: "views.schedules.rowActions.switch-on.label",
+          icon: "play",
+          operation: updateExportSchedule,
+          to: "dialog:schedToggle",
+        },
+        {
+          id: "move-to-another-destination",
+          label: "views.schedules.rowActions.move-to-another-destination.label",
+          icon: "cloud",
+          operation: updateExportSchedule,
+          to: "dialog:schedMove",
         },
         {
           id: "delete",
@@ -462,9 +489,23 @@ export const config: PageConfig = {
       back: "schedules",
       actions: [
         {
+          id: "move-to-another-destination",
+          label: "views.schedule.actions.move-to-another-destination.label",
+          icon: "cloud",
+          operation: updateExportSchedule,
+          to: "dialog:schedMove",
+        },
+        {
           id: "switch-off",
           label: "views.schedule.actions.switch-off.label",
           icon: "pause",
+          operation: updateExportSchedule,
+          to: "dialog:schedToggle",
+        },
+        {
+          id: "switch-on",
+          label: "views.schedule.actions.switch-on.label",
+          icon: "play",
           operation: updateExportSchedule,
           to: "dialog:schedToggle",
         },
@@ -490,6 +531,13 @@ export const config: PageConfig = {
           id: "overview",
           label: "views.schedule.tabs.overview.label",
           main: [
+            {
+              id: "this-export-is-switched-off",
+              type: "callout",
+              title: "views.schedule.tabs.overview.main.this-export-is-switched-off.title",
+              tone: "warning",
+              body: "views.schedule.tabs.overview.main.this-export-is-switched-off.body",
+            },
             {
               id: "what-is-sent",
               type: "fields",
@@ -606,6 +654,12 @@ export const config: PageConfig = {
           ],
         },
       ],
+    },
+    dlPreparing: {
+      kind: "custom",
+      title: "views.dlPreparing.title",
+      path: "/data/exports/download/[token]",
+      back: "jobs",
     },
     schedForm: {
       kind: "form",
@@ -770,6 +824,49 @@ export const config: PageConfig = {
       },
       toast: "dialogs.cancel.toast",
     },
+    quota: {
+      kind: "form",
+      title: "dialogs.quota.title",
+      fields: [
+        {
+          id: "ownerId",
+          label: "dialogs.quota.fields.ownerId.label",
+          kind: "select",
+          help: "dialogs.quota.fields.ownerId.help",
+        },
+      ],
+      design: ["stats", "bars", "fields", "callout"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.quota.confirm.label",
+      },
+    },
+    presetSave: {
+      kind: "form",
+      icon: "columns",
+      title: "dialogs.presetSave.title",
+      body: "dialogs.presetSave.body",
+      fields: [
+        {
+          id: "name",
+          label: "dialogs.presetSave.fields.name.label",
+          kind: "text",
+          required: true,
+          help: "dialogs.presetSave.fields.name.help",
+        },
+        {
+          id: "cols",
+          label: "dialogs.presetSave.fields.cols.label",
+          kind: "readonly",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.presetSave.confirm.label",
+        operation: createExportPreset,
+      },
+      toast: "dialogs.presetSave.toast",
+    },
     presetEdit: {
       kind: "form",
       icon: "edit",
@@ -823,6 +920,43 @@ export const config: PageConfig = {
         operation: updateExportSchedule,
       },
       toast: "dialogs.schedToggle.toast",
+    },
+    schedMove: {
+      kind: "form",
+      icon: "cloud",
+      title: "dialogs.schedMove.title",
+      body: "dialogs.schedMove.body",
+      fields: [
+        {
+          id: "now",
+          label: "dialogs.schedMove.fields.now.label",
+          kind: "readonly",
+        },
+        {
+          id: "destinationId",
+          label: "dialogs.schedMove.fields.destinationId.label",
+          kind: "select",
+          required: true,
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.schedMove.confirm.label",
+        operation: updateExportSchedule,
+      },
+      toast: "dialogs.schedMove.toast",
+    },
+    creatorLacksRight: {
+      kind: "confirm",
+      icon: "lock",
+      title: "dialogs.creatorLacksRight.title",
+      body: "dialogs.creatorLacksRight.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.creatorLacksRight.confirm.label",
+        operation: createExportSchedule,
+        to: "view:schedForm",
+      },
     },
     schedDelete: {
       kind: "confirm",

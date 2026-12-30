@@ -4,6 +4,7 @@ import {
   createLayoutTemplate,
   deleteLayoutTemplate,
   getLayoutTemplate,
+  listAuditLogs,
   listLayoutTemplates,
   updateLayoutTemplate,
 } from "@/lib/api/generated/quarkino-operations";
@@ -18,6 +19,7 @@ export const config: PageConfig = {
     createLayoutTemplate,
     deleteLayoutTemplate,
     getLayoutTemplate,
+    listAuditLogs,
     listLayoutTemplates,
     updateLayoutTemplate,
   ],
@@ -51,6 +53,10 @@ export const config: PageConfig = {
           label: "views.list.filters.content-type.label",
         },
         {
+          id: "origin",
+          label: "views.list.filters.origin.label",
+        },
+        {
           id: "created",
           label: "views.list.filters.created.label",
         },
@@ -65,6 +71,11 @@ export const config: PageConfig = {
           id: "key",
           label: "views.list.columns.key.label",
           kind: "code",
+        },
+        {
+          id: "type",
+          label: "views.list.columns.type.label",
+          kind: "chip",
         },
         {
           id: "rows",
@@ -90,6 +101,7 @@ export const config: PageConfig = {
       card: {
         title: "name",
         sub: "key",
+        chips: ["type"],
         meta: ["origin"],
         end: "blocks",
       },
@@ -231,6 +243,25 @@ export const config: PageConfig = {
             },
           ],
         },
+        {
+          id: "history",
+          label: "views.detail.tabs.history.label",
+          main: [
+            {
+              id: "from-the-audit-log",
+              type: "timeline",
+              title: "views.detail.tabs.history.main.from-the-audit-log.title",
+              actions: [
+                {
+                  id: "reload",
+                  label: "views.detail.tabs.history.main.from-the-audit-log.actions.reload.label",
+                  icon: "refresh",
+                  operation: listAuditLogs,
+                },
+              ],
+            },
+          ],
+        },
       ],
     },
     form: {
@@ -354,6 +385,10 @@ export const config: PageConfig = {
       icon: "copy",
       title: "dialogs.capture.title",
       body: "dialogs.capture.body",
+      callout: {
+        tone: "info",
+        body: "dialogs.capture.callout.body",
+      },
       fields: [
         {
           id: "entry",
@@ -375,6 +410,7 @@ export const config: PageConfig = {
           required: true,
           ltr: true,
           width: "half",
+          help: "dialogs.capture.fields.key.help",
         },
         {
           id: "desc",

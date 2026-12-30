@@ -10,20 +10,16 @@
   "ids": {},
   "omit": [
     {
-      "at": "views.list.filters.state",
-      "why": "listCurrencies takes no parameter for active or inactive; filtering one page here would hide rows on the others."
+      "at": "views.form.side.sample",
+      "why": "The sample amount follows what is being typed. The form does not hand its unsaved values to the blocks beside it."
     },
     {
       "at": "views.detail.tabs.rates.main.usd-irt",
-      "why": "The chart needs every rate of one pair. listCurrencyRates answers a page of all pairs, and no operation gives the series or the rate in effect."
+      "why": "No operation answers the rate in effect or a series of one pair; the table can be narrowed to one currency instead."
     },
     {
-      "at": "views.detail.tabs.rates.main.rate-history.actions.date-filter",
-      "why": "The contract filters rates by when they were recorded, not by the effective date the column shows, so the filter would not do what it says."
-    },
-    {
-      "at": "views.form.side.sample",
-      "why": "The sample amount follows what is being typed. The form does not hand its unsaved values to the blocks beside it."
+      "at": "views.detail.tabs.rates.main.rate-history.actions.recorded-any-time",
+      "why": "The days are a control above the table, and not a button."
     }
   ],
   "text": {
@@ -41,7 +37,15 @@
       "Half even"
     ],
     "views.form.sections.currency.fields.round.options.down-down.label": ["رو به پایین", "Down"],
-    "views.form.sections.currency.fields.round.options.up-up.label": ["رو به بالا", "Up"]
+    "views.form.sections.currency.fields.round.options.up-up.label": ["رو به بالا", "Up"],
+    "dialogs.default.body": [
+      "جای ارز پیش‌فرض فعلی را می‌گیرد؛ همیشه یک ارز پیش‌فرض هست. قیمت‌های تازه به‌طور پیش‌فرض با این ارز ثبت می‌شوند. مبلغ‌های موجود تبدیل نمی‌شوند: همان عددها معنای دیگری پیدا می‌کنند.",
+      "It takes the place of the present default; there is always one. New prices default to this currency. Existing amounts are not converted: the same numbers take another meaning."
+    ],
+    "views.form.sections.display.fields.def.help": [
+      "جای ارز پیش‌فرض فعلی را می‌گیرد. ارز پیش‌فرض باید فعال باشد.",
+      "It takes the place of the present default. The default must be active."
+    ]
   },
   "words": {
     "active": ["فعال", "Active"],
@@ -66,7 +70,22 @@
       "{count, plural, one {# currency} other {# currencies}}"
     ],
     "figure-active": ["فعال", "Active"],
-    "figure-inactive": ["غیرفعال", "Inactive"]
+    "figure-inactive": ["غیرفعال", "Inactive"],
+    "source.manual": ["دستی", "Manual"],
+    "source.ecb": ["بانک مرکزی اروپا", "European Central Bank"],
+    "to-any": ["هر ارز", "Any currency"],
+    "to": ["به ارز", "To currency"],
+    "recorded": ["زمان ثبت", "Recorded"],
+    "use.orders": ["سفارش‌ها ({count, number})", "Orders ({count, number})"],
+    "use.contentType": ["نوع‌های محتوا ({count, number})", "Content types ({count, number})"],
+    "use.orderRefundAttempts": ["بازپرداخت‌ها ({count, number})", "Refunds ({count, number})"],
+    "use.paymentTransactions": ["پرداخت‌ها ({count, number})", "Payments ({count, number})"],
+    "use.wallets": ["کیف پول‌ها ({count, number})", "Wallets ({count, number})"],
+    "use.walletDeposits": ["واریزها ({count, number})", "Deposits ({count, number})"],
+    "use.walletTopUpProducts": [
+      "محصول‌های شارژ ({count, number})",
+      "Top-up products ({count, number})"
+    ]
   },
   "kinds": [
     {
@@ -78,6 +97,18 @@
       "at": "views.detail.tabs.format.main.fields.rows.rounding",
       "kind": "text",
       "why": "The rounding mode is named in the operator's language, not shown as the contract's code."
+    },
+    {
+      "at": "views.detail.tabs.rates.main.rate-history.columns.src",
+      "kind": "text",
+      "why": "Where a rate came from is said in words; one the panel has no word for shows its key."
+    }
+  ],
+  "same": [
+    {
+      "at": "edit",
+      "as": "form",
+      "why": "The new-currency form edits too, with the code locked."
     }
   ]
 }

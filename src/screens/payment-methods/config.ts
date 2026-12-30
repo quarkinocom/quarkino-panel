@@ -43,6 +43,10 @@ export const config: PageConfig = {
           label: "views.list.filters.kind.label",
         },
         {
+          id: "created",
+          label: "views.list.filters.created.label",
+        },
+        {
           id: "trash",
           label: "views.list.filters.trash.label",
         },
@@ -56,7 +60,12 @@ export const config: PageConfig = {
         {
           id: "p",
           label: "views.list.columns.p.label",
-          kind: "code",
+          kind: "title",
+        },
+        {
+          id: "cf",
+          label: "views.list.columns.cf.label",
+          kind: "chip",
         },
         {
           id: "k",
@@ -82,7 +91,7 @@ export const config: PageConfig = {
       card: {
         title: "t",
         sub: "p",
-        chips: ["k"],
+        chips: ["cf"],
         end: "n",
       },
       rowActions: [
@@ -91,6 +100,13 @@ export const config: PageConfig = {
           label: "views.list.rowActions.open.label",
           icon: "eye",
           operation: getPaymentMethod,
+          to: "view:detail",
+        },
+        {
+          id: "complete-it",
+          label: "views.list.rowActions.complete-it.label",
+          icon: "key",
+          operation: updatePaymentMethod,
           to: "view:detail",
         },
         {
@@ -181,11 +197,30 @@ export const config: PageConfig = {
           to: "dialog:trash",
         },
       ],
+      callout: {
+        id: "callout",
+        type: "callout",
+        title: "views.detail.callout.title",
+        tone: "danger",
+        body: "views.detail.callout.body",
+        action: {
+          id: "complete-it",
+          label: "views.detail.callout.action.label",
+          icon: "edit",
+          operation: updatePaymentMethod,
+          to: "view:form",
+        },
+      },
       tabs: [
         {
           id: "overview",
           label: "views.detail.tabs.overview.label",
           main: [
+            {
+              id: "list",
+              type: "list",
+              items: [],
+            },
             {
               id: "method",
               type: "fields",
@@ -209,7 +244,7 @@ export const config: PageConfig = {
                 {
                   id: "provider",
                   label: "views.detail.tabs.overview.main.method.rows.provider.label",
-                  kind: "code",
+                  kind: "text",
                 },
                 {
                   id: "offline",
@@ -219,7 +254,7 @@ export const config: PageConfig = {
                 {
                   id: "currencies",
                   label: "views.detail.tabs.overview.main.method.rows.currencies.label",
-                  kind: "code",
+                  kind: "text",
                 },
                 {
                   id: "order",
@@ -247,9 +282,8 @@ export const config: PageConfig = {
               type: "stats",
               items: [
                 {
-                  id: "this-provider-s-payments",
-                  label:
-                    "views.detail.tabs.overview.side.stats.items.this-provider-s-payments.label",
+                  id: "this-method-s-payments",
+                  label: "views.detail.tabs.overview.side.stats.items.this-method-s-payments.label",
                   kind: "text",
                 },
               ],
@@ -261,6 +295,13 @@ export const config: PageConfig = {
               tone: "warning",
               body: "views.detail.tabs.overview.side.one-language-for-all.body",
             },
+            {
+              id: "no-refund-through-the-gateway",
+              type: "callout",
+              title: "views.detail.tabs.overview.side.no-refund-through-the-gateway.title",
+              tone: "warning",
+              body: "views.detail.tabs.overview.side.no-refund-through-the-gateway.body",
+            },
           ],
         },
         {
@@ -268,17 +309,17 @@ export const config: PageConfig = {
           label: "views.detail.tabs.credentials.label",
           main: [
             {
+              id: "callout",
+              type: "callout",
+              tone: "info",
+              body: "views.detail.tabs.credentials.main.callout.body",
+            },
+            {
               id: "plain-settings",
               type: "fields",
               title: "views.detail.tabs.credentials.main.plain-settings.title",
               note: "views.detail.tabs.credentials.main.plain-settings.note",
-              rows: [
-                {
-                  id: "sandbox",
-                  label: "views.detail.tabs.credentials.main.plain-settings.rows.sandbox.label",
-                  kind: "code",
-                },
-              ],
+              rows: [],
             },
           ],
         },
@@ -370,7 +411,7 @@ export const config: PageConfig = {
             {
               id: "settings",
               label: "views.form.sections.settings-and-credentials.fields.settings.label",
-              kind: "keyvalue",
+              kind: "readonly",
             },
           ],
         },
@@ -412,7 +453,7 @@ export const config: PageConfig = {
       title: "dialogs.trash.title",
       body: "dialogs.trash.body",
       callout: {
-        tone: "danger",
+        tone: "info",
         body: "dialogs.trash.callout.body",
       },
       confirm: {
@@ -435,22 +476,13 @@ export const config: PageConfig = {
       toast: "dialogs.restore.toast",
     },
     credentials: {
-      kind: "form",
+      kind: "confirm",
       icon: "key",
       title: "dialogs.credentials.title",
       callout: {
         tone: "warning",
         body: "dialogs.credentials.callout.body",
       },
-      fields: [
-        {
-          id: "merchant",
-          label: "dialogs.credentials.fields.merchant.label",
-          kind: "password",
-          ltr: true,
-          placeholder: "dialogs.credentials.fields.merchant.placeholder",
-        },
-      ],
       confirm: {
         id: "confirm",
         label: "dialogs.credentials.confirm.label",

@@ -19,8 +19,8 @@ export function PaymentMethodsScreen({
   params?: PageParams;
 }) {
   const t = useTranslations("screens.payment-methods");
-  // The form is drawn from what each provider declares; the list needs none of it.
-  const read = useProviders(config, view === "form");
+  // A provider is named by the server alone, so every view reads what they are called.
+  const read = useProviders(config);
   const { providers, loading, failed } = read;
   const binding = React.useMemo(
     () => bindingFor({ providers, loading, failed }),

@@ -1,4 +1,4 @@
-import { listShortLinkClicks } from "@/lib/api/generated/quarkino-operations";
+import { listShortLinkClicks, runReport } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Row } from "@/lib/api/shapes";
 import type { Chip, Reading, RecordSource } from "@/lib/pages/binding";
 
@@ -14,6 +14,27 @@ export const makerOf = (
   { actor, createdById }: Pick<Redirect, "actor" | "createdById">,
   { words }: Reading,
 ): string => actor?.displayName ?? createdById ?? words("system");
+
+/** It covers every address a type or a taxonomy had, and its own two are only tokens. */
+export const isAddressRule = ({ matchKind }: Pick<Redirect, "matchKind">) =>
+  matchKind === "address";
+
+/** The type or taxonomy by its name, or by its key once it is deleted. */
+const coveredName = ({ appliesTo }: Redirect) => appliesTo?.name ?? appliesTo?.key ?? "";
+export const coversWords = (rule: Redirect, { words }: Reading) =>
+  words(`covers-${rule.appliesTo?.kind ?? "type"}`, { name: coveredName(rule) });
+
+/** What a rule is called: the address it is on, or whose old addresses it covers. */
+export const ruleName = (rule: Redirect, { words }: Reading) =>
+  isAddressRule(rule) ? words("old-addresses-of", { name: coveredName(rule) }) : rule.sourcePath;
+export const ruleTarget = (rule: Redirect, { words }: Reading) =>
+  isAddressRule(rule) ? words("address-today") : rule.target;
+
+/** The page of the type or taxonomy, which is gone with it. */
+export const coveredHref = ({ appliesTo }: Redirect): string | null =>
+  appliesTo?.id
+    ? `/content/${appliesTo.kind === "type" ? "types" : "taxonomy"}/${encodeURIComponent(appliesTo.id)}`
+    : null;
 
 /** `/s/<key>`: the address without the shop it is on, which the contract does not say. */
 export const addressOf = ({ key }: Pick<ShortLink, "key">) => `/s/${key}`;
@@ -65,3 +86,33 @@ export const clicksOfLink: RecordSource<Clicks> = {
     return { from: isoDay(now - (CLICK_DAYS - 1) * DAY), to: isoDay(now + DAY) };
   },
 };
+
+type Report = Extract<Answer<"runReport">, { rows: unknown }>;
+
+/** The clicks of one link by campaign, over the days its chart shows. */
+export const campaignsOf = (key: string): RecordSource<Report> => ({
+  operation: runReport,
+  params: () => ({ key: "links.short_link_campaigns" }),
+  // This window has its last day in it, where the clicks' own has not.
+  query: () => {
+    const now = Date.now();
+    return { key, from: isoDay(now - (CLICK_DAYS - 1) * DAY), to: isoDay(now) };
+  },
+});
+
+export interface Campaign {
+  name: string;
+  clicks: number;
+}
+
+/** The rows of that report, the most clicked first, with its two buckets in words. */
+export const campaignsIn = ({ rows }: Pick<Report, "rows">, { words }: Reading): Campaign[] =>
+  rows
+    .map(({ campaign, clicks }) => ({
+      name:
+        campaign === "(other)"
+          ? words("other-campaigns")
+          : String(campaign ?? "") || words("no-campaign"),
+      clicks: Number(clicks ?? 0),
+    }))
+    .sort((a, b) => b.clicks - a.clicks);

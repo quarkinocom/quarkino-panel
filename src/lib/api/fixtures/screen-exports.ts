@@ -1,10 +1,13 @@
 import {
   cancelExportJob,
+  createExportPreset,
   createExportSchedule,
   deleteExportPreset,
   deleteExportSchedule,
+  downloadExport,
   downloadExportJob,
   getExportJob,
+  getExportPreset,
   getExportQuota,
   getExportSchedule,
   listExportJobs,
@@ -19,13 +22,12 @@ import {
 import type { Answer, Body, Row } from "../shapes.ts";
 import { file, ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
-type Job = Row<"listExportJobs", "jobs">;
 type Preset = Row<"listExportPresets", "presets">;
 type Schedule = Row<"listExportSchedules", "schedules">;
 type Run = Row<"listExportScheduleRuns", "runs">;
 type Exporter = Row<"listExporters", "exporters">;
 
-const job = (id: string, more: Partial<Job>): Job => ({
+const job = (id: string, more: Partial<DetailedJob>): DetailedJob => ({
   id,
   definitionKey: "people.customers",
   direction: "EXPORT",
@@ -48,7 +50,18 @@ const job = (id: string, more: Partial<Job>): Job => ({
   ...more,
 });
 
-const JOBS: Job[] = [
+/** A big file of places, taken in the background. */
+const PLACES: Partial<DetailedJob> = {
+  definitionKey: "geo.divisions",
+  direction: "IMPORT",
+  format: "XLSX",
+  fileName: "places.xlsx",
+  rowCount: 18400,
+  expiresAt: null,
+  createdAt: "2026-11-28T09:00:00.000Z",
+};
+
+const JOBS: DetailedJob[] = [
   job("tj_running", {
     status: "RUNNING",
     progress: 62,
@@ -63,6 +76,7 @@ const JOBS: Job[] = [
     fileName: "customers-2026-12-12.csv",
     rowCount: 9840,
     sizeBytes: 1258291,
+    savedView: { id: "svw_active", name: "Active customers" },
   }),
   job("tj_failed", {
     definitionKey: "system.audit_logs",
@@ -72,6 +86,13 @@ const JOBS: Job[] = [
     fileName: null,
     expiresAt: null,
     createdAt: "2026-12-18T09:00:00.000Z",
+  }),
+  job("tj_forbidden", {
+    definitionKey: "inventory.stock_levels",
+    status: "FAILED",
+    errorKey: "transfer.export_forbidden",
+    expiresAt: null,
+    createdAt: "2026-12-16T09:00:00.000Z",
   }),
   job("tj_old", {
     definitionKey: "inventory.stock_movements",
@@ -99,8 +120,89 @@ const JOBS: Job[] = [
     failedCount: 3,
     expiresAt: null,
     createdAt: "2026-11-29T09:00:00.000Z",
+    importResult: {
+      mode: "best_effort",
+      counts: { created: 184, updated: 19, skipped: 4, failed: 3 },
+      failedRows: 3,
+      abortedWithoutWriting: false,
+    },
+  }),
+  // The ways an import stands or ends, each a job of its own.
+  job("tj_places_run", {
+    ...PLACES,
+    status: "RUNNING",
+    progress: 34,
+    finishedAt: null,
+    importPreview: { totalRows: 18400, counts: { create: 17910, update: 220, skip: 270 } },
+  }),
+  job("tj_places_stopped", {
+    ...PLACES,
+    importResult: {
+      mode: "best_effort",
+      cancelled: true,
+      counts: { created: 6160, updated: 80, skipped: 160, failed: 0 },
+      failedRows: 0,
+      abortedWithoutWriting: false,
+      skipCounts: { "transfer.import.division.skip.edited": 160 },
+      skips: [{ rowNumber: 408, column: "name_fa", key: "transfer.import.division.skip.edited" }],
+    },
+  }),
+  job("tj_places_cancelled", {
+    ...PLACES,
+    status: "FAILED",
+    errorKey: "transfer.import.cancelled",
+  }),
+  job("tj_places_stalled", { ...PLACES, status: "FAILED", errorKey: "transfer.failed_stalled" }),
+  job("tj_places_forbidden", {
+    ...PLACES,
+    status: "QUEUED",
+    progress: 0,
+    errorKey: "transfer.import_forbidden",
+  }),
+  job("tj_customers", {
+    definitionKey: "people.customers",
+    direction: "IMPORT",
+    fileName: "customers.csv",
+    rowCount: 240,
+    failedCount: 0,
+    expiresAt: null,
+    importResult: {
+      mode: "best_effort",
+      counts: { created: 32, updated: 201, skipped: 7, failed: 0 },
+      failedRows: 0,
+      abortedWithoutWriting: false,
+      kept: [
+        {
+          rowNumber: 5,
+          column: "addressLine1",
+          action: "update",
+          key: "transfer.import.customer.address_kept",
+        },
+      ],
+      keptCounts: { "transfer.import.customer.address_kept": 3 },
+    },
   }),
 ];
+
+/**
+ * The jobs of one session, which exports and imports share: an import is read as a
+ * job like any other. What a run becomes is kept beside it, for the read after next.
+ */
+export interface JobStore {
+  jobs: DetailedJob[];
+  next: Map<string, Partial<DetailedJob>>;
+}
+export type DetailedJob = NonNullable<Answer<"getExportJob">["job"]>;
+
+export const jobStore = (): JobStore => ({ jobs: structuredClone(JOBS), next: new Map() });
+
+/** Sets a job going: it is read as running once, and then as what it came to. */
+export function runJob({ jobs, next }: JobStore, id: string, became: Partial<DetailedJob>) {
+  const found = jobs.find((one) => one.id === id);
+  if (!found) return;
+  Object.assign(found, { status: "RUNNING", progress: 46, errorKey: null, finishedAt: null });
+  next.set(id, { progress: 100, finishedAt: "2026-12-19T10:00:00.000Z", ...became });
+}
 
 const EXPORTERS: Exporter[] = [
   {
@@ -193,6 +295,9 @@ const SCHEDULES: Schedule[] = [
     sendAtMinute: 150,
     isEnabled: false,
     disabledAt: "2026-12-01T09:00:00.000Z",
+    disabledReason: "The person who set it up no longer has the permission users.export.",
+    disabledReasonKey: "transfer.schedule.reason.creator_lost_right",
+    disabledReasonParams: { permission: "users.export" },
     destination: { id: "dst_2", kind: "S3", label: "Accounting archive" },
   }),
 ];
@@ -200,7 +305,7 @@ const SCHEDULES: Schedule[] = [
 const RUNS: Run[] = [
   {
     id: "run_1",
-    status: "SENT",
+    status: "DELIVERED",
     dueAt: "2026-12-20T02:00:00.000Z",
     startedAt: "2026-12-20T02:00:05.000Z",
     finishedAt: "2026-12-20T02:01:00.000Z",
@@ -227,7 +332,7 @@ const jobMissing = () =>
 const presetMissing = () =>
   refuse(404, "NOT_FOUND", "transfer.preset_not_found", "There is no such column set.");
 const scheduleMissing = () =>
-  refuse(404, "NOT_FOUND", "transfer.schedule_not_found", "There is no such scheduled export.");
+  refuse(404, "NOT_FOUND", "transfer.schedule.not_found", "There is no such scheduled export.");
 
 /** What the quota says: the figure and the line it is measured against. */
 const QUOTA: Answer<"getExportQuota"> = {
@@ -239,10 +344,12 @@ const QUOTA: Answer<"getExportQuota"> = {
   jobs: 11,
   exceeded: false,
   definitionKeys: ["people.customers", "commerce.orders"],
+  requestLimit: { max: 30, timeWindow: "1 hour" },
 };
 
-export function exportAnswers(): FixtureAnswer[] {
-  let jobs = structuredClone(JOBS);
+export function exportAnswers(store: JobStore): FixtureAnswer[] {
+  const { jobs, next } = store;
+  const read = new Set<string>();
   let presets = structuredClone(PRESETS);
   let schedules = structuredClone(SCHEDULES);
 
@@ -252,7 +359,14 @@ export function exportAnswers(): FixtureAnswer[] {
       (request) =>
         paged(
           "jobs",
-          jobs.filter(({ status }) => !request.query.status || status === request.query.status),
+          jobs
+            .filter(({ status }) => !request.query.status || status === request.query.status)
+            // What a file would do, and did, is on the job itself and not in the list.
+            .map((one) =>
+              Object.fromEntries(
+                Object.entries(one).filter(([key]) => !/^import(Preview|Result)$/.test(key)),
+              ),
+            ),
           request,
         ),
     ],
@@ -260,7 +374,13 @@ export function exportAnswers(): FixtureAnswer[] {
       getExportJob,
       ({ params }) => {
         const found = jobs.find(({ id }) => id === params.id);
-        return found ? ok({ job: found }) : jobMissing();
+        if (!found) return jobMissing();
+        const became = next.get(found.id!);
+        if (became && read.delete(found.id!)) {
+          Object.assign(found, became);
+          next.delete(found.id!);
+        } else if (became) read.add(found.id!);
+        return ok({ job: structuredClone(found) });
       },
     ],
     [
@@ -278,7 +398,7 @@ export function exportAnswers(): FixtureAnswer[] {
           startedAt: null,
           expiresAt: null,
         });
-        jobs = [made, ...jobs];
+        jobs.unshift(made);
         return ok({ job: made }, 202);
       },
     ],
@@ -301,9 +421,44 @@ export function exportAnswers(): FixtureAnswer[] {
           : jobMissing();
       },
     ],
+    [
+      downloadExport,
+      ({ params }) =>
+        params.token === "good"
+          ? file("returns_by_reason-2026-12-19.xlsx", "reason,count\nSize,4\n")
+          : params.token === "old"
+            ? refuse(404, "NOT_FOUND", "transfer.download_expired", "That file has expired.")
+            : refuse(
+                403,
+                "FORBIDDEN",
+                "transfer.download_refused",
+                "That download link is not valid.",
+              ),
+    ],
     [getExportQuota, () => ok(QUOTA)],
     [listExporters, () => ok({ exporters: EXPORTERS })],
     [listExportPresets, () => ok({ presets })],
+    [
+      getExportPreset,
+      ({ params }) => {
+        const found = presets.find(({ id }) => id === params.id);
+        return found ? ok({ preset: found }) : presetMissing();
+      },
+    ],
+    [
+      createExportPreset,
+      ({ body }) => {
+        const wanted = body as Body<"createExportPreset">;
+        const made = preset(
+          `pre_${presets.length + 1}`,
+          wanted.name,
+          wanted.exporterKey,
+          wanted.columnKeys,
+        );
+        presets = [...presets, made];
+        return ok({ preset: made }, 201);
+      },
+    ],
     [
       updateExportPreset,
       ({ params, body }) => {
@@ -342,8 +497,9 @@ export function exportAnswers(): FixtureAnswer[] {
           return refuse(
             409,
             "CONFLICT",
-            "transfer.schedule_exists",
+            "transfer.schedule.duplicate",
             `The same export already exists under another name: ${twin.name}.`,
+            { schedule: { id: twin.id, name: twin.name } },
           );
         }
         const made = schedule(`sch_${schedules.length + 1}`, wanted.name, {
@@ -364,7 +520,24 @@ export function exportAnswers(): FixtureAnswer[] {
       ({ params, body }) => {
         const found = schedules.find(({ id }) => id === params.id);
         if (!found) return scheduleMissing();
-        const next: Schedule = { ...found, isEnabled: (body as { isEnabled: boolean }).isEnabled };
+        const { destinationId, isEnabled } = body as Partial<Body<"createExportSchedule">> & {
+          isEnabled?: boolean;
+        };
+        if (isEnabled && found.disabledReason) {
+          return refuse(
+            409,
+            "CONFLICT",
+            "transfer.schedule.creator_lacks_right",
+            "The person who made it no longer holds users.export here.",
+          );
+        }
+        const next: Schedule = {
+          ...found,
+          ...(isEnabled !== undefined && { isEnabled }),
+          ...(destinationId && {
+            destination: { id: destinationId, kind: "S3", label: "Accounting archive" },
+          }),
+        };
         schedules = schedules.map((one) => (one.id === found.id ? next : one));
         return ok({ schedule: next });
       },

@@ -9,10 +9,12 @@ import { ErrorState } from "@/components/ui/error-state";
 import { FactList } from "@/components/ui/fact-list";
 import { Progress } from "@/components/ui/progress";
 import { SkeletonText } from "@/components/ui/skeleton";
+import { isAppError, type AppError } from "@/lib/api/app-error";
 import {
   downloadExportJob,
   getExportJob,
   cancelExportJob,
+  listImporters,
 } from "@/lib/api/generated/quarkino-operations";
 import { usePoll } from "@/lib/api/react/usePoll";
 import type { Answer } from "@/lib/api/shapes";
@@ -28,6 +30,12 @@ import { useTranslations } from "next-intl";
 import { collectable, directionChip, nameOf, running, stateChip, stateOf, type Job } from "./jobs";
 
 type Reply = Answer<"getExportJob">;
+
+/** The right was gone, in the organisation it was asked from, when the job ran. */
+const FORBIDDEN: ReadonlySet<string> = new Set([
+  "transfer.export_forbidden",
+  "transfer.import_forbidden",
+]);
 
 /** The filters a job was asked with, as the words they are. */
 const filtersOf = (job: Job) =>
@@ -50,6 +58,7 @@ export function JobPage() {
     settled: (reply) => !reply.job || !running(reply.job),
   });
   const [downloading, setDownloading] = React.useState(false);
+  const [refused, setRefused] = React.useState<AppError | null>(null);
 
   const job = data?.job;
   if (!job) {
@@ -65,6 +74,7 @@ export function JobPage() {
     ["f-format", "code", job.format],
     ["f-columns", "text", job.columnKeys?.join(", ")],
     ["f-filters", "text", filtersOf(job)],
+    ["f-view", "text", job.savedView && (job.savedView.name ?? words("view-gone"))],
     ["f-personal", "bool", job.includesPersonal],
     ["f-id", "code", job.id],
     ["f-rows", "num", job.rowCount],
@@ -82,11 +92,18 @@ export function JobPage() {
     ["f-error", "code", state === "failed" ? job.errorKey : null],
   ];
   const chip = directionChip(job, reading);
+  // Asking again is refused again: only somebody who gives rights can help.
+  const forbidden = state === "failed" && FORBIDDEN.has(job.errorKey ?? "");
 
   const download = async () => {
     setDownloading(true);
+    setRefused(null);
     try {
       await perform(downloadExportJob, { params: { id } });
+    } catch (error) {
+      if (!isAppError(error)) throw error;
+      // Not recorded, and asked about in a dialog of its own: nothing is left to say.
+      if (!error.told) setRefused(error);
     } finally {
       setDownloading(false);
     }
@@ -100,11 +117,19 @@ export function JobPage() {
             <span dir="auto">{name}</span>
           </CardTitle>
           <div className="flex flex-wrap items-center gap-2">
-            <Chips chips={[stateChip(job, reading), ...(chip ? [chip] : [])]} />
+            <Chips
+              chips={[
+                stateChip(job, reading),
+                ...(chip ? [chip] : []),
+                ...(job.includesPersonal
+                  ? [{ label: words("personal"), tone: "warning" as const }]
+                  : []),
+              ]}
+            />
           </div>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          {(state === "queued" || state === "running") && (
+          {running(job) && (
             <Progress
               label={words("f-progress")}
               value={state === "running" ? (job.progress ?? 0) : undefined}
@@ -133,7 +158,16 @@ export function JobPage() {
                 {words("download")}
               </Button>
             )}
-            {running(job) && offered(cancelExportJob) && (
+            {job.direction === "IMPORT" && job.definitionKey && offered(listImporters) && (
+              <Button asChild variant="outline">
+                <Link
+                  href={`/data/imports/${encodeURIComponent(job.definitionKey)}/jobs/${encodeURIComponent(id)}`}
+                >
+                  {words("open-import")}
+                </Link>
+              </Button>
+            )}
+            {running(job) && job.direction !== "IMPORT" && offered(cancelExportJob) && (
               <Button
                 type="button"
                 variant="outline"
@@ -143,6 +177,7 @@ export function JobPage() {
               </Button>
             )}
             {(state === "failed" || state === "expired" || state === "cancelled") &&
+              !forbidden &&
               job.direction !== "IMPORT" && (
                 <Button asChild variant="outline">
                   <Link href={viewHref("new")}>
@@ -153,14 +188,17 @@ export function JobPage() {
           </div>
         </CardContent>
       </Card>
-      {(state === "queued" || state === "running") && (
+      {refused && (
+        <Alert variant="danger" title={words("dl-not-recorded")} message={refused.message} />
+      )}
+      {running(job) && (
         <Alert
           variant="info"
           title={words("building-title")}
           message={status === "gave-up" ? words("polling-gave-up") : words("building-body")}
         />
       )}
-      {(state === "queued" || state === "running") && (
+      {running(job) && (
         <Alert variant="warning" title={words("live-title")} message={words("live-note")} />
       )}
       {state === "ready" && (
@@ -170,7 +208,20 @@ export function JobPage() {
         <Alert variant="info" title={words("previewed")} message={words("previewed-body")} />
       )}
       {state === "failed" && (
-        <Alert variant="danger" title={words("failed-title")} message={words("failed-body")} />
+        <Alert
+          variant={forbidden ? "warning" : "danger"}
+          title={words(forbidden ? "forbidden-title" : "failed-title")}
+          message={words(
+            forbidden
+              ? "forbidden-body"
+              : job.errorKey === "transfer.failed_stalled"
+                ? "stalled-body"
+                : "failed-body",
+          )}
+        />
+      )}
+      {job.includesPersonal && (
+        <p className="text-theme-sm text-foreground-muted">{words("recorded")}</p>
       )}
       {state === "cancelled" && (
         <Alert variant="info" title={words("cancelled-title")} message={words("cancelled-body")} />

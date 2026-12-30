@@ -15,7 +15,7 @@ import {
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
 import type { FormValues } from "@/lib/forms/types";
-import { metaLine } from "@/lib/format";
+import { formatList, metaLine } from "@/lib/format";
 import type {
   AskedAgain,
   ChoiceSource,
@@ -33,27 +33,36 @@ import type {
 } from "@/lib/pages/binding";
 
 import {
+  addressesOf,
   attachBody,
   attachedRows,
+  cardChoices,
   FIELD_TYPES,
   fieldBody,
   fieldChanges,
   fieldValues,
+  hereChanges,
+  hereValues,
   holdsMembers,
   isChoice,
+  isComposed,
   isFile,
   isMany,
   isOwnChoice,
+  isPlain,
   isText,
   memberRows,
   membersOf,
   MEMBER_TYPES,
   moved,
   nameOf,
+  pathMoves,
   ruleOf,
   settingsOf,
   sourceName,
+  startsComposing,
   stateChip,
+  stopsComposing,
   typeChanges,
   typeChip,
   typeName,
@@ -123,6 +132,13 @@ const list: ListBinding<TypeRow> = {
       key: "kind",
       options: ({ words }) =>
         Object.values(KINDS).map((value) => ({ value, label: words(`kind-${value}`) })),
+    },
+    active: {
+      key: "isActive",
+      options: ({ words }) => [
+        { value: "true", label: words("active") },
+        { value: "false", label: words("inactive") },
+      ],
     },
     created,
   },
@@ -218,6 +234,22 @@ const detail: RecordBinding<ContentType> = {
     "configuration.behaviour": {
       kind: "fields",
       rows: {
+        "page-address": {
+          value: (type, { words }) => {
+            if (!type.isRoutable) return null;
+            const { composed, path } = settingsOf(type);
+            return composed ? words("composed-addresses") : path || "/{slug}";
+          },
+        },
+        "list-card-fields": {
+          value: (type, { locale }) => {
+            const named = settingsOf(type).card.map(({ field }) => {
+              const own = type.fields?.find(({ key }) => key === field);
+              return own ? nameOf(own) : field;
+            });
+            return named.length > 0 ? formatList(named, { locale }) : null;
+          },
+        },
         "inherits-from": {
           value: (type, { words }) => {
             const field = settingsOf(type).inheritsFrom;
@@ -294,8 +326,30 @@ const settings: FormBinding<ContentType> = {
     key: { name: "key" },
     desc: { name: "description" },
     route: { name: "isRoutable" },
+    pathPattern: {
+      name: "path",
+      rules: { maxLength: 200 },
+      errors: ["config.pathPattern"],
+      held: isComposed,
+    },
+    // Asked only once the addresses would move; ticked, the server is told nothing.
+    keepOld: { name: "keepOld", when: pathMoves },
     search: { name: "searchable" },
     active: { name: "isActive" },
+    card: {
+      name: "card",
+      errors: ["config.card"],
+      rules: { max: 12 },
+      columns: {
+        field: {
+          name: "field",
+          kind: "select",
+          options: (_reading, about: ContentType | undefined) => (about ? cardChoices(about) : []),
+          required: true,
+          unique: true,
+        },
+      },
+    },
     inh: {
       name: "inheritsFrom",
       choices: ownFields("REFERENCE"),
@@ -331,6 +385,8 @@ const settings: FormBinding<ContentType> = {
       errors: ["config.hierarchy"],
       when: isTree,
     },
+    composed: { name: "composed", errors: ["config.hierarchy.composedUrls"], when: isTree },
+    keepOldTree: { name: "keepOldTree", when: startsComposing },
     layout: { name: "layout" },
     pin: { name: "pinning" },
     ugc: { name: "reviews" },
@@ -355,7 +411,22 @@ const settings: FormBinding<ContentType> = {
     request: (values, _page, type) => ({
       body: { ...typeChanges(values, type), version: type.version },
     }),
+    asksFirst: (values, type) =>
+      stopsComposing({ ...values, ...addressesOf(type) }) ? "composedOff" : null,
   },
+};
+
+/** The same save, once it is known that the addresses made from the tree stop working. */
+const composedOff: ConfirmDialogBinding<AskedAgain<ContentType>> = {
+  kind: "confirm",
+  request: ({ record, values }) => ({
+    params: { id: record.id! },
+    body: {
+      ...typeChanges(values, record),
+      version: record.version,
+    } satisfies Body<"updateContentType">,
+  }),
+  after: (_answer, tools, { record }) => tools.go("detail", { id: record.id! }),
 };
 
 const attach: FormDialogBinding<ContentType> = {
@@ -390,6 +461,41 @@ const attach: FormDialogBinding<ContentType> = {
   request: (values, _page, type) => ({ body: attachBody(values, type) }),
 };
 
+/** What this type says of a field it has, and no other. */
+const fieldHere: FormDialogBinding<AttachedRow> = {
+  kind: "form",
+  fields: {
+    label: { name: "labelOverride", rules: { maxLength: 200 } },
+    group: {
+      name: "group",
+      options: ({ words }) => GROUPS.map((value) => ({ value, label: words(`group-${value}`) })),
+    },
+    req: { name: "required" },
+    when: {
+      name: "controls",
+      errors: ["visibleWhen"],
+      choices: {
+        operation: getContentType,
+        pick: attachedOf,
+        choice: (field: Attachment, _page, about: AttachedRow) =>
+          field.key === about.key ? null : { value: field.key!, label: nameOf(field) },
+      },
+    },
+    equals: {
+      name: "equals",
+      rules: { maxLength: 500 },
+      when: ({ controls }) => Boolean(controls),
+    },
+    read: { name: "readPermission", rules: { maxLength: 80 } },
+    write: { name: "writePermission", rules: { maxLength: 80 } },
+  },
+  initial: hereValues,
+  request: (values, _page, row) => ({
+    params: { fieldId: row.fieldId! },
+    body: hereChanges(values, row),
+  }),
+};
+
 /* ---- Fields ------------------------------------------------------------- */
 
 const setChoices: ChoiceSource = {
@@ -410,7 +516,7 @@ const fields: ListBinding<Field> = {
     set: { value: ({ fieldSetKey }) => fieldSetKey },
     a: { value: ({ isActive }, reading) => stateChip(isActive, reading) },
   },
-  filters: { created, "inactive-ones": showInactive },
+  filters: { created, "inactive-fields": showInactive },
 };
 
 const isType =
@@ -515,6 +621,19 @@ const fieldForm: FormBinding<Field> = {
       errors: ["config.unique"],
       when: ({ shared }) => shared === true,
     },
+    pattern: {
+      name: "pattern",
+      rules: { maxLength: 200 },
+      errors: ["config.pattern", "content.field_pattern_invalid"],
+      when: isPlain,
+    },
+    checksum: {
+      name: "checksum",
+      errors: ["config.checksum", "content.field_checksum_invalid"],
+      when: isPlain,
+      options: ({ words }) =>
+        ["luhn", "mod11_descending"].map((value) => ({ value, label: words(`check-${value}`) })),
+    },
     min: { name: "minLength", ...lengths },
     max: { name: "maxLength", ...lengths },
     least: { name: "min", errors: ["config.min"], when: isType("NUMBER") },
@@ -543,13 +662,14 @@ const fieldForm: FormBinding<Field> = {
     toast: "field-saved",
     asksAgain: {
       "content.field_key_has_values": "renameForce",
-      "content.option_has_values": "renameForce",
+      "content.option_has_values": "optionForce",
       "content.item_field_has_values": "renameForce",
     },
   },
 };
 
-const renameForce: ConfirmDialogBinding<AskedAgain<Field>> = {
+/** The same change, sent once more with leave to do it although values are stored. */
+const saveAnyway: ConfirmDialogBinding<AskedAgain<Field>> = {
   kind: "confirm",
   values: ({ reason }) => ({ reason }),
   request: ({ record, values }) => ({
@@ -736,6 +856,8 @@ export const binding: PageBinding = {
   },
   dialogs: {
     attach,
+    fieldHere,
+    composedOff,
     detach: {
       kind: "confirm",
       request: ({ fieldId }: AttachedRow) => ({ params: { fieldId: fieldId! } }),
@@ -752,7 +874,8 @@ export const binding: PageBinding = {
     },
     deactivateField: byId,
     deleteField: byId,
-    renameForce,
+    renameForce: saveAnyway,
+    optionForce: saveAnyway,
     deleteFieldSet: {
       ...byId,
       after: (_answer, tools) => tools.go("fieldSets"),

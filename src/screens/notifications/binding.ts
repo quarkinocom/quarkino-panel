@@ -24,10 +24,14 @@ import {
   BindPatternDialog,
   BotUpdateDialog,
   BotWebhookDialog,
+  Bots,
+  BoundPatterns,
   DeleteChannelDialog,
   DeliveryDialog,
   EditChannel,
   EventTestDialog,
+  Events,
+  MissingPatterns,
   NewChannel,
   OrderDialog,
   PreviewDialog,
@@ -35,19 +39,18 @@ import {
   RecheckDialog,
   ResetDialog,
   RouteTestDialog,
+  Routes,
   Template,
   TestDialog,
   TestSendDialog,
+  Variables,
   VerifyDialog,
 } from "./lazy";
 import { Configuration } from "./Configuration";
 import { deliveries } from "./deliveries";
-import { Bots } from "./Bots";
 import { unsettled, type Update } from "./bots";
 import { EventAbout } from "./EventAbout";
-import { Events } from "./Events";
 import { ChannelHistory, EventHistory } from "./record-history";
-import { BoundPatterns, MissingPatterns } from "./bound-patterns";
 import type { Pattern } from "./patterns";
 import { providerNames } from "./providers";
 import {
@@ -72,8 +75,6 @@ import {
   type Step,
   type TextOf,
 } from "./notifications";
-import { Routes } from "./Routes";
-import { Variables } from "./Variables";
 
 type Occurrence = Row<"listNotificationReminderOccurrences", "occurrences">;
 

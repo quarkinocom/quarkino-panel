@@ -279,3 +279,65 @@ test("where the bottom bar's create leads to this list, the page's own create do
   await screen.findByRole("link", { name: /^Euro\b/ });
   assert.ok(document.querySelector(".page-action"));
 });
+
+/* ---- What a change of state can run into ---------------------------------- */
+
+const openMenuFor = async (entry: string) => {
+  await screen.findByRole("heading", { level: 1, name: "Euro" });
+  const menu = screen.getAllByRole("button").find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: entry }));
+  const dialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: entry }));
+  return dialog;
+};
+const conflict = (key: string, message: string, details?: Record<string, unknown>) => ({
+  ok: false,
+  status: 409,
+  body: { error: { code: "CONFLICT", key, message, ...(details && { details }) } },
+});
+
+test("what keeps a currency on is said whole, and what has a page here is a link", async () => {
+  const uses = [
+    { use: "orders", count: 3 },
+    { use: "wallets", count: 1 },
+    { use: "somethingNew", count: 2 },
+  ];
+  renderScreen(euro, {
+    permissions: ["currencies.*", "orders.list"],
+    answer: ({ method }) =>
+      method === "PATCH" ? conflict("currency.in_use", "Still in use: 3 orders.", { uses }) : null,
+  });
+  const dialog = await openMenuFor("Deactivate");
+  assert.ok(await within(dialog).findByText("Still in use: 3 orders."));
+  const link = await within(dialog).findByRole("link", { name: "Orders (3)" });
+  assert.equal(link.getAttribute("href"), "/commerce/orders");
+  // Not for a page this role may not read, nor for a use the panel does not know.
+  assert.equal(within(dialog).getAllByRole("link").length, 1);
+});
+
+test("a default chosen by somebody else meanwhile is said, with the way to the list", async () => {
+  const { pushed } = renderScreen(euro, {
+    answer: ({ method }) =>
+      method === "PATCH" ? conflict("currency.default_changed", "Another one was made it.") : null,
+  });
+  await openMenuFor("Make default");
+  const dialog = await screen.findByRole("dialog", { name: "The default has changed" });
+  assert.ok(within(dialog).getByText("Another one was made it."));
+  fireEvent.click(within(dialog).getByRole("button", { name: "See the list" }));
+  await waitFor(() => assert.deepEqual(pushed, ["/system/currencies"]));
+});
+
+test("the rates are narrowed to one currency, and say where each came from", async () => {
+  const { sent } = renderScreen(<CurrenciesScreen view="detail" params={{ code: "USD" }} />);
+  assert.ok((await screen.findAllByText("European Central Bank")).length > 0);
+  fireEvent.change(await screen.findByLabelText("To currency"), { target: { value: "IRT" } });
+  await waitFor(() => assert.equal(screen.queryByText("European Central Bank"), null));
+  assert.ok(sent.some(({ path, query }) => path.endsWith("/rates") && query?.to === "IRT"));
+});
+
+test("the list is narrowed to what is on or off by the server", async () => {
+  const { sent } = renderScreen(list, { search: "?f.isActive=false" });
+  await screen.findByRole("table");
+  assert.ok(sent.some(({ query }) => query?.isActive === "false"));
+});

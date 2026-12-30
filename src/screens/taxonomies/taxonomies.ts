@@ -25,6 +25,25 @@ export function parentOf(terms: readonly Term[], id: string): string | null | un
   return undefined;
 }
 
+/** A term as one line of a list: where it stands, and everything it stands under. */
+export interface Placed {
+  id: string;
+  path: string;
+  /** Its own id and those above it. */
+  within: readonly string[];
+}
+export const placed = (terms: readonly Term[], above?: Placed): Placed[] =>
+  [...terms]
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .flatMap((term) => {
+      const own: Placed = {
+        id: term.id,
+        path: above ? `${above.path} › ${term.name}` : term.name,
+        within: [...(above?.within ?? []), term.id],
+      };
+      return [own, ...placed(term.children, own)];
+    });
+
 /** How many terms are below this one, at every depth. */
 export const below = (term: Term): number =>
   term.children.reduce((sum, child) => sum + 1 + below(child), 0);

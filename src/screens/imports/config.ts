@@ -1,8 +1,10 @@
 /** Written by scripts/convert-screen.mjs. Change convert.json and run it again. */
 import {
   applyImportJob,
+  cancelImportJob,
   downloadImportFailures,
   downloadImportTemplate,
+  getExportJob,
   listImportJobRecords,
   listImporters,
   previewImportJob,
@@ -16,8 +18,10 @@ export const config: PageConfig = {
   title: "title",
   operations: [
     applyImportJob,
+    cancelImportJob,
     downloadImportFailures,
     downloadImportTemplate,
+    getExportJob,
     listImportJobRecords,
     listImporters,
     previewImportJob,
@@ -157,6 +161,70 @@ export const config: PageConfig = {
         operation: applyImportJob,
       },
       toast: "dialogs.apply.toast",
+    },
+    applyPlaces: {
+      kind: "confirm",
+      icon: "alert",
+      title: "dialogs.applyPlaces.title",
+      body: "dialogs.applyPlaces.body",
+      callout: {
+        tone: "info",
+        body: "dialogs.applyPlaces.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.applyPlaces.confirm.label",
+        operation: applyImportJob,
+      },
+      toast: "dialogs.applyPlaces.toast",
+    },
+    stopPreview: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.stopPreview.title",
+      body: "dialogs.stopPreview.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.stopPreview.confirm.label",
+        operation: cancelImportJob,
+      },
+      toast: "dialogs.stopPreview.toast",
+    },
+    stopBest: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.stopBest.title",
+      body: "dialogs.stopBest.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.stopBest.confirm.label",
+        operation: cancelImportJob,
+      },
+      toast: "dialogs.stopBest.toast",
+    },
+    stopAll: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.stopAll.title",
+      body: "dialogs.stopAll.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.stopAll.confirm.label",
+        operation: cancelImportJob,
+      },
+      toast: "dialogs.stopAll.toast",
+    },
+    notPreviewable: {
+      kind: "confirm",
+      icon: "alert",
+      title: "dialogs.notPreviewable.title",
+      body: "dialogs.notPreviewable.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.notPreviewable.confirm.label",
+        operation: uploadImport,
+        to: "view:upload",
+      },
     },
     pick: {
       kind: "form",

@@ -38,6 +38,8 @@ export interface RecordActionConfirm {
   typed?: string;
   /** What it would do, asked before it is done. */
   dryRun?: ConfirmDryRun;
+  /** What stands under a refusal, in the dialog that shows it. */
+  afterRefusal?: (error: unknown) => React.ReactNode;
 }
 
 interface RecordActionBase {
@@ -319,6 +321,7 @@ export const RecordActions = React.forwardRef<HTMLDivElement, RecordActionsProps
             reason={active.confirm.reason}
             typed={active.confirm.typed}
             dryRun={active.confirm.dryRun}
+            afterRefusal={active.confirm.afterRefusal}
             onCloseAutoFocus={(event) => {
               event.preventDefault();
               triggerRef.current?.focus();

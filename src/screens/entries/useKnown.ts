@@ -5,6 +5,8 @@ import * as React from "react";
 import {
   getContentType,
   getContentTypeFieldMetadata,
+  getEntry,
+  getEntrySpecs,
   getMedia,
   listEntries,
 } from "@/lib/api/generated/quarkino-operations";
@@ -18,6 +20,7 @@ import { resourceOf, usePage, useRecord } from "@/lib/pages/PageProvider";
 import { fillPath } from "@/lib/pages/schema";
 
 import { idsIn, inOrder, type Known, type TypeField, type TypeForm } from "./content";
+import { specs, thisEntry } from "./entries";
 
 /** The fields of a type, by its id. The server describes a form by the type's key. */
 export function useTypeFields(typeId: string | undefined) {
@@ -57,6 +60,38 @@ export function useLayoutClosed(entry: { contentTypeId?: string }, reading: Read
   return layout?.enabled === true
     ? null
     : reading.words("layout-closed", { type: type.name ?? type.key ?? "" });
+}
+
+/** What the page's actions ask of the entry's type: whether entries of it are pinned at all. */
+export interface OfType {
+  /** Nothing where the type has not been read. The server refuses the rest. */
+  pinning?: boolean;
+}
+
+export function useOfType(): OfType {
+  const { offered, params } = usePage();
+  const { record: entry } = useRecord(params.id && offered(getEntry) ? thisEntry : undefined);
+  const { type } = useTypeFields(entry?.contentTypeId);
+  if (!type) return UNREAD;
+  const { engagement } = (type.config ?? {}) as { engagement?: { pinning?: unknown } };
+  return { pinning: engagement?.pinning === true };
+}
+const UNREAD: OfType = {};
+
+/** The field a type that is sold has. */
+const PRICE = "price_cents";
+
+/** Prices are for a type that is sold, and a spec sheet for an install that has them. */
+export function useHiddenTabs(entry: { contentTypeId?: string } | undefined): readonly string[] {
+  const { offered } = usePage();
+  const { fields } = useTypeFields(entry?.contentTypeId);
+  const { error } = useRecord(entry && offered(getEntrySpecs) ? specs : undefined);
+  const unsold = fields !== undefined && !fields.some(({ key }) => key === PRICE);
+  const specless = error?.switchedOff === true;
+  return React.useMemo(
+    () => [...(unsold ? ["prices"] : []), ...(specless ? ["terms-and-specs"] : [])],
+    [unsold, specless],
+  );
 }
 
 /** A file whose record cannot be read keeps its place in the form, under its id. */

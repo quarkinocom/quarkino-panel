@@ -58,10 +58,6 @@
       "why": "The design draws one report in several states. One page draws every report in whichever state its answer is."
     },
     {
-      "at": "views.schedules.views",
-      "why": "listReportSchedules takes only a page, so a view of those that are on would hide rows on the other pages."
-    },
-    {
       "at": "views.schedules.filters.report",
       "why": "listReportSchedules takes no filter."
     },
@@ -108,6 +104,54 @@
     {
       "at": "dialogs.drillStale",
       "why": "The records' own panel says it, where the operator is looking."
+    },
+    {
+      "at": "views.reportReversed",
+      "why": "The design draws one report in several states. One page draws every report in whichever state its answer is."
+    },
+    {
+      "at": "views.multi",
+      "why": "The design draws one report in several states. One page draws every report in whichever state its answer is."
+    },
+    {
+      "at": "views.customers",
+      "why": "The design draws one report in several states. One page draws every report in whichever state its answer is."
+    },
+    {
+      "at": "views.scheduleOther",
+      "why": "The same page as schedule, with whose it is, or why it is off, above it."
+    },
+    {
+      "at": "views.schedulePaused",
+      "why": "The same page as schedule, with whose it is, or why it is off, above it."
+    },
+    {
+      "at": "dialogs.exportLimited",
+      "why": "The export's own dialog says the server's refusal and how long to wait, and keeps what was chosen."
+    },
+    {
+      "at": "views.list.rowActions.run-2",
+      "why": "One page draws every report in whichever state its answer is, and every schedule."
+    },
+    {
+      "at": "views.list.rowActions.run-3",
+      "why": "One page draws every report in whichever state its answer is, and every schedule."
+    },
+    {
+      "at": "views.schedules.rowActions.open-2",
+      "why": "One page draws every report in whichever state its answer is, and every schedule."
+    },
+    {
+      "at": "views.schedules.rowActions.open-3",
+      "why": "One page draws every report in whichever state its answer is, and every schedule."
+    },
+    {
+      "at": "views.schedules.rowActions.switch-on.to",
+      "why": "The dialog is what the server's refusal leads to: a schedule whose maker still holds the right is simply switched on."
+    },
+    {
+      "at": "views.schedule.tabs.runs.main.details-of-today-s-run",
+      "why": "What the run recorded is its reason, in its row."
     }
   ],
   "text": {
@@ -161,14 +205,11 @@
     "dialogs.schedDelete.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
     "views.schedules.rowActions.switch-off.label": ["خاموش کردن", "Switch off"],
     "views.schedule.more.switch-off.label": ["خاموش کردن", "Switch off"],
-    "views.schedules.rowActions.switch-on.label": ["روشن کردن", "Switch on"]
+    "views.schedules.rowActions.switch-on.label": ["روشن کردن", "Switch on"],
+    "dialogs.creatorLacksRight.title": ["«{name}» روشن نشد", "“{name}” was not switched on"],
+    "dialogs.creatorLacksRight.body": ["{reason}", "{reason}"]
   },
   "words": {
-    "category-commerce": ["فروش", "Sales"],
-    "category-catalog": ["کالا و موجودی", "Stock and catalogue"],
-    "category-people": ["مشتریان", "Customers"],
-    "category-tax": ["مالیات", "Tax"],
-    "category-operations": ["عملیات", "Operations"],
     "can-compare": ["مقایسه", "Compare"],
     "can-alert": ["هشدار", "Alerts"],
     "can-open": ["باز کردن رکوردها", "Opens records"],
@@ -328,7 +369,6 @@
       "فایل هر گیرنده با دسترسی خودش ساخته می‌شود و پیوندش فقط برای خودش باز می‌شود.",
       "Each file is made with its recipient’s own rights, and its link opens for them alone."
     ],
-    "once": ["یک بار، تا برگردد", "Once, until it comes back"],
     "percent-of": ["{value, number}٪", "{value, number}%"],
     "last-run-was": ["آخرین اجرا: {outcome}", "Last run: {outcome}"],
     "last-run-line": [
@@ -446,6 +486,55 @@
       "{count, plural, one {# schedule} other {# schedules}}"
     ],
     "figure-on": ["روشن", "On"],
-    "figure-off": ["خاموش", "Off"]
-  }
+    "figure-off": ["خاموش", "Off"],
+    "totals": ["جمع بازه، به تفکیک ارز", "Totals of the window, per currency"],
+    "totals-title": ["هر ارز جمع خودش را دارد", "Each currency has its own total"],
+    "totals-body": [
+      "ارزها با هم جمع یا به هم تبدیل نمی‌شوند. برای خواندن یکی، گزارش را به همان ارز محدود کنید.",
+      "Currencies are never added together or converted. To read one, filter the report by it."
+    ],
+    "col-currency": ["ارز", "Currency"],
+    "col-undated": ["بازپرداخت بی‌تاریخ", "Refunds with no date"],
+    "has-personal": ["ستون‌های شخصی", "Personal columns"],
+    "not-allowed": ["{name} · اجازهٔ این گزارش را ندارد", "{name} · may not run this report"],
+    "open-twin": ["باز کردن «{name}»", "Open “{name}”"],
+    "of-other-title": ["این ارسال از آنِ «{name}» است", "This schedule belongs to “{name}”"],
+    "of-other-body": [
+      "اینجا فقط خوانده می‌شود. برای ویرایش، خاموش‌کردن یا حذف، به همان سازمان بروید.",
+      "Here it can only be read. To edit, switch off or delete it, switch to that organisation."
+    ],
+    "act-in": ["رفتن به «{name}»", "Act in “{name}”"],
+    "make-new": ["ساختن ارسال تازه", "Make a new one"],
+    "wait-minutes": [
+      "{minutes, plural, other {تا # دقیقهٔ دیگر}} فایل تازه‌ای ساخته نمی‌شود. فایل‌های قبلی در صفحهٔ خروجی‌ها هستند.",
+      "{minutes, plural, one {No new file for # minute.} other {No new file for # minutes.}} The files you built earlier are on the Exports page."
+    ],
+    "tell-below": ["بیش از {value, number}٪ کمتر شود", "It is more than {value, number}% below"],
+    "tell-above": ["بیش از {value, number}٪ بیشتر شود", "It is more than {value, number}% above"],
+    "tell-either": [
+      "بیش از {below, number}٪ کمتر یا {above, number}٪ بیشتر شود",
+      "It is more than {below, number}% below or {above, number}% above"
+    ]
+  },
+  "add": [
+    {
+      "to": "views.schedule.tabs.0.main",
+      "index": 0,
+      "entry": {
+        "type": "code"
+      },
+      "why": "The design's callout of a schedule of another organisation, with the way there. Drawn only for one."
+    },
+    {
+      "to": "views.schedule.more",
+      "index": 1,
+      "entry": {
+        "label": ["روشن کردن", "Switch on"],
+        "icon": "play",
+        "op": "setReportScheduleEnabled",
+        "toast": ["روشن شد", "Switched on"]
+      },
+      "why": "One page draws the schedule on and off."
+    }
+  ]
 }

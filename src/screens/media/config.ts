@@ -7,7 +7,9 @@ import {
   listMediaFolders,
   listMediaUsages,
   listOrphanMedia,
+  mintMediaPrivateLink,
   mintMediaUploadGrant,
+  rescanMedia,
   setMediaFocalPoint,
   setMediaPoster,
   updateMediaMetadata,
@@ -28,7 +30,9 @@ export const config: PageConfig = {
     listMediaFolders,
     listMediaUsages,
     listOrphanMedia,
+    mintMediaPrivateLink,
     mintMediaUploadGrant,
+    rescanMedia,
     setMediaFocalPoint,
     setMediaPoster,
     updateMediaMetadata,
@@ -79,6 +83,10 @@ export const config: PageConfig = {
           label: "views.list.filters.format-family.label",
         },
         {
+          id: "label",
+          label: "views.list.filters.label.label",
+        },
+        {
           id: "uploaded",
           label: "views.list.filters.uploaded.label",
         },
@@ -92,6 +100,11 @@ export const config: PageConfig = {
         {
           id: "kind",
           label: "views.list.columns.kind.label",
+          kind: "chip",
+        },
+        {
+          id: "scan",
+          label: "views.list.columns.scan.label",
           kind: "chip",
         },
         {
@@ -124,7 +137,7 @@ export const config: PageConfig = {
         title: "file",
         sub: "folder",
         chips: ["kind"],
-        meta: ["size", "created"],
+        meta: ["scan", "size", "created"],
       },
       rowActions: [
         {
@@ -133,6 +146,27 @@ export const config: PageConfig = {
           icon: "eye",
           operation: getMedia,
           to: "view:detail",
+        },
+        {
+          id: "check-again",
+          label: "views.list.rowActions.check-again.label",
+          icon: "shieldCheck",
+          operation: rescanMedia,
+          to: "dialog:rescan",
+        },
+        {
+          id: "check-again-2",
+          label: "views.list.rowActions.check-again-2.label",
+          icon: "shieldCheck",
+          operation: rescanMedia,
+          to: "dialog:rescanServed",
+        },
+        {
+          id: "private-link",
+          label: "views.list.rowActions.private-link.label",
+          icon: "lock",
+          operation: mintMediaPrivateLink,
+          to: "dialog:privateLink",
         },
         {
           id: "describe-and-file",
@@ -149,12 +183,26 @@ export const config: PageConfig = {
           to: "view:detail",
         },
         {
+          id: "copy-address",
+          label: "views.list.rowActions.copy-address.label",
+          icon: "copy",
+          toast: "views.list.rowActions.copy-address.toast",
+        },
+        {
           id: "delete",
           label: "views.list.rowActions.delete.label",
           icon: "trash",
           tone: "danger",
           operation: deleteMedia,
           to: "dialog:delete",
+        },
+      ],
+      bulk: [
+        {
+          id: "delete-selected",
+          label: "views.list.bulk.delete-selected.label",
+          icon: "trash",
+          tone: "danger",
         },
       ],
       open: "view:detail",
@@ -176,6 +224,27 @@ export const config: PageConfig = {
       path: "/content/media/[id]",
       back: "list",
       actions: [
+        {
+          id: "open-by-a-private-link",
+          label: "views.detail.actions.open-by-a-private-link.label",
+          icon: "lock",
+          operation: mintMediaPrivateLink,
+          to: "dialog:privateLink",
+        },
+        {
+          id: "check-again",
+          label: "views.detail.actions.check-again.label",
+          icon: "shieldCheck",
+          operation: rescanMedia,
+          to: "dialog:rescan",
+        },
+        {
+          id: "check-again-2",
+          label: "views.detail.actions.check-again-2.label",
+          icon: "shieldCheck",
+          operation: rescanMedia,
+          to: "dialog:rescanServed",
+        },
         {
           id: "focal-point",
           label: "views.detail.actions.focal-point.label",
@@ -207,6 +276,27 @@ export const config: PageConfig = {
           id: "overview",
           label: "views.detail.tabs.overview.label",
           main: [
+            {
+              id: "the-virus-scanner-refused-this-file",
+              type: "callout",
+              title: "views.detail.tabs.overview.main.the-virus-scanner-refused-this-file.title",
+              tone: "danger",
+              body: "views.detail.tabs.overview.main.the-virus-scanner-refused-this-file.body",
+            },
+            {
+              id: "this-file-could-not-be-checked",
+              type: "callout",
+              title: "views.detail.tabs.overview.main.this-file-could-not-be-checked.title",
+              tone: "warning",
+              body: "views.detail.tabs.overview.main.this-file-could-not-be-checked.body",
+            },
+            {
+              id: "this-file-is-being-checked",
+              type: "callout",
+              title: "views.detail.tabs.overview.main.this-file-is-being-checked.title",
+              tone: "info",
+              body: "views.detail.tabs.overview.main.this-file-is-being-checked.body",
+            },
             {
               id: "preview",
               type: "custom",
@@ -250,6 +340,21 @@ export const config: PageConfig = {
                   kind: "text",
                 },
                 {
+                  id: "virus-scan",
+                  label: "views.detail.tabs.overview.main.file.rows.virus-scan.label",
+                  kind: "chip",
+                },
+                {
+                  id: "checked-at",
+                  label: "views.detail.tabs.overview.main.file.rows.checked-at.label",
+                  kind: "date",
+                },
+                {
+                  id: "what-the-scanner-said",
+                  label: "views.detail.tabs.overview.main.file.rows.what-the-scanner-said.label",
+                  kind: "code",
+                },
+                {
                   id: "focal-point",
                   label: "views.detail.tabs.overview.main.file.rows.focal-point.label",
                   kind: "code",
@@ -279,11 +384,18 @@ export const config: PageConfig = {
               items: [],
             },
             {
-              id: "old-crop-still-showing",
+              id: "some-files-open-from-their-own-record",
               type: "callout",
-              title: "views.detail.tabs.overview.side.old-crop-still-showing.title",
+              title: "views.detail.tabs.overview.side.some-files-open-from-their-own-record.title",
               tone: "info",
-              body: "views.detail.tabs.overview.side.old-crop-still-showing.body",
+              body: "views.detail.tabs.overview.side.some-files-open-from-their-own-record.body",
+            },
+            {
+              id: "a-new-crop-shows-at-once",
+              type: "callout",
+              title: "views.detail.tabs.overview.side.a-new-crop-shows-at-once.title",
+              tone: "info",
+              body: "views.detail.tabs.overview.side.a-new-crop-shows-at-once.body",
             },
           ],
         },
@@ -314,6 +426,16 @@ export const config: PageConfig = {
                   label:
                     "views.detail.tabs.sizes.main.sizes-cut-by-the-upload-policy.columns.u.label",
                   kind: "code",
+                },
+              ],
+              rowActions: [
+                {
+                  id: "copy-address",
+                  label:
+                    "views.detail.tabs.sizes.main.sizes-cut-by-the-upload-policy.rowActions.copy-address.label",
+                  icon: "copy",
+                  toast:
+                    "views.detail.tabs.sizes.main.sizes-cut-by-the-upload-policy.rowActions.copy-address.toast",
                 },
               ],
             },
@@ -361,6 +483,14 @@ export const config: PageConfig = {
                   label:
                     "views.detail.tabs.usages.main.records-this-file-is-attached-to.columns.o.label",
                   kind: "num",
+                },
+              ],
+              rowActions: [
+                {
+                  id: "open-the-record",
+                  label:
+                    "views.detail.tabs.usages.main.records-this-file-is-attached-to.rowActions.open-the-record.label",
+                  icon: "external",
                 },
               ],
             },
@@ -552,6 +682,65 @@ export const config: PageConfig = {
         operation: uploadMedia,
       },
       toast: "dialogs.upload.toast",
+    },
+    privateLink: {
+      kind: "form",
+      icon: "lock",
+      title: "dialogs.privateLink.title",
+      body: "dialogs.privateLink.body",
+      callout: {
+        tone: "warning",
+        body: "dialogs.privateLink.callout.body",
+      },
+      fields: [
+        {
+          id: "variant",
+          label: "dialogs.privateLink.fields.variant.label",
+          kind: "select",
+          help: "dialogs.privateLink.fields.variant.help",
+          options: [
+            {
+              id: "original",
+              label: "dialogs.privateLink.fields.variant.options.original.label",
+            },
+          ],
+        },
+      ],
+      design: ["code", "fields"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.privateLink.confirm.label",
+        operation: mintMediaPrivateLink,
+      },
+      toast: "dialogs.privateLink.toast",
+    },
+    rescan: {
+      kind: "confirm",
+      icon: "shieldCheck",
+      title: "dialogs.rescan.title",
+      body: "dialogs.rescan.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.rescan.confirm.label",
+        operation: rescanMedia,
+      },
+      toast: "dialogs.rescan.toast",
+    },
+    rescanServed: {
+      kind: "confirm",
+      icon: "shieldCheck",
+      title: "dialogs.rescanServed.title",
+      body: "dialogs.rescanServed.body",
+      callout: {
+        tone: "warning",
+        body: "dialogs.rescanServed.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.rescanServed.confirm.label",
+        operation: rescanMedia,
+      },
+      toast: "dialogs.rescanServed.toast",
     },
     folders: {
       kind: "form",

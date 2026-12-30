@@ -42,6 +42,7 @@ const template = (
   name,
   description: null,
   contentTypeId: null,
+  contentTypeName: null,
   isSeeded: false,
   createdAt: "2026-12-16T10:00:00.000Z",
   updatedAt: "2026-12-16T10:00:00.000Z",
@@ -53,6 +54,7 @@ const template = (
 const seed = (): Template[] => [
   template("lt_story", "product-story", "Product story", {
     contentTypeId: "cty_1",
+    contentTypeName: "Product",
     description: "For a product's page.",
     rows: [row("r1", "12", [["hero"]]), row("r2", "6-6", [["text"], ["gallery", "quote"]], 1)],
   }),
@@ -69,16 +71,21 @@ export function layoutTemplateAnswers(): FixtureAnswer[] {
     refuse(404, "NOT_FOUND", "layout.template_not_found", "There is no such template.");
   const find = (id: string | undefined) => all.find((one) => one.id === id);
   const keyTaken = () =>
-    refuse(409, "CONFLICT", "layout.key_taken", "Another template has this key.");
+    refuse(409, "CONFLICT", "layout.template_key_taken", "Another template has this key.");
 
   return [
     [
       listLayoutTemplates,
       (request) => {
-        const { contentTypeId } = request.query;
+        const { contentTypeId, isSeeded, forAnyType } = request.query;
         return paged(
           "templates",
-          all.filter((one) => !contentTypeId || one.contentTypeId === contentTypeId),
+          all.filter(
+            (one) =>
+              (!contentTypeId || one.contentTypeId === contentTypeId) &&
+              (!isSeeded || String(one.isSeeded) === isSeeded) &&
+              (!forAnyType || String(!one.contentTypeId) === forAnyType),
+          ),
           request,
         );
       },

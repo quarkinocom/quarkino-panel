@@ -29,11 +29,18 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
+import { Campaigns } from "./Campaigns";
 import { Clicks } from "./Clicks";
+import { RuleExistsDialog } from "./RuleExistsDialog";
 import {
   addressOf,
   answerChip,
+  coveredHref,
+  coversWords,
+  isAddressRule,
   makerOf,
+  ruleName,
+  ruleTarget,
   stateChip,
   type Finding,
   type Missed,
@@ -61,7 +68,11 @@ const codeChip = ({ statusCode }: Redirect): Chip => ({
 const codeWords = ({ statusCode }: Redirect, { words }: Reading) =>
   words(statusCode === 301 ? "permanent" : "temporary");
 const matchWords = ({ matchKind, sortOrder }: Redirect, { words }: Reading) =>
-  matchKind === "pattern" ? words("pattern-order", { order: sortOrder ?? 0 }) : words("exact");
+  matchKind === "address"
+    ? words("old-addresses")
+    : matchKind === "pattern"
+      ? words("pattern-order", { order: sortOrder ?? 0 })
+      : words("exact");
 const provenanceWords = ({ provenance }: Redirect, { words }: Reading) =>
   words(provenance === "MANUAL" ? "manual" : "automatic");
 
@@ -70,21 +81,21 @@ const redirects: ListBinding<Redirect> = {
   operation: listRedirects,
   searchAs: "search",
   rowId: ({ id }) => id,
-  rowName: ({ sourcePath }) => sourcePath,
+  rowName: ruleName,
   rowParams: ({ id }) => ({ id }),
   counts: [
     { words: "count-total" },
     { words: "count-patterns", filters: { matchKind: "pattern" } },
   ],
   columns: {
-    src: { value: ({ sourcePath }) => sourcePath, sort: "sourcePath" },
-    tgt: { value: ({ target }) => target },
+    src: { value: ruleName, sort: "sourcePath" },
+    tgt: { value: ruleTarget },
     code: { value: codeChip },
     kind: {
       value: (rule, reading) => [
         {
           label: matchWords(rule, reading),
-          tone: rule.matchKind === "pattern" ? "warning" : "neutral",
+          tone: rule.matchKind === "pattern" ? "warning" : isAddressRule(rule) ? "info" : "neutral",
         },
         {
           label: provenanceWords(rule, reading),
@@ -113,16 +124,32 @@ const redirects: ListBinding<Redirect> = {
       options: ({ words }) => [
         { value: "exact", label: words("exact") },
         { value: "pattern", label: words("pattern") },
+        { value: "address", label: words("old-addresses") },
       ],
     },
     created: { key: "created", range: true },
+  },
+  // The board's tabs. The server keeps no saved views of redirects.
+  savedViews: {
+    resource: "redirects",
+    presets: {
+      operation: listRedirects,
+      items: [
+        { id: "manual", label: "tab-manual", filters: () => ({ provenance: "MANUAL" }) },
+        { id: "automatic", label: "tab-automatic", filters: () => ({ provenance: "AUTOMATIC" }) },
+        { id: "patterns", label: "tab-patterns", filters: () => ({ matchKind: "pattern" }) },
+        { id: "addresses", label: "tab-addresses", filters: () => ({ matchKind: "address" }) },
+        { id: "paused", label: "tab-paused", filters: () => ({ enabled: "false" }) },
+      ],
+    },
   },
 };
 
 const redirect: RecordBinding<Redirect> = {
   kind: "record",
   source: thisRedirect,
-  title: ({ sourcePath, target }) => `${sourcePath} → ${target}`,
+  title: (rule, reading) =>
+    isAddressRule(rule) ? ruleName(rule, reading) : `${rule.sourcePath} → ${rule.target}`,
   subtitle: (rule, reading) =>
     metaLine(
       [
@@ -142,14 +169,16 @@ const redirect: RecordBinding<Redirect> = {
   blocks: {
     callout: {
       kind: "callout",
-      when: ({ enabled, matchKind }: Redirect) => !enabled && matchKind !== "pattern",
-      values: ({ sourcePath }: Redirect) => ({ path: sourcePath }),
+      when: ({ enabled: on }: Redirect) => !on,
     },
     "rule.fields": {
       kind: "fields",
       rows: {
-        from: { value: ({ sourcePath }: Redirect) => sourcePath },
-        to: { value: ({ target }: Redirect) => target },
+        from: {
+          value: (rule: Redirect, reading) =>
+            isAddressRule(rule) ? coversWords(rule, reading) : rule.sourcePath,
+        },
+        to: { value: ruleTarget },
         code: { value: codeWords },
         match: { value: matchWords },
         "target-kind": {
@@ -160,6 +189,8 @@ const redirect: RecordBinding<Redirect> = {
         note: { value: ({ note }: Redirect) => note },
       },
     },
+    "rule.this-rule-follows-the-page-address-of-product": { kind: "callout", when: isAddressRule },
+    "rule.hand-made-rules-come-first": { kind: "callout", when: isAddressRule },
   },
 };
 
@@ -220,14 +251,50 @@ const redirectForm: FormBinding<Redirect> = {
   },
 };
 
+/**
+ * Only what was changed: a target's site is judged whenever it is sent, and one
+ * no longer allowed would refuse a new note with it.
+ */
+function ruleChanges(values: FormValues, rule: Redirect): Body<"updateRedirect"> {
+  const own = isAddressRule(rule);
+  const kind = values.matchKind === "pattern" ? "pattern" : "exact";
+  const { sourcePath, target: to, ...rest } = ruleOf(values);
+  const next: Body<"updateRedirect"> = {
+    ...rest,
+    ...(own ? {} : { sourcePath, target: to, matchKind: kind }),
+    ...(!own && kind === "pattern" ? orderOf(values) : {}),
+  };
+  const before: Record<string, unknown> = { ...rule, sortOrder: rule.sortOrder ?? 0 };
+  const changed = Object.entries(next).filter(([key, value]) => value !== (before[key] ?? null));
+  return changed.length > 0
+    ? (Object.fromEntries(changed) as Body<"updateRedirect">)
+    : { enabled: rest.enabled };
+}
+
 const redirectEdit: FormBinding<Redirect> = {
   kind: "form",
-  fields: { sourcePath: source, target, sortOrder: order, statusCode: code, enabled, note },
+  fields: {
+    // An address rule's own two addresses follow the pattern, and are never sent.
+    covers: { name: "covers", when: ({ matchKind }) => matchKind === "address" },
+    matchKind: {
+      name: "matchKind",
+      values: { "one-address": "exact", pattern: "pattern" },
+      when: ({ matchKind }) => matchKind !== "address",
+    },
+    sourcePath: { ...source, when: ({ matchKind }) => matchKind !== "address" },
+    target: { ...target, when: ({ matchKind }) => matchKind !== "address" },
+    sortOrder: { ...order, when: ({ matchKind }) => matchKind === "pattern" },
+    statusCode: code,
+    enabled,
+    note,
+  },
   edit: {
     source: thisRedirect,
     operation: updateRedirect,
-    name: ({ sourcePath }) => sourcePath,
+    name: ({ sourcePath, appliesTo }) => appliesTo?.name ?? appliesTo?.key ?? sourcePath,
     initial: (rule) => ({
+      covers: rule.appliesTo?.name ?? rule.appliesTo?.key ?? "",
+      matchKind: rule.matchKind,
       sourcePath: rule.sourcePath,
       target: rule.target,
       sortOrder: rule.sortOrder ?? 0,
@@ -235,9 +302,7 @@ const redirectEdit: FormBinding<Redirect> = {
       enabled: rule.enabled,
       note: rule.note ?? "",
     }),
-    request: (values) => ({
-      body: { ...ruleOf(values), ...orderOf(values) } satisfies Body<"updateRedirect">,
-    }),
+    request: (values, _page, rule) => ({ body: ruleChanges(values, rule) }),
   },
 };
 
@@ -274,7 +339,7 @@ const notFound: ListBinding<Missed> = {
 const nfRedirect: FormDialogBinding<Missed> = {
   kind: "form",
   fields: {
-    target: { ...target, errors: ["redirect.would_loop", "redirect.source_exists"] },
+    target,
     statusCode: code,
     note,
   },
@@ -287,6 +352,7 @@ const nfRedirect: FormDialogBinding<Missed> = {
       note: text(values.note) || null,
     } satisfies Body<"redirectNotFoundUrl">,
   }),
+  refusals: { "redirect.source_exists": "nfRuleExists" },
 };
 
 /* ---- Link checks -------------------------------------------------------- */
@@ -331,13 +397,19 @@ const findings = {
   rowName: ({ url }: Finding) => url ?? "",
 } as const;
 
+/** The answer has an entry's id alone. One past the first pages keeps it. */
+const entryNames = {
+  operation: listEntries,
+  choice: ({ id, title }: Entry) => (id ? { value: id, label: title ?? id } : null),
+};
+
 const broken: TableBlockBinding<Finding> = {
   ...findings,
   query: () => ({ filters: { outcome: "BROKEN" }, sort: [] }),
   columns: {
     u: { value: ({ url }) => url, sort: "url" },
     c: { value: answerChip, sort: "statusCode" },
-    e: { value: ({ entryId }) => entryId },
+    e: { value: ({ entryId }) => entryId, names: entryNames },
     t: { value: ({ checkedAt }) => checkedAt, sort: "checkedAt" },
   },
   empty: "no-broken",
@@ -401,6 +473,10 @@ const check: RecordBinding<Run> = {
       },
     },
     "broken.broken-links": broken,
+    "broken.what-was-read": {
+      kind: "callout",
+      values: ({ coverage }: Run, { words }) => ({ coverage: coverage || words("no-coverage") }),
+    },
     "all.table": everyResult,
   },
 };
@@ -459,6 +535,7 @@ const shortLink: RecordBinding<ShortLink> = {
   ],
   blocks: {
     "clicks.clicks-per-day-last-30-days": { kind: "custom", Component: Clicks },
+    "clicks.campaigns": { kind: "custom", Component: Campaigns },
     "clicks.link": {
       kind: "fields",
       rows: {
@@ -511,7 +588,7 @@ const targetFields = {
     when: ({ targetType }: FormValues) => targetType === "URL",
   },
 } satisfies Record<string, FieldBinding>;
-const expiresAt: FieldBinding = { name: "expiresAt" };
+const expiresAt: FieldBinding = { name: "expiresAt", errors: ["short_link.expiry_in_past"] };
 
 /** The one the operator chose. The other box may still have something in it. */
 const targetOf = (values: FormValues) =>
@@ -608,6 +685,7 @@ const qr: FormDialogBinding<ShortLink> = {
   }),
 };
 
+/** Both kinds of rule go the same way; what is lost with each is said by its own dialog. */
 const deleteRedirect: ConfirmDialogBinding<Redirect> = {
   kind: "confirm",
   request: ({ id }) => ({ params: { id } }),
@@ -629,6 +707,8 @@ const startCheck: ConfirmDialogBinding<Run | undefined> = {
   after: (_answer, tools) => tools.go("checks"),
 };
 
+const isCovered = (rule: Redirect) => coveredHref(rule) !== null;
+
 /** On and off are the same for a rule and for a short link. */
 type Switched = Pick<Redirect, "id" | "enabled">;
 
@@ -636,7 +716,8 @@ const byId = ({ id }: { id: string }) => ({ params: { id } });
 
 export const binding: PageBinding = {
   recordName: (record: Redirect | ShortLink | Run) => {
-    if ("sourcePath" in record) return record.sourcePath;
+    if ("sourcePath" in record)
+      return record.appliesTo?.name ?? record.appliesTo?.key ?? record.sourcePath;
     return "key" in record ? addressOf(record) : (record.id ?? "");
   },
   views: {
@@ -657,6 +738,10 @@ export const binding: PageBinding = {
       href: ({ entryId }: Finding) =>
         entryId ? `/content/entries/${encodeURIComponent(entryId)}` : null,
     },
+    "open-the-address": { href: ({ url }: Finding) => url ?? null },
+    "open-the-type-product": { when: isCovered, href: coveredHref },
+    delete: { when: (one: Partial<Redirect>) => one.matchKind !== "address" },
+    "delete-the-rule": { when: isAddressRule },
     pause: {
       when: ({ enabled: on }: Switched) => on,
       request: ({ id }: Switched) => ({ params: { id }, body: { enabled: false } }),
@@ -674,7 +759,9 @@ export const binding: PageBinding = {
   },
   dialogs: {
     deleteRedirect,
+    deleteAddressRule: deleteRedirect,
     nfRedirect,
+    nfRuleExists: { kind: "custom", Component: RuleExistsDialog },
     startCheck,
     qr,
     deleteShort,

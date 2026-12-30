@@ -207,7 +207,7 @@ export function fieldMetadata(
     /** Read from the server, for a field that names a source. */
     choices?: readonly FieldChoice[];
     /** For a field that searches: what it opens on. */
-    chosen?: FieldChoice | null;
+    chosen?: FieldChoice | readonly FieldChoice[] | null;
     reading: Reading;
     /** The record the form is about. */
     about?: unknown;
@@ -263,18 +263,26 @@ export function fieldMetadata(
       config: {
         resource: field.id,
         multiple: field.kind === "multiselect",
-        selectedLabels: chosen ? { [chosen.value]: chosen.label } : undefined,
+        selectedLabels: chosen
+          ? Object.fromEntries([chosen].flat().map(({ label, value }) => [value, label]))
+          : undefined,
       },
     };
   }
+  const locked = about ? binding.locked?.(about as never, reading) : null;
   return {
     key: binding.name,
     type,
     label: t(field.label),
-    help: field.help ? t(field.help) : undefined,
+    help: locked ?? (field.help ? t(field.help) : undefined),
     required: binding.required ?? field.required ?? false,
     width: field.width,
-    readOnly: field.kind === "readonly" || (editing && binding.createOnly) || undefined,
+    readOnly:
+      field.kind === "readonly" ||
+      (editing && binding.createOnly) ||
+      Boolean(locked) ||
+      binding.held?.(values) ||
+      undefined,
     config: {
       ...binding.rules,
       // A value that misses the shape is told the shape: the field's own

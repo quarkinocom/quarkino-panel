@@ -12,6 +12,7 @@ import { ExportDestinationsScreen } from "../../src/screens/export-destinations/
 import { refusal, renderScreen } from "../support/screen.tsx";
 
 const as = { permissions: ["export_destinations.*"] };
+const everything = { permissions: ["export_destinations.*", "exports.*", "audit_logs.*"] };
 const list = <ExportDestinationsScreen view="list" />;
 const detail = (id: string) => <ExportDestinationsScreen view="detail" params={{ id }} />;
 const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
@@ -47,7 +48,7 @@ test("the page says the secret is sealed and never shows a credential", async ()
   assert.ok(screen.getByText("Stored sealed; never shown again"));
   assert.ok(
     screen.getByText(
-      "There is no connection test. A wrong key or bucket shows itself at the first nightly run.",
+      "There is no connection test. A wrong key or bucket shows itself at the first nightly run. After 3 failures in a row, a notice comes.",
     ),
   );
   assert.ok(!document.body.textContent!.includes("secretAccessKey"));
@@ -149,4 +150,38 @@ test("an action is drawn only for whoever may do it", async () => {
 test("the screen is Persian for a Persian reader", async () => {
   renderScreen(list, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "مقصدهای خروجی" }));
+});
+
+test("the list counts the schedules one can see, and the page names them with their history", async () => {
+  renderScreen(list, everything);
+  const row = await screen.findByRole("row", { name: /Warehouse bucket/ });
+  assert.ok(await within(row).findByText("1"));
+  renderScreen(detail("dst_2"), everything);
+  const schedule = await screen.findByRole("link", { name: "Weekly customers" });
+  assert.equal(schedule.getAttribute("href"), "/data/exports/schedules/sch_2");
+});
+
+test("one in use says what delivers there, and a schedule is moved away from it", async () => {
+  const { sent } = renderScreen(list, everything);
+  await openRowMenu("Warehouse bucket");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+  fireEvent.click(
+    within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Delete" }),
+  );
+  assert.ok(await screen.findByText("“Warehouse bucket” was not deleted"));
+  assert.ok(screen.getByText("1 more schedule"));
+  fireEvent.click(screen.getByRole("button", { name: "Move to another destination" }));
+  const move = await screen.findByRole("alertdialog");
+  const button = within(move).getByRole("button", { name: "Move" });
+  assert.equal(button.hasAttribute("disabled"), true);
+  const select = within(move).getByLabelText<HTMLSelectElement>(/^New destination/);
+  await waitFor(() => assert.equal(select.options.length, 2));
+  fireEvent.change(select, { target: { value: "dst_2" } });
+  fireEvent.click(button);
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.equal(call(writes(sent)[1]!), "PATCH /admin/export-schedules/sch_1");
+  assert.deepEqual(writes(sent)[1]!.body, { destinationId: "dst_2" });
+  // What a colleague must change still holds the destination.
+  await waitFor(() => assert.equal(screen.queryByText("Orders for the warehouse"), null));
+  assert.ok(screen.getByText("1 more schedule"));
 });

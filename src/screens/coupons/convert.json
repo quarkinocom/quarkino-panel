@@ -13,36 +13,8 @@
   },
   "omit": [
     {
-      "at": "dialogs.preview",
-      "why": "Trying a draft needs a sample cart described in the rules' own terms, and minting needs a code list generated on the page; the list, the draft, its rules and publishing come first."
-    },
-    {
-      "at": "dialogs.mint",
-      "why": "Trying a draft needs a sample cart described in the rules' own terms, and minting needs a code list generated on the page; the list, the draft, its rules and publishing come first."
-    },
-    {
-      "at": "ops.mintRulebookCoupons",
-      "why": "Trying a draft needs a sample cart described in the rules' own terms, and minting needs a code list generated on the page; the list, the draft, its rules and publishing come first."
-    },
-    {
-      "at": "ops.previewCouponRulebook",
-      "why": "Trying a draft needs a sample cart described in the rules' own terms, and minting needs a code list generated on the page; the list, the draft, its rules and publishing come first."
-    },
-    {
-      "at": "views.list.bulk",
-      "why": "The bulk operation's resource and its actions are not in the contract's own words for coupons, and bulk is another screen's."
-    },
-    {
-      "at": "dialogs.bulkOff",
-      "why": "The bulk operation's resource and its actions are not in the contract's own words for coupons, and bulk is another screen's."
-    },
-    {
       "at": "dialogs.bulkDelete",
-      "why": "The bulk operation's resource and its actions are not in the contract's own words for coupons, and bulk is another screen's."
-    },
-    {
-      "at": "views.list.columns.promo",
-      "why": "A code carries its promotion's id and published version's id, not a name, and promotions are not drawn here."
+      "why": "The bar over the rows asks, rehearses and reports by itself, row by row."
     },
     {
       "at": "views.list.filters.updated",
@@ -53,36 +25,12 @@
       "why": "The list takes no filter by ids."
     },
     {
-      "at": "views.detail.callout",
-      "why": "Nothing draws a callout above the tabs, and what it says depends on promotions, which are not drawn here."
-    },
-    {
-      "at": "views.detail.more.copy-the-code",
-      "why": "Nothing on the page copies a value yet, and the code is shown in its own row."
-    },
-    {
-      "at": "views.detail.tabs.history",
-      "why": "No operation returns a code's history. The audit log is another module, and the contract does not link a code's writes to it by name."
-    },
-    {
       "at": "views.detail.tabs.overview.main.stats.items.promotion-cap",
       "why": "A code carries no promotion cap."
     },
     {
       "at": "views.detail.tabs.overview.main.stats.items.version",
       "why": "A code carries only the id of a published version, not its number."
-    },
-    {
-      "at": "views.detail.tabs.overview.main.rules-in-force-version-3",
-      "why": "Its items are samples, and the rules are of types and keys the contract does not document. They are one line of text under The code's own rules."
-    },
-    {
-      "at": "views.detail.tabs.overview.side.a-code-leaked",
-      "why": "It says what a carts does and what a delete does to the uses; the contract says neither."
-    },
-    {
-      "at": "views.detail.tabs.overview.side.code.rows.promotion",
-      "why": "A code carries its promotion's id, not a name."
     },
     {
       "at": "views.edit.callout",
@@ -101,20 +49,8 @@
       "why": "The rules are one field, drawn by the screen's own control, whose parts carry this section's title: who and when, on what, and what for."
     },
     {
-      "at": "views.form.side.no-limit",
-      "why": "Whether a code is unlimited depends on rules of a type the contract does not document."
-    },
-    {
       "at": "views.form.side.rules-you-can-add",
       "why": "The rule types the server lists are offered inside the rules field itself, with each type's help, so a second list beside it would say the same twice."
-    },
-    {
-      "at": "views.form.side.callout",
-      "why": "It says what a code is given besides its rules and what decides them, which the contract does not."
-    },
-    {
-      "at": "views.edit.side.free-delivery-is-not-applied-to-the-order",
-      "why": "The design says free delivery is not applied to the order, which is wrong: checkout and the order desk apply it (the owner's decision, and the rule types' own description). The free delivery rule's help says so instead."
     },
     {
       "at": "views.detail.tabs.the-code-s-own-rules.main.list",
@@ -146,7 +82,7 @@
     },
     {
       "at": "views.rulebookEdit.secondary",
-      "why": "Trying a draft on a sample cart is left out with its dialog: see dialogs.preview."
+      "why": "Trying the draft is on the promotion's page, where saving leads back to."
     },
     {
       "at": "views.rulebookEdit.side.after-saving",
@@ -155,30 +91,6 @@
     {
       "at": "dialogs.publish.dry",
       "why": "The contract does not say how a draft differs from the published version, and a difference worked out here would be the panel's guess."
-    },
-    {
-      "at": "views.rulebooks.rowActions.try-on-a-sample-cart",
-      "why": "Trying a draft on a sample cart is left out with its dialog: see dialogs.preview."
-    },
-    {
-      "at": "views.rulebooks.rowActions.mint-codes",
-      "why": "Minting is left out with its dialog: see dialogs.mint."
-    },
-    {
-      "at": "views.rulebook.actions.try-it",
-      "why": "Trying a draft on a sample cart is left out with its dialog: see dialogs.preview."
-    },
-    {
-      "at": "views.rulebook.more.mint-codes",
-      "why": "Minting is left out with its dialog: see dialogs.mint."
-    },
-    {
-      "at": "views.rulebook.callout",
-      "why": "Nothing draws a callout above the tabs; the chips say whether the draft differs."
-    },
-    {
-      "at": "views.rulebook.tabs.codes",
-      "why": "It shows only the codes minted on the page, and minting is left out: see dialogs.mint."
     },
     {
       "at": "views.rulebook.tabs.draft.main.draft-rules.items.window",
@@ -233,12 +145,64 @@
       "why": "A sample. The rules are the server's, said in a sentence from the rule types it describes."
     },
     {
-      "at": "views.rulebook.tabs.published-version.main.version-3.rows.published-by",
-      "why": "The version carries only the publisher's id, which is not a name to show."
-    },
-    {
       "at": "views.rulebooks.filters.updated",
       "why": "The list is filtered by when a promotion was made only; the server takes no range over its last change."
+    },
+    {
+      "at": "views.editGoverned",
+      "why": "The same page: where a promotion decides, the rules field says so and is locked."
+    },
+    {
+      "at": "views.list.rowActions.edit-2",
+      "why": "The same page: where a promotion decides, the rules field says so and is locked."
+    },
+    {
+      "at": "dialogs.nothingToPublish",
+      "why": "Publishing is not offered while the draft and the published version are the same."
+    },
+    {
+      "at": "views.rulebooks.rowActions.publish-2",
+      "why": "Publishing is not offered while the draft and the published version are the same."
+    },
+    {
+      "at": "views.detail.actions.edit-2",
+      "why": "One page edits every code."
+    },
+    {
+      "at": "views.detail.tabs.overview.main.rules-in-force-version-3.items.window",
+      "why": "A sample. The rules are the server's, said in a sentence from the rule types it describes."
+    },
+    {
+      "at": "views.detail.tabs.overview.main.rules-in-force-version-3.items.usage-limit",
+      "why": "A sample. The rules are the server's, said in a sentence from the rule types it describes."
+    },
+    {
+      "at": "views.detail.tabs.overview.main.rules-in-force-version-3.items.scope",
+      "why": "A sample. The rules are the server's, said in a sentence from the rule types it describes."
+    },
+    {
+      "at": "views.detail.tabs.overview.main.rules-in-force-version-3.items.minimum-total",
+      "why": "A sample. The rules are the server's, said in a sentence from the rule types it describes."
+    },
+    {
+      "at": "views.detail.tabs.overview.main.rules-in-force-version-3.items.percent-off",
+      "why": "A sample. The rules are the server's, said in a sentence from the rule types it describes."
+    },
+    {
+      "at": "views.detail.tabs.overview.main.rules-in-force-version-3.items.cap",
+      "why": "A sample. The rules are the server's, said in a sentence from the rule types it describes."
+    },
+    {
+      "at": "dialogs.addRule",
+      "why": "A rule is added in place, on the draft's own page, by the control that draws the rules."
+    },
+    {
+      "at": "views.rulebook.tabs.draft.main.draft-rules.actions.add-a-rule",
+      "why": "A rule is added in place, on the draft's own page, by the control that draws the rules."
+    },
+    {
+      "at": "views.rulebookEdit.actions.add-a-rule",
+      "why": "A rule is added in place, on the draft's own page, by the control that draws the rules."
     }
   ],
   "kinds": [
@@ -256,6 +220,11 @@
       "at": "views.rulebookEdit.sections.rules.fields.rules",
       "kind": "code",
       "why": "A promotion's draft rules are drawn by the same control as a code's, from the rule types the server lists. Its kind here is only what the config records."
+    },
+    {
+      "at": "views.list.columns.promo",
+      "kind": "text",
+      "why": "A row is named by its code, and the promotion is only where its rules come from."
     }
   ],
   "text": {
@@ -306,15 +275,43 @@
     "views.rulebookEdit.title": ["پیش‌نویس «{name}»", "Draft of “{name}”"],
     "dialogs.publish.title": ["انتشار «{name}»؟", "Publish “{name}”?"],
     "dialogs.publish.body": [
-      "پیش‌نویس بررسی و به نسخه‌ای تازه و تغییرناپذیر کپی می‌شود. از این لحظه هر کدی از این طرح تخفیف که تازه وارد شود با آن سنجیده می‌شود. سبدهایی که کد را از قبل دارند، نسخهٔ قبلی را نگه می‌دارند تا کد را بردارند و دوباره وارد کنند.",
-      "The draft is checked and copied into a new version, which never changes. From now every newly typed code of this promotion is judged by it. Carts that already hold a code keep the previous version until it is removed and typed again."
+      "پیش‌نویس بررسی و در نسخهٔ تازه‌ای کپی می‌شود که هرگز عوض نمی‌شود. از این پس هر کدی از این طرح که تازه وارد شود با آن سنجیده می‌شود. سبدهایی که از پیش کد دارند تا مدتی که فروشگاه کالای سبد را نگه می‌دارد نسخهٔ قبلی را دارند.",
+      "The draft is checked and copied into a new version, which never changes. From now every newly typed code of this promotion is judged by it. Carts that already hold a code keep the previous version for as long as the shop holds a cart’s pieces."
     ],
     "dialogs.publish.confirm.label": ["انتشار", "Publish"],
     "dialogs.publish.toast": ["نسخهٔ تازه منتشر شد", "A new version is published"],
     "views.rulebook.tabs.draft.side.who-publishes.body": [
       "انتشار مجوز جداگانهٔ خودش را می‌خواهد. یک نفر می‌نویسد و دیگری می‌تواند منتشر کند.",
       "Publishing needs a permission of its own. One person writes, another may publish."
-    ]
+    ],
+    "views.detail.tabs.overview.main.rules-in-force-version-3.title": [
+      "قانون‌های در اختیار",
+      "Rules in force"
+    ],
+    "views.detail.callout.title": [
+      "قانون‌های این کد را طرح تخفیف تعیین می‌کند",
+      "The promotion decides this code’s rules"
+    ],
+    "views.detail.callout.body": [
+      "آن طرح منتشر شده است، پس قانون‌های خود کد دیگر حساب نمی‌شوند و اینجا عوض نمی‌شوند. پیش‌نویس طرح را ویرایش و منتشر کنید.",
+      "It is published, so the code’s own rules no longer count and cannot be changed here. Edit the promotion’s draft and publish it."
+    ],
+    "dialogs.rulesGoverned.body": ["{reason}", "{reason}"],
+    "dialogs.preview.fields.used.label": ["استفاده تا اینجا", "Uses so far"],
+    "dialogs.mint.title": ["ساختن کد برای «{name}»", "Mint codes for “{name}”"],
+    "dialogs.mint.confirm.label": [
+      "ساختن {count, plural, other {# کد}}",
+      "Mint {count, plural, one {# code} other {# codes}}"
+    ],
+    "dialogs.mint.toast": [
+      "{count, plural, other {# کد ساخته شد}}",
+      "{count, plural, one {# code minted} other {# codes minted}}"
+    ],
+    "dialogs.mint.fields.count.help": [
+      "کدها در همین صفحه ساخته می‌شوند و پیش از ثبت دیده می‌شوند.",
+      "The codes are generated on this page, and seen before they are sent."
+    ],
+    "dialogs.publishEmpty.confirm.label": ["انتشار بدون قانون", "Publish anyway"]
   },
   "words": {
     "on": ["روشن", "On"],
@@ -729,7 +726,83 @@
       "{count, plural, one {# code} other {# codes}}"
     ],
     "figure-on": ["روشن", "On"],
-    "figure-off": ["خاموش", "Off"]
+    "figure-off": ["خاموش", "Off"],
+    "history-by": ["{name} · {what}", "{name} · {what}"],
+    "history-system": ["سیستم", "System"],
+    "history-none": ["هنوز چیزی ثبت نشده", "Nothing recorded yet"],
+    "history-hidden": [
+      "نقش شما گزارش رویدادها را نمی‌بیند.",
+      "Your role cannot read the audit log."
+    ],
+    "rules.problems.one-of": ["یکی از این‌ها لازم است.", "One of these is needed."],
+    "rules.problems.after": [
+      "باید پس از مقدار پیش از خود باشد.",
+      "It must come after the one before it."
+    ],
+    "rb-published-by": ["{name}", "{name}"],
+    "rb-no-codes": ["این طرح هنوز کدی ندارد", "This promotion has no codes yet"],
+    "try-yes": ["بله", "Yes"],
+    "try-no": ["خیر", "No"],
+    "try-result": ["نتیجه", "Result"],
+    "try-eligible": ["قابل استفاده", "Eligible"],
+    "try-discount": ["تخفیف", "Discount"],
+    "try-free": ["ارسال رایگان", "Free delivery"],
+    "try-price": ["قیمت هر عدد", "Unit price"],
+    "try-qty": ["تعداد", "Quantity"],
+    "try-collections": ["مجموعه‌ها", "Collections"],
+    "try-brand": ["برند", "Brand"],
+    "try-line": ["قلم {n, number}", "Line {n, number}"],
+    "try-remove-line": ["برداشتن قلم {n, number}", "Remove line {n, number}"],
+    "try-time": ["ساعت آزمایش", "Time to try at"],
+    "try-used-all": ["استفاده در کل طرح", "Uses over the promotion"],
+    "try-used-one": ["استفادهٔ همین مشتری", "Uses by this customer"],
+    "try-country": ["کشور مقصد", "Destination country"],
+    "try-place": ["استان یا شهر مقصد", "Destination province or city"],
+    "try-no-group": ["گروه پیش‌فرض", "The default group"],
+    "try-why": ["چرا نه؟", "Why not?"],
+    "why.min_subtotal": ["جمع سبد از حداقل کمتر است.", "The cart is under the minimum total."],
+    "why.min_items": [
+      "تعداد کالاهای سبد از حداقل کمتر است.",
+      "The cart holds fewer pieces than the minimum."
+    ],
+    "why.no_eligible_items": ["هیچ قلمی در دامنهٔ کد نیست.", "No line is within the code’s scope."],
+    "why.not_active_yet": ["بازهٔ کد هنوز شروع نشده است.", "The code’s window has not opened."],
+    "why.expired": ["بازهٔ کد تمام شده است.", "The code’s window is over."],
+    "why.usage_limit_reached": ["سقف کل استفاده پر شده است.", "The limit in all is reached."],
+    "why.usage_limit_reached_customer": [
+      "سقف استفادهٔ این مشتری پر شده است.",
+      "This customer’s limit is reached."
+    ],
+    "why.first_orders_only": ["فقط برای سفارش اول است.", "It is for a first order only."],
+    "why.not_on_account": [
+      "این مشتری در فهرست مجاز نیست.",
+      "This customer is not on the list allowed."
+    ],
+    "why.members_only": ["فقط برای مشتریان ویژه است.", "It is for VIP customers only."],
+    "why.already_used": [
+      "این مشتری آن را پیش‌تر استفاده کرده است.",
+      "This customer has used it already."
+    ],
+    "why.wrong_currency": ["ارز سبد پذیرفته نیست.", "The cart’s currency is not accepted."],
+    "why.wrong_customer_group": [
+      "گروه مشتری پذیرفته نیست.",
+      "The customer’s group is not accepted."
+    ],
+    "why.wrong_destination": ["مقصد پذیرفته نیست.", "The destination is not accepted."],
+    "why.destination_unknown": [
+      "قانون مقصد می‌خواهد و مقصدی داده نشده است.",
+      "A rule asks for a destination and none was given."
+    ],
+    "why.not_in_audience": ["مشتری در مخاطبان نیست.", "The customer is not in the audience."],
+    "why.signin_to_use": ["فقط برای مشتری واردشده است.", "It is only for a signed-in customer."],
+    "why.other": ["طرح این سبد را نپذیرفت ({key}).", "The promotion refused this cart ({key})."],
+    "mint-generate": ["ساخت دوبارهٔ کدها", "Generate again"],
+    "mint-count": ["بین ۱ تا ۲۰۰ کد لازم است.", "Between 1 and 200 codes are needed."],
+    "mint-twice": [
+      "کد {code} دو بار آمده: ردیف {first, number} و ردیف {second, number}.",
+      "Code {code} appears twice: at number {first, number} and number {second, number}."
+    ],
+    "codes": ["{count, plural, other {# کد}}", "{count, plural, one {# code} other {# codes}}"]
   },
   "add": [
     {
@@ -755,6 +828,19 @@
         "toast": ["کد خاموش شد", "Code switched off"]
       },
       "why": "Switching a code off is undone by switching it on: it is done at once, with an undo in its toast, rather than asked about first."
+    },
+    {
+      "to": "views.detail.actions",
+      "index": 1,
+      "entry": {
+        "label": ["ویرایش", "Edit"],
+        "icon": "edit",
+        "to": "view:edit",
+        "primary": true,
+        "op": "updateCoupon",
+        "perm": "coupons.edit"
+      },
+      "why": "One page edits every code."
     }
   ]
 }

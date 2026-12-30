@@ -18,7 +18,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { isAppError } from "@/lib/api/app-error";
 import {
+  applyImportJob,
+  cancelImportJob,
   downloadImportFailures,
   getExportJob,
   listImportJobRecords,
@@ -27,15 +30,37 @@ import {
 import { useList } from "@/lib/api/react/hooks";
 import { usePoll } from "@/lib/api/react/usePoll";
 import type { Answer } from "@/lib/api/shapes";
-import { formatMoney, formatNumber } from "@/lib/format";
+import { formatMoney, formatNumber, formatTime } from "@/lib/format";
+import type { Chip } from "@/lib/pages/binding";
 import { ReadFailure } from "@/lib/pages/blocks";
+import { Chips } from "@/lib/pages/cells";
+import { PageHeaderChips, usePageHeading } from "@/lib/pages/own-heading";
 import { usePage } from "@/lib/pages/PageProvider";
 import { fillPath } from "@/lib/pages/schema";
-import { running } from "@/screens/exports/jobs";
 
-import { countsOf, type Applied, type ApplyRequest, type Mode, type Preview } from "./imports";
+import {
+  countsOf,
+  reasonOf,
+  usePass,
+  type ApplyRequest,
+  type Job,
+  type Mode,
+  type Outcome,
+  type StopRequest,
+  type Summary,
+} from "./imports";
+import { PLACES, PlacesNotes } from "./UploadPage";
 
 type Reply = Answer<"getExportJob">;
+
+/** The import of accounts, where a changed phone has to be proved again. */
+const CUSTOMERS = "people.customers";
+const FORBIDDEN = "transfer.import_forbidden";
+const CANCELLED = "transfer.import.cancelled";
+const STALLED = "transfer.failed_stalled";
+const NOT_PREVIEWABLE = "transfer.import.preview.not_previewable";
+/** From so many rows on, a file is checked in the background: a request has two minutes. */
+const MANY_ROWS = 2000;
 
 /** The three steps, with the one the job is at. */
 function Steps({ at }: { at: 0 | 1 | 2 }) {
@@ -76,24 +101,89 @@ function Counts({ items }: { items: readonly [label: string, value: number][] })
   );
 }
 
-/** What the file would do, from the preview that was read. */
-function PreviewBody({ preview }: { preview: Preview }) {
-  const { reading } = usePage();
+/** Says a reason the core gives by its key, in the reader's language. */
+function useReason() {
+  const { words } = usePage().reading;
   const tScreen = useTranslations("screens.imports");
-  /** A problem the backend can answer has words; any other is said as the key it came as. */
-  const problemText = (problem: { key?: string; value?: string }) => {
-    const key = problem.key ?? "";
-    const id = key.replace(/^transfer\.import\./, "e-").replace(/\./g, "-");
-    return key && tScreen.has(`words.${id}`)
-      ? reading.words(id, { value: problem.value ?? "" })
-      : key;
-  };
+  return (problem: { key?: string; value?: string }) =>
+    reasonOf(problem, words, (word) => tScreen.has(`words.${word}`));
+}
+
+interface ReasonRow {
+  rowNumber?: number;
+  column?: string;
+  key?: string;
+  value?: string;
+}
+
+/** Rows and why each came out as it did, with the full count of each reason where it is known. */
+function Reasons({
+  title,
+  rows,
+  totals,
+}: {
+  title: string;
+  rows: readonly ReasonRow[];
+  totals?: object;
+}) {
+  const { words, locale } = usePage().reading;
+  const say = useReason();
+  if (rows.length === 0) return null;
+  const counted = Object.entries(totals ?? {}).filter(([, count]) => typeof count === "number");
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        {counted.length > 0 && (
+          <ul className="text-theme-sm text-foreground-muted flex flex-col gap-1">
+            {counted.map(([key, count]) => (
+              <li key={key} dir="auto">
+                {words("reason-count", { reason: say({ key }), count: Number(count) })}
+              </li>
+            ))}
+          </ul>
+        )}
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{words("col-line")}</TableHead>
+              <TableHead>{words("col-column")}</TableHead>
+              <TableHead>{words("col-problem")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((row, at) => (
+              <TableRow key={`${row.rowNumber}-${at}`}>
+                <TableCell>{formatNumber(row.rowNumber ?? 0, { locale })}</TableCell>
+                <TableCell dir="auto">{row.column ?? ""}</TableCell>
+                {/* The contract answers a message key, not a sentence. */}
+                <TableCell dir="auto">{say(row)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+  );
+}
+
+/** What the file would do, from the preview that was read. */
+function PreviewBody({ preview, importer }: { preview: Summary; importer: string }) {
+  const { reading } = usePage();
   const { words, locale } = reading;
   const counts = countsOf(preview);
-  const samples = preview.summary?.samples?.error ?? [];
-  const effect = preview.summary?.effect;
-  const extra = preview.summary?.extraColumns ?? [];
-  const missing = preview.summary?.missingOptional ?? [];
+  const samples = (preview.samples?.error ?? []).flatMap(({ rowNumber, errors }) =>
+    (errors?.length ? errors : [{}]).map((problem) => ({ ...problem, rowNumber })),
+  );
+  const reasoned = (rows: NonNullable<Summary["samples"]>["skip"] = []) =>
+    rows.flatMap(({ reason, rowNumber }) => (reason ? [{ ...reason, rowNumber }] : []));
+  const skipped = reasoned(preview.samples?.skip);
+  const kept = reasoned(preview.samples?.update);
+  const effect = preview.effect;
+  const extra = preview.extraColumns ?? [];
+  const missing = preview.missingOptional ?? [];
   return (
     <>
       <Counts
@@ -111,35 +201,14 @@ function PreviewBody({ preview }: { preview: Preview }) {
           message={words("errors-body")}
         />
       )}
-      {samples.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{words("t-errors")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{words("col-line")}</TableHead>
-                  <TableHead>{words("col-column")}</TableHead>
-                  <TableHead>{words("col-problem")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {samples.flatMap((sample) =>
-                  (sample.errors?.length ? sample.errors : [{}]).map((problem, at) => (
-                    <TableRow key={`${sample.rowNumber}-${at}`}>
-                      <TableCell>{formatNumber(sample.rowNumber ?? 0, { locale })}</TableCell>
-                      <TableCell dir="auto">{problem.column ?? ""}</TableCell>
-                      {/* The contract answers a message key, not a sentence. */}
-                      <TableCell dir="auto">{problemText(problem)}</TableCell>
-                    </TableRow>
-                  )),
-                )}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+      {importer === CUSTOMERS && counts.update > 0 && (
+        <Alert variant="warning" title={words("phone-title")} message={words("phone-body")} />
+      )}
+      <Reasons title={words("t-errors")} rows={samples} />
+      <Reasons title={words("t-kept-samples")} rows={kept} />
+      <Reasons title={words("t-skips")} rows={skipped} />
+      {skipped.length > 0 && (
+        <p className="text-theme-sm text-foreground-muted">{words("skips-note")}</p>
       )}
       {effect && effect.rows.length > 0 && (
         <Card>
@@ -276,191 +345,408 @@ function Records({ id }: { id: string }) {
   );
 }
 
+/** Where the job has got to, in a word. */
+function chipOf(
+  job: Job,
+  applying: boolean,
+  stopping: boolean,
+): [word: string, tone: Chip["tone"]] {
+  switch (job.status) {
+    case "RUNNING":
+      if (stopping) return ["s-stop-asked", "warning"];
+      return [applying ? "s-applying" : "s-previewing", "info"];
+    case "PREVIEWED":
+      return ["s-previewed", "info"];
+    case "READY":
+      return job.importResult?.cancelled ? ["s-stopped", "warning"] : ["applied", "success"];
+    case "FAILED":
+      return job.errorKey === CANCELLED ? ["s-stopped", "warning"] : ["s-failed", "danger"];
+    default:
+      return ["s-waiting", "neutral"];
+  }
+}
+
+/** What an apply that ended well, or was stopped part of the way, did. */
+function OutcomeBody({ job, outcome }: { job: Job; outcome: Outcome | null | undefined }) {
+  const { offered, perform, reading } = usePage();
+  const { words } = reading;
+  const [busy, setBusy] = React.useState(false);
+  const { created = 0, updated = 0, skipped = 0 } = outcome?.counts ?? {};
+  const refused = outcome?.counts?.failed ?? job.failedCount ?? 0;
+  const untried = (job.rowCount ?? 0) - created - updated - skipped - refused;
+  const failures = async () => {
+    setBusy(true);
+    try {
+      await perform(downloadImportFailures, { params: { id: job.id! } });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      {outcome?.cancelled && (
+        <Alert
+          variant="warning"
+          title={words("stopped-title", { count: created + updated })}
+          message={words("stopped-body")}
+        />
+      )}
+      {outcome && (
+        <Counts
+          items={[
+            [words("c-created"), created],
+            [words("c-updated"), updated],
+            [
+              words(Object.keys(outcome.skipCounts ?? {}).length ? "skipped" : "c-skipped"),
+              skipped,
+            ],
+            [words("c-failed"), refused],
+            ...(outcome.cancelled && untried > 0
+              ? [[words("not-tried"), untried] as [string, number]]
+              : []),
+          ]}
+        />
+      )}
+      {refused > 0 && (
+        <Alert
+          variant="warning"
+          title={words("applied-title", { count: refused })}
+          message={words("applied-body")}
+          {...(offered(downloadImportFailures) && !busy
+            ? { action: { label: words("apply-failures"), onSelect: () => void failures() } }
+            : {})}
+        />
+      )}
+      <Reasons title={words("t-kept")} rows={outcome?.kept ?? []} totals={outcome?.keptCounts} />
+      <Reasons
+        title={words("t-skipped")}
+        rows={outcome?.skips ?? []}
+        totals={outcome?.skipCounts}
+      />
+      <Records id={job.id!} />
+    </>
+  );
+}
+
 /**
  * One import job, whatever step it is at. It reads the job and draws what the
- * job's status says: a file waiting to be checked, a check to read and apply,
- * an applied job and what it wrote, or a job that was refused as a whole.
+ * job says: a file waiting to be checked, a check to read and apply, a run that
+ * goes on without this page, what an apply wrote, or why it did not.
  */
 export function ImportPage() {
   const { config, params, reading, offered, tools, perform } = usePage();
-  const { words } = reading;
+  const { words, locale } = reading;
   const id = params.id ?? "";
   const path = fillPath(getExportJob.path, { id });
-  const { data, error } = usePoll<Reply>("imports/job", path, id, {
-    settled: (reply) => !reply.job || !running(reply.job),
+  const [pass, setPass] = usePass(id);
+  const [round, setRound] = React.useState(0);
+  const { data, error, status } = usePoll<Reply>("imports/job", path, id, {
+    // A queued import waits for the operator: only a run is waited for.
+    settled: (reply) => reply.job?.status !== "RUNNING",
+    round,
   });
-  const [preview, setPreview] = React.useState<Preview | null>(null);
-  const [applied, setApplied] = React.useState<Applied | null>(null);
   const [mode, setMode] = React.useState<Mode>("all_or_nothing");
   const [busy, setBusy] = React.useState(false);
-
   const job = data?.job;
+  usePageHeading(null, job?.fileName);
+
+  const another = fillPath(config.views.upload!.path, {
+    key: params.key ?? job?.definitionKey ?? "",
+  });
+  const readAgain = () => setRound((now) => now + 1);
+
+  const check = async () => {
+    setBusy(true);
+    const small = job?.rowCount ? job.rowCount <= MANY_ROWS : pass.small === true;
+    try {
+      const answer = (await perform(previewImportJob, {
+        params: { id },
+        ...(!small && { query: { background: "true" } }),
+      })) as { previewToken?: string; expiresAt?: string };
+      setPass({ small, token: answer.previewToken, expiresAt: answer.expiresAt });
+      readAgain();
+    } catch (refusal) {
+      if (!isAppError(refusal)) throw refusal;
+      setPass({ small });
+      if (refusal.key === NOT_PREVIEWABLE) {
+        tools.open("notPreviewable", { again: another, message: refusal.message });
+      }
+      readAgain();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // A file sent a moment ago is checked without another press, and only once.
+  const first = pass.check === true && job?.status === "QUEUED";
+  const begun = React.useRef(false);
+  const begin = React.useEffectEvent(() => void check());
+  React.useEffect(() => {
+    if (!first || begun.current) return;
+    begun.current = true;
+    begin();
+  }, [first]);
+
   if (!job) {
     if (error && !data) return <ReadFailure error={error} onRetry={() => tools.refresh()} />;
     if (data) return <ErrorState kind="not-found" />;
     return <SkeletonText lines={8} />;
   }
-  const counts = countsOf(preview);
 
-  const check = async () => {
-    setBusy(true);
-    try {
-      setPreview((await perform(previewImportJob, { params: { id } })) as Preview);
-      setApplied(null);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const name = job.fileName ?? id;
+  const going = job.status === "RUNNING";
+  const outcome = job.importResult;
+  // A preview forgets the one before it, so a run that has one is an apply.
+  const applying = going && Boolean(job.importPreview);
+  const stopping = going && pass.stopping === true;
+  const step = job.status === "READY" || applying ? 2 : 1;
+  const [word, tone] = chipOf(job, applying, stopping);
+  const keptRows = Object.values(outcome?.keptCounts ?? {}).reduce<number>(
+    (sum, count) => sum + (typeof count === "number" ? count : 0),
+    0,
+  );
 
-  const failures = async () => {
-    setBusy(true);
-    try {
-      await perform(downloadImportFailures, { params: { id } });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const apply = () => {
-    if (!preview?.previewToken) return;
-    const request: ApplyRequest = {
+  const stop = () =>
+    tools.open("stopPreview", {
       jobId: id,
-      previewToken: preview.previewToken,
-      mode,
-      counts,
-      done: (answer) => {
-        setApplied(answer);
-        setPreview(null);
-        tools.refresh();
-      },
-    };
-    tools.open("apply", request, job.fileName ?? id);
-  };
+      name,
+      phase: applying ? (pass.mode ?? "apply") : "preview",
+      asked: () => setPass({ ...pass, stopping: true }),
+    } satisfies StopRequest);
 
-  const done = job.status === "READY";
-  const another = fillPath(config.views.upload!.path, {
-    key: params.key ?? job.definitionKey ?? "",
-  });
-  const step = done ? 2 : job.status === "PREVIEWED" ? 1 : 0;
-  const refused = applied?.counts?.failed ?? job.failedCount ?? 0;
+  const apply = (previewToken: string) =>
+    tools.open(
+      "apply",
+      {
+        jobId: id,
+        previewToken,
+        mode,
+        counts: countsOf(job.importPreview),
+        started: (chosen) => {
+          setPass({ mode: chosen });
+          readAgain();
+        },
+      } satisfies ApplyRequest,
+      name,
+    );
+
+  const checkButton = (label: string, quiet = false) =>
+    offered(previewImportJob) && (
+      <Button
+        type="button"
+        variant={quiet ? "outline" : undefined}
+        disabled={busy}
+        onClick={() => void check()}
+      >
+        {words(label)}
+      </Button>
+    );
+  const uploadButton = (
+    <Button asChild>
+      <Link href={another}>{words("upload-again")}</Link>
+    </Button>
+  );
 
   return (
     <div className="flex flex-col gap-5">
-      <Steps at={step as 0 | 1 | 2} />
+      <PageHeaderChips>
+        <Chips
+          chips={[
+            { label: words(word), tone },
+            ...(job.status === "PREVIEWED" && pass.token && pass.expiresAt
+              ? [
+                  {
+                    label: words("valid-until", { time: formatTime(pass.expiresAt, { locale }) }),
+                    tone: "warning" as const,
+                  },
+                ]
+              : []),
+            ...(keptRows > 0
+              ? [{ label: words("s-kept", { count: keptRows }), tone: "warning" as const }]
+              : []),
+          ]}
+        />
+      </PageHeaderChips>
+      <Steps at={step} />
       <div>
         <Button asChild variant="outline" size="sm">
           <Link href={another}>{words("another-file")}</Link>
         </Button>
       </div>
-      {running(job) && (
-        <>
-          <Progress
-            label={words("running-title")}
-            value={job.status === "RUNNING" ? (job.progress ?? 0) : undefined}
-            max={100}
-            tone="progress"
-            readout={job.status === "RUNNING" ? "percent" : "none"}
-          />
-          <Alert variant="info" title={words("running-title")} message={words("running-body")} />
-        </>
-      )}
-      {job.status === "FAILED" && (
-        <>
-          <Alert
-            variant="danger"
-            title={applied?.abortedWithoutWriting ? words("aborted-title") : words("failed-title")}
-            message={words("aborted-body")}
-          />
-          {offered(previewImportJob) && (
-            <div>
-              <Button type="button" disabled={busy} onClick={() => void check()}>
-                {words("preview-again")}
-              </Button>
-            </div>
-          )}
-        </>
-      )}
-      {job.status === "PREVIEWED" && !preview && (
+
+      {going && (
         <>
           <Alert
             variant="info"
-            title={words("not-previewed")}
-            message={words("not-previewed-body")}
+            title={words(stopping ? "stopping-title" : "leave-title")}
+            message={
+              stopping
+                ? words("stopping-body")
+                : applying
+                  ? pass.mode === "all_or_nothing" && job.definitionKey === PLACES
+                    ? words("leave-apply-all")
+                    : words("leave-apply")
+                  : words("leave-preview")
+            }
           />
-          {offered(previewImportJob) && (
-            <div>
-              <Button type="button" disabled={busy} onClick={() => void check()}>
-                {words("preview-now")}
+          <Progress
+            label={words(applying ? "rows-done" : "rows-checked")}
+            value={job.progress ?? 0}
+            max={100}
+            tone="progress"
+            readout="percent"
+          />
+          <div className="flex flex-wrap gap-2">
+            {offered(cancelImportJob) && !stopping && (
+              <Button type="button" variant="outline" onClick={stop}>
+                {words("stop")}
               </Button>
-            </div>
-          )}
+            )}
+            {status === "gave-up" && (
+              <Button type="button" variant="outline" onClick={readAgain}>
+                {words("read-again")}
+              </Button>
+            )}
+          </div>
         </>
       )}
-      {job.status === "PREVIEWED" && preview && (
+
+      {job.status === "QUEUED" && (
         <>
-          <PreviewBody preview={preview} />
-          <Card>
-            <CardHeader>
-              <CardTitle>{words("mode")}</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              <RadioGroup
-                aria-label={words("mode")}
-                orientation="vertical"
-                value={mode}
-                onValueChange={(value) => setMode(value as Mode)}
-              >
-                <RadioGroupItem value="all_or_nothing" appearance="card">
-                  <span className="font-medium">{words("all-or-nothing")}</span>
-                  <span className="text-foreground-muted block">{words("all-or-nothing-sub")}</span>
-                </RadioGroupItem>
-                <RadioGroupItem value="best_effort" appearance="card">
-                  <span className="font-medium">{words("best-effort")}</span>
-                  <span className="text-foreground-muted block">{words("best-effort-sub")}</span>
-                </RadioGroupItem>
-              </RadioGroup>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={busy}
-                  onClick={() => void check()}
-                >
-                  {words("preview-again")}
-                </Button>
-                {preview.previewToken && (
-                  <Button type="button" onClick={apply}>
-                    {words("apply")}
-                  </Button>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        </>
-      )}
-      {done && (
-        <>
-          <Counts
-            items={[
-              [words("c-created"), applied?.counts?.created ?? 0],
-              [words("c-updated"), applied?.counts?.updated ?? 0],
-              [words("c-skipped"), applied?.counts?.skipped ?? 0],
-              [words("c-failed"), refused],
-            ]}
-          />
-          {refused > 0 && (
+          {job.errorKey === FORBIDDEN ? (
             <Alert
               variant="warning"
-              title={words("applied-title", { count: refused })}
-              message={words("applied-body")}
-              {...(offered(downloadImportFailures)
-                ? { action: { label: words("apply-failures"), onSelect: () => void failures() } }
-                : {})}
+              title={words("forbidden-title")}
+              message={words("forbidden-body")}
+            />
+          ) : pass.stopping ? (
+            <Alert
+              variant="info"
+              title={words("stopped-preview")}
+              message={words("stopped-preview-body")}
+            />
+          ) : job.errorKey && job.errorKey !== CANCELLED ? (
+            <Alert
+              variant="warning"
+              title={words("check-ended")}
+              message={words("check-ended-body")}
+            />
+          ) : (
+            <Alert
+              variant="info"
+              title={words("not-previewed")}
+              message={words("not-previewed-body")}
             />
           )}
-          <Records id={id} />
+          <div>{checkButton("preview-now")}</div>
         </>
       )}
+
+      {job.status === "PREVIEWED" && (
+        <>
+          {job.importPreview && (
+            <PreviewBody preview={job.importPreview} importer={job.definitionKey ?? ""} />
+          )}
+          {job.importPreview && job.definitionKey === PLACES && <PlacesNotes />}
+          {pass.token && offered(applyImportJob) ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>{words("mode")}</CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-4">
+                <RadioGroup
+                  aria-label={words("mode")}
+                  orientation="vertical"
+                  value={mode}
+                  onValueChange={(value) => setMode(value as Mode)}
+                >
+                  <RadioGroupItem value="all_or_nothing" appearance="card">
+                    <span className="font-medium">{words("all-or-nothing")}</span>
+                    <span className="text-foreground-muted block">
+                      {words("all-or-nothing-sub")}
+                    </span>
+                  </RadioGroupItem>
+                  <RadioGroupItem value="best_effort" appearance="card">
+                    <span className="font-medium">{words("best-effort")}</span>
+                    <span className="text-foreground-muted block">{words("best-effort-sub")}</span>
+                  </RadioGroupItem>
+                </RadioGroup>
+                <div className="flex flex-wrap gap-2">
+                  {checkButton("preview-again", true)}
+                  <Button type="button" disabled={busy} onClick={() => apply(pass.token!)}>
+                    {words("apply")}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <>
+              <Alert
+                variant="info"
+                title={words(job.importPreview ? "approve-again" : "not-previewed")}
+                message={words(job.importPreview ? "approve-again-body" : "not-previewed-body")}
+              />
+              <div>{checkButton(job.importPreview ? "preview-again" : "preview-now")}</div>
+            </>
+          )}
+        </>
+      )}
+
+      {job.status === "FAILED" &&
+        (outcome?.abortedWithoutWriting ? (
+          <>
+            <Alert
+              variant="danger"
+              title={words("aborted-title")}
+              message={words("aborted-body")}
+            />
+            <Counts
+              items={[
+                [words("c-written"), 0],
+                [words("c-failed"), outcome.counts?.failed ?? 0],
+              ]}
+            />
+            <div>{checkButton("preview-again")}</div>
+          </>
+        ) : job.errorKey === CANCELLED ? (
+          <>
+            <Alert
+              variant="info"
+              title={words("cancelled-title")}
+              message={words("cancelled-body")}
+            />
+            <div>{checkButton("preview-again")}</div>
+          </>
+        ) : job.errorKey === FORBIDDEN ? (
+          <>
+            <Alert
+              variant="warning"
+              title={words("forbidden-title")}
+              message={words("forbidden-body")}
+            />
+            <div>{checkButton("preview-again", true)}</div>
+          </>
+        ) : job.errorKey === STALLED ? (
+          <>
+            {/* What it wrote before it stopped is not rolled back. */}
+            <Alert
+              variant="warning"
+              title={words("stalled-title")}
+              message={words("stalled-body")}
+            />
+            <div>{uploadButton}</div>
+          </>
+        ) : (
+          <>
+            <Alert variant="danger" title={words("failed-title")} message={words("failed-body")} />
+            <div className="flex flex-wrap gap-2">
+              {uploadButton}
+              {checkButton("preview-again", true)}
+            </div>
+          </>
+        ))}
+
+      {job.status === "READY" && <OutcomeBody job={job} outcome={outcome} />}
     </div>
   );
 }

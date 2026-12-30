@@ -140,3 +140,71 @@ test("a taxonomy's settings name the types it is used on, not their keys", async
   assert.ok((await screen.findAllByText("Product")).length > 0);
   assert.ok(screen.queryByText("product") === null);
 });
+
+test("every term is found by its name, with its taxonomy beside it", async () => {
+  const { sent } = renderScreen(<TaxonomiesScreen view="terms" />, as);
+  const link = await screen.findByRole("link", { name: /^Pans/ });
+  assert.match(link.closest("tr")!.textContent, /Pans.*pans.*Store categories.*Active/);
+  assert.ok(sent.some(({ path }) => path === "/admin/terms/"));
+});
+
+test("a new page address keeps the old ones, unless the operator says not to", async () => {
+  const { sent } = renderScreen(
+    <TaxonomiesScreen view="edit" editing params={{ id: "tax_cat" }} />,
+    as,
+  );
+  const path = await screen.findByLabelText(/^Term page address/);
+  assert.equal(screen.queryByLabelText(/^Keep the old addresses/), null);
+  fireEvent.change(path, { target: { value: "/shop/{slug}" } });
+  fireEvent.click(await screen.findByLabelText(/^Keep the old addresses/));
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.equal(body.pathPattern, "/shop/{slug}");
+  assert.equal(body.redirectOldAddresses, false);
+});
+
+test("a term is moved under another from its form, and never under its own branch", async () => {
+  const { sent } = renderScreen(
+    <TaxonomiesScreen view="termEdit" editing params={{ id: "tax_cat", termId: "term_cook" }} />,
+    as,
+  );
+  const parent = (await screen.findByLabelText(/^Move under/)) as HTMLSelectElement;
+  await waitFor(() => assert.equal(parent.value, "term_home"));
+  assert.deepEqual(
+    [...parent.options].filter(({ value }) => value).map(({ textContent }) => textContent),
+    ["Home and kitchen", "Home and kitchen › Serveware", "Gift boxes"],
+  );
+  fireEvent.change(parent, { target: { value: "term_gift" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal((writes(sent)[0]!.body as Record<string, unknown>).parentId, "term_gift");
+});
+
+test("a term's words are read in every language, and one language is emptied", async () => {
+  const { sent } = renderScreen(<TaxonomiesScreen view="detail" params={{ id: "tax_cat" }} />, as);
+  fireEvent.click(await screen.findByText("Cookware"));
+  assert.ok(await screen.findByText("Pots and pans"));
+  fireEvent.click(
+    screen.getByRole("button", { name: /^Clear the English translation of “Cookware”/ }),
+  );
+  const dialog = within(await screen.findByRole("alertdialog"));
+  fireEvent.click(dialog.getByRole("button", { name: "Clear" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(call(writes(sent)[0]!), "PUT /admin/i18n/translatable/term/term_cook");
+  assert.deepEqual(writes(sent)[0]!.body, { locale: "en", values: { name: "" } });
+});
+
+test("a translation opens on what is there, and sends only what changed", async () => {
+  const { sent } = renderScreen(<TaxonomiesScreen view="detail" params={{ id: "tax_cat" }} />, as);
+  fireEvent.click(await screen.findByText("Cookware"));
+  fireEvent.click(
+    await screen.findByRole("button", { name: /^Translate “Cookware” into English/ }),
+  );
+  const dialog = await screen.findByRole("dialog");
+  const name = await within(dialog).findByDisplayValue("Pots and pans");
+  fireEvent.change(name, { target: { value: "Skillets" } });
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { locale: "en", values: { name: "Skillets" } });
+});

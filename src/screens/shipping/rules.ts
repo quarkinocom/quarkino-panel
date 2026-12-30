@@ -1,4 +1,4 @@
-import { formatList, formatNumber } from "@/lib/format";
+import { formatList, formatNumber, majorToMinorUnits, minorToMajorUnits } from "@/lib/format";
 import type { Answer } from "@/lib/api/shapes";
 import type { Reading } from "@/lib/pages/binding";
 
@@ -19,6 +19,8 @@ import type { Reading } from "@/lib/pages/binding";
 export interface Rule {
   type: string;
   config?: Record<string, unknown>;
+  /** What is typed for a rule that declares no fields, while it is not an object yet. Never sent. */
+  raw?: string;
 }
 
 type Descriptors = Answer<"getShippingDescriptors">;
@@ -41,9 +43,29 @@ export const fieldsOf = (type: RuleType | undefined): readonly TopField[] | null
 export const rowFieldsOf = (field: RuleField): readonly RowField[] =>
   "fields" in field && Array.isArray(field.fields) ? field.fields : [];
 
-/** The types an operator may add on one side, in the order the server lists them. */
-export const offeredTypes = (types: readonly RuleType[], kind: RuleType["kind"]) =>
-  types.filter((one) => one.kind === kind && fieldsOf(one) !== null);
+/**
+ * The types an operator may add on one side, in the order the server lists them.
+ * One that asks a carrier for its price is of no use while none can answer:
+ * `quotes` says whether the instance has a connection that is not worked by hand.
+ */
+export const offeredTypes = (types: readonly RuleType[], kind: RuleType["kind"], quotes = true) =>
+  types.filter(
+    (one) =>
+      one.kind === kind &&
+      (quotes || !fieldsOf(one)?.some((field) => controlOf(field) === "carrier")),
+  );
+
+/** What is typed for a rule's settings, as an object: `null` where it is not one. */
+export function configFrom(typed: string): Record<string, unknown> | null {
+  try {
+    const value: unknown = JSON.parse(typed);
+    return value && typeof value === "object" && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
 
 /** The rules a form holds, read defensively: anything without a type is not a rule. */
 export const asRules = (value: unknown): Rule[] =>
@@ -142,7 +164,8 @@ export function controlOf(field: RuleField): Control {
       return BY_KEY[field.key] && BY_KEY[field.key] !== "carrier" ? BY_KEY[field.key]! : "tags";
     case "string":
       if (field.options && field.options.length > 0) return "choice";
-      if (field.key === "currency") return "currency";
+      // `currency`, and `upToCurrency` for the end of a band.
+      if (/^currency$|Currency$/.test(field.key)) return "currency";
       return BY_KEY[field.key] === "carrier" ? "carrier" : "text";
   }
 }
@@ -150,6 +173,59 @@ export function controlOf(field: RuleField): Control {
 /** Whether the fields name the currency their amounts are written in. */
 export const namesCurrency = (fields: readonly RuleField[]) =>
   fields.some((field) => controlOf(field) === "currency");
+
+/** The currency one amount is written in: the one its own key names, or `otherwise`. */
+export function currencyIn(
+  { currencyKey }: RuleField,
+  holder: Record<string, unknown>,
+  otherwise: string | null,
+): string | null {
+  const own = currencyKey ? holder[currencyKey] : undefined;
+  return typeof own === "string" && own ? own : otherwise;
+}
+
+/** The keys that name a currency, each set to the same one. */
+export const currencyKeysOf = (fields: readonly RuleField[]) =>
+  fields.filter((field) => controlOf(field) === "currency").map(({ key }) => key);
+
+/** Whether the rule has an amount that may name its currency, in itself or in its rows. */
+export const takesCurrency = (fields: readonly RuleField[]): boolean =>
+  fields.some((field) => namesCurrency(rowFieldsOf(field))) || namesCurrency(fields);
+
+/**
+ * The rule with its amounts in another currency. What was typed stays what it
+ * reads as: 12 of the one becomes 12 of the other, and not its worth.
+ */
+export function inCurrency(
+  rule: Rule,
+  fields: readonly RuleField[],
+  from: string | null,
+  to: string,
+): Rule {
+  const moved = (own: readonly RuleField[], config: Record<string, unknown>) => {
+    const next = { ...config };
+    for (const field of own) {
+      const value = integer(next[field.key]);
+      const written = currencyIn(field, config, from);
+      if (written && value !== null && controlOf(field) === "money")
+        next[field.key] = majorToMinorUnits(minorToMajorUnits(value, written), to);
+    }
+    // An end left open has no currency of its own to name.
+    for (const key of currencyKeysOf(own)) {
+      const amounts = own.filter((field) => field.currencyKey === key);
+      if (amounts.length === 0 || amounts.some((field) => integer(next[field.key]) !== null))
+        next[key] = to;
+    }
+    return next;
+  };
+  const config = moved(fields, rule.config ?? {});
+  for (const field of fields) {
+    const inner = rowFieldsOf(field);
+    if (inner.length > 0 && Array.isArray(config[field.key]))
+      config[field.key] = rowsOf(config[field.key]).map((row) => moved(inner, row));
+  }
+  return { ...rule, config };
+}
 
 /**
  * The upper end of each band of a `list`: a bound that is not required, beside
@@ -197,6 +273,17 @@ export function currencyOf(rule: Rule, shop: string | null): string | null {
   return (row?.currency as string | undefined) ?? shop;
 }
 
+/** Whether an amount is written in the rule yet, in itself or in a row. */
+export const hasAmount = (rule: Rule, fields: readonly RuleField[]): boolean => {
+  const within = (own: readonly RuleField[], config: Record<string, unknown>) =>
+    own.some((field) => controlOf(field) === "money" && integer(config[field.key]) !== null);
+  const config = rule.config ?? {};
+  return (
+    within(fields, config) ||
+    fields.some((field) => rowsOf(config[field.key]).some((row) => within(rowFieldsOf(field), row)))
+  );
+};
+
 /* ---- What is wrong with one ---------------------------------------------- */
 
 export interface Problem {
@@ -218,6 +305,7 @@ function boundsProblem(field: RuleField, value: unknown): Problem | null {
 
 /** What keeps the server from taking a rule, in the order it would say it. */
 export function problemsOf(rule: Rule, type: RuleType | undefined): Problem[] {
+  if (rule.raw !== undefined) return [{ key: "problem.raw" }];
   const fields = fieldsOf(type);
   if (!type || !fields) return [];
   const config = rule.config ?? {};
@@ -425,7 +513,13 @@ export function summaryOf(rule: Rule, summing: Summing): string {
           const fee = money(integer(row.amountMinor) ?? 0);
           return end === null
             ? words("tier-open", { fee })
-            : words("tier-up-to", { bound: by(end), fee });
+            : words("tier-up-to", {
+                bound:
+                  rule.type === "tiered_by_price" && typeof row.upToCurrency === "string"
+                    ? reading.money(end, row.upToCurrency)
+                    : by(end),
+                fee,
+              });
         })
         .join(words("tier-separator")),
     });

@@ -52,6 +52,8 @@ export function discountText(campaign: Campaign, { words, locale }: Reading): st
 export function scopeText(campaign: Campaign, reading: Reading): string {
   const scope = scopeWord(campaign.scope, reading);
   const count = campaign.targets?.length ?? 0;
+  const [only] = campaign.targetNames;
+  if (count === 1 && only?.name) return reading.words("one-target", { scope, name: only.name });
   return count > 0 ? reading.words("scope-with-targets", { scope, count }) : scope;
 }
 
@@ -88,8 +90,7 @@ export const campaignAt = (
   pick: (answer: Answer<"getCampaign">) => answer.campaign,
 });
 
-/** What the form shows for a campaign: a percent as a percent, an amount as an amount. */
-/** The form's field for each scope's targets; a term is named by its id. */
+/** The form's field for each scope's targets. */
 const TARGETS_OF: Partial<Record<Scope, string>> = {
   CONTENT_TYPE: "targetTypes",
   TERM: "targets",
@@ -104,6 +105,7 @@ const targetsOf = (values: FormValues): string[] => {
   return Array.isArray(held) ? held.map(String) : [];
 };
 
+/** What the form shows for a campaign: a percent as a percent, an amount as an amount. */
 export function formValues(campaign: Campaign): FormValues {
   const amount =
     campaign.discountKind === "PERCENT"
@@ -128,6 +130,16 @@ export function formValues(campaign: Campaign): FormValues {
     isActive: campaign.isActive,
   };
 }
+
+/** What the saved targets are called: the server names them, and leaves out the name of one that is gone. */
+export const savedTargets = (
+  campaign: Pick<Campaign, "targetNames"> | undefined,
+  { words }: Reading,
+): FieldChoice[] =>
+  (campaign?.targetNames ?? []).map(({ id, name }) => ({
+    value: id,
+    label: name ?? words("nameless", { id }),
+  }));
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 

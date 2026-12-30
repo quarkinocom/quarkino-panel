@@ -87,23 +87,23 @@ export function Question({
   report,
   ask,
   onAsk,
-  refused = false,
+  refused,
 }: {
   report: Report;
   ask: Ask;
   onAsk: (ask: Ask) => void;
   /** The server refused the window as asked: its start is after its end. */
-  refused?: boolean;
+  refused?: string;
 }) {
   const { words } = usePage().reading;
   const [draft, setDraft] = React.useState(ask);
   // The server's answer to the window in the address, once it has refused it.
   // The refusal comes after the form is drawn, so it is taken up when it arrives.
-  const [wrong, setWrong] = React.useState(refused);
+  const [wrong, setWrong] = React.useState<string | undefined>(refused);
   const [heard, setHeard] = React.useState(refused);
   if (refused !== heard) {
     setHeard(refused);
-    if (refused) setWrong(true);
+    if (refused) setWrong(refused);
   }
   const change = (part: Partial<Ask>) => setDraft((current) => ({ ...current, ...part }));
   // The window opens on the report's own default, and a window always ends: a
@@ -125,7 +125,7 @@ export function Question({
         onSubmit={(event) => {
           event.preventDefault();
           const backwards = Boolean(window.from && window.to && window.from > window.to);
-          setWrong(backwards);
+          setWrong(backwards ? words("order") : undefined);
           if (!backwards) {
             onAsk({
               ...draft,
@@ -141,13 +141,13 @@ export function Question({
             <FormField
               label={words("window")}
               description={words("window-help", { days: report.defaultRangeDays ?? 30 })}
-              error={wrong ? words("order") : undefined}
+              error={wrong}
             >
               <DatePicker
                 mode="range"
                 value={window}
                 onValueChange={({ from, to }) => {
-                  setWrong(false);
+                  setWrong(undefined);
                   change({ from: from ?? undefined, to: to ?? undefined });
                 }}
               />

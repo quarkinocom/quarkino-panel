@@ -2,6 +2,7 @@
 import { TriangleAlert } from "lucide-react";
 import * as React from "react";
 
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CheckboxGroup } from "@/components/ui/checkbox-group";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -9,7 +10,11 @@ import { FormField, FormFieldBoundary } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getExportQuota, listExporters } from "@/lib/api/generated/quarkino-operations";
+import {
+  createExportPreset,
+  getExportQuota,
+  listExporters,
+} from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Row } from "@/lib/api/shapes";
 import { formatNumber } from "@/lib/format";
 import { registerField, type FieldControlProps } from "@/lib/forms/registry";
@@ -139,7 +144,7 @@ export function filtersToSend(value: unknown): Record<string, string> | undefine
   return kept.length > 0 ? Object.fromEntries(kept) : undefined;
 }
 
-const offered = (field: FieldMetadata) => {
+const optionsOf = (field: FieldMetadata) => {
   const raw = field.config?.options;
   return Array.isArray(raw) ? (raw as FieldChoice[]) : [];
 };
@@ -160,8 +165,16 @@ function useKeptTo(offeredKeys: readonly string[], prune: (keep: ReadonlySet<str
   }, [signature]);
 }
 
+/** What the form holds when its columns are saved as a set. */
+export interface TickedColumns {
+  exporterKey: string;
+  columnKeys: readonly string[];
+  labels: readonly string[];
+}
+
 function ColumnsField({ field, value, onChange, disabled }: FieldControlProps<string[]>) {
-  const options = offered(field);
+  const { offered, reading, tools } = usePage();
+  const options = optionsOf(field);
   const ticked = Array.isArray(value) ? value : [];
   useKeptTo(
     options.map(({ value: key }) => key),
@@ -173,15 +186,29 @@ function ColumnsField({ field, value, onChange, disabled }: FieldControlProps<st
   if (options.length === 0) {
     return <p className="text-theme-sm text-foreground-muted">{prompt(field)}</p>;
   }
+  const list = field.config?.list;
+  const save = () =>
+    tools.open("presetSave", {
+      exporterKey: String(list),
+      columnKeys: ticked,
+      labels: options.filter(({ value: key }) => ticked.includes(key)).map(({ label }) => label),
+    } satisfies TickedColumns);
   return (
-    <CheckboxGroup
-      orientation="horizontal"
-      options={options}
-      value={ticked}
-      disabled={disabled}
-      readOnly={field.readOnly === true}
-      onValueChange={(next) => onChange(next)}
-    />
+    <div className="flex flex-col items-start gap-3">
+      <CheckboxGroup
+        orientation="horizontal"
+        options={options}
+        value={ticked}
+        disabled={disabled}
+        readOnly={field.readOnly === true}
+        onValueChange={(next) => onChange(next)}
+      />
+      {ticked.length > 0 && typeof list === "string" && offered(createExportPreset) && (
+        <Button type="button" size="sm" variant="outline" disabled={disabled} onClick={save}>
+          {reading.words("save-columns")}
+        </Button>
+      )}
+    </div>
   );
 }
 
@@ -190,7 +217,7 @@ type Filters = Record<string, string>;
 function FiltersField({ field, value, onChange, disabled }: FieldControlProps<Filters>) {
   const { reading } = usePage();
   const { words } = reading;
-  const options = offered(field);
+  const options = optionsOf(field);
   const held: Filters = value && typeof value === "object" ? value : {};
   const exporters = useRecord<Exporter[]>(allExporters);
   useKeptTo(
@@ -295,7 +322,7 @@ export function Quota() {
     return <ReadFailure error={read.error} onRetry={() => tools.refresh()} />;
   }
   if (!read.record) return <Skeleton className="h-20 w-full" />;
-  const { rows, threshold, periodDays } = read.record;
+  const { rows, threshold, periodDays, requestLimit } = read.record;
   if (typeof rows !== "number" || typeof threshold !== "number") return null;
   return (
     <div className="flex flex-col gap-3">
@@ -312,6 +339,16 @@ export function Quota() {
           </span>
         </CardContent>
       </Card>
+      {requestLimit && (
+        <Card>
+          <CardContent className="flex flex-col gap-1">
+            <span className="text-theme-xs text-foreground-muted">{words("quota-hour")}</span>
+            <span className="text-title-sm text-foreground font-semibold">
+              {words("quota-at-most", { max: requestLimit.max })}
+            </span>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import {
   getEntryTranslationGroup,
+  getRecordHistory,
   listBulkActions,
   listEntries,
   listEntryPrices,
@@ -7,13 +8,12 @@ import {
   listEntryVersions,
   listIncomingEntryReferences,
   listLabels,
-  listLayoutTemplates,
   listPriceLists,
   runBulkAction,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
-import type { FormValues } from "@/lib/forms/types";
-import { formatDate, formatNumber, metaLine } from "@/lib/format";
+import { locales } from "@/i18n/config";
+import { formatDate, formatList, formatNumber, metaLine } from "@/lib/format";
 import type {
   BulkAskBinding,
   ChoiceSource,
@@ -28,9 +28,12 @@ import type {
   RecordBinding,
   StatsBlockBinding,
   TableBlockBinding,
+  TimelineBlockBinding,
 } from "@/lib/pages/binding";
-import { keep } from "@/lib/pages/kept";
 
+import { ApplyTemplateDialog, PublishDialog, RollbackDialog, TranslateDialog } from "./ask-dialogs";
+import { AssistDialog } from "./assist";
+import { BasePrice } from "./BasePrice";
 import { AddBlockDialog, EditBlockDialog } from "./block-dialogs";
 import { DeleteEntryDialog } from "./DeleteEntryDialog";
 import {
@@ -39,26 +42,25 @@ import {
   coverage,
   eventChip,
   languageName,
-  lastJobKey,
   moment,
+  pinOf,
   pointing,
   priceState,
   statusChip,
   STATUSES,
   thisEntry,
-  translationBody,
   typeNames,
   validity,
   type Coverage,
   type Entry,
   type EntryRow,
-  type Job,
   type Price,
   type Reference,
   type Sister,
   type Version,
 } from "./entries";
 import { EditEntry, NewEntry } from "./entry-pages";
+import { EntryLabels } from "./EntryLabels";
 import { EntryPreviewDialog } from "./EntryPreviewDialog";
 import { EntryValues, InheritedValues } from "./EntryValues";
 import {
@@ -78,7 +80,7 @@ import { PriceDialog } from "./PriceDialog";
 import { EffectiveDialog, JobDialog, VersionDialog } from "./read-dialogs";
 import { SpecsDialog } from "./lazy";
 import { SpecSheet } from "./SpecSheet";
-import { useLayoutClosed } from "./useKnown";
+import { useHiddenTabs, useLayoutClosed, useOfType, type OfType } from "./useKnown";
 import { CoverageList, LastJob } from "./entry-translations";
 import { savedViewsFor } from "../saved-views";
 
@@ -99,18 +101,25 @@ const named = ({ title, slug }: { title?: string; slug?: string }) => ({
   title: title ?? "",
   subtitle: slug,
 });
+type Label = Row<"listLabels", "labels">;
+
 /** A label is sent by its key, which is what core's bulk label actions take. */
 const labelAsk: BulkAskBinding = {
   key: "label",
   label: "bulk-label",
   choices: {
     operation: listLabels,
-    choice: (label: Row<"listLabels", "labels">) =>
+    choice: (label: Label) =>
       label.canApply === false
         ? null
         : { value: label.key, label: label.displayName ?? label.name },
   },
 };
+
+const PIN_ASKS: BulkAskBinding[] = [
+  { key: "order", label: "order", help: "order-help", kind: "number", optional: true },
+  { key: "until", label: "until", help: "until-help", kind: "datetime", optional: true },
+];
 
 const typeColumn = { value: ({ contentTypeId }: EntryRow) => contentTypeId, names: typeNames };
 const byType = { key: "contentTypeId", choices: typeNames };
@@ -147,6 +156,12 @@ const list: ListBinding<EntryRow> = {
     },
   ],
   searchUnsorted: true,
+  searchHint: ({ filters }, reading) => {
+    const locale = filters?.locale;
+    return typeof locale === "string" && locale
+      ? reading.words("search-in", { language: languageName(locale, reading) })
+      : undefined;
+  },
   columns: {
     title: { value: named, sort: "title" },
     type: typeColumn,
@@ -161,6 +176,28 @@ const list: ListBinding<EntryRow> = {
       key: "status",
       options: (reading) =>
         STATUSES.map((value) => ({ value, label: statusChip(value, reading)!.label })),
+    },
+    language: {
+      key: "locale",
+      options: (reading) =>
+        locales.map((value) => ({ value, label: languageName(value, reading) })),
+    },
+    schedule: {
+      key: "schedule",
+      options: ({ words }) => [
+        { value: "publish", label: words("figure-to-publish") },
+        { value: "unpublish", label: words("figure-to-unpublish") },
+      ],
+    },
+    label: {
+      key: "label",
+      choices: {
+        operation: listLabels,
+        choice: ({ key, name, displayName }: Label) => ({
+          value: key,
+          label: displayName ?? name,
+        }),
+      },
     },
     template: {
       key: "isTemplate",
@@ -185,20 +222,19 @@ const list: ListBinding<EntryRow> = {
       label: "apply_label",
       "remove-a-label": "remove_label",
     },
+    namedByServer: true,
+    rehearses: true,
     most: 200,
     subject: "entries",
-    asks: { label: [labelAsk], "remove-a-label": [labelAsk] },
+    asks: { label: [labelAsk], "remove-a-label": [labelAsk], pin: PIN_ASKS },
   },
   // The views an editor keeps over the list, as tabs, each with its count.
   savedViews: {
     ...savedViewsFor("entries", listEntries.list),
-    // The board's tabs. A scheduled one is not among them: the list has no
-    // filter for a publication still to come.
+    // What the figures above do not already narrow the list to.
     presets: {
       operation: listEntries,
       items: [
-        { id: "drafts", label: "preset-drafts", filters: () => ({ status: "DRAFT" }) },
-        { id: "published", label: "preset-published", filters: () => ({ status: "PUBLISHED" }) },
         { id: "templates", label: "preset-templates", filters: () => ({ isTemplate: "true" }) },
         {
           id: "mine",
@@ -286,6 +322,50 @@ const references: TableBlockBinding<Reference> = {
   },
 };
 
+type Change = Answer<"getRecordHistory">["changes"][number];
+
+/** A text field may hold a whole page. */
+const SHOWN = 120;
+const history: TimelineBlockBinding<Change> = {
+  kind: "timeline",
+  operation: getRecordHistory,
+  params: ({ id = "" }) => ({ targetType: "entry", targetId: id }),
+  rowId: ({ id }) => id,
+  rowName: ({ changes, operation }, { locale }) =>
+    formatList(
+      changes.map(({ label }) => label),
+      { locale },
+    ) || operation,
+  empty: "no-history",
+  entry: ({ changes, operation, actor, occurredAt }, { words, locale }) => {
+    const said = (value: string | null, recorded: boolean) => {
+      if (!recorded) return words("withheld-value");
+      if (!value) return words("empty");
+      return value.length > SHOWN ? `${value.slice(0, SHOWN)}…` : value;
+    };
+    const values = changes.map(({ label, oldValue, newValue, valuesRecorded }) => {
+      const both = words("changed-from-to", {
+        before: said(oldValue, valuesRecorded),
+        after: said(newValue, valuesRecorded),
+      });
+      return changes.length > 1 ? `${label}: ${both}` : both;
+    });
+    return {
+      title:
+        changes.length > 0
+          ? words("changed", {
+              field: formatList(
+                changes.map(({ label }) => label),
+                { locale },
+              ),
+            })
+          : operation,
+      detail: metaLine([...values, actor?.displayName ?? words("by-system")], { locale }),
+      at: occurredAt,
+    };
+  },
+};
+
 const isLimited = ({ visibleToRoleIds }: Entry) => (visibleToRoleIds ?? []).length > 0;
 
 const detail: RecordBinding<Entry> = {
@@ -318,6 +398,7 @@ const detail: RecordBinding<Entry> = {
         "unpublishes-on": {
           value: ({ scheduledUnpublishAt }, reading) => moment(scheduledUnpublishAt, reading),
         },
+        pin: { value: pinOf },
         template: { value: ({ isTemplate }) => isTemplate === true },
       },
     } satisfies FieldsBlockBinding<Entry>,
@@ -341,7 +422,9 @@ const detail: RecordBinding<Entry> = {
         },
       },
     } satisfies ListBlockBinding<Entry>,
+    "content.labels": { kind: "custom", Component: EntryLabels },
     "terms-and-specs.spec-sheet": { kind: "custom", Component: SpecSheet },
+    "prices.base-price": { kind: "custom", Component: BasePrice },
     "prices.authored-prices": prices,
     "translations.translation-group": group,
     "translations.stats": {
@@ -351,7 +434,7 @@ const detail: RecordBinding<Entry> = {
         covered: { value: ({ covered }, reading) => count(covered, reading) },
         stale: { value: ({ stale }, reading) => count(stale, reading) },
         missing: { value: ({ missing }, reading) => count(missing, reading) },
-        "awaiting-review": {
+        "languages-awaiting-review": {
           value: ({ locales = [] }, reading) =>
             count(locales.filter(({ reviewNeeded }) => reviewNeeded).length, reading),
         },
@@ -360,7 +443,9 @@ const detail: RecordBinding<Entry> = {
     "translations.translation-coverage": { kind: "custom", Component: CoverageList },
     "translations.last-translation-job": { kind: "custom", Component: LastJob },
     "references.entries-that-point-to-this-one": references,
+    "change-history.who-changed-what": history,
   },
+  useHiddenTabs,
 };
 
 const layout: RecordBinding<Entry> = {
@@ -423,12 +508,19 @@ const ofRow = {
 /** The spec draws one type's address before the slug; every type has its own. */
 const slugOnly = { config: () => ({ prefix: undefined }) } satisfies Partial<FieldBinding>;
 
+/** A pin reaches every language, those out of the operator's sight too. */
+const affected = ({ affected }: Answer<"pinEntry">) => ({ count: affected });
+
 const pin: FormDialogBinding<EntryRow> = {
   kind: "form",
   fields: {
     order: { name: "order", rules: { min: 0 }, errors: ["entry.pin_order_not_integer"] },
     until: { name: "until", errors: ["entry.pin_until_in_the_past", "entry.pin_until_too_far"] },
   },
+  // Pinning again is how a pin is changed, so it opens on the one there is.
+  initial: ({ pinnedAt, pinnedOrder, pinnedUntil }) =>
+    pinnedAt ? { order: pinnedOrder, until: pinnedUntil } : {},
+  answered: affected,
   request: ({ order, until }, _page, { id }) => ({
     params: { id: id! },
     body: {
@@ -441,7 +533,10 @@ const pin: FormDialogBinding<EntryRow> = {
 const schedule: FormDialogBinding<Entry> = {
   kind: "form",
   fields: {
-    pub: { name: "publishAt", errors: ["entry.schedule_must_be_future"] },
+    pub: {
+      name: "publishAt",
+      errors: ["entry.schedule_must_be_future", "entry.schedule_already_published"],
+    },
     unpub: { name: "unpublishAt", errors: ["entry.unpublish_after_publish"] },
   },
   initial: ({ scheduledPublishAt, scheduledUnpublishAt }) => ({
@@ -588,45 +683,6 @@ const link: FormDialogBinding<Entry> = {
   }),
 };
 
-const translate: FormDialogBinding<Entry> = {
-  kind: "form",
-  fields: {
-    to: {
-      name: "to",
-      errors: ["targetLocales"],
-      choices: {
-        operation: getEntryTranslationGroup,
-        pick: ({ entries = [], missingLocales = [] }: Answer<"getEntryTranslationGroup">) => [
-          ...missingLocales,
-          ...entries.map(({ locale }) => locale!),
-        ],
-        choice: (code: string, _page, about: Entry, reading) =>
-          code === about.locale ? null : { value: code, label: languageName(code, reading) },
-      },
-    },
-    mode: {
-      name: "mode",
-      values: {
-        "only-missing-languages": "missing",
-        "only-stale-fields": "stale",
-        overwrite: "overwrite",
-      },
-    },
-    only: { name: "only", when: ({ mode }) => mode !== "stale" },
-  },
-  initial: () => ({ mode: "missing" }),
-  request: (values) => ({
-    body: translationBody(
-      values as { to?: unknown; mode?: unknown; only?: unknown },
-    ) satisfies Body<"translateEntry">,
-  }),
-  after: ({ job }: { job?: Job }, tools) => {
-    if (!job?.id || !job.entryId) return;
-    keep(lastJobKey(job.entryId), job.id);
-    tools.open("job", { id: job.entryId });
-  },
-};
-
 const reshape: FormDialogBinding<PlacedRow> = {
   kind: "form",
   fields: {
@@ -643,40 +699,11 @@ const reshape: FormDialogBinding<PlacedRow> = {
   }),
 };
 
-const applyTemplate: FormDialogBinding<Entry> = {
-  kind: "form",
-  fields: {
-    tpl: {
-      name: "templateId",
-      errors: ["layout.template_not_applicable", "layout.template_not_found"],
-      choices: {
-        operation: listLayoutTemplates,
-        choice: (
-          { id, name, contentTypeId }: Row<"listLayoutTemplates", "templates">,
-          _page,
-          about: Entry,
-        ) =>
-          contentTypeId && contentTypeId !== about.contentTypeId
-            ? null
-            : { value: id, label: name },
-      },
-    },
-    mode: {
-      name: "mode",
-      values: { "add-below-the-current-layout": "append", "replace-it": "replace" },
-    },
-  },
-  initial: () => ({ mode: "append" }),
-  request: ({ templateId, mode }: FormValues) => ({
-    body: {
-      templateId: text(templateId),
-      mode: mode as Body<"applyEntryLayoutTemplate">["mode"],
-    } satisfies Body<"applyEntryLayoutTemplate">,
-  }),
-};
-
 /** The dialog has said that what is inside goes too, so the server need not ask. */
 const withContents = { force: "true" };
+
+const canPin = (_entry: EntryRow, known?: unknown) =>
+  (known as OfType | undefined)?.pinning !== false;
 
 /* ---- The page ----------------------------------------------------------- */
 
@@ -691,7 +718,16 @@ export const binding: PageBinding = {
     layout,
     versions,
   },
+  // The actions ask it whether the entry's type is pinned at all.
+  useKnown: useOfType,
   actions: {
+    "pin-to-the-top": { when: canPin },
+    "change-pin": { when: canPin },
+    unpin: {
+      when: ({ pinnedAt }: EntryRow) => Boolean(pinnedAt),
+      request: ({ id }: EntryRow) => ({ params: { id: id! } }),
+      answered: affected,
+    },
     publish: { when: canPublish },
     "publish-drafts": { when: canPublish },
     unpublish: { when: ({ status }: Entry) => status === "PUBLISHED" },
@@ -707,7 +743,7 @@ export const binding: PageBinding = {
     "edit-data-and-timing": { when: ({ block }: PlacedBlock) => block !== undefined },
   },
   dialogs: {
-    publish: ofRow,
+    publish: { kind: "custom", Component: PublishDialog },
     unpublish: ofRow,
     schedule,
     pin,
@@ -734,7 +770,7 @@ export const binding: PageBinding = {
       ...ofRow,
       values: ({ locale = "" }, reading) => ({ language: languageName(locale, reading) }),
     } satisfies ConfirmDialogBinding<Sister>,
-    translate,
+    translate: { kind: "custom", Component: TranslateDialog },
     job: { kind: "custom", Component: JobDialog },
     addRow: { kind: "custom", Component: AddRowDialog },
     reshape,
@@ -749,13 +785,10 @@ export const binding: PageBinding = {
       kind: "confirm",
       request: ({ id }) => ({ params: { blockId: id }, query: withContents }),
     } satisfies ConfirmDialogBinding<PlacedBlock>,
-    applyTemplate,
+    applyTemplate: { kind: "custom", Component: ApplyTemplateDialog },
+    assist: { kind: "custom", Component: AssistDialog },
     version: { kind: "custom", Component: VersionDialog },
-    rollback: {
-      kind: "confirm",
-      values: ({ versionNumber }) => ({ number: versionNumber }),
-      request: ({ id }) => ({ params: { versionId: id } }),
-    } satisfies ConfirmDialogBinding<Version>,
+    rollback: { kind: "custom", Component: RollbackDialog },
     moveBlock: { kind: "custom", Component: MoveBlockDialog },
   },
 };

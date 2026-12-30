@@ -19,15 +19,20 @@ import { RepeaterInput } from "@/components/ui/repeater-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { TagsInput } from "@/components/ui/tags-input";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/cn";
 import { majorToMinorUnits, minorToMajorUnits } from "@/lib/format";
 import type { FieldControlProps } from "@/lib/forms/registry";
 import type { FieldChoice } from "@/lib/pages/binding";
 import { Chips } from "@/lib/pages/cells";
 import { usePage } from "@/lib/pages/PageProvider";
+import { useRefusal } from "@/lib/pages/refusal";
 
 import {
+  useCarrierQuotes,
   useCarriers,
   useCountries,
+  useCurrencies,
   useDescriptors,
   useGroups,
   useProductKinds,
@@ -36,10 +41,15 @@ import {
 } from "./lists";
 import {
   boundOf,
+  configFrom,
   controlOf,
+  currencyIn,
+  currencyKeysOf,
   currencyOf,
   fieldName,
   fieldsOf,
+  hasAmount,
+  inCurrency,
   integer,
   namesCurrency,
   offeredTypes,
@@ -49,6 +59,7 @@ import {
   rulesOf,
   strings,
   summaryOf,
+  takesCurrency,
   typeName,
   typeOf,
   type Control,
@@ -414,7 +425,9 @@ function Rows({
       value={rows}
       onChange={(next) => set({ [field.key]: next })}
       createRow={() =>
-        currency && namesCurrency(inner) && rule.config?.currency === undefined ? { currency } : {}
+        currency && rule.config?.currency === undefined
+          ? Object.fromEntries(currencyKeysOf(inner).map((key) => [key, currency]))
+          : {}
       }
       addLabel={words(bound ? "tier-add" : "row-add")}
       disabled={drawing.disabled || (money && !currency)}
@@ -428,6 +441,7 @@ function Rows({
             put={(next) => cell.update(withKey(cell.row, one.key, next))}
             drawing={{
               ...drawing,
+              currency: currencyIn(one, cell.row, currency),
               label: cell.label,
               placeholder: one === bound ? words("tier-open-placeholder") : undefined,
               disabled: cell.disabled,
@@ -473,7 +487,10 @@ function RuleInputField({
       ? words("help.collections")
       : control === "money" && field.currency === "order" && !pinned
         ? words("help.order-currency")
-        : bound && bound.currency === "order"
+        : bound?.currency === "order" &&
+            rowsOf(config[field.key]).some(
+              (row) => integer(row[bound.key]) !== null && !currencyIn(bound, row, null),
+            )
           ? words("help.order-currency-bounds")
           : undefined;
   const drawing: Drawing = {
@@ -488,7 +505,7 @@ function RuleInputField({
     set({
       [field.key]: next,
       ...(control === "money" && pinned && next !== null && config.currency === undefined
-        ? { currency }
+        ? Object.fromEntries(currencyKeysOf(fields).map((key) => [key, currency]))
         : {}),
     });
   const wide = control === "rows" || control === "regions";
@@ -667,6 +684,97 @@ export function RuleHeading({ rule, type }: { rule: Rule; type: RuleType | undef
   );
 }
 
+/** The server's sentence for this rule, where it is the one that was refused. */
+function useRefusedRule(index: number): string | null {
+  const refusal = useRefusal();
+  const params = refusal?.details?.fieldParams as { rules?: { index?: unknown } } | undefined;
+  return Number(params?.rules?.index ?? -1) === index ? (refusal?.fields?.rules ?? null) : null;
+}
+
+/** The currency a rule's amounts are in. Another one keeps what was typed. */
+function RuleCurrency({
+  rule,
+  fields,
+  shop,
+  disabled,
+  onChange,
+}: {
+  rule: Rule;
+  fields: readonly RuleField[];
+  shop: string | null;
+  disabled?: boolean;
+  onChange: (next: Rule) => void;
+}) {
+  const { words } = usePage().reading;
+  const currencies = useCurrencies();
+  const own = currencyOf(rule, null);
+  // Until an amount is typed the rule names none, and the shop's is what it will be.
+  const typed = hasAmount(rule, fields);
+  const value = own ?? (typed ? "" : (shop ?? ""));
+  return (
+    <FormField label={words("rule-currency")} description={words("rule-currency-help")}>
+      <NativeSelect
+        value={value}
+        disabled={disabled || currencies.options.length === 0}
+        onChange={(event) => {
+          const next = event.target.value;
+          if (next) onChange(inCurrency(rule, fields, own ?? shop, next));
+        }}
+      >
+        {value === "" && <option value="">{words("order-currency")}</option>}
+        {withChosen(currencies.options, value ? [value] : [], currencies.name).map((one) => (
+          <option key={one.value} value={one.value}>
+            {one.label}
+          </option>
+        ))}
+      </NativeSelect>
+    </FormField>
+  );
+}
+
+/** The settings of a rule that declares none, as its maker wrote them. */
+function RawConfig({
+  rule,
+  disabled,
+  onChange,
+}: {
+  rule: Rule;
+  disabled?: boolean;
+  onChange: (next: Rule) => void;
+}) {
+  const { words } = usePage().reading;
+  // What was typed is shown while it is still what the rule holds: a card is
+  // drawn by its place, and another rule may have moved into it.
+  const [draft, setDraft] = React.useState<{ text: string; config: Config } | null>(null);
+  const typed =
+    rule.raw ??
+    (draft && draft.config === rule.config
+      ? draft.text
+      : JSON.stringify(rule.config ?? {}, null, 2));
+  return (
+    <FormField
+      label={words("raw-config")}
+      description={words("raw-config-help")}
+      error={rule.raw === undefined ? undefined : words("problem.raw")}
+    >
+      <Textarea
+        dir="ltr"
+        spellCheck={false}
+        rows={5}
+        className="font-mono"
+        value={typed}
+        disabled={disabled}
+        onChange={(event) => {
+          const next = event.target.value;
+          const config = configFrom(next);
+          if (config) setDraft({ text: next, config });
+          onChange(config ? { type: rule.type, config } : { ...rule, raw: next });
+        }}
+      />
+    </FormField>
+  );
+}
+
 function RuleCard({
   rule,
   type,
@@ -702,13 +810,17 @@ function RuleCard({
   const has = useRuleWords();
   const fields = fieldsOf(type);
   const problems = checked ? problemsOf(rule, type) : [];
+  const refused = useRefusedRule(index);
   const set: Patch = (patch) => onChange({ ...rule, config: withKeys(rule.config ?? {}, patch) });
   const n = index + 1;
   return (
     <li
       data-rule={index}
       tabIndex={-1}
-      className="rounded-panel border-border flex flex-col gap-4 border p-4"
+      className={cn(
+        "rounded-panel flex flex-col gap-4 border p-4",
+        checked && refused ? "border-danger" : "border-border",
+      )}
     >
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -764,6 +876,15 @@ function RuleCard({
           {has.has(`about.${rule.type}`) && (
             <p className="text-theme-xs text-foreground-muted">{words(`about.${rule.type}`)}</p>
           )}
+          {takesCurrency(fields) && (
+            <RuleCurrency
+              rule={rule}
+              fields={fields}
+              shop={shop}
+              disabled={disabled}
+              onChange={onChange}
+            />
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             {fields
               .filter((field) => controlOf(field) !== "currency")
@@ -781,11 +902,14 @@ function RuleCard({
               ))}
           </div>
         </>
+      ) : type ? (
+        <RawConfig rule={rule} disabled={disabled} onChange={onChange} />
       ) : (
         <p className="text-theme-xs text-foreground-muted">
-          {words(unread && !type ? "sum.unread" : "about.module")}
+          {words(unread ? "sum.unread" : "about.module")}
         </p>
       )}
+      {checked && refused && <p className="text-theme-sm text-danger-strong">{refused}</p>}
       {problems.length > 0 && (
         <ul className="text-theme-sm text-danger flex flex-col gap-1">
           {problems.map((problem, at) => (
@@ -820,6 +944,7 @@ export function RulesField({ value, onChange, disabled }: FieldControlProps<Rule
   const types = described.types ?? [];
   const { code: shop, loading: waiting } = useShopCurrency();
   const summaries = useRuleSummaries(rules);
+  const quotes = useCarrierQuotes();
   const [adding, setAdding] = React.useState("");
   const list = React.useRef<HTMLOListElement>(null);
   // A moved rule keeps the focus: the cards are drawn by their place, so the
@@ -890,7 +1015,7 @@ export function RulesField({ value, onChange, disabled }: FieldControlProps<Rule
                 <option value="" />
                 {(["gate", "rate"] as const).map((kind) => (
                   <optgroup key={kind} label={words(`kind-${kind === "gate" ? "gate" : "price"}`)}>
-                    {offeredTypes(types, kind).map((one) => (
+                    {offeredTypes(types, kind, quotes).map((one) => (
                       <option key={one.type} value={one.type}>
                         {typeName(one, one.type, reading, has)}
                       </option>

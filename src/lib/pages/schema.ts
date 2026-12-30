@@ -143,6 +143,8 @@ export type PageBlock = BlockBase &
         columns: readonly PageColumn[];
         card?: PageCard;
         rowActions?: readonly PageAction[];
+        /** `view:<id>`: the page a row's name leads to. */
+        open?: string;
         /**
          * The id of the action, among `actions`, that adds one more row: drawn
          * as the link at the foot of the table's card rather than beside its title.
@@ -200,6 +202,8 @@ export interface PageListView extends ViewBase {
   rowActions?: readonly PageAction[];
   /** What can be done to many rows at once. */
   bulk?: readonly PageAction[];
+  /** A remark over the rows, on what is in the list. */
+  callout?: { tone: BlockTone; body: TextKey };
   empty: { title: TextKey; body?: TextKey; icon?: PageIconName; action?: PageAction };
 }
 

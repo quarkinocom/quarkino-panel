@@ -14,24 +14,35 @@ import type { Answer, Body } from "@/lib/api/shapes";
 import type { CustomDialogProps } from "@/lib/pages/binding";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { DialogHeading } from "@/lib/pages/PageDialogs";
-import { usePage } from "@/lib/pages/PageProvider";
+import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
-import { memberName } from "./binding";
+import { memberName, thisCollection } from "./binding";
 import { MOST, useMembers } from "./members";
 
 type Collection = Answer<"getCollection">["collection"];
+
+/** The members or their order are another than the ones arranged here. */
+const MOVED_ON = new Set([
+  "collection.version_conflict",
+  "collection.arrangement_missing",
+  "collection.arrangement_unknown",
+]);
 
 /**
  * The whole order, saved whole. The collection's `version` goes with it, so
  * two people arranging at once make one winner, and the loser is told.
  */
 export function ReorderDialog({ record, onClose }: CustomDialogProps) {
-  const collection = record as Collection;
+  const opened = record as Collection;
   const { config, perform, reading, t } = usePage();
   const { words } = reading;
   const tPages = useTranslations("pages");
   const toast = useToast();
+  // Read again after a refusal: the order is judged against the version sent.
+  const now = useRecord(thisCollection);
+  const collection = now.record ?? opened;
   const read = useMembers(collection.id);
+  const [stale, setStale] = React.useState(false);
   const [order, setOrder] = React.useState<readonly string[] | null>(null);
   const [failure, setFailure] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
@@ -57,10 +68,17 @@ export function ReorderDialog({ record, onClose }: CustomDialogProps) {
       toast({ title: t(dialog.toast!), variant: "success" });
       onClose();
     } catch (error) {
-      setFailure(isAppError(error) ? error.message : tPages("not-saved-body"));
+      if (isAppError(error) && error.key && MOVED_ON.has(error.key)) setStale(true);
+      else setFailure(isAppError(error) ? error.message : tPages("not-saved-body"));
     } finally {
       setSaving(false);
     }
+  };
+
+  const reload = async () => {
+    await Promise.all([now.refetch(), read.refetch()]);
+    setOrder(null);
+    setStale(false);
   };
 
   const body = () => {
@@ -101,6 +119,16 @@ export function ReorderDialog({ record, onClose }: CustomDialogProps) {
             <Alert variant="danger" title={tPages("not-saved")} message={failure} />
           </div>
         )}
+        {stale && (
+          <div role="alert">
+            <Alert
+              variant="warning"
+              title={words("order-changed")}
+              message={words("order-changed-body")}
+              action={{ label: words("reload"), onSelect: () => void reload() }}
+            />
+          </div>
+        )}
         {body()}
       </ModalBody>
       <ModalFooter>
@@ -110,7 +138,7 @@ export function ReorderDialog({ record, onClose }: CustomDialogProps) {
         <Button
           type="button"
           onClick={() => void save()}
-          disabled={!sortable || order === null || saving}
+          disabled={!sortable || order === null || saving || stale}
           loading={saving}
         >
           {t(dialog.confirm.label)}

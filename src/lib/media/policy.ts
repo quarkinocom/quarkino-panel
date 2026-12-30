@@ -35,7 +35,17 @@ export interface MediaAsset {
   variants?: Record<string, { url: string | null; width: number; height: number }>;
   /** What a screen reader says, by locale. Absent or empty where nobody wrote one. */
   altText?: Record<string, string>;
+  /** What the virus scanner said, where the server says it. */
+  scan?: { status: string };
 }
+
+/**
+ * Whether the server gives this file to anybody. One that waits for the virus
+ * scanner, failed its check or did not pass it still has an address, and the
+ * address answers 404: no picture is made from it and nobody is handed it.
+ */
+export const isServed = ({ scan }: { scan?: { status: string } }): boolean =>
+  scan === undefined || scan.status === "CLEAN" || scan.status === "SKIPPED";
 
 export interface UploadPolicy {
   minFiles?: number;

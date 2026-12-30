@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/error-state";
 import { FactList } from "@/components/ui/fact-list";
 import { SkeletonText } from "@/components/ui/skeleton";
-import type { AppError } from "@/lib/api/app-error";
+import { isAppError, type AppError } from "@/lib/api/app-error";
 import {
   getOrderWorkflow,
   saveOrderWorkflowState,
@@ -17,15 +17,17 @@ import type { Operation } from "@/lib/api/operations";
 import { useSession } from "@/lib/api/react/SessionProvider";
 import type { FormValues } from "@/lib/forms/types";
 import { formatNumber } from "@/lib/format";
-import type { FieldBindings } from "@/lib/pages/binding";
+import type { FieldBindings, Refusal } from "@/lib/pages/binding";
 import { PageColumns, ReadFailure } from "@/lib/pages/blocks";
 import { PageForm } from "@/lib/pages/lazy-page-form";
 import type { FormGroup } from "@/lib/pages/PageForm";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import { config } from "./config";
+import type { Changed } from "./refused-dialogs";
 import { MOVE_GROUPS, moveBindings, STATE_GROUPS, stateBindings } from "./form-fields";
 import {
+  ISSUES_INVOICE,
   categoryOf,
   movesIn,
   stateName,
@@ -56,11 +58,18 @@ function WithWorkflow({
   children,
 }: {
   operation: Operation;
-  children: (workflow: Workflow, key: string | null) => React.ReactNode;
+  children: (
+    workflow: Workflow,
+    key: string | null,
+    round: string,
+    again: () => void,
+  ) => React.ReactNode;
 }) {
   const { offered, reading } = usePage();
   const { session } = useSession();
   const { record, error, refetch } = useRecord<Workflow>(SOURCE);
+  // Reading it again on purpose starts the form over, on the workflow as it is now.
+  const [round, setRound] = React.useState(0);
   const key = useSearchParams().get("key");
   // Nobody signed in is not somebody refused: the page guard deals with them.
   if (session && !offered(operation)) return <ErrorState kind="forbidden" />;
@@ -72,7 +81,9 @@ function WithWorkflow({
     );
   }
   return (
-    children(record, key) ?? <ErrorState kind="not-found" message={reading.words("not-there")} />
+    children(record, key, `${key ?? ""}:${round}`, () => {
+      void refetch().then(() => setRound((now) => now + 1));
+    }) ?? <ErrorState kind="not-found" message={reading.words("not-there")} />
   );
 }
 function WorkflowForm({
@@ -81,6 +92,8 @@ function WorkflowForm({
   bindings,
   initial,
   editing,
+  workflow,
+  again,
   onSave,
 }: {
   view: "state" | "transition";
@@ -88,9 +101,14 @@ function WorkflowForm({
   bindings: FieldBindings;
   initial: FormValues;
   editing: boolean;
+  workflow: Workflow;
+  again: () => void;
   onSave: (values: FormValues) => Promise<unknown>;
 }) {
-  const { t, tools } = usePage();
+  const { t, tools, reading } = usePage();
+  const { refetch } = useRecord<Workflow>(SOURCE);
+  // The version this form opened on: what is read behind it does not change what it holds.
+  const [read] = React.useState(workflow.version);
   const drawn = config.views[view]!;
   if (drawn.kind !== "custom" || !drawn.submit) return null;
   return (
@@ -107,7 +125,24 @@ function WorkflowForm({
       successMessage={t(drawn.submit.toast ?? drawn.submit.label)}
       saveBar={{ onCancel: () => tools.go("graph") }}
       onSubmit={async (values) => {
-        await onSave(values);
+        // The last save stands and the server warns nobody, so what is there is read first.
+        const { data } = await refetch();
+        const now = (data as Workflow | undefined)?.version;
+        if (now !== undefined && now !== read) {
+          tools.open("changed", { read, now, again } satisfies Changed);
+          throw {
+            code: "CONFLICT",
+            status: 409,
+            message: reading.words("changed-form"),
+          } satisfies AppError;
+        }
+        try {
+          await onSave(values);
+        } catch (error) {
+          if (isAppError(error) && error.key === "order_workflow.draft_move_required")
+            tools.open("draftMove", { error, record: null } satisfies Refusal);
+          throw error;
+        }
         tools.go("graph");
       }}
     />
@@ -115,7 +150,15 @@ function WorkflowForm({
 }
 
 /** A state, new or one that is there: a save puts back all of it. */
-function StateFields({ workflow, state }: { workflow: Workflow; state: State | undefined }) {
+function StateFields({
+  workflow,
+  state,
+  again,
+}: {
+  workflow: Workflow;
+  state: State | undefined;
+  again: () => void;
+}) {
   const { perform, reading } = usePage();
   const { words, locale } = reading;
   const moves = movesIn(workflow);
@@ -126,6 +169,8 @@ function StateFields({ workflow, state }: { workflow: Workflow; state: State | u
       main={
         <WorkflowForm
           view="state"
+          workflow={workflow}
+          again={again}
           groups={STATE_GROUPS}
           bindings={stateBindings}
           editing={state !== undefined}
@@ -193,52 +238,90 @@ function StateFields({ workflow, state }: { workflow: Workflow; state: State | u
 export function StateForm() {
   return (
     <WithWorkflow operation={saveOrderWorkflowState}>
-      {(workflow, key) => {
+      {(workflow, key, round, again) => {
         const state = statesIn(workflow).find((one) => one.key === key);
         return key && !state ? null : (
-          <StateFields key={key ?? ""} workflow={workflow} state={state} />
+          <StateFields key={round} workflow={workflow} state={state} again={again} />
         );
       }}
     </WithWorkflow>
   );
 }
 
-function MoveFields({ workflow, move }: { workflow: Workflow; move: Move | undefined }) {
+function MoveFields({
+  workflow,
+  move,
+  again,
+}: {
+  workflow: Workflow;
+  move: Move | undefined;
+  again: () => void;
+}) {
   const { perform, reading } = usePage();
   const { words } = reading;
   const states = statesIn(workflow).map((state) => ({
     value: state.key,
     label: stateName(state, reading),
   }));
+  const notes = [
+    ["meaning-title", "meaning-note"],
+    ["drafts-title", "drafts-note"],
+  ] as const;
+  const invoices = workflow.effects.some(({ key }) => key === ISSUES_INVOICE);
   return (
-    <WorkflowForm
-      view="transition"
-      groups={MOVE_GROUPS}
-      bindings={moveBindings(workflow, states, reading)}
-      editing={move !== undefined}
-      initial={move ? { ...move } : { allowAdmin: true }}
-      onSave={(values) => {
-        const key = move?.key ?? text(values.key);
-        if (!move && movesIn(workflow).some((one) => one.key === key))
-          throw wrong("key", words("key-taken"));
-        const minutes = Number(values.autoAfterMinutes);
-        const body: SentMove = {
-          key,
-          label: text(values.label),
-          fromKey: text(values.fromKey),
-          toKey: text(values.toKey),
-          allowAdmin: values.allowAdmin === true,
-          allowCustomer: values.allowCustomer === true,
-          requiredCapability: text(values.requiredCapability) || null,
-          autoAfterMinutes: minutes > 0 ? minutes : null,
-          guardKeys: listed(values.guardKeys),
-          preEffectKeys: listed(values.preEffectKeys),
-          effectKeys: listed(values.effectKeys),
-          postEffectKeys: listed(values.postEffectKeys),
-          ...(move?.sortOrder !== undefined && { sortOrder: move.sortOrder }),
-        };
-        return perform(saveOrderWorkflowTransition, { body });
-      }}
+    <PageColumns
+      main={
+        <WorkflowForm
+          view="transition"
+          workflow={workflow}
+          again={again}
+          groups={MOVE_GROUPS}
+          bindings={moveBindings(workflow, states, reading)}
+          editing={move !== undefined}
+          initial={move ? { ...move } : { allowAdmin: true, sortOrder: 0 }}
+          onSave={(values) => {
+            const key = move?.key ?? text(values.key);
+            if (!move && movesIn(workflow).some((one) => one.key === key))
+              throw wrong("key", words("key-taken"));
+            const minutes = Number(values.autoAfterMinutes);
+            const body: SentMove = {
+              key,
+              label: text(values.label),
+              fromKey: text(values.fromKey),
+              toKey: text(values.toKey),
+              allowAdmin: values.allowAdmin === true,
+              allowCustomer: values.allowCustomer === true,
+              requiredCapability: text(values.requiredCapability) || null,
+              autoAfterMinutes: minutes > 0 ? minutes : null,
+              guardKeys: listed(values.guardKeys),
+              preEffectKeys: listed(values.preEffectKeys),
+              effectKeys: listed(values.effectKeys),
+              postEffectKeys: listed(values.postEffectKeys),
+              sortOrder: Number(values.sortOrder) || 0,
+            };
+            return perform(saveOrderWorkflowTransition, { body });
+          }}
+        />
+      }
+      side={
+        <>
+          {notes.map(([title, body]) => (
+            <Alert key={title} variant="info" title={words(title)} message={words(body)} />
+          ))}
+          {invoices && (
+            <Alert
+              variant="info"
+              title={words("invoice-title")}
+              message={
+                <>
+                  <p>{words("invoice-note")}</p>
+                  <p className="mt-2">{words("invoice-order")}</p>
+                </>
+              }
+            />
+          )}
+        </>
+      }
     />
   );
 }
@@ -246,9 +329,11 @@ function MoveFields({ workflow, move }: { workflow: Workflow; move: Move | undef
 export function MoveForm() {
   return (
     <WithWorkflow operation={saveOrderWorkflowTransition}>
-      {(workflow, key) => {
+      {(workflow, key, round, again) => {
         const move = movesIn(workflow).find((one) => one.key === key);
-        return key && !move ? null : <MoveFields key={key ?? ""} workflow={workflow} move={move} />;
+        return key && !move ? null : (
+          <MoveFields key={round} workflow={workflow} move={move} again={again} />
+        );
       }}
     </WithWorkflow>
   );

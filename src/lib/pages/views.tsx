@@ -19,7 +19,7 @@ import { useListQueryUrl } from "@/hooks/useListQueryUrl";
 import { useTablePreferences } from "@/hooks/useTablePreferences";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { usePublishShellTitle } from "@/hooks/useShellTitle";
-import { isAppError } from "@/lib/api/app-error";
+import { isAppError, TRANSPORT_ERROR, type AppError } from "@/lib/api/app-error";
 import {
   clearedQuery,
   isFiltered,
@@ -51,6 +51,7 @@ import { OwnHeadingProvider, useOwnHeadingSlots } from "./own-heading";
 import { PageBlockView, PageColumns, ReadFailure, TABLE_ROWS } from "./blocks";
 import { Figures, TabCount as TableTabCount, useCountLine, useFigures } from "./counts";
 import { PageForm } from "./lazy-page-form";
+import { Note } from "./PageDialogs";
 import { NO_SUBJECT, usePage, useRecord, type Subject } from "./PageProvider";
 import { PageTable, unasked, useRows } from "./PageTable";
 import { usePageSavedViews } from "./saved-views";
@@ -401,6 +402,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
       }
     >
       <div className="flex flex-col gap-4">
+        {view.callout && <Note tone={view.callout.tone}>{t(view.callout.body)}</Note>}
         {binding.Above && <binding.Above query={query} onQueryChange={setQuery} />}
         {figures && <Figures figures={figures} query={query} onQueryChange={setQuery} />}
         {saved.bar?.(whole)}
@@ -411,7 +413,9 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
             query={query}
             onQueryChange={setQuery}
             resultCount={result?.total}
-            searchPlaceholder={view.search && t(view.search)}
+            searchPlaceholder={
+              binding.searchHint?.(query, reading) ?? (view.search && t(view.search))
+            }
             searching={rows.isFetching}
             // A phone orders its cards from the line above them, and has no columns to pick.
             end={
@@ -517,6 +521,9 @@ function Closable<T>({
   return <>{children(useClosed(record, reading))}</>;
 }
 
+const NONE: readonly string[] = [];
+const noneHidden = () => NONE;
+
 /** The count beside a tab's name, once it is read. */
 function TabCount({ source }: { source: RecordSource<number | null> }) {
   const { reading } = usePage();
@@ -539,8 +546,12 @@ export function RecordView({
 
   const ready = record !== undefined && record !== null;
   const counted = useRecord(ready ? binding.counts : undefined).record;
+  const useHidden = binding.useHiddenTabs ?? noneHidden;
+  const hidden = useHidden(record);
   // A tab that is another page is a link to it, for whoever that page would let in.
-  const shown = view.tabs.filter((tab) => !tab.href || offered(tab.operation));
+  const shown = view.tabs.filter(
+    (tab) => !hidden.includes(tab.id) && (!tab.href || offered(tab.operation)),
+  );
   const own = shown.filter((tab) => !tab.href);
   const links = shown.flatMap((tab) =>
     tab.href ? [{ id: tab.id, label: t(tab.label), href: tab.href }] : [],
@@ -732,7 +743,7 @@ export function FormView({
   binding: FormBinding<unknown>;
   editing: boolean;
 }) {
-  const { config, params, offered, perform, reading, runElsewhere, t, tools } = usePage();
+  const { config, params, offered, perform, reading, runElsewhere, t, tools, viewHref } = usePage();
   const tPages = useTranslations("pages");
   const { session } = useSession();
   const edit = editing ? binding.edit : undefined;
@@ -747,6 +758,7 @@ export function FormView({
   const [held, setHeld] = React.useState<{ record: unknown } | null>(null);
   const [round, setRound] = React.useState(0);
   const [conflict, setConflict] = React.useState(false);
+  const [lead, setLead] = React.useState<ReturnType<NonNullable<typeof binding.leadsTo>>>(null);
   if (edit && !held && asked.record && !asked.isFetching) setHeld({ record: asked.record });
   const record = edit ? held?.record : asked.record;
   const loaded = !(edit ?? start) || (record !== undefined && record !== null);
@@ -770,13 +782,26 @@ export function FormView({
   const opened = editing ? recordViewOf(config.views, view.editPath) : undefined;
 
   const send = async (values: FormValues) => {
+    const first = edit?.asksFirst?.(values, record);
+    if (first) {
+      const asks: AskedAgain<unknown> = { record, values, reason: "" };
+      tools.open(first, asks, edit!.name(record));
+      // The dialog sends it, or nobody does: the form must not say it was saved.
+      throw {
+        code: TRANSPORT_ERROR.UNKNOWN,
+        message: tPages("asked-first"),
+        status: 0,
+      } satisfies AppError;
+    }
     const parts = edit
       ? edit.request(values, params, record)
       : binding.request?.(values, params, record ?? undefined);
     let answer: unknown;
+    setLead(null);
     try {
       answer = await perform(operation!, parts);
     } catch (error) {
+      if (isAppError(error)) setLead(binding.leadsTo?.(error, reading) ?? null);
       if (edit && isAppError(error) && error.changedSinceRead) setConflict(true);
       const dialog = isAppError(error) && error.key ? edit?.asksAgain?.[error.key] : undefined;
       if (dialog && isAppError(error)) {
@@ -807,34 +832,41 @@ export function FormView({
     return (
       <PageColumns
         main={
-          <PageForm
-            key={round}
-            groups={view.sections.map((section) => ({
-              id: section.id,
-              title: t(section.title),
-              description: section.description && t(section.description),
-              fields: section.fields,
-            }))}
-            bindings={binding.fields}
-            initial={
-              edit
-                ? edit.initial(record)
-                : binding.initialFrom
-                  ? binding.initialFrom(record ?? undefined)
-                  : binding.initial
-            }
-            about={record}
-            editing={edit !== undefined}
-            submitLabel={edit?.submit ? reading.words(edit.submit) : t(view.submit.label)}
-            successMessage={
-              edit?.toast ? reading.words(edit.toast) : t(view.submit.toast ?? view.submit.label)
-            }
-            saveBar={{
-              onCancel: back ? () => tools.go(back) : undefined,
-              conflict: conflict ? { onReload: reload } : undefined,
-            }}
-            onSubmit={send}
-          />
+          <>
+            {lead && (
+              <Button asChild variant="outline" className="self-start">
+                <Link href={viewHref(lead.view, lead.params)}>{lead.label}</Link>
+              </Button>
+            )}
+            <PageForm
+              key={round}
+              groups={view.sections.map((section) => ({
+                id: section.id,
+                title: t(section.title),
+                description: section.description && t(section.description),
+                fields: section.fields,
+              }))}
+              bindings={binding.fields}
+              initial={
+                edit
+                  ? edit.initial(record)
+                  : binding.initialFrom
+                    ? binding.initialFrom(record ?? undefined)
+                    : binding.initial
+              }
+              about={record}
+              editing={edit !== undefined}
+              submitLabel={edit?.submit ? reading.words(edit.submit) : t(view.submit.label)}
+              successMessage={
+                edit?.toast ? reading.words(edit.toast) : t(view.submit.toast ?? view.submit.label)
+              }
+              saveBar={{
+                onCancel: back ? () => tools.go(back) : undefined,
+                conflict: conflict ? { onReload: reload } : undefined,
+              }}
+              onSubmit={send}
+            />
+          </>
         }
         side={view.side?.map((block) => (
           <PageBlockView

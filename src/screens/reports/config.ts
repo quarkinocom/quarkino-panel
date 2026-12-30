@@ -149,6 +149,12 @@ export const config: PageConfig = {
           to: "view:schedForm",
         },
       ],
+      filters: [
+        {
+          id: "on-or-off",
+          label: "views.schedules.filters.on-or-off.label",
+        },
+      ],
       columns: [
         {
           id: "name",
@@ -161,8 +167,8 @@ export const config: PageConfig = {
           kind: "text",
         },
         {
-          id: "to",
-          label: "views.schedules.columns.to.label",
+          id: "rcpt",
+          label: "views.schedules.columns.rcpt.label",
           kind: "num",
         },
         {
@@ -181,6 +187,11 @@ export const config: PageConfig = {
           kind: "person",
         },
         {
+          id: "org",
+          label: "views.schedules.columns.org.label",
+          kind: "text",
+        },
+        {
           id: "on",
           label: "views.schedules.columns.on.label",
           kind: "toggle",
@@ -190,8 +201,8 @@ export const config: PageConfig = {
         title: "name",
         sub: "cad",
         chips: ["last"],
-        meta: ["next", "by"],
-        end: "to",
+        meta: ["next", "by", "org"],
+        end: "rcpt",
       },
       rowActions: [
         {
@@ -268,6 +279,13 @@ export const config: PageConfig = {
           to: "dialog:schedOff",
         },
         {
+          id: "switch-on",
+          label: "views.schedule.more.switch-on.label",
+          icon: "play",
+          operation: setReportScheduleEnabled,
+          toast: "views.schedule.more.switch-on.toast",
+        },
+        {
           id: "open-the-report",
           label: "views.schedule.more.open-the-report.label",
           icon: "barChart",
@@ -295,6 +313,11 @@ export const config: PageConfig = {
           id: "overview",
           label: "views.schedule.tabs.overview.label",
           main: [
+            {
+              id: "code",
+              type: "custom",
+              design: "code",
+            },
             {
               id: "what-is-sent",
               type: "fields",
@@ -333,6 +356,28 @@ export const config: PageConfig = {
               ],
             },
             {
+              id: "alert",
+              type: "fields",
+              title: "views.schedule.tabs.overview.main.alert.title",
+              rows: [
+                {
+                  id: "figure-watched",
+                  label: "views.schedule.tabs.overview.main.alert.rows.figure-watched.label",
+                  kind: "text",
+                },
+                {
+                  id: "compared-with",
+                  label: "views.schedule.tabs.overview.main.alert.rows.compared-with.label",
+                  kind: "text",
+                },
+                {
+                  id: "tells-you-when",
+                  label: "views.schedule.tabs.overview.main.alert.rows.tells-you-when.label",
+                  kind: "text",
+                },
+              ],
+            },
+            {
               id: "when",
               type: "fields",
               title: "views.schedule.tabs.overview.main.when.title",
@@ -355,38 +400,6 @@ export const config: PageConfig = {
                 {
                   id: "last-run",
                   label: "views.schedule.tabs.overview.main.when.rows.last-run.label",
-                  kind: "text",
-                },
-              ],
-            },
-            {
-              id: "alert-band",
-              type: "fields",
-              title: "views.schedule.tabs.overview.main.alert-band.title",
-              rows: [
-                {
-                  id: "figure-watched",
-                  label: "views.schedule.tabs.overview.main.alert-band.rows.figure-watched.label",
-                  kind: "code",
-                },
-                {
-                  id: "compared-with",
-                  label: "views.schedule.tabs.overview.main.alert-band.rows.compared-with.label",
-                  kind: "text",
-                },
-                {
-                  id: "below",
-                  label: "views.schedule.tabs.overview.main.alert-band.rows.below.label",
-                  kind: "text",
-                },
-                {
-                  id: "above",
-                  label: "views.schedule.tabs.overview.main.alert-band.rows.above.label",
-                  kind: "text",
-                },
-                {
-                  id: "re-alert",
-                  label: "views.schedule.tabs.overview.main.alert-band.rows.re-alert.label",
                   kind: "text",
                 },
               ],
@@ -606,6 +619,23 @@ export const config: PageConfig = {
               label: "views.schedForm.sections.alert-optional.fields.metric.label",
               kind: "select",
               width: "half",
+              options: [
+                {
+                  id: "gross-revenue",
+                  label:
+                    "views.schedForm.sections.alert-optional.fields.metric.options.gross-revenue.label",
+                },
+                {
+                  id: "net-revenue",
+                  label:
+                    "views.schedForm.sections.alert-optional.fields.metric.options.net-revenue.label",
+                },
+                {
+                  id: "orders",
+                  label:
+                    "views.schedForm.sections.alert-optional.fields.metric.options.orders.label",
+                },
+              ],
             },
             {
               id: "comparison",
@@ -787,6 +817,18 @@ export const config: PageConfig = {
         operation: deleteReportAnnotation,
       },
       toast: "dialogs.noteDelete.toast",
+    },
+    creatorLacksRight: {
+      kind: "confirm",
+      icon: "lock",
+      title: "dialogs.creatorLacksRight.title",
+      body: "dialogs.creatorLacksRight.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.creatorLacksRight.confirm.label",
+        operation: createReportSchedule,
+        to: "view:schedForm",
+      },
     },
     schedOff: {
       kind: "confirm",

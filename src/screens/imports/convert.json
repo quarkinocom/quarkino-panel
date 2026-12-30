@@ -19,8 +19,14 @@
     "views.preview.title": ["بررسی فایل", "Check the file"],
     "views.preview.subtitle": ["هنوز چیزی نوشته نشده", "Nothing is written until you apply"],
     "dialogs.apply.title": ["این فایل اعمال شود؟", "Apply this file?"],
-    "dialogs.apply.toast": ["فایل اعمال شد", "The file was applied"],
-    "dialogs.template.title": ["قالب {name}", "Template for {name}"]
+    "dialogs.apply.toast": ["در پس‌زمینه در حال اعمال است", "Being applied in the background"],
+    "dialogs.template.title": ["قالب {name}", "Template for {name}"],
+    "dialogs.stopPreview.title": ["پیش‌نمایش «{name}» متوقف شود؟", "Stop the preview of “{name}”?"],
+    "dialogs.stopBest.title": ["اعمال «{name}» متوقف شود؟", "Stop applying “{name}”?"],
+    "dialogs.stopAll.title": ["اعمال «{name}» متوقف شود؟", "Stop applying “{name}”?"],
+    "dialogs.stopPreview.confirm.label": ["توقف", "Stop"],
+    "dialogs.stopBest.confirm.label": ["توقف", "Stop"],
+    "dialogs.stopAll.confirm.label": ["توقف", "Stop"]
   },
   "words": {
     "step-upload": ["بارگذاری", "Upload"],
@@ -417,7 +423,225 @@
     "count-total": [
       "{count, plural, other {# نوع ورودی}}",
       "{count, plural, one {# kind of import} other {# kinds of import}}"
-    ]
+    ],
+    "e-division-key_required": [
+      "هر مکان یک کلید لازم دارد: کلید است که آن را در فایل نام می‌برد.",
+      "A place needs a key: it is what names it in a file."
+    ],
+    "e-division-key_invalid": [
+      "«{value}» کلید نیست: از حروف کوچک لاتین، رقم، «.»، «_» یا «-» تا ۶۴ نویسه استفاده کنید.",
+      "“{value}” is not a key: use lower-case letters, digits, “.”, “_” or “-”, up to 64 characters."
+    ],
+    "e-division-duplicate_key": [
+      "کلید «{value}» در ردیفی پیش‌تر در همین فایل آمده است. هر کلید یک مکان را نام می‌برد.",
+      "The key “{value}” is on an earlier row of this file. A key names one place."
+    ],
+    "e-division-level_invalid": [
+      "«{value}» سطح نیست: از PROVINCE، CITY، TOWN یا NEIGHBOURHOOD استفاده کنید.",
+      "“{value}” is not a level: use PROVINCE, CITY, TOWN or NEIGHBOURHOOD."
+    ],
+    "e-division-parent_required": [
+      "هر مکان یک والد لازم دارد: کلید یک مکان، کد کشور (IR)، کد ISO یک استان (IR-23) یا کلید یک بسته.",
+      "A place needs a parent: a place's key, a country code (IR), a province's ISO code (IR-23) or a pack's key."
+    ],
+    "e-division-parent_is_self": [
+      "یک مکان نمی‌تواند والد خودش باشد («{value}»).",
+      "A place cannot be its own parent (“{value}”)."
+    ],
+    "e-division-unknown_parent": [
+      "مکانی با نام «{value}» نیست: مکانی در ردیف‌های پیشین، مکانی که در درخت هست، یا یک کد کشور را نام ببرید.",
+      "There is no place “{value}”: name a place on an earlier row, one already in the tree, or a country code."
+    ],
+    "e-division-level_not_deeper": [
+      "هر مکان پایین‌تر از سطح والدش است و شهرک زیر شهر قرار نمی‌گیرد (سطح / سطح والد: {value}).",
+      "A place sits below its parent's level, and a town does not sit under a city (level / parent's level: {value})."
+    ],
+    "e-division-level_above_children": [
+      "زیر این مکان مکان‌هایی هست که دیگر پایین‌تر از {value} نخواهند بود.",
+      "This place has places under it that would no longer be below a {value}."
+    ],
+    "e-division-name_required": [
+      "هر مکان یک نام انگلیسی لازم دارد.",
+      "A place needs a name in English."
+    ],
+    "e-division-name_too_long": [
+      "هر نام حداکثر {value} نویسه است.",
+      "A name is at most {value} characters."
+    ],
+    "e-division-name_required_in_locale": [
+      "مکانی در این کشور به نامی در این زبان ({value}) نیاز دارد. اگر ستون آن نیست، زبان را فعال کنید.",
+      "A place in this country needs a name in this language ({value}). Enable the language if the column is missing."
+    ],
+    "e-division-name_taken": [
+      "مکان دیگری زیر همین والد، که کلید دیگری یا یک بسته آن را نام می‌برد، از پیش «{value}» نام دارد.",
+      "Another place under the same parent, named by another key or a pack, is already called “{value}”."
+    ],
+    "e-division-iso_invalid": [
+      "«{value}» کد ISO مجاز برای این مکان نیست: فقط استان کد ISO دارد و با کد کشورش آغاز می‌شود.",
+      "“{value}” is not an ISO code this place may carry: only a province has one, and it starts with its country's code."
+    ],
+    "e-division-iso_taken": [
+      "استانی با کد ISO «{value}» را کلید دیگری یا یک بسته از پیش نام می‌برد.",
+      "The province with the ISO code “{value}” is already named by another key or a pack."
+    ],
+    "e-division-coordinate_out_of_range": [
+      "«{value}» خارج از محدوده است: عرض جغرافیایی بین ‎-90 و 90 و طول جغرافیایی بین ‎-180 و 180 است.",
+      "“{value}” is out of range: a latitude is between -90 and 90, a longitude between -180 and 180."
+    ],
+    "e-division-skip-unchanged": [
+      "این مکان همین حالا همان چیزی را دارد که این ردیف می‌گوید: چیزی برای تغییر نیست.",
+      "The place already holds what this row says: nothing to change."
+    ],
+    "e-division-skip-edited": [
+      "این مکان پس از آنکه فایلی آن را نوشت در پنل ویرایش شده است و مقدار پنل نگه داشته می‌شود.",
+      "The place was edited in the panel since a file wrote it, and the panel’s value is kept."
+    ],
+    "e-division-skip-own_names": [
+      "این مکان پیش از آنکه فایلی آن را نام ببرد وجود داشت و نام‌های خودش را نگه می‌دارد؛ این ردیف فقط کلیدش را به آن داد.",
+      "The place was there before any file named it and keeps its own names; this row only gave it its key."
+    ],
+    "e-division-skip-deleted": [
+      "این مکان پس از آنکه فایلی آن را ساخت در پنل حذف شده است و فایل آن را برنمی‌گرداند.",
+      "The place was deleted in the panel after a file made it, and a file does not bring it back."
+    ],
+    "e-division-skip-deleted_with_parent": [
+      "این مکان همراه با مکان بالاتر از خود در پنل حذف شده است و فایل هیچ‌کدام را برنمی‌گرداند.",
+      "The place was deleted in the panel with the place above it, and a file does not bring either back."
+    ],
+    "e-division-skip-adopted": [
+      "یک بستهٔ تقسیمات این مکان را به عهده گرفته و کلیدش اکنون از آن بسته است. مکان را در پنل ویرایش کنید.",
+      "A division pack took this place over, and its key is the pack’s now. Edit the place in the panel."
+    ],
+    "e-customer-address_kept": [
+      "نشانی این ردیف با نشانی خود مشتری فرق دارد و وارد کردن فایل آن را بازنویسی نمی‌کند. نشانی خود مشتری نگه داشته شد.",
+      "The address in this row differs from the customer's own, which an import does not overwrite. The customer's address was kept."
+    ],
+    "skipped": ["ردیف‌های ردشده", "Skipped"],
+    "not-tried": ["امتحان‌نشده", "Not tried"],
+    "s-waiting": ["منتظر پیش‌نمایش", "Waiting for a preview"],
+    "s-previewing": ["در حال پیش‌نمایش", "Previewing"],
+    "s-previewed": ["پیش‌نمایش شد", "Previewed"],
+    "s-applying": ["در حال اعمال", "Applying"],
+    "s-stop-asked": ["توقف خواسته شد", "Stop asked"],
+    "s-stopped": ["متوقف شد", "Stopped"],
+    "s-failed": ["ناموفق", "Failed"],
+    "s-kept": [
+      "{count, plural, other {# نشانی نگه داشته شد}}",
+      "{count, plural, one {# address kept} other {# addresses kept}}"
+    ],
+    "leave-title": ["می‌توانید از این صفحه بروید", "You may leave this page"],
+    "leave-preview": [
+      "فایل در پس‌زمینه بررسی می‌شود. هر وقت برگردید نتیجه همین‌جا و در «کارهای من» است. هنوز چیزی نوشته نشده.",
+      "The file is checked in the background. Whenever you come back, the result is here and under My jobs. Nothing is written yet."
+    ],
+    "leave-apply": [
+      "کار در پس‌زمینه ادامه دارد. نتیجه همین‌جا و در «کارهای من» می‌آید.",
+      "It goes on in the background. The result comes here and under My jobs."
+    ],
+    "rows-checked": ["ردیف‌های بررسی‌شده", "Rows checked"],
+    "rows-done": ["ردیف‌های انجام‌شده", "Rows done"],
+    "stop": ["توقف", "Stop"],
+    "stopping-title": ["کمی صبر کنید", "One moment"],
+    "stopping-body": [
+      "حداکثر ۲۰۰ ردیف دیگر جلو می‌رود و می‌ایستد. اگر به پایان فایل رسیده باشد، تمامش می‌کند.",
+      "It goes on for at most 200 more rows, then stops. If it had reached the end of the file, it finishes."
+    ],
+    "stop-either": [
+      "اگر این فایل ردیف به ردیف نوشته می‌شود، ردیف‌های نوشته‌شده می‌مانند و بقیه امتحان نمی‌شود. اگر «همه یا هیچ» است، هیچ چیز نوشته نمی‌شود.",
+      "If this file is written row by row, the rows already written stay and the rest is not tried. If it is all or nothing, nothing is written."
+    ],
+    "stopped-preview": ["چیزی نوشته نشد", "Nothing was written"],
+    "stopped-preview-body": [
+      "فایل همین‌جاست؛ لازم نیست دوباره بارگذاری‌اش کنید.",
+      "The file is still here; you do not need to upload it again."
+    ],
+    "check-ended": ["بررسی به پایان نرسید", "The check did not finish"],
+    "check-ended-body": [
+      "چیزی نوشته نشده و فایل همین‌جاست. دوباره بررسی کنید.",
+      "Nothing is written and the file is still here. Check it again."
+    ],
+    "stopped-title": [
+      "{count, plural, other {# ردیف نوشته شد و می‌ماند}}",
+      "{count, plural, one {# row was written and stays} other {# rows were written and stay}}"
+    ],
+    "stopped-body": [
+      "بقیهٔ فایل امتحان نشد. برای ادامه همان فایل را دوباره بارگذاری کنید؛ ردیف‌هایی که درست‌اند رد می‌شوند.",
+      "The rest of the file was not tried. To go on, upload the same file again; rows that are already right are skipped."
+    ],
+    "cancelled-title": [
+      "ورودی متوقف شد. چیزی نوشته نشد.",
+      "The import was stopped. Nothing was written."
+    ],
+    "cancelled-body": [
+      "برای شروع دوباره، پیش‌نمایش تازه بگیرید؛ لازم نیست فایل را دوباره بارگذاری کنید.",
+      "To start again, take a new preview; you do not need to upload the file again."
+    ],
+    "stalled-title": ["نیمه‌کاره ایستاد", "It stopped halfway"],
+    "stalled-body": [
+      "شاید بخشی از آن نوشته شده باشد. فایل را دوباره بارگذاری کنید؛ پیش‌نمایش نشان می‌دهد چه مانده است.",
+      "Part of it may have been written. Upload the file again; the preview shows what is left."
+    ],
+    "forbidden-title": ["حق این ورودی را ندارید", "You do not hold the right to this import"],
+    "forbidden-body": [
+      "وقتی نوبتش رسید دیگر در سازمانی که فایل را در آن بارگذاری کردید این حق را نداشتید یا عضوش نبودید. چیزی نوشته نشد. تلاش دوباره فایده ندارد؛ حق را از مدیر آن سازمان بخواهید و سپس همین فایل را دوباره پیش‌نمایش کنید.",
+      "When its turn came you no longer held the right in the organisation you uploaded the file in, or were no longer a member of it. Nothing was written. Trying again does not help; ask that organisation’s administrator for the right. After that, preview this same file again."
+    ],
+    "upload-again": ["بارگذاری دوباره‌ی فایل", "Upload the file again"],
+    "approve-again": ["برای اعمال دوباره بررسی کنید", "Check again to apply"],
+    "approve-again-body": [
+      "تأیید پیش‌نمایش فقط در همان پنجره‌ای می‌ماند که آن را گرفته است و سی دقیقه معتبر است.",
+      "A preview’s approval stays only in the window that took it, and lasts thirty minutes."
+    ],
+    "valid-until": ["معتبر تا {time}", "Valid until {time}"],
+    "phone-title": ["شمارهٔ تازه تأییدنشده می‌ماند", "A new phone stays unverified"],
+    "phone-body": [
+      "شماره‌ای که این فایل عوض می‌کند دیگر تأییدشده نیست، تا خود شخص دوباره ثابتش کند.",
+      "A number this file changes is no longer verified, until the person proves it again."
+    ],
+    "t-skips": ["چرا برخی ردیف‌ها رد می‌شوند (نمونه)", "Why some rows are skipped (samples)"],
+    "t-skipped": ["ردیف‌های ردشده", "Skipped rows"],
+    "t-kept": ["نوشته شد، بخشی نگه داشته شد", "Written, a part kept"],
+    "t-kept-samples": [
+      "نوشته می‌شود، بخشی نگه داشته می‌شود (نمونه)",
+      "Will be written, a part kept (samples)"
+    ],
+    "skips-note": [
+      "پس از اعمال، ردیف‌های ردشده با شمارهٔ ردیفشان می‌آیند: حداکثر ۲۰۰ ردیف برای هر دلیل، همراه تعداد کامل آن.",
+      "After you apply, skipped rows are listed with their line: up to 200 for each reason, with the full count of each."
+    ],
+    "reason-count": ["{reason} ({count, number})", "{reason} ({count, number})"],
+    "places-guide": ["راهنمای انتقال مکان‌ها", "Guide to moving your places"],
+    "places-template": [
+      "قالب برای هر زبان فعال یک ستون نام دارد. پس از فعال‌کردن یک زبان، قالب را دوباره دریافت کنید.",
+      "The template has one name column per enabled language. After enabling a language, download the template again."
+    ],
+    "big-best": ["بهترین تلاش (پیشنهاد ما)", "Best effort (recommended)"],
+    "big-best-sub": [
+      "ردیف به ردیف؛ هیچ چیز طولانی قفل نمی‌ماند",
+      "One row at a time; nothing is held for long"
+    ],
+    "big-all": ["همه یا هیچ، در ساعت خلوت", "All or nothing, in a quiet hour"],
+    "big-all-sub": [
+      "حدود ۱۲ ثانیه برای ۲٬۰۰۰ ردیف و ۷ دقیقه برای ۳۰٬۰۰۰ ردیف",
+      "About 12 s for 2,000 rows, 7 minutes for 30,000"
+    ],
+    "tax-class_not_found": [
+      "کلاس مالیاتی «{value}» وجود ندارد.",
+      "There is no tax class “{value}”."
+    ],
+    "tax-class_inactive": [
+      "کلاس مالیاتی «{value}» بازنشسته است.",
+      "The tax class “{value}” is retired."
+    ],
+    "failed-body": [
+      "سامانه علت دقیق را نمی‌گوید. شاید بخشی از فایل نوشته شده باشد؛ دوباره بررسی کنید تا ببینید چه مانده است.",
+      "The system does not say the exact cause. Part of the file may have been written; check it again to see what is left."
+    ],
+    "leave-apply-all": [
+      "کار در پس‌زمینه ادامه دارد. تا پایان کار، ویرایش مکان‌ها منتظر می‌ماند.",
+      "It goes on in the background. Until it ends, edits to places wait."
+    ],
+    "read-again": ["خواندن دوباره", "Read again"]
   },
   "ids": {},
   "kinds": [],
@@ -469,6 +693,74 @@
     {
       "at": "views.list.actions.upload-a-file",
       "why": "An upload is for one import: the header's button asks which, in the pick dialog added beside it."
+    },
+    {
+      "at": "views.customersPreview",
+      "why": "The same page as preview, drawn from what the job says."
+    },
+    {
+      "at": "views.placesRunning",
+      "why": "The same page as preview, drawn from what the job says."
+    },
+    {
+      "at": "views.placesPreview",
+      "why": "The same page as preview, drawn from what the job says."
+    },
+    {
+      "at": "views.previewStopped",
+      "why": "The same page as preview, drawn from what the job says."
+    },
+    {
+      "at": "views.applying",
+      "why": "The same page as preview, drawn from what the job says."
+    },
+    {
+      "at": "views.applyingAll",
+      "why": "The same page as preview, drawn from what the job says."
+    },
+    {
+      "at": "views.stopping",
+      "why": "The same page as preview, drawn from what the job says."
+    },
+    {
+      "at": "views.stopped",
+      "why": "The same page as preview, drawn from what the job says."
+    },
+    {
+      "at": "views.cancelled",
+      "why": "The same page as preview, drawn from what the job says."
+    },
+    {
+      "at": "views.stalled",
+      "why": "The same page as preview, drawn from what the job says."
+    },
+    {
+      "at": "views.importForbidden",
+      "why": "The same page as preview, drawn from what the job says."
+    },
+    {
+      "at": "views.customersResult",
+      "why": "The same page as preview, drawn from what the job says."
+    },
+    {
+      "at": "dialogs.applyPlaces.fields.mode",
+      "why": "The dialog of apply asks it in its own place, once the server has refused the first way."
+    },
+    {
+      "at": "dialogs.applyPlaces.confirm.to",
+      "why": "One page draws every state of a job, and it is the page the dialog is on."
+    },
+    {
+      "at": "dialogs.stopPreview.confirm.to",
+      "why": "One page draws every state of a job, and it is the page the dialog is on."
+    },
+    {
+      "at": "dialogs.stopBest.confirm.to",
+      "why": "One page draws every state of a job, and it is the page the dialog is on."
+    },
+    {
+      "at": "dialogs.stopAll.confirm.to",
+      "why": "One page draws every state of a job, and it is the page the dialog is on."
     }
   ],
   "add": [

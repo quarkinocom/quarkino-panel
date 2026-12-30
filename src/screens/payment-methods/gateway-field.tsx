@@ -8,7 +8,7 @@ import { getField, registerField, type FieldControlProps } from "@/lib/forms/reg
 import type { FieldMetadata, FormValues } from "@/lib/forms/types";
 import { validateField } from "@/lib/forms/validate";
 import type { Reading } from "@/lib/pages/binding";
-import { describedFields, humanised } from "@/lib/pages/described-fields";
+import { describedFields, humanised, type NamedField } from "@/lib/pages/described-fields";
 import { usePage } from "@/lib/pages/PageProvider";
 
 import {
@@ -22,6 +22,7 @@ import {
   type Method,
   type Provider,
 } from "./gateway";
+import { Registrations } from "./Registrations";
 
 /** The providers as the screen has read them. */
 export interface ProvidersRead {
@@ -40,7 +41,7 @@ interface GatewayConfig {
   /** `null`: the provider declares nothing about them; `[]`: it holds none. */
   declaresCredentials: boolean;
   declaresSettings: boolean;
-  online: boolean;
+  provider: Provider | undefined;
 }
 
 /** The provider the form names, or the method's own before the form is touched. */
@@ -71,22 +72,36 @@ export function gatewayConfig(
         : read.failed
           ? "failed"
           : "unknown";
+  // A method can be saved without what it needs: it stays incomplete, and no
+  // payer sees it. So nothing here is held back, and what is needed says so.
+  const optional = (field: NamedField): NamedField => ({ ...field, required: false });
+  const needed = new Set(
+    [...credentialsOf(provider), ...settingsOf(provider)].flatMap(({ name, required }) =>
+      required ? [name] : [],
+    ),
+  );
   return {
     state,
     credentials: describedFields(
-      credentialsOf(provider),
+      credentialsOf(provider).map(optional),
       {
         label,
-        help: ({ name }) =>
-          reading.words(held.includes(name) ? "credential-set" : "credential-not-set"),
+        help: ({ name }) => {
+          if (held.includes(name)) return reading.words("credential-set");
+          return reading.words(needed.has(name) ? "credential-needed" : "credential-not-set");
+        },
         kept,
       },
       { holds: (name) => held.includes(name) },
     ),
-    settings: describedFields(settingsOf(provider), { label, kept }),
+    settings: describedFields(settingsOf(provider).map(optional), {
+      label,
+      help: ({ name }) => (needed.has(name) ? reading.words("setting-needed") : undefined),
+      kept,
+    }),
     declaresCredentials: Boolean(provider?.credentialFields),
     declaresSettings: Boolean(provider?.settingFields),
-    online: values.isOffline !== true,
+    provider,
   };
 }
 
@@ -234,9 +249,12 @@ function GatewayParts({
   return (
     <FormFieldBoundary>
       <div className="flex flex-col gap-6">
-        {config.online && (
-          <Alert variant="info" title={words("ip-hint")} message={words("ip-hint-body")} />
-        )}
+        {config.provider?.registrations?.length ? (
+          <section className="flex flex-col gap-3">
+            <h3 className="text-theme-sm text-foreground font-medium">{words("register")}</h3>
+            <Registrations provider={config.provider} settings={own.settings} />
+          </section>
+        ) : null}
         {config.credentials.length > 0 ? (
           <Group
             legend={words("gateway-credentials")}

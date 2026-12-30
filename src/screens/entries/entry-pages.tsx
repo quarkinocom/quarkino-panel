@@ -17,6 +17,7 @@ import type { ChoiceSource } from "@/lib/pages/binding";
 import { useChoices } from "@/lib/pages/choices";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
+import { AssistActions } from "./assist";
 import { ContentForm } from "./lazy";
 import { languageName, thisEntry, typeNames, type Entry } from "./entries";
 import { around, basics, entryBody, entryChanges, heldAround, REFUSALS } from "./entry-form";
@@ -51,6 +52,8 @@ export function NewEntry() {
   const { words } = reading;
   const [typeId, setTypeId] = React.useState("");
   const [locale, setLocale] = React.useState<string>(defaultLocale);
+  // The server's word about the language, which stands outside the form.
+  const [refusedLocale, setRefusedLocale] = React.useState<string>();
   const { byId, failed } = useChoices([{ id: "types", choices: typeNames }]);
   const { fields, error, refetch } = useTypeFields(typeId || undefined);
   const roles = useRoles();
@@ -75,8 +78,14 @@ export function NewEntry() {
               ))}
             </NativeSelect>
           </FormField>
-          <FormField label={words("language")} required>
-            <NativeSelect value={locale} onChange={(event) => setLocale(event.target.value)}>
+          <FormField label={words("language")} required error={refusedLocale}>
+            <NativeSelect
+              value={locale}
+              onChange={(event) => {
+                setLocale(event.target.value);
+                setRefusedLocale(undefined);
+              }}
+            >
               {locales.map((one) => (
                 <option key={one} value={one}>
                   {languageName(one, reading)}
@@ -100,9 +109,15 @@ export function NewEntry() {
           {...labels}
           saveBar={{ onCancel: () => tools.go("list") }}
           onSubmit={async (values, data) => {
-            const answer = (await perform(createEntry, {
-              body: entryBody(values, data, { typeId, locale }),
-            })) as Answer<"createEntry">;
+            let answer: Answer<"createEntry">;
+            try {
+              answer = (await perform(createEntry, {
+                body: entryBody(values, data, { typeId, locale }),
+              })) as Answer<"createEntry">;
+            } catch (error) {
+              if (isAppError(error)) setRefusedLocale(error.fields?.locale);
+              throw error;
+            }
             tools.go("detail", { id: answer.entry!.id! });
           }}
         />
@@ -116,15 +131,31 @@ export function NewEntry() {
 }
 
 /** The form over one reading of the entry: what it opened on is what it compares with. */
-function Editing({ entry, onReload }: { entry: Entry; onReload: () => void }) {
+function Editing({
+  entry,
+  onReload,
+  onStale,
+}: {
+  entry: Entry;
+  onReload: () => void;
+  onStale: () => void;
+}) {
   const { perform, reading, tools } = usePage();
   const { words } = reading;
   const [opened] = React.useState(entry);
   const [conflict, setConflict] = React.useState(false);
+  const [dirty, setDirty] = React.useState(false);
   const { fields, error, refetch } = useTypeFields(opened.contentTypeId);
   const roles = useRoles();
   const labels = useWords("edit");
   const id = opened.id!;
+
+  // Changed from elsewhere, by an accepted suggestion say, with nothing typed here
+  // to lose: the form opens again on what it is now.
+  const stale = !dirty && entry.version !== opened.version;
+  React.useEffect(() => {
+    if (stale) onStale();
+  }, [stale, onStale]);
 
   if (!fields) {
     return error ? <ReadFailure error={error} onRetry={refetch} /> : <SkeletonText lines={6} />;
@@ -147,21 +178,27 @@ function Editing({ entry, onReload }: { entry: Entry; onReload: () => void }) {
   };
 
   return (
-    <ContentForm
-      fields={fields}
-      data={opened.data}
-      legend={words("type-fields")}
-      before={basics(reading)}
-      after={around(reading, roles)}
-      values={heldAround(opened)}
-      refusals={REFUSALS}
-      {...labels}
-      saveBar={{
-        onCancel: () => tools.go("detail", { id }),
-        conflict: conflict ? { onReload } : undefined,
-      }}
-      onSubmit={save}
-    />
+    <div className="flex flex-col gap-5">
+      <AssistActions entry={opened} fields={fields} held={dirty} />
+      <ContentForm
+        fields={fields}
+        data={opened.data}
+        legend={words("type-fields")}
+        before={basics(reading)}
+        after={around(reading, roles)}
+        values={heldAround(opened)}
+        refusals={REFUSALS}
+        {...labels}
+        saveBar={{
+          onCancel: () => tools.go("detail", { id }),
+          conflict: conflict ? { onReload } : undefined,
+        }}
+        onTyped={(values, data) =>
+          setDirty(Object.keys(entryChanges(values, data, opened)).length > 0)
+        }
+        onSubmit={save}
+      />
+    </div>
   );
 }
 
@@ -169,6 +206,7 @@ export function EditEntry() {
   const { offered } = usePage();
   const { record, data, error, refetch } = useRecord(thisEntry);
   const [round, setRound] = React.useState(0);
+  const again = React.useCallback(() => setRound((now) => now + 1), []);
 
   if (!offered(updateEntry)) return <ErrorState kind="forbidden" />;
   if (record) {
@@ -176,7 +214,8 @@ export function EditEntry() {
       <Editing
         key={round}
         entry={record}
-        onReload={() => void refetch().then(() => setRound((now) => now + 1))}
+        onReload={() => void refetch().then(again)}
+        onStale={again}
       />
     );
   }

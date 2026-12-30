@@ -7,8 +7,19 @@ import type { Entry } from "./entries";
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 const inside = (values: FormValues, group: string) => (values[group] ?? {}) as FormValues;
 
-/** Where a refusal belongs that says no field's name. */
-export const REFUSALS = { "entry.slug_exists": "basics.slug" };
+/**
+ * Where a refusal belongs that says no field's name, by its key; and where the
+ * form keeps a field the server names, by that name.
+ */
+export const REFUSALS = {
+  "entry.slug_exists": "basics.slug",
+  "entry.restriction_excludes_you": "settings.roles",
+  title: "basics.title",
+  slug: "basics.slug",
+  visibleToRoleIds: "settings.roles",
+  isTemplate: "settings.isTemplate",
+  sortOrder: "settings.sortOrder",
+};
 
 /** What every entry has, whatever its type: its name and address. */
 export function basics({ words }: Reading): FieldMetadata[] {

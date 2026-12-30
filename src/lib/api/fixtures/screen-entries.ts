@@ -1,4 +1,5 @@
 import {
+  acceptAssistAction,
   addEntryBlock,
   addEntryRow,
   applyEntryLayoutTemplate,
@@ -8,6 +9,7 @@ import {
   createEntryTranslation,
   deleteEntry,
   deleteEntryPrice,
+  discardAssistSuggestion,
   duplicateEntry,
   getEntry,
   getEntryInheritance,
@@ -16,6 +18,7 @@ import {
   getEntryTranslationGroup,
   getEntryTranslationJob,
   getEntryVersion,
+  getRecordHistory,
   linkEntryTranslation,
   listBulkActions,
   listEntries,
@@ -32,6 +35,7 @@ import {
   restoreEntry,
   revokeEntryPreviewTokens,
   rollbackEntryVersion,
+  runAssistAction,
   runBulkAction,
   scheduleEntry,
   setEntryParent,
@@ -81,6 +85,9 @@ const entry = (id: string, contentTypeId: string, title: string, more: Partial<E
   publishedAt: null,
   scheduledPublishAt: null,
   scheduledUnpublishAt: null,
+  pinnedAt: null,
+  pinnedOrder: null,
+  pinnedUntil: null,
   deletedAt: null,
   createdAt: MADE,
   updatedAt: MADE,
@@ -112,6 +119,7 @@ const ENTRIES: Entry[] = [
       in_person: true,
       address: [{ city: "Vienna", street: "Ring 1", kind: "work" }],
       words: 5,
+      price_cents: 1_300_000,
     },
     seo: { metaTitle: "Spring collection 2026", metaDescription: null },
     blocks: [
@@ -129,6 +137,14 @@ const ENTRIES: Entry[] = [
     locale: "fa",
     translationGroupId: "grp_ent_1",
     data: { summary: "تازه‌های این بهار." },
+  }),
+  entry("ent_5", "cty_5", "Opening hours", {
+    status: "PUBLISHED",
+    publishedAt: "2026-06-11T09:00:00.000Z",
+    data: { summary: "When the shop is open." },
+    pinnedAt: "2026-06-11T10:00:00.000Z",
+    pinnedOrder: 1,
+    pinnedUntil: "2099-09-01T08:00:00.000Z",
   }),
   entry("ent_4", "cty_5", "Interview template", {
     isTemplate: true,
@@ -170,6 +186,48 @@ const row = (
     blockIds: columns[index] ?? [],
   })),
 });
+type Change = Row<"getRecordHistory", "changes">;
+const changeOf = (id: string, occurredAt: string, changes: Change["changes"]): Change => ({
+  id,
+  batchId: `batch_${id}`,
+  operation: "UPDATE",
+  actor: PERSON,
+  actorId: PERSON.id,
+  actorKind: "ADMIN",
+  occurredAt,
+  changes,
+});
+const CHANGES: Change[] = [
+  changeOf("chr_e2", "2026-06-20T09:00:00.000Z", [
+    {
+      field: "title",
+      label: "Title",
+      oldValue: "Spring",
+      newValue: "Spring collection",
+      truncated: false,
+      valuesRecorded: true,
+    },
+  ]),
+  changeOf("chr_e1", "2026-06-12T09:00:00.000Z", [
+    {
+      field: "status",
+      label: "Status",
+      oldValue: "DRAFT",
+      newValue: "PUBLISHED",
+      truncated: false,
+      valuesRecorded: true,
+    },
+    {
+      field: "seo",
+      label: "Search and sharing",
+      oldValue: null,
+      newValue: null,
+      truncated: false,
+      valuesRecorded: false,
+    },
+  ]),
+];
+
 const LAYOUTS: Record<string, LayoutRow[]> = {
   ent_1: [row("row_1", "12", 0, [["blk_1"]]), row("row_2", "6-6", 1, [["blk_2"], ["blk_3"]])],
   ent_2: [row("row_9", "12", 0, [[]])],
@@ -284,6 +342,16 @@ const paramsOf = (action: string) =>
           ]
         : [];
 
+const IN_WORDS: Readonly<Record<string, string>> = {
+  publish: "Publish",
+  unpublish: "Unpublish",
+  pin: "Pin",
+  unpin: "Unpin",
+  duplicate: "Duplicate",
+  delete: "Delete",
+  apply_label: "Apply label",
+  remove_label: "Remove label",
+};
 const BULK: Record<string, Row<"listBulkActions", "actions">[]> = Object.fromEntries(
   Object.entries({
     entries: [
@@ -297,13 +365,15 @@ const BULK: Record<string, Row<"listBulkActions", "actions">[]> = Object.fromEnt
       "remove_label",
     ],
     orders: ["advance"],
+    media: ["delete"],
+    coupons: ["delete"],
     cases: ["set_status", "apply_label", "remove_label"],
     submissions: ["mark_read", "mark_unread", "set_status"],
   }).map(([resource, actions]) => [
     resource,
     actions.map((action) => ({
       action,
-      label: action,
+      label: resource === "entries" ? (IN_WORDS[action] ?? action) : action,
       labelKey: null,
       params: paramsOf(action) as Row<"listBulkActions", "actions">["params"],
     })),
@@ -317,6 +387,12 @@ const unasked = (action: string, params: Record<string, unknown> | undefined) =>
     : action === "set_status" && !params?.status
       ? refuse(400, "BAD_REQUEST", "case.bulk_requires_status", "A status change needs «status».")
       : null;
+
+/** Which entries carry a label, by its key. */
+const LABELLED: Readonly<Record<string, readonly string[]>> = { phone_follow_up: ["ent_1"] };
+
+const PINNED = "2026-06-21T09:00:00.000Z";
+const UNPINNED = { pinnedAt: null, pinnedOrder: null, pinnedUntil: null };
 
 const missing = () => refuse(404, "NOT_FOUND", "entry.not_found", "There is no such entry.");
 const stale = () =>
@@ -338,10 +414,12 @@ export function entryAnswers(): FixtureAnswer[] {
     const found = find(id);
     if (!found) return undefined;
     made += 1;
+    const at = new Date(Date.parse(found.updatedAt!) + made * 1000).toISOString();
     const next: Entry = {
       ...found,
       ...by(found),
-      updatedAt: new Date(Date.parse(found.updatedAt!) + made * 1000).toISOString(),
+      updatedAt: at,
+      version: at,
     };
     entries = entries.map((one) => (one.id === id ? next : one));
     return next;
@@ -349,6 +427,14 @@ export function entryAnswers(): FixtureAnswer[] {
   const changed = (id: string | undefined, by: (found: Entry) => Partial<Entry>) => {
     const next = change(id, by);
     return next ? ok({ entry: next }) : missing();
+  };
+  /** A pin is on every language of a page at once. */
+  const everyLanguage = (found: Entry, pin: Partial<Entry>) => {
+    const own = entries.filter(
+      ({ translationGroupId }) => translationGroupId === found.translationGroupId,
+    );
+    entries = entries.map((one) => (own.includes(one) ? { ...one, ...pin } : one));
+    return own.length;
   };
   const slugTaken = (slug: string | undefined, locale: string | undefined, except?: string) =>
     entries.some((one) => one.slug === slug && one.locale === locale && one.id !== except);
@@ -470,7 +556,17 @@ export function entryAnswers(): FixtureAnswer[] {
     [
       listEntries,
       (request) => {
-        const { contentTypeId, status, isTemplate, deleted, ids, createdBy } = request.query;
+        const {
+          contentTypeId,
+          status,
+          isTemplate,
+          deleted,
+          ids,
+          createdBy,
+          locale,
+          schedule,
+          label,
+        } = request.query;
         const rows = entries.filter(
           (one) =>
             (deleted === "only") === Boolean(one.deletedAt) &&
@@ -478,6 +574,10 @@ export function entryAnswers(): FixtureAnswer[] {
             (!status || one.status === status) &&
             (!isTemplate || String(one.isTemplate) === isTemplate) &&
             (!createdBy || one.authorId === createdBy) &&
+            (!locale || one.locale === locale) &&
+            (schedule !== "publish" || Boolean(one.scheduledPublishAt)) &&
+            (schedule !== "unpublish" || Boolean(one.scheduledUnpublishAt)) &&
+            (!label || (LABELLED[label] ?? []).includes(one.id!)) &&
             (!ids || ids.split(",").includes(one.id!)),
         );
         return paged("entries", rows, request);
@@ -587,19 +687,15 @@ export function entryAnswers(): FixtureAnswer[] {
     ],
     [
       pinEntry,
-      withEntry((_found, { body }) => {
+      withEntry((found, { body }) => {
         const { order = 0, until = null } = body as Body<"pinEntry">;
-        return ok({
-          affected: 1,
-          pinnedAt: "2026-06-21T09:00:00.000Z",
-          pinnedOrder: order,
-          pinnedUntil: until,
-        });
+        const at = { pinnedAt: PINNED, pinnedOrder: order, pinnedUntil: until };
+        return ok({ affected: everyLanguage(found, at), ...at });
       }),
     ],
     [
       unpinEntry,
-      withEntry(() => ok({ affected: 1, pinnedAt: null, pinnedOrder: null, pinnedUntil: null })),
+      withEntry((found) => ok({ affected: everyLanguage(found, UNPINNED), ...UNPINNED })),
     ],
     [
       setEntryParent,
@@ -1058,6 +1154,50 @@ export function entryAnswers(): FixtureAnswer[] {
         });
         return ok({ job });
       },
+    ],
+
+    /* ---- The assistant, and what was changed ---------------------------- */
+    [
+      runAssistAction,
+      ({ params, body }) => {
+        const { entryId } = body as Body<"runAssistAction">;
+        if (!find(entryId)) return missing();
+        made += 1;
+        return ok({
+          suggestion: {
+            action: params.action,
+            outputField: "summary",
+            suggestions: [
+              "Light cotton for spring, in five colours.",
+              "Five colours of light cotton, new this spring.",
+            ],
+            sentFields: ["title", "body"],
+            omitted: [],
+            truncated: false,
+            providerKey: "sample",
+            usageId: `use_${made}`,
+          },
+        });
+      },
+    ],
+    [
+      acceptAssistAction,
+      ({ body }) => {
+        const { entryId, value } = body as Body<"acceptAssistAction">;
+        const found = find(entryId);
+        if (!found) return missing();
+        const unpublished = found.status === "PUBLISHED";
+        change(entryId, ({ data }) => ({
+          data: { ...data, summary: value },
+          status: "DRAFT",
+        }));
+        return ok({ accepted: { entryId, fieldPath: "summary", unpublished } });
+      },
+    ],
+    [discardAssistSuggestion, () => ok({ verdict: "discarded" })],
+    [
+      { ...getRecordHistory, path: "/admin/history/entry/{targetId}" },
+      (request) => paged("changes", request.params.targetId === "ent_1" ? CHANGES : [], request),
     ],
 
     /* ---- Many at once ----------------------------------------------------- */

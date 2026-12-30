@@ -1,8 +1,12 @@
 import {
   getInventoryItemBySerial,
   listMovementKinds,
+  listProductUnitLocations,
+  listProductUnitMovements,
   listProductUnits,
   listStock,
+  listStockLocations,
+  listStockReasons,
   listStocktakes,
   updateProductUnit,
 } from "@/lib/api/generated/quarkino-operations";
@@ -27,12 +31,18 @@ import { CompleteDialog } from "./CompleteDialog";
 import { CountPage } from "./CountPage";
 import { KindsDialog } from "./KindsDialog";
 import { MovementDialog } from "./MovementDialog";
-import { TransferDialog } from "./TransferDialog";
+import { OpenStocktakeDialog } from "./OpenStocktakeDialog";
 import { OptionPictures } from "./OptionPictures";
 import { OptionPicturesDialog } from "./OptionPicturesDialog";
 import { PieceOrders } from "./PieceOrders";
+import { pieceState } from "./pieces";
 import { ProductName } from "./ProductName";
 import { Reasons } from "./Reasons";
+import {
+  LocationCountedDialog,
+  LocationHoldsStockDialog,
+  StocktakeOverlapDialog,
+} from "./refused-dialogs";
 import { RetiredUnits } from "./RetiredUnits";
 import { RetireDialog } from "./RetireDialog";
 import {
@@ -40,10 +50,14 @@ import {
   dayOf,
   isLive,
   isOpen,
-  kindName,
+  countedAt,
+  documentName,
   lineName,
+  oneListedUnit,
   oneStocktake,
   optionsOf,
+  placeName,
+  reasonName,
   saleWindow,
   stocktakeName,
   thresholds,
@@ -52,13 +66,19 @@ import {
   type Kind,
   type Line,
   type Listed,
+  type Movement,
   type Piece,
+  type Place,
   type Reason,
+  type StockLocation,
   type Stocktake,
   type Unit,
+  type UnitPlaces,
   type Units,
 } from "./stock";
 import { CountedLines, UncountedLines } from "./stocktake-lines";
+import { TransferDialog, TransferFromDialog } from "./TransferDialog";
+import { LocationsNote, PieceFacts, StockAtNote, UnitLedgers } from "./unit-parts";
 import { Warranty } from "./Warranty";
 
 type StocktakeRow = Answer<"listStocktakes">["stocktakes"][number];
@@ -90,7 +110,14 @@ const stock: ListBinding<Listed> = {
     p: {
       value: (unit, reading) => ({
         title: unit.product?.title ?? reading.words("no-product"),
-        subtitle: variantName(unit, reading),
+        subtitle: [
+          variantName(unit, reading),
+          // What one location holds stands with the unit; the figure beside it is the total.
+          unit.quantityAtLocation !== null &&
+            reading.words("here", { count: unit.quantityAtLocation }),
+        ]
+          .filter(Boolean)
+          .join(META_SEPARATOR),
       }),
     },
     code: { value: ({ code }) => code, sort: "code" },
@@ -113,9 +140,174 @@ const stock: ListBinding<Listed> = {
         { value: "out", label: words("out") },
       ],
     },
+    location: {
+      key: "locationId",
+      choices: {
+        operation: listStockLocations,
+        pick: (answer: Answer<"listStockLocations">) => answer.locations,
+        choice: (one: StockLocation, _page, _about, reading) => ({
+          value: one.id,
+          label: placeName(one, reading),
+        }),
+      },
+    },
     retired: {
       key: "includeRetired",
       options: ({ words }) => [{ value: "true", label: words("with-retired") }],
+    },
+  },
+};
+
+/** What one location holds, the units that are retired among it. */
+const stockAt: ListBinding<Listed> = {
+  kind: "list",
+  operation: listStock,
+  query: ({ id }) => ({ filters: { locationId: id!, includeRetired: "true" } }),
+  rowId: ({ id }) => id,
+  rowName: unitName,
+  rowParams: ({ id }) => ({ id }),
+  Above: StockAtNote,
+  columns: {
+    p: {
+      value: (unit, reading) => ({
+        title: unit.product?.title ?? reading.words("no-product"),
+        subtitle: variantName(unit, reading),
+      }),
+    },
+    code: { value: ({ code }) => code, sort: "code" },
+    here: { value: ({ quantityAtLocation }) => quantityAtLocation },
+    qty: { value: ({ quantity }) => quantity, sort: "quantity" },
+    av: { value: availability },
+  },
+  filters: { stock: stock.filters!.stock! },
+};
+
+const locations: ListBinding<StockLocation> = {
+  kind: "list",
+  operation: listStockLocations,
+  query: () => ({ filters: { includeRetired: "true" } }),
+  pick: (answer: Answer<"listStockLocations">) => answer.locations,
+  rowId: ({ id }) => id,
+  rowName: ({ name }) => name,
+  rowParams: ({ id }) => ({ id }),
+  Above: LocationsNote,
+  columns: {
+    n: { value: ({ name }) => name },
+    key: { value: ({ key }) => key },
+    d: { value: ({ isDefault }, { words }) => (isDefault ? words("is-default") : null) },
+    s: {
+      value: ({ retiredAt }, { words }) =>
+        retiredAt
+          ? { label: words("retired"), tone: "neutral" }
+          : { label: words("in-use"), tone: "success" },
+    },
+    r: { value: ({ retiredAt }) => retiredAt },
+  },
+};
+
+const balanceOf: RecordSource<number> = {
+  operation: listProductUnitMovements,
+  query: () => ({ pageSize: "1" }),
+  pick: (answer: Answer<"listProductUnitMovements">) => answer.balance,
+};
+const itsPlaces: RecordSource<readonly Place[]> = {
+  operation: listProductUnitLocations,
+  pick: (answer: UnitPlaces) => answer.locations,
+};
+
+/** One unit: every line of its ledger, and what each location holds of it. */
+const unit: RecordBinding<Listed> = {
+  kind: "record",
+  source: oneListedUnit,
+  title: unitName,
+  subtitle: ({ code, lowStockThreshold: low, stopSellThreshold: stop, maxPerOrder }, { words }) =>
+    [
+      code ?? words("no-code"),
+      low !== null && words("unit-warn", { count: low }),
+      stop !== null && words("unit-stop", { count: stop }),
+      maxPerOrder !== null && words("unit-most", { count: maxPerOrder }),
+    ]
+      .filter(Boolean)
+      .join(META_SEPARATOR),
+  chips: (one, reading) => [
+    availability(one, reading),
+    { label: reading.words("pieces", { count: one.quantity }), tone: "neutral" },
+  ],
+  blocks: {
+    "ledger.lines-newest-first": {
+      kind: "table",
+      operation: listProductUnitMovements,
+      rowId: ({ id }: Movement) => id,
+      rowName: ({ reason: why }: Movement) => reasonName(why),
+      empty: "no-movements",
+      within: "when",
+      narrowedBy: {
+        key: "reasonKey",
+        label: "reason",
+        all: "any-reason",
+        choices: {
+          operation: listStockReasons,
+          query: () => ({ filters: { includeInactive: "true" } }),
+          pick: (answer: Answer<"listStockReasons">) => answer.reasons,
+          choice: (one: Reason) => ({ value: one.key, label: reasonName(one) }),
+        },
+      },
+      columns: {
+        r: {
+          value: ({ reason: why, note }: Movement) => ({
+            title: reasonName(why),
+            subtitle: note ?? undefined,
+          }),
+        },
+        q: {
+          value: ({ quantity }: Movement, { locale }: Reading) =>
+            formatNumber(quantity, { locale, signDisplay: "always" }),
+          sort: "quantity",
+        },
+        loc: { value: ({ location }: Movement) => location.name },
+        w: {
+          value: ({ actor }: Movement, { words }: Reading) =>
+            actor?.displayName ?? words("by-the-system"),
+        },
+        d: { value: documentName },
+        t: { value: ({ occurredAt }: Movement) => occurredAt, sort: "occurredAt" },
+      },
+    },
+    "ledger.stats": {
+      kind: "stats",
+      source: balanceOf,
+      items: { "all-lines-add-up-to": { value: (balance: number) => balance } },
+    },
+    "ledger.callout": { kind: "callout" },
+    "locations.what-each-location-holds": {
+      kind: "table",
+      operation: listProductUnitLocations,
+      pick: (answer: UnitPlaces) => answer.locations,
+      rowId: ({ id }: Place) => id,
+      rowName: ({ name }: Place) => name,
+      empty: "no-locations",
+      columns: {
+        l: { value: ({ key, name }: Place) => ({ title: name, subtitle: key }) },
+        k: {
+          value: ({ isDefault, retiredAt }: Place, { words }: Reading) =>
+            isDefault
+              ? { label: words("is-default"), tone: "info" }
+              : retiredAt
+                ? { label: words("retired"), tone: "neutral" }
+                : null,
+        },
+        q: { value: ({ quantity }: Place) => quantity },
+      },
+    },
+    "locations.callout": {
+      kind: "callout",
+      source: itsPlaces,
+      when: (places: readonly Place[]) => places.length > 1,
+    },
+    "locations.you-have-only-one-location": {
+      kind: "callout",
+      source: itsPlaces,
+      when: (places: readonly Place[]) => places.length === 1,
     },
   },
 };
@@ -162,6 +354,7 @@ const units: RecordBinding<Units> = {
         th: { value: thresholds },
         c: { value: ({ tracksQuantity }: Unit) => tracksQuantity },
         w: { value: sizeOf },
+        mx: { value: ({ maxPerOrder }: Unit) => maxPerOrder },
       },
     },
     "variants.retired": { kind: "custom", Component: RetiredUnits, framed: true },
@@ -177,6 +370,11 @@ const units: RecordBinding<Units> = {
       },
     },
     "variants.stock-belongs-to-the-product": { kind: "custom", Component: ProductName },
+    "stock-ledger.this-product-s-stock-ledger": {
+      kind: "custom",
+      Component: UnitLedgers,
+      framed: true,
+    },
     "pictures-by-option.values-with-their-own-pictures": {
       kind: "custom",
       Component: OptionPictures,
@@ -315,6 +513,7 @@ const stocktakes: ListBinding<StocktakeRow> = {
         subtitle: whoAndWho(row, reading),
       }),
     },
+    loc: { value: countedAt },
     s: { value: state },
     l: { value: countedOf },
     a: { value: adjusted },
@@ -338,7 +537,10 @@ const stocktake: RecordBinding<Stocktake> = {
   kind: "record",
   source: oneStocktake,
   title: stocktakeName,
-  subtitle: whoAndWho,
+  subtitle: (one, reading) =>
+    [reading.words("at-named", { name: countedAt(one, reading) }), whoAndWho(one, reading)]
+      .filter(Boolean)
+      .join(META_SEPARATOR),
   chips: (record, reading) => [state(record, reading)],
   blocks: {
     callout: { kind: "callout", when: isOpen },
@@ -354,6 +556,7 @@ const stocktake: RecordBinding<Stocktake> = {
     "lines.this-count": {
       kind: "fields",
       rows: {
+        location: { value: countedAt },
         note: { value: ({ note }: Stocktake) => note },
         "opened-by": { value: ({ openedBy }: Stocktake) => openedBy?.displayName },
         opened: {
@@ -366,19 +569,6 @@ const stocktake: RecordBinding<Stocktake> = {
   },
 };
 
-const PIECE_TONE: Record<Piece["state"], Chip["tone"]> = {
-  AVAILABLE: "success",
-  RESERVED: "info",
-  SOLD: "neutral",
-  WITHDRAWN: "warning",
-};
-
-/** Where one piece stands: on the shelf, held for someone, sold, or taken out. */
-const pieceState = ({ state: one }: Piece, { words }: Reading): Chip => ({
-  label: words(`piece-${one}`),
-  tone: PIECE_TONE[one],
-});
-
 const item: RecordBinding<Piece> = {
   kind: "record",
   source: {
@@ -386,22 +576,14 @@ const item: RecordBinding<Piece> = {
     pick: (answer: Answer<"getInventoryItemBySerial">) => answer.item,
   },
   title: ({ serial }) => serial,
+  chips: (one, reading) => [pieceState(one, reading)],
   blocks: {
-    "piece.what-we-know-about-this-piece": {
-      kind: "fields",
-      rows: {
-        serial: { value: ({ serial }: Piece) => serial },
-        unit: { value: ({ productUnit }: Piece) => productUnit?.code },
-        state: { value: pieceState },
-        condition: { value: ({ condition }: Piece) => condition },
-        acquired: {
-          value: ({ acquiredAt }: Piece, { locale }: Reading) =>
-            acquiredAt ? formatDate(acquiredAt, { locale }) : null,
-        },
-        note: { value: ({ note }: Piece) => note },
-      },
+    "piece.what-we-know-about-this-piece": { kind: "custom", Component: PieceFacts },
+    "piece.orders-that-name-this-piece": {
+      kind: "custom",
+      Component: PieceOrders,
+      framed: true,
     },
-    "piece.orders": { kind: "custom", Component: PieceOrders, framed: true },
     "warranty.warranty-registration": { kind: "custom", Component: Warranty },
   },
 };
@@ -411,13 +593,19 @@ const setThresholds: FormDialogBinding<Unit | Listed> = {
   fields: {
     low: { name: "lowStockThreshold", rules: { min: 0, max: 1_000_000_000 } },
     stop: { name: "stopSellThreshold", rules: { min: 0, max: 1_000_000_000 } },
+    max: { name: "maxPerOrder", rules: { min: 1, max: 999 } },
   },
-  initial: ({ lowStockThreshold, stopSellThreshold }) => ({ lowStockThreshold, stopSellThreshold }),
-  request: ({ lowStockThreshold, stopSellThreshold }, _page, unit) => ({
+  initial: ({ lowStockThreshold, stopSellThreshold, maxPerOrder }) => ({
+    lowStockThreshold,
+    stopSellThreshold,
+    maxPerOrder,
+  }),
+  request: ({ lowStockThreshold, stopSellThreshold, maxPerOrder }, _page, unit) => ({
     params: { id: unit.id },
     body: {
       lowStockThreshold: number(lowStockThreshold),
       stopSellThreshold: number(stopSellThreshold),
+      maxPerOrder: number(maxPerOrder),
     } satisfies Body<"setProductUnitThresholds">,
   }),
 };
@@ -445,19 +633,52 @@ const variant: FormDialogBinding<Units> = {
   }),
 };
 
-/** From the lists it is every counted unit; from a product's page, that product's. */
-const openStocktake: FormDialogBinding<Units | undefined> = {
+/** The product's own unit, which its first variant takes over with its stock. */
+const ownUnit = (about: Listed | Units) =>
+  "units" in about
+    ? about.units.find((one) => one.isImplicit && isLive(one))
+    : about.isImplicit
+      ? about
+      : undefined;
+
+const variantFirst: FormDialogBinding<Listed | Units> = {
   kind: "form",
-  values: (product, { words }) => ({ scope: words(product ? "count-product" : "count-every") }),
-  fields: { note: { name: "note", rules: { maxLength: 2000 } } },
-  request: ({ note }, _page, product) => ({
+  values: (about) => ({ count: ownUnit(about)?.quantity ?? 0 }),
+  fields: { options: identity.options!, code: identity.code! },
+  initial: (about) => ({ optionValues: [{ key: "", value: "" }], code: ownUnit(about)?.code }),
+  request: (values, _page, about) => ({
+    // From the list of stock, the address does not say which product it is.
+    ...("product" in about && about.product ? { params: { entryId: about.product.entryId } } : {}),
     body: {
-      ...(text(note) ? { note: text(note) } : {}),
-      ...(product ? { productUnitIds: product.units.filter(isLive).map(({ id }) => id) } : {}),
-    } satisfies Body<"openStocktake">,
+      optionValues: pairs(values.optionValues),
+      ...(text(values.code) ? { code: text(values.code) } : {}),
+    } satisfies Body<"createProductVariant">,
   }),
-  after: (answer: Answer<"openStocktake">, tools) =>
-    tools.go("stocktake", { id: answer.stocktake.id }),
+};
+
+const locationNew: FormDialogBinding<unknown> = {
+  kind: "form",
+  fields: {
+    name: { name: "name", rules: { maxLength: 120 } },
+    key: {
+      name: "key",
+      rules: { maxLength: 64, pattern: "^[a-z][a-z0-9_-]*$" },
+      errors: ["inventory.location_key_taken"],
+    },
+  },
+  request: ({ key, name }) => ({
+    body: { key: text(key), name: text(name) } satisfies Body<"createStockLocation">,
+  }),
+};
+
+const locationEdit: FormDialogBinding<StockLocation> = {
+  kind: "form",
+  fields: { name: { name: "name", rules: { maxLength: 120 } }, key: { name: "key" } },
+  initial: ({ key, name }) => ({ key, name }),
+  request: ({ name }, _page, { id }) => ({
+    params: { id },
+    body: { name: text(name) } satisfies Body<"updateStockLocation">,
+  }),
 };
 
 const counts: FormDialogBinding<Line> = {
@@ -495,10 +716,7 @@ const newReason: FormDialogBinding<undefined> = {
       choices: {
         operation: listMovementKinds,
         pick: (answer: Answer<"listMovementKinds">) => answer.kinds,
-        choice: ({ key }: Kind, _page, _about, reading) => ({
-          value: key,
-          label: kindName(key, reading),
-        }),
+        choice: ({ key, label }: Kind) => ({ value: key, label }),
       },
     },
     key: { name: "key", rules: { maxLength: 64 } },
@@ -516,22 +734,32 @@ const newReason: FormDialogBinding<undefined> = {
   }),
 };
 
-const reason: FormDialogBinding<Reason> = {
+/** Filled from `name` and never from `label`, or a translation would be stored as the name. */
+const reason: FormDialogBinding<Reason & { kindLabel?: string }> = {
   kind: "form",
-  fields: { kind: { name: "kind" }, key: { name: "key" }, ...reasonRules },
-  initial: ({ kind, key, name, sortOrder, isActive }) => ({
-    kind,
+  fields: {
+    kind: { name: "kind" },
+    key: { name: "key" },
+    ...reasonRules,
+    active: {
+      name: "isActive",
+      locked: (about: Reason | undefined, { words }) =>
+        about?.isSystem ? words("system-stays-on") : null,
+    },
+  },
+  initial: ({ kind, kindLabel, key, name, sortOrder, isActive }) => ({
+    kind: kindLabel ?? kind,
     key,
     name,
     sortOrder,
     isActive,
   }),
-  request: ({ name, sortOrder, isActive }, _page, { id }) => ({
+  request: ({ name, sortOrder, isActive }, _page, { id, isSystem }) => ({
     params: { id },
     body: {
       name: text(name),
       ...(number(sortOrder) === null ? {} : { sortOrder: number(sortOrder)! }),
-      isActive: isActive === true,
+      ...(isSystem ? {} : { isActive: isActive === true }),
     } satisfies Body<"updateStockReason">,
   }),
 };
@@ -545,6 +773,9 @@ const retirable = { when: (unit: Unit | Listed) => isLive(unit) && !unit.isImpli
 export const binding: PageBinding = {
   views: {
     stock,
+    stockAt,
+    locations,
+    unit,
     units,
     unitForm,
     stocktakes,
@@ -556,10 +787,34 @@ export const binding: PageBinding = {
   actions: {
     "this-product-s-units": hasProduct,
     "edit-unit": { when: (unit: Listed) => isLive(unit) && unit.product !== null },
+    "make-the-first-variant": {
+      when: (one: Listed) => isLive(one) && one.isImplicit && one.product !== null,
+    },
+    "first-variant": { when: (about: Units) => ownUnit(about) !== undefined },
+    "new-variant": { when: (about: Units) => ownUnit(about) === undefined },
     "retire-variant": retirable,
-    retire: retirable,
     edit: live,
     thresholds: live,
+    // One kept for a location: the default one has no such button at all.
+    retire: {
+      when: (one: Unit | StockLocation) =>
+        "isDefault" in one ? !one.isDefault && one.retiredAt === null : retirable.when(one),
+    },
+    "bring-back": {
+      when: ({ retiredAt }: StockLocation) => retiredAt !== null,
+      request: ({ id }: StockLocation) => ({
+        params: { id },
+        body: { retired: false } satisfies Body<"updateStockLocation">,
+      }),
+      undo: ({ id }: StockLocation) => ({
+        params: { id },
+        body: { retired: true } satisfies Body<"updateStockLocation">,
+      }),
+    },
+    "this-piece-s-unit-2": {
+      href: ({ productUnitId }: Piece) =>
+        `/commerce/inventory/units/${encodeURIComponent(productUnitId)}`,
+    },
     "count-this-product": { when: ({ units: all }: Units) => all.some(isLive) },
     "continue-counting": whileOpen,
     "start-counting": whileOpen,
@@ -570,11 +825,29 @@ export const binding: PageBinding = {
   dialogs: {
     movement: { kind: "custom", Component: MovementDialog },
     transfer: { kind: "custom", Component: TransferDialog },
+    transferFrom: { kind: "custom", Component: TransferFromDialog },
+    locationNew,
+    locationEdit,
+    locationRetire: {
+      kind: "confirm",
+      request: ({ id }: StockLocation) => ({
+        params: { id },
+        body: { retired: true } satisfies Body<"updateStockLocation">,
+      }),
+      refusals: {
+        "inventory.location_holds_stock": "locationHoldsStock",
+        "inventory.location_being_counted": "locationCounted",
+      },
+    },
+    locationHoldsStock: { kind: "custom", Component: LocationHoldsStockDialog },
+    locationCounted: { kind: "custom", Component: LocationCountedDialog },
+    stocktakeOverlap: { kind: "custom", Component: StocktakeOverlapDialog },
+    variantFirst,
     thresholds: setThresholds,
     retire: { kind: "custom", Component: RetireDialog },
     variant,
     optionImages: { kind: "custom", Component: OptionPicturesDialog },
-    openStocktake,
+    openStocktake: { kind: "custom", Component: OpenStocktakeDialog },
     counts,
     complete: { kind: "custom", Component: CompleteDialog },
     abandon: {
@@ -590,7 +863,7 @@ export const binding: PageBinding = {
           rules: { maxLength: 128 },
           autocomplete: "off",
           // A serial nobody has is said on the box it was typed in, not as a failed save.
-          errors: ["inventory.item_not_found"],
+          errors: ["inventory.item_not_found", "inventory.serial_in_several_organizations"],
         },
       },
       request: ({ serial }) => ({ params: { serial: text(serial) } }),
