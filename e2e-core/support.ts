@@ -58,19 +58,19 @@ export async function write<T>(page: Page, path: string, body: unknown): Promise
 
 /** Presses the page's own action, behind `⋯` where it is folded. */
 export async function act(page: Page, name: string) {
-  const button = page.getByRole("button", { name, exact: true });
-  if (
-    await button
-      .first()
-      .isVisible()
-      .catch(() => false)
-  )
-    return button.first().click();
-  await page
+  const button = page.getByRole("button", { name, exact: true }).first();
+  const more = page
     .locator("header, main")
     .getByRole("button", { name: /^Actions for / })
-    .first()
-    .click();
+    .first();
+  await expect(button.or(more).first()).toBeVisible();
+  // An action in sight may be drawn a moment after the menu: what decides it is read on its own.
+  const seen = await button.waitFor({ timeout: 2_000 }).then(
+    () => true,
+    () => false,
+  );
+  if (seen) return button.click();
+  await more.click();
   await page.getByRole("menuitem", { name, exact: true }).click();
 }
 
