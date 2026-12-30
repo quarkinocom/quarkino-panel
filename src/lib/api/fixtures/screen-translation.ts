@@ -19,6 +19,7 @@ import {
 } from "../generated/quarkino-operations.ts";
 import type { Answer, Body, Row } from "../shapes.ts";
 import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
+import { specWords } from "./screen-spec-forms.ts";
 import { TAXONOMY_NAMES } from "./screen-taxonomies.ts";
 
 type Coverage = Answer<"getTranslationCoverage">;
@@ -53,6 +54,18 @@ const named = (names: Record<string, string>) =>
     Object.entries(names).map(([id, name]) => [id, [text("name", name), text("description", "")]]),
   );
 
+const spec = specWords();
+const said = (field: string, source: string, all: Record<string, Record<string, string>>): Field =>
+  text(field, source, all.en?.[field]);
+const namedIn = ({
+  name,
+  description,
+  translations,
+}: (typeof spec.specForm)[number] | (typeof spec.specGroup)[number]) => [
+  said("name", name, translations),
+  said("description", description ?? "", translations),
+];
+
 const RECORDS: Record<string, Record<string, Field[]>> = {
   taxonomy: named(TAXONOMY_NAMES.taxonomy),
   coupon: {
@@ -69,7 +82,24 @@ const RECORDS: Record<string, Record<string, Field[]>> = {
     term_cook: [text("name", "Cookware", "Pots and pans"), text("description", "")],
     trm_1: [text("name", "کفش", "Shoes"), text("description", "همهٔ کفش‌ها", "Every shoe")],
   },
+  specForm: Object.fromEntries(spec.specForm.map((one) => [one.id, namedIn(one)])),
+  specGroup: Object.fromEntries(spec.specGroup.map((one) => [one.id, namedIn(one)])),
   specKey: {
+    ...Object.fromEntries(
+      spec.specKey.map((one): [string, Field[]] => [
+        one.id,
+        [
+          said("label", one.label, one.translations),
+          said("unit", one.unit ?? "", one.translations),
+          {
+            field: "options",
+            kind: "json-labels",
+            source: Object.fromEntries(one.options.map((option) => [option, option])),
+            values: { en: one.optionLabels.en ?? {} },
+          },
+        ],
+      ]),
+    ),
     spk_1: [
       text("label", "جنس"),
       text("unit", ""),
@@ -83,8 +113,6 @@ const RECORDS: Record<string, Record<string, Field[]>> = {
   },
   contentType: {},
   contentField: {},
-  specForm: {},
-  specGroup: {},
   form: {},
   formField: {},
   campaign: {},

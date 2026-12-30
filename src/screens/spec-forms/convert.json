@@ -30,10 +30,6 @@
       "why": "The block draws every group, and each has this in its own menu."
     },
     {
-      "at": "views.detail.tabs.structure.main.keys.columns.tr",
-      "why": "Translations are written and never answered, so nothing says which languages a key has."
-    },
-    {
       "at": "views.detail.tabs.structure.main.keys.rowActions.edit",
       "why": "It leads to the drawn edit page, which is left out below. The block adds an entry for the new key form’s own edit address."
     },
@@ -42,12 +38,16 @@
       "why": "The order is one list the server takes whole. A dialog sets it at once, where this would ask and send for every step."
     },
     {
-      "at": "views.detail.tabs.structure.side.where-it-is-used",
-      "why": "No operation answers which terms and content types a form is attached to."
+      "at": "views.detail.tabs.structure.side.where-it-is-used.items.product-type",
+      "why": "Drawn by the block itself, from what the server says of each content type."
     },
     {
-      "at": "views.detail.tabs.translations",
-      "why": "Translations are written and never answered, so there is no coverage to draw."
+      "at": "views.detail.tabs.structure.side.where-it-is-used.items.terms-are-not-listed-here",
+      "why": "Drawn by the block itself, from what the server says of each content type."
+    },
+    {
+      "at": "views.detail.tabs.translations.main.translation-coverage",
+      "why": "A table of the site's own languages, which the block added in its place draws."
     },
     {
       "at": "views.keyEdit",
@@ -70,62 +70,56 @@
       "بعد از ساخت عوض نمی‌شود.",
       "It cannot change once the key is made."
     ],
-    "views.keyForm.sections.key.fields.unit.help": ["فقط برای عدد", "For a number only"],
-    "views.keyForm.sections.rules.fields.min.label": ["کمینه (برای عدد)", "Min (for a number)"],
-    "views.keyForm.sections.rules.fields.max.label": ["بیشینه (برای عدد)", "Max (for a number)"],
-    "views.keyForm.sections.rules.fields.opts.label": [
-      "گزینه‌ها (برای انتخابی و چندانتخابی)",
-      "Options (for one choice or several)"
+    "views.keyForm.sections.key.fields.unit.help": [
+      "کنار عدد نشان داده می‌شود",
+      "Shown beside the number"
     ],
+    "views.keyForm.sections.rules.fields.min.label": ["کمینه", "Min"],
+    "views.keyForm.sections.rules.fields.max.label": ["بیشینه", "Max"],
+    "views.keyForm.sections.rules.fields.opts.label": ["گزینه‌ها", "Options"],
     "views.keyForm.sections.rules.fields.opts.help": [
       "گزینه‌ای که محصولی آن را دارد حذف یا بازنویسی نمی‌شود. برای نامی دیگر، کلید را ترجمه کنید.",
       "An option a product holds cannot be removed or reworded. To call it something else, translate the key."
     ],
-    "views.keyForm.sections.rules.fields.sub.label": [
-      "زیرکلیدها (برای گروه)",
-      "Sub-keys (for a group)"
-    ],
+    "views.keyForm.sections.rules.fields.sub.label": ["زیرکلیدها", "Sub-keys"],
     "views.keyForm.sections.rules.fields.sub.help": [
-      "زیرکلید انتخابی گزینه لازم دارد و اینجا جایی برای نوشتنش نیست؛ برای آن از مجموعه‌فیلد استفاده کنید.",
-      "A sub-key of choices needs its options, and there is no place for them here. Use a field set for one."
+      "دست‌کم یک زیرکلید لازم است و زیرکلیدی که محصولی پر کرده باشد حذف نمی‌شود. زیرکلید انتخابی گزینه لازم دارد که اینجا جایی برای نوشتنش نیست؛ برای آن از مجموعه‌فیلد استفاده کنید.",
+      "At least one is needed, and one a product has filled cannot be removed. A sub-key of choices needs its options, and there is no place for them here: use a field set for one."
     ],
-    "views.keyForm.sections.rules.fields.set.label": [
-      "یا از مجموعه‌فیلد (برای گروه)",
-      "Or from a field set (for a group)"
-    ],
+    "views.keyForm.sections.rules.fields.set.label": ["یا از مجموعه‌فیلد", "Or from a field set"],
     "views.keyForm.sections.rules.fields.active.help": [
-      "غیرفعال: از برگهٔ مشخصات و سایت پنهان می‌شود.",
-      "Off: hidden from the sheet and the site."
+      "غیرفعال: از برگهٔ مشخصات و سایت پنهان می‌شود. پاسخ‌های محصولات می‌مانند و با روشن کردن برمی‌گردند.",
+      "Off: hidden from the sheet and the site. Products keep their answers, and they return when it is on again."
     ],
     "dialogs.deleteForm.title": ["حذف «{name}»؟", "Delete “{name}”?"],
     "dialogs.deleteForm.callout.body": [
       "برای کنار گذاشتن بدون از دست دادن داده، در ویرایش فرم آن را غیرفعال کنید.",
       "To set it aside without losing data, turn it off in “Edit form” instead."
     ],
-    "dialogs.translateForm.body": [
-      "سرور ترجمه‌ی فعلی را نشان نمی‌دهد. توضیحی که خالی بماند فرستاده نمی‌شود.",
-      "The server does not show the translation there is now. A description left empty is not sent."
-    ],
     "dialogs.translateGroup.title": ["ترجمه‌ی گروه «{name}»", "Translate “{name}”"],
-    "dialogs.translateGroup.body": [
-      "سرور ترجمه‌ی فعلی را نشان نمی‌دهد. توضیحی که خالی بماند فرستاده نمی‌شود.",
-      "The server does not show the translation there is now. A description left empty is not sent."
-    ],
     "dialogs.deleteGroup.title": ["حذف گروه «{name}»؟", "Delete “{name}”?"],
     "dialogs.deleteGroup.body": [
       "کلیدهای این گروه ({count, number}) و همه‌ی مقدارهایی که محصولات برایشان پر کرده‌اند پاک می‌شوند. برگشت ندارد.",
       "Its keys ({count, number}) and every value products filled for them are erased. This cannot be undone."
     ],
     "dialogs.translateKey.title": ["ترجمه‌ی «{name}»", "Translate “{name}”"],
-    "dialogs.translateKey.body": [
-      "سرور ترجمه‌ی فعلی را نشان نمی‌دهد. آنچه خالی بماند فرستاده نمی‌شود.",
-      "The server does not show the translation there is now. What is left empty is not sent."
+    "dialogs.deleteKey.title": ["حذف کلید «{name}»؟", "Delete the “{name}” key?"],
+    "dialogs.clearTranslation.title": [
+      "پاک کردن ترجمه‌ی {language} «{name}»؟",
+      "Clear the {language} translation of “{name}”?"
     ],
-    "dialogs.translateKey.fields.opts.help": [
-      "همه با هم فرستاده می‌شوند؛ هر گزینه‌ای را که در این زبان لازم دارید پر کنید.",
-      "They are sent together. Fill in every option you want in this language."
+    "dialogs.clearTranslation.body": [
+      "همه‌ی متن‌های این مورد به این زبان پاک می‌شود و خواننده متن زبان پیش‌فرض را می‌بیند.",
+      "Every text of this item in this language is cleared, and readers see the default language’s text."
     ],
-    "dialogs.deleteKey.title": ["حذف کلید «{name}»؟", "Delete the “{name}” key?"]
+    "views.keyForm.sections.rules.fields.maxLength.help": [
+      "خالی یعنی بدون سقف",
+      "Empty means no limit"
+    ],
+    "views.keyForm.sections.rules.fields.set.help": [
+      "با انتخاب مجموعه، زیرکلیدها از آن می‌آیند. با برداشتنش، زیرکلیدها می‌مانند.",
+      "Choosing a set brings its sub-keys. Clearing it keeps them."
+    ]
   },
   "words": {
     "active": ["فعال", "Active"],
@@ -170,6 +164,59 @@
     "count-total": [
       "{count, plural, other {# فرم}}",
       "{count, plural, one {# form} other {# forms}}"
+    ],
+    "untranslated": ["ندارد", "Missing"],
+    "form-name": ["نام فرم", "Form name"],
+    "group-named": ["گروه: {name}", "Group: {name}"],
+    "keys-row": ["کلیدها", "Keys"],
+    "keys-row-of": ["برچسب، واحد و گزینه‌ها", "Label, unit and options"],
+    "what": ["بخش", "Part"],
+    "translate-one": ["ترجمهٔ «{name}»", "Translate “{name}”"],
+    "default-of-type": ["فرم پیش‌فرض این نوع", "The type’s default form"],
+    "used-nowhere": ["فرم پیش‌فرض هیچ نوع محتوایی نیست.", "It is no content type’s default form."],
+    "terms-not-listed": ["دسته‌ها اینجا نمی‌آیند", "Terms are not listed here"],
+    "terms-not-listed-body": [
+      "فرم هر دسته را در صفحه‌ی خود دسته ببینید.",
+      "See a term’s form on the term itself."
+    ],
+    "which-form": [
+      "فرم از اولین دسته‌ی محصول که فرم دارد گرفته می‌شود؛ وگرنه از فرم پیش‌فرض نوع محتوا.",
+      "A product takes the form of its first term that has one; otherwise its type’s default form."
+    ],
+    "no-languages": [
+      "سایت فقط یک زبان دارد؛ چیزی برای ترجمه نیست.",
+      "The site has one language, so there is nothing to translate."
     ]
-  }
+  },
+  "add": [
+    {
+      "to": "views.detail.tabs.1.main",
+      "entry": {
+        "type": "list",
+        "title": ["پوشش ترجمه", "Coverage"],
+        "items": []
+      },
+      "why": "The coverage has a column for each language the site has, and a config's columns are fixed."
+    },
+    {
+      "to": "ops",
+      "entry": "listContentTypes",
+      "why": "Which content types use the form is read from the types."
+    },
+    {
+      "to": "ops",
+      "entry": "getContentType",
+      "why": "Which content types use the form is read from the types."
+    },
+    {
+      "to": "ops",
+      "entry": "getTranslatableFields",
+      "why": "The words there are now, and the site's languages."
+    },
+    {
+      "to": "ops",
+      "entry": "listLabels",
+      "why": "The Label filter offers the labels there are."
+    }
+  ]
 }

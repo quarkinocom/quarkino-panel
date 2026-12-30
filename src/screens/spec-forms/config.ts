@@ -6,10 +6,15 @@ import {
   deleteSpecForm,
   deleteSpecFormGroup,
   deleteSpecFormKey,
+  getContentType,
   getSpecForm,
+  getTranslatableFields,
+  listContentTypes,
+  listLabels,
   listSpecForms,
   reorderSpecFormGroups,
   reorderSpecFormKeys,
+  saveTranslations,
   setSpecFormGroupTranslation,
   setSpecFormKeyTranslation,
   setSpecFormTranslation,
@@ -30,10 +35,15 @@ export const config: PageConfig = {
     deleteSpecForm,
     deleteSpecFormGroup,
     deleteSpecFormKey,
+    getContentType,
     getSpecForm,
+    getTranslatableFields,
+    listContentTypes,
+    listLabels,
     listSpecForms,
     reorderSpecFormGroups,
     reorderSpecFormKeys,
+    saveTranslations,
     setSpecFormGroupTranslation,
     setSpecFormKeyTranslation,
     setSpecFormTranslation,
@@ -62,6 +72,10 @@ export const config: PageConfig = {
         {
           id: "created",
           label: "views.list.filters.created.label",
+        },
+        {
+          id: "label",
+          label: "views.list.filters.label.label",
         },
       ],
       columns: [
@@ -200,6 +214,11 @@ export const config: PageConfig = {
                   label: "views.detail.tabs.structure.main.keys.columns.r.label",
                   kind: "bool",
                 },
+                {
+                  id: "tr",
+                  label: "views.detail.tabs.structure.main.keys.columns.tr.label",
+                  kind: "chip",
+                },
               ],
               rowActions: [
                 {
@@ -244,11 +263,30 @@ export const config: PageConfig = {
               ],
             },
             {
+              id: "where-it-is-used",
+              type: "list",
+              title: "views.detail.tabs.structure.side.where-it-is-used.title",
+              note: "views.detail.tabs.structure.side.where-it-is-used.note",
+              items: [],
+            },
+            {
               id: "attach-it-last",
               type: "callout",
               title: "views.detail.tabs.structure.side.attach-it-last.title",
               tone: "info",
               body: "views.detail.tabs.structure.side.attach-it-last.body",
+            },
+          ],
+        },
+        {
+          id: "translations",
+          label: "views.detail.tabs.translations.label",
+          main: [
+            {
+              id: "coverage",
+              type: "list",
+              title: "views.detail.tabs.translations.main.coverage.title",
+              items: [],
             },
           ],
         },
@@ -363,11 +401,26 @@ export const config: PageConfig = {
               label: "views.keyForm.sections.rules.fields.min.label",
               kind: "number",
               width: "half",
+              help: "views.keyForm.sections.rules.fields.min.help",
             },
             {
               id: "max",
               label: "views.keyForm.sections.rules.fields.max.label",
               kind: "number",
+              width: "half",
+              help: "views.keyForm.sections.rules.fields.max.help",
+            },
+            {
+              id: "maxLength",
+              label: "views.keyForm.sections.rules.fields.maxLength.label",
+              kind: "number",
+              width: "half",
+              help: "views.keyForm.sections.rules.fields.maxLength.help",
+            },
+            {
+              id: "ph",
+              label: "views.keyForm.sections.rules.fields.ph.label",
+              kind: "text",
               width: "half",
             },
             {
@@ -412,6 +465,7 @@ export const config: PageConfig = {
               id: "set",
               label: "views.keyForm.sections.rules.fields.set.label",
               kind: "select",
+              help: "views.keyForm.sections.rules.fields.set.help",
             },
             {
               id: "active",
@@ -482,7 +536,6 @@ export const config: PageConfig = {
       kind: "form",
       icon: "languages",
       title: "dialogs.translateForm.title",
-      body: "dialogs.translateForm.body",
       fields: [
         {
           id: "loc",
@@ -502,6 +555,7 @@ export const config: PageConfig = {
           kind: "textarea",
         },
       ],
+      design: ["list"],
       confirm: {
         id: "confirm",
         label: "dialogs.translateForm.confirm.label",
@@ -571,7 +625,6 @@ export const config: PageConfig = {
       kind: "form",
       icon: "languages",
       title: "dialogs.translateGroup.title",
-      body: "dialogs.translateGroup.body",
       fields: [
         {
           id: "loc",
@@ -591,6 +644,7 @@ export const config: PageConfig = {
           kind: "textarea",
         },
       ],
+      design: ["list"],
       confirm: {
         id: "confirm",
         label: "dialogs.translateGroup.confirm.label",
@@ -615,7 +669,6 @@ export const config: PageConfig = {
       kind: "form",
       icon: "languages",
       title: "dialogs.translateKey.title",
-      body: "dialogs.translateKey.body",
       fields: [
         {
           id: "loc",
@@ -636,12 +689,25 @@ export const config: PageConfig = {
           help: "dialogs.translateKey.fields.opts.help",
         },
       ],
+      design: ["list"],
       confirm: {
         id: "confirm",
         label: "dialogs.translateKey.confirm.label",
         operation: setSpecFormKeyTranslation,
       },
       toast: "dialogs.translateKey.toast",
+    },
+    clearTranslation: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.clearTranslation.title",
+      body: "dialogs.clearTranslation.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.clearTranslation.confirm.label",
+        operation: saveTranslations,
+      },
+      toast: "dialogs.clearTranslation.toast",
     },
     deleteKey: {
       kind: "confirm",

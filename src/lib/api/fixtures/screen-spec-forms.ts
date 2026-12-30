@@ -78,29 +78,49 @@ const form = (
 const HELD = "Cast iron";
 
 const seed = (): SpecForm[] => [
-  form("spf_kitchen", "kitchenware", "Kitchenware", [
-    group("spg_size", "Size and weight", [
-      key("spk_diameter", "diameter", "Diameter", "NUMBER", {
-        unit: "cm",
-        config: { min: 10, max: 60, placeholder: "28" },
-      }),
-      key("spk_weight", "weight", "Weight", "NUMBER", { unit: "g" }),
-    ]),
-    group("spg_material", "Material and coating", [
-      key("spk_body", "body_material", "Body material", "SELECT", {
-        options: ["Steel", HELD, "Ceramic"],
-        config: { required: true },
-      }),
-      key("spk_stick", "non_stick", "Non-stick", "BOOLEAN"),
-      key("spk_note", "coating_note", "Coating note", "TEXTAREA", { isActive: false }),
-    ]),
-    group("spg_care", "Care", [], { isActive: false }),
-  ]),
-  form("spf_books", "books", "Books", [
-    group("spg_print", "Print", [key("spk_pages", "pages", "Pages", "NUMBER")]),
-  ]),
+  form(
+    "spf_kitchen",
+    "kitchenware",
+    "Kitchenware",
+    [
+      group("spg_size", "Size and weight", [
+        key("spk_diameter", "diameter", "Diameter", "NUMBER", {
+          unit: "cm",
+          config: { min: 10, max: 60, placeholder: "28" },
+          translations: { en: { label: "Width across", unit: "cm" } },
+        }),
+        key("spk_weight", "weight", "Weight", "NUMBER", { unit: "g" }),
+      ]),
+      group("spg_material", "Material and coating", [
+        key("spk_body", "body_material", "Body material", "SELECT", {
+          options: ["Steel", HELD, "Ceramic"],
+          config: { required: true },
+          translations: { en: { label: "Body" } },
+          optionLabels: { en: { Steel: "Stainless steel" } },
+        }),
+        key("spk_stick", "non_stick", "Non-stick", "BOOLEAN"),
+        key("spk_note", "coating_note", "Coating note", "TEXTAREA", { isActive: false }),
+      ]),
+      group("spg_care", "Care", [], { isActive: false }),
+    ],
+    { translations: { en: { name: "For the kitchen" } } },
+  ),
+  form(
+    "spf_books",
+    "books",
+    "Books",
+    [group("spg_print", "Print", [key("spk_pages", "pages", "Pages", "NUMBER")])],
+    { translations: { en: { name: "Books" } } },
+  ),
   form("spf_old", "electronics-v1", "Electronics (old)", [], { isActive: false }),
 ];
+
+/** Everything here with words of its own, as the translation surface asks for it. */
+export const specWords = () => {
+  const forms = seed();
+  const groups = forms.flatMap((one) => one.groups);
+  return { specForm: forms, specGroup: groups, specKey: groups.flatMap((one) => one.keys) };
+};
 
 /** A form as every answer but its own has it: without what is in it. */
 /** Only the read of a whole form answers its translations. */

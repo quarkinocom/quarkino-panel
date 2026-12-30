@@ -103,8 +103,11 @@ test("a new key goes into the group it was asked from, with its rules", async ()
   );
   fireEvent.change(await screen.findByLabelText(/^Label/), { target: { value: "Height" } });
   fireEvent.change(screen.getByLabelText(/^Machine key/), { target: { value: "height" } });
+  assert.equal(screen.queryByLabelText(/^Unit/), null);
   fireEvent.change(screen.getByLabelText(/^Type/), { target: { value: "NUMBER" } });
-  fireEvent.change(screen.getByLabelText(/^Unit/), { target: { value: "cm" } });
+  // Only what a number has is asked of one.
+  assert.equal(screen.queryByLabelText(/^Options/), null);
+  fireEvent.change(await screen.findByLabelText(/^Unit/), { target: { value: "cm" } });
   submit();
   await waitFor(() => assert.deepEqual(pushed, ["/content/spec-forms/spf_kitchen"]));
   const [added] = writes(sent);
@@ -118,7 +121,7 @@ test("a new key goes into the group it was asked from, with its rules", async ()
   });
 });
 
-test("changing a rule sends the ones the form does not show along with it", async () => {
+test("changing one rule sends the rest along with it, as the server replaces them whole", async () => {
   const { sent } = renderScreen(edit("spg_size", "spk_diameter"), as);
   const help = (await screen.findByLabelText(/^Help/)) as HTMLInputElement;
   fireEvent.change(help, { target: { value: "Across the rim" } });
@@ -143,16 +146,16 @@ test("a key is translated with the options it has, by their own text", async () 
   fireEvent.click(await screen.findByRole("menuitem", { name: "Translate" }));
   const dialog = await screen.findByRole("dialog");
   assert.ok(within(dialog).getByText("Translate “Body material”"));
-  fireEvent.change(within(dialog).getByLabelText(/^Language/), { target: { value: "fa" } });
-  fireEvent.change(within(dialog).getByLabelText(/^Label/), { target: { value: "جنس بدنه" } });
-  fireEvent.change(within(dialog).getByLabelText(/^Cast iron/), { target: { value: "چدن" } });
+  // It opens on what is there, so what is there is not lost.
+  assert.ok(await within(dialog).findByDisplayValue("Stainless steel"));
+  fireEvent.change(within(dialog).getByLabelText(/^Cast iron/), { target: { value: "Iron" } });
   fireEvent.submit(dialog.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
-  assert.equal(
-    call(writes(sent)[0]!),
-    "PUT /admin/spec-forms/spf_kitchen/groups/spg_material/keys/spk_body/translations/fa",
-  );
-  assert.deepEqual(writes(sent)[0]!.body, { label: "جنس بدنه", options: { "Cast iron": "چدن" } });
+  assert.equal(call(writes(sent)[0]!), "PUT /admin/i18n/translatable/specKey/spk_body");
+  assert.deepEqual(writes(sent)[0]!.body, {
+    locale: "en",
+    values: { options: { Steel: "Stainless steel", "Cast iron": "Iron" } },
+  });
 });
 
 test("deleting a key asks for the key itself", async () => {
@@ -198,4 +201,17 @@ test("a form deleted from its own page is not read again, so nothing answers 404
     sent.slice(at + 1).every(({ path }) => !path.endsWith("/admin/spec-forms/spf_old")),
     "the deleted form was read again",
   );
+});
+
+test("each part says how much of it is translated, and where the form is used", async () => {
+  renderScreen(detail("spf_kitchen"), { permissions: ["specs.*", "content_types.*"] });
+  assert.ok(await screen.findByText("It is no content type’s default form."));
+  // Its label is said and most of its options are not.
+  assert.ok(within(screen.getByRole("row", { name: /Body material/ })).getByText("EN"));
+  assert.ok(within(screen.getByRole("row", { name: /Non-stick/ })).getByText("Missing"));
+  fireEvent.mouseDown(screen.getByRole("tab", { name: "Translations" }), { button: 0 });
+  const row = (name: RegExp) => screen.findByRole("row", { name });
+  assert.match((await row(/^Form name/)).textContent, /Done$/);
+  assert.match((await row(/^Group: Care/)).textContent, /Missing$/);
+  assert.match((await row(/^Keys/)).textContent, /Partial$/);
 });

@@ -16344,6 +16344,9 @@
           "filters": {
             "created": {
               "label": "Created"
+            },
+            "label": {
+              "label": "Label"
             }
           },
           "search": "Search name or key",
@@ -16417,6 +16420,10 @@
                     }
                   }
                 },
+                "where-it-is-used": {
+                  "title": "Where it is used",
+                  "note": "A product takes the form of its first term that has one; otherwise its type’s default form."
+                },
                 "attach-it-last": {
                   "title": "Attach it last",
                   "body": "A half-built form shows half-built to writers."
@@ -16435,6 +16442,9 @@
                     },
                     "r": {
                       "label": "Required"
+                    },
+                    "tr": {
+                      "label": "Translated"
                     }
                   },
                   "rowActions": {
@@ -16445,6 +16455,14 @@
                       "label": "Delete key"
                     }
                   }
+                }
+              }
+            },
+            "translations": {
+              "label": "Translations",
+              "main": {
+                "coverage": {
+                  "title": "Coverage"
                 }
               }
             }
@@ -16500,7 +16518,7 @@
                 },
                 "unit": {
                   "label": "Unit",
-                  "help": "For a number only"
+                  "help": "Shown beside the number"
                 },
                 "group": {
                   "label": "Group"
@@ -16511,10 +16529,19 @@
               "title": "Rules",
               "fields": {
                 "min": {
-                  "label": "Min (for a number)"
+                  "label": "Min",
+                  "help": "NUMBER only"
                 },
                 "max": {
-                  "label": "Max (for a number)"
+                  "label": "Max",
+                  "help": "NUMBER only"
+                },
+                "maxLength": {
+                  "label": "Max length",
+                  "help": "Empty means no limit"
+                },
+                "ph": {
+                  "label": "Placeholder"
                 },
                 "req": {
                   "label": "Required",
@@ -16524,7 +16551,7 @@
                   "label": "Help"
                 },
                 "opts": {
-                  "label": "Options (for one choice or several)",
+                  "label": "Options",
                   "help": "An option a product holds cannot be removed or reworded. To call it something else, translate the key."
                 },
                 "sub": {
@@ -16539,16 +16566,17 @@
                       "label": "Type"
                     }
                   },
-                  "label": "Sub-keys (for a group)",
-                  "help": "A sub-key of choices needs its options, and there is no place for them here. Use a field set for one.",
+                  "label": "Sub-keys",
+                  "help": "At least one is needed, and one a product has filled cannot be removed. A sub-key of choices needs its options, and there is no place for them here: use a field set for one.",
                   "add": "Add a sub-key"
                 },
                 "set": {
-                  "label": "Or from a field set (for a group)"
+                  "label": "Or from a field set",
+                  "help": "Choosing a set brings its sub-keys. Clearing it keeps them."
                 },
                 "active": {
                   "label": "Active",
-                  "help": "Off: hidden from the sheet and the site."
+                  "help": "Off: hidden from the sheet and the site. Products keep their answers, and they return when it is on again."
                 }
               }
             }
@@ -16581,7 +16609,7 @@
         },
         "deleteForm": {
           "title": "Delete “{name}”?",
-          "body": "Every group, key and value products filled for this form is erased, and the form is detached from its terms. This cannot be undone.",
+          "body": "Every group, key and value products filled for this form is erased, and the form is detached from its terms and content types. This cannot be undone.",
           "callout": {
             "body": "To set it aside without losing data, turn it off in “Edit form” instead."
           },
@@ -16603,7 +16631,6 @@
             }
           },
           "title": "Translate the form",
-          "body": "The server does not show the translation there is now. A description left empty is not sent.",
           "confirm": {
             "label": "Save translation"
           },
@@ -16658,7 +16685,6 @@
             }
           },
           "title": "Translate “{name}”",
-          "body": "The server does not show the translation there is now. A description left empty is not sent.",
           "confirm": {
             "label": "Save translation"
           },
@@ -16682,15 +16708,22 @@
             },
             "opts": {
               "label": "Option labels",
-              "help": "They are sent together. Fill in every option you want in this language."
+              "help": "All options are saved together."
             }
           },
           "title": "Translate “{name}”",
-          "body": "The server does not show the translation there is now. What is left empty is not sent.",
           "confirm": {
             "label": "Save translation"
           },
           "toast": "Translation saved"
+        },
+        "clearTranslation": {
+          "title": "Clear the {language} translation of “{name}”?",
+          "body": "Every text of this item in this language is cleared, and readers see the default language’s text.",
+          "confirm": {
+            "label": "Clear"
+          },
+          "toast": "Translation cleared"
         },
         "deleteKey": {
           "title": "Delete the “{name}” key?",
@@ -16734,7 +16767,20 @@
         "edit-submit": "Save",
         "edit-toast": "Key saved",
         "unit": "Unit",
-        "count-total": "{count, plural, one {# form} other {# forms}}"
+        "count-total": "{count, plural, one {# form} other {# forms}}",
+        "untranslated": "Missing",
+        "form-name": "Form name",
+        "group-named": "Group: {name}",
+        "keys-row": "Keys",
+        "keys-row-of": "Label, unit and options",
+        "what": "Part",
+        "translate-one": "Translate “{name}”",
+        "default-of-type": "The type’s default form",
+        "used-nowhere": "It is no content type’s default form.",
+        "terms-not-listed": "Terms are not listed here",
+        "terms-not-listed-body": "See a term’s form on the term itself.",
+        "which-form": "A product takes the form of its first term that has one; otherwise its type’s default form.",
+        "no-languages": "The site has one language, so there is nothing to translate."
       }
     },
     "notifications": {
