@@ -235,6 +235,10 @@ export const experimentalOperations: readonly string[] = [
   // The stock locations a transfer moves between: without the list, the move of
   // stock asks for raw location ids. It does not yet say what each one holds.
   "listStockLocations",
+  "createStockLocation",
+  "updateStockLocation",
+  "listProductUnitLocations",
+  "listProductUnitMovements",
   // Opening a return for a customer at the desk: the customer's own way is the
   // only promised one, and a phoned-in return has nowhere else to go.
   "raiseClaimAtDesk",

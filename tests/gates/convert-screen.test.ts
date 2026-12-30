@@ -267,6 +267,22 @@ test("a view drawn with another one leads there, and needs a reason", () => {
   assert.match(convert(spec(), recipe({ same })).errors.join("\n"), /which are not both views/);
 });
 
+test("a view may lead back to another than the spec's, with a reason", () => {
+  const { back, ...list } = spec().views.list as Record<string, unknown>;
+  void back;
+  const two = { ...spec(), views: { list, other: { ...list, back: "view:nowhere" } } };
+  const paths = { list: "/system/things", other: "/system/others" };
+  const { config } = convert(
+    two,
+    recipe({ paths, back: [{ at: "views.other", to: "list", why: "It has no parent here." }] }),
+  );
+  assert.equal(config.views.other.back, "list");
+  assert.match(
+    convert(two, recipe({ paths, back: [{ at: "views.other", to: "list" }] })).errors.join("\n"),
+    /without a reason/,
+  );
+});
+
 test("a word that is also a group of words would lose the group, and is said", () => {
   const words = { level: ["سطح", "Level"], "level.TOP": ["بالا", "Top"] };
   assert.match(convert(spec(), recipe({ words })).errors.join("\n"), /words\.level: is a word and/);

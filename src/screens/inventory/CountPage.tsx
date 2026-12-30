@@ -28,11 +28,13 @@ import { useApi } from "@/lib/api/react/hooks";
 import { useUnsavedWork } from "@/lib/api/react/unsaved-work";
 import type { Answer, Body } from "@/lib/api/shapes";
 import { ReadFailure } from "@/lib/pages/blocks";
+import { Chips } from "@/lib/pages/cells";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import { readUnsent, writeUnsent } from "@/lib/unsent/local-store";
 import { SectionCard } from "@/lib/pages/block-card";
 
 import {
+  countedAt,
   isOpen,
   oneStocktake,
   stocktakeName,
@@ -40,6 +42,7 @@ import {
   type Listed,
   type Stocktake,
 } from "./stock";
+import { listedIn } from "./unit-names";
 
 /** The contract takes no more counts at once. */
 const MOST = 200;
@@ -52,6 +55,8 @@ interface Count {
   code: string;
   quantity: number;
   note: string;
+  /** When it was counted, which may be long before it is sent. */
+  at?: string;
 }
 
 const isCount = (value: unknown): value is Count => {
@@ -65,7 +70,10 @@ const isCount = (value: unknown): value is Count => {
   );
 };
 const sameCount = (one: Count, other: Count) =>
-  one.id === other.id && one.quantity === other.quantity && one.note === other.note;
+  one.id === other.id &&
+  one.quantity === other.quantity &&
+  one.note === other.note &&
+  one.at === other.at;
 
 /** The counts of one stocktake that are not sent yet. A reload finds them again. */
 function useWaiting(stocktake: string) {
@@ -117,6 +125,7 @@ function NextCount({ full, onCount }: { full: boolean; onCount: (count: Count) =
         code: unit.code!,
         quantity,
         note: note.trim(),
+        at: new Date().toISOString(),
       });
       setCode("");
       setQuantity(null);
@@ -186,20 +195,24 @@ function Counting() {
   const [waiting, changeWaiting] = useWaiting(params.id!);
   const [failure, setFailure] = React.useState<string | null>(null);
   const [sending, setSending] = React.useState(false);
+  // The units the server said are not in this stocktake, which kept all the rest out.
+  const [foreign, setForeign] = React.useState<ReadonlySet<string>>(new Set());
   // The end of a session empties the browser's copy, so the page has to stay then.
   useUnsavedWork(waiting.length > 0);
 
   const send = async () => {
     setSending(true);
     setFailure(null);
+    setForeign(new Set());
     const going = waiting;
     try {
       const answer = (await perform(recordStocktakeCounts, {
         body: {
-          counts: going.map(({ id, quantity, note }) => ({
+          counts: going.map(({ id, quantity, note, at }) => ({
             productUnitId: id,
             countedQuantity: quantity,
             note: note || null,
+            ...(at ? { countedAt: at } : {}),
           })),
         } satisfies Body<"recordStocktakeCounts">,
       })) as Answer<"recordStocktakeCounts">;
@@ -207,7 +220,25 @@ function Counting() {
       changeWaiting((now) => now.filter((count) => !going.some((sent) => sameCount(sent, count))));
       toast({ title: words("counts-sent", { count: answer.recorded }), variant: "success" });
     } catch (error) {
-      setFailure(isAppError(error) ? error.message : tPages("not-saved-body"));
+      const refused = isAppError(error) ? error : null;
+      setForeign(
+        new Set(
+          refused?.key === "inventory.stocktake_line_not_in_count"
+            ? listedIn<{ productUnitId: string }>(refused, "lines").map((one) => one.productUnitId)
+            : [],
+        ),
+      );
+      // A device whose clock is wrong could never send: its times are let go.
+      const clock = refused?.key === "inventory.stocktake_counted_at_out_of_range";
+      if (clock)
+        changeWaiting((now) =>
+          now.map(({ id, name, code, quantity, note }) => ({ id, name, code, quantity, note })),
+        );
+      setFailure(
+        [refused?.message ?? tPages("not-saved-body"), clock && words("clock-off")]
+          .filter(Boolean)
+          .join(" "),
+      );
     } finally {
       setSending(false);
     }
@@ -225,7 +256,7 @@ function Counting() {
         <div className="flex flex-col gap-3">
           {failure !== null && (
             <div role="alert">
-              <Alert variant="danger" title={tPages("not-saved")} message={failure} />
+              <Alert variant="danger" title={words("nothing-recorded")} message={failure} />
             </div>
           )}
           {waiting.length === 0 ? (
@@ -244,6 +275,15 @@ function Counting() {
                       </ItemDescription>
                     </ItemContent>
                     <ItemActions>
+                      {foreign.size > 0 && (
+                        <Chips
+                          chips={[
+                            foreign.has(count.id)
+                              ? { label: words("not-in-count"), tone: "danger" }
+                              : { label: words("queued"), tone: "neutral" },
+                          ]}
+                        />
+                      )}
                       <NumberValue value={count.quantity} />
                       <Button
                         type="button"
@@ -262,7 +302,7 @@ function Counting() {
                 ))}
               </ItemGroup>
               <p className="text-theme-sm text-foreground-muted leading-prose">
-                {words("waiting-help")}
+                {words(foreign.size > 0 ? "take-red" : "waiting-help")}
               </p>
               <div>
                 <Button type="button" loading={sending} onClick={() => void send()}>
@@ -296,6 +336,7 @@ export function CountPage() {
       <p className="text-foreground">
         <bdi className="font-medium">{stocktakeName(record, reading)}</bdi>{" "}
         <span className="text-foreground-muted">
+          {countedAt(record, reading)} ·{" "}
           {words("counted-of", { counted: record.linesCounted, lines: record.lines })}
         </span>
       </p>

@@ -14920,6 +14920,9 @@
             "stock": {
               "label": "Stock"
             },
+            "location": {
+              "label": "Location"
+            },
             "retired": {
               "label": "Retired"
             }
@@ -14952,6 +14955,9 @@
             "this-product-s-units": {
               "label": "This product’s units"
             },
+            "ledger-and-locations": {
+              "label": "Ledger and locations"
+            },
             "record-stock": {
               "label": "Record stock"
             },
@@ -14964,6 +14970,9 @@
             "edit-unit": {
               "label": "Edit unit"
             },
+            "make-the-first-variant": {
+              "label": "Make the first variant"
+            },
             "retire-variant": {
               "label": "Retire variant"
             }
@@ -14971,6 +14980,47 @@
           "empty": {
             "title": "No units yet",
             "body": "A product gets its unit when somebody puts it in a cart or opens its stock."
+          }
+        },
+        "stockAt": {
+          "title": "Stock at this location",
+          "filters": {
+            "stock": {
+              "label": "Stock"
+            }
+          },
+          "search": "Part of a code or product title, any language",
+          "columns": {
+            "p": {
+              "label": "Product and variant"
+            },
+            "code": {
+              "label": "Code"
+            },
+            "here": {
+              "label": "At this location"
+            },
+            "qty": {
+              "label": "Total stock"
+            },
+            "av": {
+              "label": "Availability"
+            }
+          },
+          "rowActions": {
+            "move-out-of-here": {
+              "label": "Move out of here"
+            },
+            "ledger-and-locations": {
+              "label": "Ledger and locations"
+            }
+          },
+          "empty": {
+            "title": "This location is empty",
+            "body": "No unit has stock here; you can retire it now.",
+            "action": {
+              "label": "Stock locations"
+            }
           }
         },
         "units": {
@@ -14981,6 +15031,9 @@
             },
             "new-variant": {
               "label": "New variant"
+            },
+            "first-variant": {
+              "label": "First variant"
             }
           },
           "more": {
@@ -15023,6 +15076,9 @@
                     "th": {
                       "label": "Warn · stop"
                     },
+                    "mx": {
+                      "label": "Most per order"
+                    },
                     "c": {
                       "label": "Counted"
                     },
@@ -15031,6 +15087,9 @@
                     }
                   },
                   "rowActions": {
+                    "ledger-and-locations": {
+                      "label": "Ledger and locations"
+                    },
                     "record-stock": {
                       "label": "Record stock"
                     },
@@ -15066,7 +15125,155 @@
                   }
                 }
               }
+            },
+            "stock-ledger": {
+              "label": "Stock ledger",
+              "main": {
+                "this-product-s-stock-ledger": {
+                  "title": "This product’s stock ledger"
+                }
+              }
             }
+          }
+        },
+        "unit": {
+          "title": "Stock unit",
+          "actions": {
+            "move-between-locations": {
+              "label": "Move between locations"
+            },
+            "record-stock": {
+              "label": "Record stock"
+            }
+          },
+          "more": {
+            "thresholds": {
+              "label": "Thresholds"
+            }
+          },
+          "tabs": {
+            "ledger": {
+              "side": {
+                "stats": {
+                  "items": {
+                    "all-lines-add-up-to": {
+                      "label": "All lines add up to"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "This total always counts every line, even when the list is filtered. What the shop paid is not here."
+                }
+              },
+              "label": "Ledger",
+              "main": {
+                "lines-newest-first": {
+                  "title": "Lines, newest first",
+                  "columns": {
+                    "r": {
+                      "label": "Reason"
+                    },
+                    "q": {
+                      "label": "Quantity"
+                    },
+                    "loc": {
+                      "label": "Location"
+                    },
+                    "w": {
+                      "label": "Who"
+                    },
+                    "d": {
+                      "label": "Document"
+                    },
+                    "t": {
+                      "label": "When"
+                    }
+                  }
+                }
+              }
+            },
+            "locations": {
+              "side": {
+                "callout": {
+                  "body": "Only the locations of this unit’s own organisation are here. A move does not change the total. A sale is taken from the default location, unless it holds too little; then from the one that holds most. What comes back goes to the same location."
+                },
+                "you-have-only-one-location": {
+                  "title": "You have only one location",
+                  "body": "To move stock, add a second location first.",
+                  "action": {
+                    "label": "Add a location"
+                  }
+                }
+              },
+              "label": "Locations",
+              "main": {
+                "what-each-location-holds": {
+                  "title": "What each location holds",
+                  "actions": {
+                    "stock-locations": {
+                      "label": "Stock locations"
+                    },
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "columns": {
+                    "l": {
+                      "label": "Location"
+                    },
+                    "k": {
+                      "label": "Default"
+                    },
+                    "q": {
+                      "label": "Stock"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "locations": {
+          "title": "Stock locations",
+          "actions": {
+            "add-a-location": {
+              "label": "Add a location"
+            }
+          },
+          "columns": {
+            "n": {
+              "label": "Location"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "d": {
+              "label": "Default"
+            },
+            "s": {
+              "label": "State"
+            },
+            "r": {
+              "label": "Retired since"
+            }
+          },
+          "rowActions": {
+            "what-it-holds": {
+              "label": "What it holds"
+            },
+            "rename": {
+              "label": "Rename"
+            },
+            "bring-back": {
+              "label": "Bring back",
+              "toast": "The location is in use again"
+            },
+            "retire": {
+              "label": "Retire"
+            }
+          },
+          "empty": {
+            "title": "There is no stock location yet"
           }
         },
         "unitForm": {
@@ -15176,6 +15383,9 @@
             "n": {
               "label": "Stocktake"
             },
+            "loc": {
+              "label": "Location"
+            },
             "s": {
               "label": "State"
             },
@@ -15242,6 +15452,9 @@
                 "this-count": {
                   "title": "This count",
                   "rows": {
+                    "location": {
+                      "label": "Location"
+                    },
                     "note": {
                       "label": "Note"
                     },
@@ -15355,18 +15568,27 @@
               "label": "Find another serial"
             }
           },
+          "more": {
+            "this-piece-s-unit-2": {
+              "label": "This piece’s unit"
+            }
+          },
           "tabs": {
             "piece": {
               "side": {
                 "exact-match": {
                   "title": "Exact match",
                   "body": "Type the serial exactly as engraved; part of it is not enough."
+                },
+                "callout": {
+                  "body": "For a piece sold before orders kept the name of the piece, you see “No order recorded” instead of an order number."
                 }
               },
               "label": "Piece",
               "main": {
                 "what-we-know-about-this-piece": {
                   "title": "What we know about this piece",
+                  "note": "The cost shows only to someone allowed to see costs.",
                   "rows": {
                     "serial": {
                       "label": "Serial"
@@ -15383,12 +15605,15 @@
                     "acquired": {
                       "label": "Acquired"
                     },
+                    "cost": {
+                      "label": "Cost"
+                    },
                     "note": {
                       "label": "Note"
                     }
                   }
                 },
-                "orders": {
+                "orders-that-name-this-piece": {
                   "title": "Orders that name this piece"
                 }
               }
@@ -15398,6 +15623,11 @@
               "main": {
                 "warranty-registration": {
                   "title": "Warranty registration",
+                  "actions": {
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
                   "rows": {
                     "registered-with": {
                       "label": "Registered with"
@@ -15412,6 +15642,9 @@
                       "label": "Registered on"
                     }
                   }
+                },
+                "callout": {
+                  "body": "The buyer registers the warranty; here it is only read. If they have not, this tab says “No warranty registered”."
                 }
               }
             }
@@ -15423,11 +15656,14 @@
           "fields": {
             "reason": {
               "label": "Reason",
-              "help": "The reason sets the direction. Sale and customer return are not here; the system writes them."
+              "help": "Goods that come in from outside: a delivery from a supplier, a piece bought in, or the stock you start with. Sale, customer return, transfer and stocktake are not here; the system writes them."
             },
             "qty": {
               "label": "How many",
               "help": "Enter a number only. The reason says whether it goes in or out."
+            },
+            "loc": {
+              "label": "Location"
             },
             "note": {
               "label": "Note",
@@ -15452,14 +15688,119 @@
             "stop": {
               "label": "Stop selling at or below",
               "help": "Empty means no stop. It cannot be above the warning."
+            },
+            "max": {
+              "label": "At most per order",
+              "help": "1 to 999. Empty means no cap. The buyer sees the cap on the product page."
             }
           },
           "title": "Thresholds of {name}",
           "body": "At the warning or below, the alert is raised. At the stop or below, the unit is not sold.",
+          "callout": {
+            "body": "If the alert is off, nobody is told. It is off by default."
+          },
           "confirm": {
             "label": "Save"
           },
           "toast": "Thresholds saved"
+        },
+        "transfer": {
+          "fields": {
+            "from": {
+              "label": "From"
+            },
+            "to": {
+              "label": "To"
+            },
+            "qty": {
+              "label": "How many",
+              "help": "{count, number} at most"
+            },
+            "note": {
+              "label": "Note",
+              "placeholder": "Optional, up to 500 characters"
+            }
+          },
+          "title": "Move between locations · {name}",
+          "confirm": {
+            "label": "Move it"
+          },
+          "toast": "{count, number} moved; the total is still {total, number}"
+        },
+        "transferFrom": {
+          "fields": {
+            "unit": {
+              "label": "Unit",
+              "help": "This location holds {count, number}."
+            },
+            "to": {
+              "label": "To"
+            },
+            "qty": {
+              "label": "How many",
+              "help": "{count, number} at most"
+            }
+          },
+          "title": "Move stock out of “{name}”",
+          "confirm": {
+            "label": "Move it"
+          },
+          "toast": "{count, number} moved"
+        },
+        "locationNew": {
+          "fields": {
+            "name": {
+              "label": "Name",
+              "help": "Up to 120 characters. You can change it later."
+            },
+            "key": {
+              "label": "Key",
+              "help": "Chosen only once. Import files name the location by it. Lower-case Latin letters, digits, hyphens and underscores, starting with a letter."
+            }
+          },
+          "title": "Add a location",
+          "callout": {
+            "body": "A retired location keeps its key too. If that is the one you want, bring it back in the list."
+          },
+          "confirm": {
+            "label": "Add location"
+          },
+          "toast": "Location added"
+        },
+        "locationEdit": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            },
+            "key": {
+              "label": "Key",
+              "help": "It does not change."
+            }
+          },
+          "title": "Rename “{name}”",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Location name saved"
+        },
+        "locationRetire": {
+          "title": "Retire “{name}”?",
+          "body": "It leaves the pickers and nothing is moved into it. Old ledger lines keep its name, and you can bring it back at any time.",
+          "confirm": {
+            "label": "Retire"
+          }
+        },
+        "locationHoldsStock": {
+          "title": "“{name}” was not retired",
+          "confirm": {
+            "label": "See what it holds"
+          }
+        },
+        "locationCounted": {
+          "title": "“{name}” was not retired",
+          "confirm": {
+            "label": "See the stocktakes"
+          }
         },
         "retire": {
           "fields": {
@@ -15499,12 +15840,31 @@
           },
           "title": "New variant",
           "callout": {
-            "body": "A new variant starts with no stock. The first variant of a plain product is the product’s own unit, and keeps its stock and history."
+            "body": "Record its stock afterwards to put it on sale."
           },
           "confirm": {
             "label": "Create variant"
           },
           "toast": "Variant created; record its stock"
+        },
+        "variantFirst": {
+          "fields": {
+            "options": {
+              "label": "Options",
+              "help": "Each option’s name and its value, such as size and M. Later variants have the same options."
+            },
+            "code": {
+              "label": "Code (optional)"
+            }
+          },
+          "title": "First variant of this product",
+          "callout": {
+            "body": "This product has no variant yet. Its {count, number} in stock, its holds and its orders become this variant’s."
+          },
+          "confirm": {
+            "label": "Create variant"
+          },
+          "toast": "Variant created"
         },
         "optionImages": {
           "title": "Pictures of this value",
@@ -15516,6 +15876,10 @@
         },
         "openStocktake": {
           "fields": {
+            "loc": {
+              "label": "Which location",
+              "help": "A count is of one location: its figures and corrections are that location’s."
+            },
             "note": {
               "label": "Note",
               "help": "For example a shelf or a room."
@@ -15524,12 +15888,18 @@
           "title": "New stocktake",
           "body": "{scope}",
           "callout": {
-            "body": "Each unit’s figure is written down at this moment, and selling goes on. Units whose quantity is not counted are left out. Two open stocktakes of one shelf may correct the same difference twice."
+            "body": "Each unit’s figure is written down at this moment, and selling goes on. If a chosen unit is retired or not counted, nothing opens and those units are shown. A unit on another open count of the same location is refused too."
           },
           "confirm": {
             "label": "Open the stocktake"
           },
           "toast": "Stocktake opened"
+        },
+        "stocktakeOverlap": {
+          "title": "The stocktake was not opened",
+          "confirm": {
+            "label": "Open that count"
+          }
         },
         "counts": {
           "fields": {
@@ -15591,7 +15961,8 @@
               "help": "Cannot change after saving."
             },
             "name": {
-              "label": "Name"
+              "label": "Name",
+              "help": "This name shows in every language."
             },
             "key": {
               "label": "Key",
@@ -15619,14 +15990,15 @@
               "label": "Key"
             },
             "name": {
-              "label": "Name"
+              "label": "Stored name",
+              "help": "Left as it is, each reader sees it in their own language. Change it, and the new name shows in every language."
             },
             "order": {
               "label": "Order"
             },
             "active": {
               "label": "Active",
-              "help": "A reason that is off is no longer offered when stock is recorded."
+              "help": "A system reason cannot be switched off; only renamed."
             }
           },
           "title": "Edit “{name}”",
@@ -15642,34 +16014,6 @@
             "label": "Delete"
           },
           "toast": "Reason deleted"
-        },
-        "transfer": {
-          "fields": {
-            "from": {
-              "label": "From location",
-              "help": "The location the stock leaves."
-            },
-            "to": {
-              "label": "To location",
-              "help": "The location it goes to; not the same as the first."
-            },
-            "qty": {
-              "label": "How many",
-              "help": "From 1 to 1,000,000. The unit’s total does not change."
-            },
-            "note": {
-              "label": "Note",
-              "help": "Up to 500 characters."
-            }
-          },
-          "title": "Move stock · {name}",
-          "callout": {
-            "body": "One location gives and the other takes, and the total stays as it is. If no answer comes, send the same one again: it is moved once."
-          },
-          "confirm": {
-            "label": "Move it"
-          },
-          "toast": "The stock was moved."
         }
       },
       "words": {
@@ -15757,36 +16101,76 @@
         "take-title": "Take {count, number} out of the stock?",
         "move-item": "Unit",
         "move-place": "Place",
-        "default-place": "The organisation’s default stock location",
         "move-now": "In stock now",
         "no-answer": "No answer came, so it is not known whether it was recorded. You can send it again: it is recorded once, however often it is sent.",
         "retire-stock": "This variant has {count, number} in stock, and retiring does not take it out.",
-        "kind": {
-          "stock_in": "Stock in",
-          "sold_out": "Sold out",
-          "returned_in": "Returned in",
-          "returned_to_supplier": "Returned to supplier",
-          "written_off": "Written off",
-          "adjustment": "Adjustment"
-        },
         "piece-AVAILABLE": "Available",
         "piece-RESERVED": "Held",
         "piece-SOLD": "Sold",
         "piece-WITHDRAWN": "Withdrawn",
-        "transfer-same": "Choose a location other than the one it leaves.",
-        "transfer-short": "The location it leaves does not hold that many.",
-        "transfer-no-place": "One of the two locations was not found for this unit. The locations have been read again: choose again.",
+        "transfer-short": "There are only {count, number} here.",
         "location-default": "{name} (default)",
-        "location-unlisted": "{id} (no longer listed)",
         "no-locations": "There are no stock locations yet, so there is nowhere to move stock.",
-        "one-location": "Each organisation has only one stock location, so there is nowhere else to move stock to.",
         "locations-hidden": "You may not see the stock locations, so you cannot move stock between them.",
         "transfer-unanswered": "No answer came, so it is not known whether it was moved. Send the same again: it is moved once.",
         "count-total": "{count, plural, one {# unit} other {# units}}",
         "count-low": "{count, plural, other {# low}}",
         "count-out": "{count, plural, other {# out}}",
         "count-stocktakes": "{count, plural, one {# stocktake} other {# stocktakes}}",
-        "count-open-stocktakes": "{count, plural, other {# open}}"
+        "count-open-stocktakes": "{count, plural, other {# open}}",
+        "default-place": "The organisation’s default stock location",
+        "at-location": "Location",
+        "location": "Location",
+        "every-location": "Every location",
+        "here": "{count, number} at this location",
+        "at-named": "Location: {name}",
+        "stock-at-note": "This location cannot be retired until it is empty. Move each unit’s stock to another location. The sort and the Stock filter go by the unit’s total, not by what is here.",
+        "locations-note": "Stock recorded by hand without a location goes to the default one. A sale is taken from it too, unless it holds too little; then from the one that holds most. A location is never deleted: it is retired, and the stock ledger keeps its name.",
+        "in-use": "In use",
+        "is-default": "Default",
+        "unit-warn": "warn at {count, number}",
+        "unit-stop": "stop at {count, number}",
+        "unit-most": "at most {count, number} per order",
+        "pieces": "{count, plural, one {# piece} other {# pieces}}",
+        "no-movements": "There is no line in the ledger yet.",
+        "any-reason": "Any reason",
+        "when": "When",
+        "by-the-system": "System",
+        "document": {
+          "reservation": "Sale",
+          "claim": "Return",
+          "stocktake": "Stocktake",
+          "stock_transfer": "Transfer",
+          "composite": "Composite product",
+          "cost_correction": "Purchase price correction"
+        },
+        "ledger-of": "Ledger of {name}",
+        "choose-location": "Choose a location",
+        "location-holds": "{name} · {count, number}",
+        "stock-becomes": "Stock: {from, number} → {to, number}",
+        "from-which": "From which location",
+        "one-location": "There is only one stock location. To move stock, add a second one first.",
+        "nothing-to-move": "No location holds any of this unit.",
+        "count-location": "Which location",
+        "units-refused": "These units:",
+        "unit-unknown": "Unit {id}",
+        "that-count": "That count",
+        "count-note-label": "Note",
+        "opened-by-label": "Opened by",
+        "close-at": "The corrections are written at “{name}” only.",
+        "below-zero": "These lines would fall below zero. Count them again:",
+        "below-line": "{name}: {count, number}",
+        "not-in-count": "Not in this count",
+        "queued": "Waiting",
+        "nothing-recorded": "No count was recorded",
+        "take-red": "Take the marked rows out of the queue and send again.",
+        "clock-off": "This device’s clock does not agree with the server. The times of the counts were set aside: send again, and they are recorded with the time they are sent.",
+        "no-order-recorded": "No order recorded",
+        "open-order": "Open order {number}",
+        "cost-note": "The cost shows only to someone allowed to see costs.",
+        "any-kind": "Any kind",
+        "reasons-elsewhere": "The reasons are shared by every organisation and are changed from the instance’s own.",
+        "system-stays-on": "A system reason cannot be switched off; only renamed."
       }
     },
     "shipping": {

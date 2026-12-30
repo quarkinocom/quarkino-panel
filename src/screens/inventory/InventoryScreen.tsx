@@ -12,7 +12,18 @@ export function InventoryScreen({
   editing,
   params,
 }: {
-  view: "stock" | "units" | "unitForm" | "stocktakes" | "stocktake" | "count" | "reasons" | "item";
+  view:
+    | "stock"
+    | "stockAt"
+    | "locations"
+    | "unit"
+    | "units"
+    | "unitForm"
+    | "stocktakes"
+    | "stocktake"
+    | "count"
+    | "reasons"
+    | "item";
   editing?: boolean;
   params?: PageParams;
 }) {

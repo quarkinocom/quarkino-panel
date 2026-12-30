@@ -3,6 +3,8 @@ import {
   getEntry,
   getStocktake,
   listMovementKinds,
+  listProductUnitLocations,
+  listStock,
   listStockReasons,
   updateStockReason,
 } from "@/lib/api/generated/quarkino-operations";
@@ -91,24 +93,26 @@ export const oneStocktake: RecordSource<Stocktake> = {
 /** A line may outlive its product, and then only its code is left to call it by. */
 export const lineName = (line: Line, reading: Reading) => unitName(line, reading);
 
-const KINDS = new Set([
-  "stock_in",
-  "sold_out",
-  "returned_in",
-  "returned_to_supplier",
-  "written_off",
-  "adjustment",
-]);
 /** A sale and a return write these themselves, and the server takes them from nobody else. */
 const BY_THE_SERVER = new Set(["sold_out", "returned_in"]);
+/** Reasons written by a document: a transfer, a count, the start of the ledger. */
+const BY_DOCUMENTS = new Set([
+  "transfer",
+  "stocktake",
+  "opening_balance",
+  "reconciliation",
+  "cost_correction",
+]);
 
-export const kindName = (key: string, { words }: Reading) =>
-  KINDS.has(key) ? words(`kind.${key}`) : key;
+/** A kind, in the server's words, or by its key where the kinds are not read. */
+export const kindName = (key: string, kinds: readonly Kind[] | undefined) =>
+  kinds?.find((one) => one.key === key)?.label ?? key;
 
 /** A reason, in the server's words. */
 export const reasonName = ({ key, label }: { key: string; label?: string | null }) => label || key;
 
-export const isOperators = ({ kind }: Pick<Reason, "kind">) => !BY_THE_SERVER.has(kind);
+export const isOperators = ({ key, kind }: Pick<Reason, "key" | "kind">) =>
+  !BY_THE_SERVER.has(kind) && !BY_DOCUMENTS.has(key);
 
 export const wayChip = ({ sign }: Pick<Kind, "sign">, { words }: Reading): Chip =>
   sign === "in"
@@ -158,3 +162,45 @@ export const productTitle = (entryId: string): RecordSource<string> => ({
   params: () => ({ id: entryId }),
   pick: (answer: Answer<"getEntry">) => answer.entry?.title,
 });
+
+/* ---- One unit, wherever it is kept --------------------------------------- */
+
+export type UnitPlaces = Answer<"listProductUnitLocations">;
+export type Place = UnitPlaces["locations"][number];
+export type Movement = Answer<"listProductUnitMovements">["movements"][number];
+export type StockLocation = Answer<"listStockLocations">["locations"][number];
+
+/** No operation answers one unit, so the list is asked for its id, retired or not. */
+export const oneListedUnit: RecordSource<Listed> = {
+  operation: listStock,
+  query: ({ id }) => ({ ids: id!, includeRetired: "true" }),
+  pick: (answer: Answer<"listStock">) => answer.units[0],
+};
+
+/** What each location of the unit's organisation holds of it, the default first. */
+export const placesOf = (id: string): RecordSource<readonly Place[]> => ({
+  operation: listProductUnitLocations,
+  params: () => ({ id }),
+  pick: (answer: UnitPlaces) => answer.locations,
+});
+
+export const placeName = (
+  { isDefault, name }: Pick<Place, "isDefault" | "name">,
+  { words }: Reading,
+) => (isDefault ? words("location-default", { name }) : name);
+
+/** Where a count is taken; one opened before counts had a location is of them all. */
+export const countedAt = ({ location }: Pick<Stocktake, "location">, { words }: Reading) =>
+  location?.name ?? words("every-location");
+
+const DOCUMENTS = new Set([
+  "reservation",
+  "claim",
+  "stocktake",
+  "stock_transfer",
+  "composite",
+  "cost_correction",
+]);
+/** What wrote a line of the ledger. The server sends its kind, and no number a person knows. */
+export const documentName = ({ documentType }: Movement, { words }: Reading) =>
+  documentType && (DOCUMENTS.has(documentType) ? words(`document.${documentType}`) : documentType);

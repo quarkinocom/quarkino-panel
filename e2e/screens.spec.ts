@@ -527,7 +527,14 @@ test("stock is recorded, and a stocktake opened and counted", async ({ page, con
   const counted = page.waitForRequest((request) => request.method() === "PUT");
   await page.getByRole("button", { name: "Send 1 count" }).click();
   expect((await counted).postDataJSON()).toEqual({
-    counts: [{ productUnitId: "unit_headphones", countedQuantity: 5, note: null }],
+    counts: [
+      {
+        productUnitId: "unit_headphones",
+        countedQuantity: 5,
+        note: null,
+        countedAt: expect.any(String),
+      },
+    ],
   });
   await passesAxe(page);
 

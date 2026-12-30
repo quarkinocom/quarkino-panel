@@ -29,6 +29,8 @@
  *              under `key` of the dialogs or of the view `to` names, where it has none
  *   same       a view the panel draws with another of them, each with the reason: `at` the
  *              view, `as` the one, which everything that led to the first leads to instead
+ *   back       a view that leads back to another than the spec's, each with the reason:
+ *              `at` the view and `to` the other one
  *   links      tabs that are another page of the panel, each with the reason: `at` the
  *              tab, `href` the page and `op` the operation that page reads, so a person
  *              it would refuse is not offered the tab
@@ -150,6 +152,7 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
   const usedPerms = new Set();
   const usedOperations = new Set();
   const usedLinks = new Set();
+  const usedBack = new Set();
   const targets = [];
 
   const omitted = (at) => {
@@ -437,6 +440,17 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
   const blocks = (at, entries) =>
     each(at, entries, (entry) => slug(english(entry.title)) || entry.type, block);
 
+  const backOf = (at, back) => {
+    const own = (recipe.back ?? []).find((one) => one.at === at);
+    if (!own) return back?.replace(/^view:/, "");
+    usedBack.add(at);
+    if (!own.why?.trim())
+      errors.push(`convert.json: "${at}" leads back elsewhere without a reason`);
+    if (!spec.views[own.to])
+      errors.push(`convert.json: "back" leads to "${own.to}", which is not a view`);
+    return own.to;
+  };
+
   const view = (entry, at, id) => {
     const path = recipe.paths?.[id];
     if (!path) errors.push(`${at}: say where it lives in "paths"`);
@@ -449,7 +463,7 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
       title: named ? text(`${at}.title`, entry.title) : "title",
       subtitle: spoken("subtitle") ? optional(`${at}.subtitle`, entry.sub) : undefined,
       path,
-      back: entry.back?.replace(/^view:/, ""),
+      back: backOf(at, entry.back),
       actions: actions(`${at}.actions`, entry.actions),
     };
     const byHand = (recipe.custom ?? []).find((one) => one.at === at);
@@ -699,6 +713,11 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
     "perms",
     (recipe.perms ?? []).map((entry) => entry.at),
     usedPerms,
+  );
+  stale(
+    "back",
+    (recipe.back ?? []).map((entry) => entry.at),
+    usedBack,
   );
   stale(
     "links",
