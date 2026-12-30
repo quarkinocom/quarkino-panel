@@ -63,13 +63,15 @@ test("purging now names how many rows the preview counted, and shows what was de
   await screen.findByRole("table", { name: "Tables" });
   fireEvent.click(screen.getByRole("button", { name: "Purge now" }));
   const dialog = await screen.findByRole("alertdialog");
-  assert.match(dialog.textContent ?? "", /counted 48,210 rows/);
+  assert.match(dialog.textContent ?? "", /46,480 rows of EntryVisit/);
   fireEvent.click(within(dialog).getByRole("button", { name: "Purge" }));
 
   const done = await screen.findByRole("table", { name: "What was deleted" });
   assert.ok(within(done).getByText("LoginAttempt"));
   assert.ok(within(done).getByText("security-retention"));
-  assert.ok(screen.getByText(/Purged, finished at/));
+  assert.ok(screen.getByText("The purge is done"));
+  // The result takes the preview's place: what it counted is no longer so.
+  assert.equal(screen.queryByRole("table", { name: "Tables" }), null);
   await waitFor(() =>
     assert.ok(
       sent.some(({ method, path }) => method === "POST" && path === purgeRetentionNow.path),
@@ -99,7 +101,7 @@ test("a purge already running is said in the dialog, and nothing is claimed dele
   fireEvent.click(screen.getByRole("button", { name: "Purge now" }));
   const dialog = await screen.findByRole("alertdialog");
   fireEvent.click(within(dialog).getByRole("button", { name: "Purge" }));
-  assert.ok(await within(dialog).findByText(/A purge is already running, so nothing was deleted/));
+  assert.ok(await within(dialog).findByText("Running."));
   assert.ok(screen.queryByRole("table", { name: "What was deleted" }) === null);
 });
 
@@ -122,4 +124,25 @@ test("on a phone each table is a card, not a table to scroll sideways", async ()
   assert.ok(within(card).getByText("security-retention"));
   assert.ok(within(list).getByText("No purge job"));
   assert.ok(screen.getByRole("link", { name: "Preview the purge" }));
+});
+
+test("a purge that failed on the way does not claim anything, and leads to the audit log", async () => {
+  renderScreen(<RetentionScreen view="dry" />, {
+    ...as,
+    permissions: [...as.permissions, "audit.list"],
+    answer: ({ method }) => (method === "POST" ? refusal(500, "INTERNAL", "It broke.") : null),
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Purge now" }));
+  const dialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Purge" }));
+  assert.ok(await screen.findByText("Part of it may be done"));
+  const link = screen.getByRole("link", { name: "Audit log" });
+  assert.equal(link.getAttribute("href"), "/system/audit?f.action=retention.purge");
+});
+
+test("a table with a setting of its own leads to it, and another does not", async () => {
+  renderScreen(<RetentionScreen view="report" />, as);
+  const link = await screen.findByRole("link", { name: /window of LoginAttempt/ });
+  assert.equal(link.getAttribute("href"), "/system/settings/keys?q=security_log_retention_days");
+  assert.equal(screen.queryByRole("link", { name: /window of OtpToken/ }), null);
 });

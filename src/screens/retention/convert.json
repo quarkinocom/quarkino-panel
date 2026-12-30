@@ -20,6 +20,22 @@
     {
       "at": "views.report.actions.change-windows-in-settings",
       "why": "It is a plain link to another page, which the converter has no action for. The report draws it beside the table."
+    },
+    {
+      "at": "views.purged",
+      "why": "The result exists only in the answer to the purge, so it takes the preview's place and has no address of its own."
+    },
+    {
+      "at": "dialogs.purge",
+      "why": "The purge's own component asks, with the counts of the preview it stands on."
+    },
+    {
+      "at": "dialogs.purgeFailed",
+      "why": "Drawn by the purge's own component when the server answers with a failure of its own."
+    },
+    {
+      "at": "views.dry.actions.purge-now",
+      "why": "Drawn by the preview itself, under the counts it stands on."
     }
   ],
   "text": {
@@ -70,18 +86,48 @@
     ],
     "purge-title": ["همین حالا پاک‌سازی شود؟", "Purge now?"],
     "purge-body": [
-      "پیش‌نمایش {count, number} ردیف قدیمی‌تر از بازه‌شان شمرد. این ردیف‌ها برای همیشه پاک می‌شوند و ممکن است از آن موقع بیشتر شده باشند.",
-      "The preview counted {count, plural, one {# row} other {# rows}} older than their windows. They are deleted for good, and the count may have grown since."
+      "همه‌ی پاک‌سازی‌ها یک‌جا اجرا می‌شود، همان‌طور که هر شب می‌شود. ردیف پاک‌شده برنمی‌گردد.",
+      "Every purge runs at once, as it does each night. Deleted rows do not come back."
     ],
     "purge-confirm": ["پاک‌سازی", "Purge"],
-    "purge-running": [
-      "یک پاک‌سازی دیگر در حال اجراست و چیزی پاک نشد. پس از پایان آن دوباره تلاش کنید.",
-      "A purge is already running, so nothing was deleted. Try again once it has finished."
-    ],
-    "purged-at": ["پاک‌سازی در {when} تمام شد.", "Purged, finished at {when}."],
     "purged-total": ["ردیف‌های پاک‌شده", "Rows deleted"],
     "purged-tables": ["آنچه پاک شد", "What was deleted"],
-    "deleted": ["پاک‌شده", "Deleted"]
+    "deleted": ["پاک‌شده", "Deleted"],
+    "purge-preview": ["طبق پیش‌نمایش {when}", "By the preview of {when}"],
+    "purge-line": [
+      "{count, plural, other {# ردیف}} از {table}",
+      "{count, plural, one {# row} other {# rows}} of {table}"
+    ],
+    "purge-cascade": [
+      "{count, plural, other {# ردیف دیگر}} زنجیره‌ای پاک می‌شود",
+      "{count, plural, one {# more row goes} other {# more rows go}} by cascade"
+    ],
+    "purge-note": [
+      "اگر پاک‌سازی دیگری در جریان باشد، این یکی پذیرفته نمی‌شود و چیزی پاک نمی‌کند. اگر پاسخ دیر آمد دوباره نزنید؛ کار ادامه دارد.",
+      "If another purge is running, this one is refused and deletes nothing. If the answer is slow, do not press again; it goes on."
+    ],
+    "purged-title": ["پاک‌سازی انجام شد", "The purge is done"],
+    "purged-when": ["{from} تا {to}", "{from} to {to}"],
+    "done": ["انجام شد", "Done"],
+    "purge-jobs": ["کار پاک‌سازی", "Purge jobs"],
+    "preview-again": ["پیش‌نمایش دوباره", "Preview again"],
+    "purged-note": [
+      "ردیف‌هایی که زنجیره‌ای رفتند اینجا شمرده نمی‌شوند. این نتیجه نگه داشته نمی‌شود؛ خلاصه‌اش در گزارش رویدادهاست.",
+      "Rows that went by cascade are not counted here. This result is not kept; its summary is in the audit log."
+    ],
+    "failed-title": ["پاک‌سازی تمام نشد", "The purge did not finish"],
+    "failed-part": ["شاید بخشی از آن انجام شده باشد", "Part of it may be done"],
+    "failed-body": [
+      "سرور با خطا پاسخ داد و نگفت چه چیزی پاک شد. گزارش رویدادها نشانش می‌دهد. اجرای دوباره‌اش بی‌خطر است.",
+      "The server answered with an error and did not say what was deleted. The audit log shows it. Running it again is safe."
+    ],
+    "failed-audit": ["گزارش رویدادها", "Audit log"],
+    "close": ["بستن", "Close"],
+    "change-window": ["تغییر در تنظیمات", "Change in Settings"],
+    "change-window-of": [
+      "تغییر بازه‌ی {table} در تنظیمات",
+      "Change the window of {table} in Settings"
+    ]
   },
   "add": [
     {

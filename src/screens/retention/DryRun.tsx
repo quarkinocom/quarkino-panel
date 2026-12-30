@@ -24,7 +24,8 @@ import { Note } from "@/lib/pages/PageDialogs";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import { PurgeNow } from "./PurgeNow";
-import type { Dry } from "./retention";
+import { PurgeResult } from "./PurgeResult";
+import type { Dry, Purged } from "./retention";
 import { Uncovered } from "./Uncovered";
 
 type Row = Dry["rows"][number];
@@ -58,6 +59,18 @@ export function DryRun() {
   const { reading } = usePage();
   const { words, locale } = reading;
   const { record, error, refetch } = useRecord<Dry>({ operation: dryRunRetention });
+  const [purged, setPurged] = React.useState<Purged | null>(null);
+  if (purged) {
+    return (
+      <PurgeResult
+        purged={purged}
+        onPreview={() => {
+          setPurged(null);
+          void refetch();
+        }}
+      />
+    );
+  }
   if (!record) {
     return error ? (
       <ReadFailure error={error} onRetry={() => void refetch()} />
@@ -126,7 +139,7 @@ export function DryRun() {
       </SectionCard>
       <Uncovered entries={record.notCovered} />
       <Note tone="info">{words("slow")}</Note>
-      <PurgeNow counted={record.totalRows} />
+      <PurgeNow counted={record} onPurged={setPurged} />
     </div>
   );
 }

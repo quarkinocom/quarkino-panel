@@ -35,7 +35,36 @@ test("the figures, the processes and the rules are drawn from the answer", async
   );
 });
 
-test("a partial answer says only one process reported", async () => {
+const bare = (enabled: boolean) => ({
+  enabled,
+  complete: false,
+  processes: [],
+  totals: {
+    processes: 0,
+    connections: 0,
+    byTransport: { sse: 0, ws: 0 },
+    byKind: [],
+    lastHour: {
+      droppedFeatureOff: 0,
+      droppedSlowReader: 0,
+      droppedStoreUnreachable: 0,
+      laggingDisconnects: 0,
+      published: 0,
+      refusedPerPerson: 0,
+      refusedPerProcess: 0,
+    },
+  },
+  settings: {
+    maxConnectionsPerUser: 5,
+    maxConnectionsPerProcess: 100,
+    maxTopicsPerConnection: 10,
+    heartbeatSeconds: 25,
+    maxConnectionMinutes: 60,
+    recheckSeconds: 60,
+  },
+});
+
+test("a partial answer says that only this server is seen", async () => {
   renderScreen(page, {
     ...as,
     answer: ({ method, path }) => {
@@ -43,39 +72,11 @@ test("a partial answer says only one process reported", async () => {
       return {
         ok: true,
         status: 200,
-        body: {
-          enabled: false,
-          complete: false,
-          processes: [],
-          totals: {
-            processes: 0,
-            connections: 0,
-            byTransport: { sse: 0, ws: 0 },
-            byKind: [],
-            lastHour: {
-              droppedFeatureOff: 0,
-              droppedSlowReader: 0,
-              droppedStoreUnreachable: 0,
-              laggingDisconnects: 0,
-              published: 0,
-              refusedPerPerson: 0,
-              refusedPerProcess: 0,
-            },
-          },
-          settings: {
-            maxConnectionsPerUser: 5,
-            maxConnectionsPerProcess: 100,
-            maxTopicsPerConnection: 10,
-            heartbeatSeconds: 25,
-            maxConnectionMinutes: 60,
-            recheckSeconds: 60,
-          },
-        },
+        body: bare(true),
       };
     },
   });
-  assert.ok(await screen.findByText("Only one process reported"));
-  assert.ok(screen.getByText("Live connections are switched off"));
+  assert.ok(await screen.findByText(/the totals are not complete/));
   assert.ok(screen.getByText("No process has reported"));
   assert.ok(screen.getByText("No subscriptions"));
 });
@@ -144,4 +145,16 @@ test("in Persian, a process's id is in Persian digits and not grouped", async ()
   assert.ok(within(table).getByText("host-a · pid ۴۱"));
   const pairs = [...document.querySelectorAll("[dir=ltr]")].map((one) => one.textContent);
   assert.ok(pairs.includes("۱۱۸ / ۲۴"), `no Persian pair in ${pairs.join(", ")}`);
+});
+
+test("switched off, the page says so and leads to the features, with no figures", async () => {
+  renderScreen(page, {
+    permissions: [...as.permissions, "features.*"],
+    answer: ({ path }) =>
+      path === getRealtimeOverview.path ? { ok: true, status: 200, body: bare(false) } : null,
+  });
+  assert.ok(await screen.findByText("Live connections are off"));
+  const link = screen.getByRole("link", { name: "Go to Features" });
+  assert.equal(link.getAttribute("href"), "/system/features");
+  assert.equal(screen.queryByText("Processes"), null);
 });

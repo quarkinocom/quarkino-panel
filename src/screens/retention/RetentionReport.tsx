@@ -25,7 +25,7 @@ import {
   TableScroll,
 } from "@/components/ui/table";
 import { useIsMobile } from "@/hooks/useMediaQuery";
-import { getRetentionReport } from "@/lib/api/generated/quarkino-operations";
+import { getRetentionReport, listSettings } from "@/lib/api/generated/quarkino-operations";
 import { CARD_LINK, SectionCard } from "@/lib/pages/block-card";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { PageHeaderActions } from "@/lib/pages/own-heading";
@@ -33,7 +33,7 @@ import { Cell, Chips } from "@/lib/pages/cells";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import { config as settings } from "../settings/config";
-import type { Report } from "./retention";
+import { WINDOW_SETTING, type Report } from "./retention";
 import { Uncovered } from "./Uncovered";
 
 type Row = Report["rows"][number];
@@ -63,9 +63,24 @@ function Job({ row }: { row: Row }) {
 }
 
 function KeptFor({ row }: { row: Row }) {
-  const { words } = usePage().reading;
+  const { offered, reading } = usePage();
+  const { words } = reading;
+  const setting = WINDOW_SETTING[row.model];
   return (
-    <>{row.windowDays === null ? words("no-window") : words("days", { count: row.windowDays })}</>
+    <span className="flex flex-wrap items-baseline gap-x-2">
+      <span>
+        {row.windowDays === null ? words("no-window") : words("days", { count: row.windowDays })}
+      </span>
+      {setting && offered(listSettings) && (
+        <Link
+          href={`${settings.views.keys!.path}?${new URLSearchParams({ q: setting })}`}
+          aria-label={words("change-window-of", { table: row.model })}
+          className="text-primary-strong focus-visible:outline-ring rounded-mark text-theme-xs underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          {words("change-window")}
+        </Link>
+      )}
+    </span>
   );
 }
 

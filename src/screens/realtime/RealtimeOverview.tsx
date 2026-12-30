@@ -1,7 +1,10 @@
 "use client";
+import Link from "next/link";
 import * as React from "react";
 
 import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { FactList, type Fact } from "@/components/ui/fact-list";
 import {
   Item,
@@ -28,7 +31,7 @@ import {
   TableScroll,
 } from "@/components/ui/table";
 import { useIsMobile } from "@/hooks/useMediaQuery";
-import { getRealtimeOverview } from "@/lib/api/generated/quarkino-operations";
+import { getRealtimeOverview, listFeatures } from "@/lib/api/generated/quarkino-operations";
 import { formatBytes, formatNumber } from "@/lib/format";
 import type { Reading } from "@/lib/pages/binding";
 import { ReadFailure } from "@/lib/pages/blocks";
@@ -187,7 +190,7 @@ function Rules({ settings }: { settings: Overview["settings"] }) {
 
 /** What each process holds and did in the last hour: counts only. */
 export function RealtimeOverview() {
-  const { reading } = usePage();
+  const { offered, reading } = usePage();
   const { words } = reading;
   const { record, error, refetch } = useRecord<Overview>({ operation: getRealtimeOverview });
   if (!record) {
@@ -195,6 +198,27 @@ export function RealtimeOverview() {
       <ReadFailure error={error} onRetry={() => void refetch()} />
     ) : (
       <SkeletonText lines={10} />
+    );
+  }
+  // Off is an answer and not a failure: nothing is held, so there is nothing to count.
+  if (!record.enabled) {
+    return (
+      <>
+        <PageHeaderChips>
+          <StatusChip tone="neutral">{words("off")}</StatusChip>
+        </PageHeaderChips>
+        <EmptyState
+          title={words("off-title")}
+          description={words("off-body")}
+          action={
+            offered(listFeatures) && (
+              <Button asChild size="sm">
+                <Link href="/system/features">{words("off-action")}</Link>
+              </Button>
+            )
+          }
+        />
+      </>
     );
   }
   const { totals, settings } = record;
@@ -212,14 +236,10 @@ export function RealtimeOverview() {
     <div className="flex flex-col gap-4">
       {/* Beside the page's title, as the board has them. */}
       <PageHeaderChips>
-        <StatusChip tone={record.enabled ? "success" : "neutral"}>
-          {words(record.enabled ? "enabled" : "off")}
-        </StatusChip>
+        <StatusChip tone="success">{words("enabled")}</StatusChip>
+        {!record.complete && <StatusChip tone="warning">{words("incomplete")}</StatusChip>}
         <StatusChip tone="warning">{words("experimental")}</StatusChip>
       </PageHeaderChips>
-      {!record.enabled && (
-        <Alert variant="info" title={words("off-title")} message={words("off-body")} />
-      )}
       {!record.complete && (
         <Alert variant="warning" title={words("partial-title")} message={words("partial-body")} />
       )}

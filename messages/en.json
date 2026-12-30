@@ -19553,10 +19553,10 @@
         "enabled": "Enabled",
         "off": "Off",
         "experimental": "Experimental",
-        "off-title": "Live connections are switched off",
-        "off-body": "No event is published until the feature is switched on.",
-        "partial-title": "Only one process reported",
-        "partial-body": "The store of the counts could not be read, so only the process that answered is listed.",
+        "off-title": "Live connections are off",
+        "off-body": "Until it is on, the panel and the store ask the server now and then.",
+        "partial-title": "Incomplete",
+        "partial-body": "Only this server is seen; the totals are not complete.",
         "connections": "Connections",
         "transport": "SSE / WebSocket",
         "published": "Published last hour",
@@ -19598,7 +19598,9 @@
         "seconds": "{count, number} s",
         "minutes": "{count, number} min",
         "not-reported": "Not reported",
-        "callout": "A person has at most {count, number} connections over all tabs and devices. An operator cannot end one person’s connections here; access is rechecked every {seconds, number} s."
+        "callout": "A person has at most {count, number} connections over all tabs and devices. An operator cannot end one person’s connections here; access is rechecked every {seconds, number} s.",
+        "off-action": "Go to Features",
+        "incomplete": "Incomplete"
       }
     },
     "retention": {
@@ -19606,7 +19608,7 @@
       "views": {
         "report": {
           "title": "Data retention",
-          "subtitle": "Tables purged by age, the job that purges each, its window and its last run. Read only.",
+          "subtitle": "Tables purged by age, the job that purges each, its window and its last run.",
           "actions": {
             "preview": {
               "label": "Preview the purge"
@@ -19657,13 +19659,28 @@
         "purge-now": "Purge now",
         "purge-now-help": "Runs tonight’s purge now, over the same windows. What it deletes cannot be brought back.",
         "purge-title": "Purge now?",
-        "purge-body": "The preview counted {count, plural, one {# row} other {# rows}} older than their windows. They are deleted for good, and the count may have grown since.",
+        "purge-body": "Every purge runs at once, as it does each night. Deleted rows do not come back.",
         "purge-confirm": "Purge",
-        "purge-running": "A purge is already running, so nothing was deleted. Try again once it has finished.",
-        "purged-at": "Purged, finished at {when}.",
         "purged-total": "Rows deleted",
         "purged-tables": "What was deleted",
-        "deleted": "Deleted"
+        "deleted": "Deleted",
+        "purge-preview": "By the preview of {when}",
+        "purge-line": "{count, plural, one {# row} other {# rows}} of {table}",
+        "purge-cascade": "{count, plural, one {# more row goes} other {# more rows go}} by cascade",
+        "purge-note": "If another purge is running, this one is refused and deletes nothing. If the answer is slow, do not press again; it goes on.",
+        "purged-title": "The purge is done",
+        "purged-when": "{from} to {to}",
+        "done": "Done",
+        "purge-jobs": "Purge jobs",
+        "preview-again": "Preview again",
+        "purged-note": "Rows that went by cascade are not counted here. This result is not kept; its summary is in the audit log.",
+        "failed-title": "The purge did not finish",
+        "failed-part": "Part of it may be done",
+        "failed-body": "The server answered with an error and did not say what was deleted. The audit log shows it. Running it again is safe.",
+        "failed-audit": "Audit log",
+        "close": "Close",
+        "change-window": "Change in Settings",
+        "change-window-of": "Change the window of {table} in Settings"
       }
     },
     "cases": {
