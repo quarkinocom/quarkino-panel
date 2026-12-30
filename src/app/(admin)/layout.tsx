@@ -17,6 +17,7 @@ import { WorkspaceGate } from "@/components/common/WorkspaceGate";
 import { WindowProvider } from "@/components/ui/window";
 import { shellHelp } from "@/content/help/shell";
 import { cn } from "@/lib/cn";
+import { useAgentPresence } from "@/screens/helpdesk/useAgentPresence";
 import React from "react";
 
 /** The shell's own registration. Two steps, because the shell has two
@@ -42,6 +43,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   const source = useInbox();
   // Nobody signed in has no inbox, and then there is no bell.
   const inbox = useSession().session ? source : undefined;
+  const presence = useAgentPresence();
 
   return (
     <div className="min-h-screen">
@@ -61,7 +63,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           isExpanded ? "lg:ms-(--sidebar-width)" : "lg:ms-(--sidebar-width-collapsed)",
         )}
       >
-        <AppHeader notifications={inbox} />
+        <AppHeader notifications={inbox} presence={presence} />
         {/* The page's one `<main>`. Below `lg` its foot clears the bottom bar
             and the inset the bar sits above; from `lg` up, the minimised
             windows' tray, whose height is zero until there is one. */}

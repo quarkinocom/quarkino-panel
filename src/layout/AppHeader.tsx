@@ -7,7 +7,7 @@ import Link from "next/link";
 
 import LocaleSwitcher from "@/components/common/LocaleSwitcher";
 import { ThemeToggleButton } from "@/components/common/ThemeToggleButton";
-import UserDropdown from "@/components/header/UserDropdown";
+import UserDropdown, { type Presence } from "@/components/header/UserDropdown";
 import { Button } from "@/components/ui/button";
 import { useCommandPalette } from "@/components/ui/command-palette";
 import {
@@ -48,7 +48,14 @@ import { ShellIdentity } from "./ShellIdentity";
  * `notifications` is a prop rather than something built here, because whether a
  * bell exists at all is a property of the backend.
  */
-export default function AppHeader({ notifications }: { notifications?: NotificationSource }) {
+export default function AppHeader({
+  notifications,
+  presence,
+}: {
+  notifications?: NotificationSource;
+  /** Whether colleagues find this operator here, and the header's own switch for it. */
+  presence?: Presence & { control: React.ReactNode };
+}) {
   const place = useNavPlace(useNavigation(navSections));
   // Everything that must stay clear of this bar reads its height.
   const publishHeight = usePublishedHeight("--header-height");
@@ -79,7 +86,8 @@ export default function AppHeader({ notifications }: { notifications?: Notificat
         </div>
         <HelpPanel />
         <NotificationCentre source={notifications} className="max-lg:hidden" />
-        <UserDropdown />
+        {presence && <div className="contents max-lg:hidden">{presence.control}</div>}
+        <UserDropdown presence={presence} />
       </div>
     </header>
   );

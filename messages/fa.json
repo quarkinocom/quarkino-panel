@@ -1478,6 +1478,20 @@
       "everyone": "نمایش همه"
     }
   },
+  "agent-status": {
+    "status": "وضعیت پشتیبانی",
+    "ONLINE": "آنلاین",
+    "AWAY": "دور",
+    "OFFLINE": "آفلاین",
+    "connecting": "در حال اتصال",
+    "load": "{load, number}/{limit, number}",
+    "load-words": "{load, number} گفتگو از سقف {limit, number}",
+    "limit-own": "سقف خودتان",
+    "limit-team": "سقف تیم",
+    "limit-default": "سقف پیش‌فرض",
+    "away-keeps": "با دور شدن، گفتگوهایی که دارید با شما می‌ماند.",
+    "trigger": "وضعیت پشتیبانی: {status}، {load}"
+  },
   "screens": {
     "currencies": {
       "title": "ارزها",
@@ -33150,6 +33164,786 @@
         "documents": "{count, plural, one {یک مدرک} other {# مدرک}}",
         "no-case": "بی‌پرونده",
         "ticket-note": "هر بار دانلود یک بلیت یک‌بارمصرف می‌سازد که فقط برای شما کار می‌کند. فایل همیشه دانلود می‌شود، نه نمایش. فایلی که هنوز بررسی نشده یا آلوده است باز نمی‌شود."
+      }
+    },
+    "helpdesk": {
+      "title": "پشتیبانی",
+      "views": {
+        "desk": {
+          "title": "پشتیبانی",
+          "actions": {
+            "ticket-for-a-customer": {
+              "label": "تیکت برای مشتری"
+            }
+          }
+        },
+        "ticket": {
+          "title": "پشتیبانی",
+          "actions": {
+            "ticket-for-a-customer": {
+              "label": "تیکت برای مشتری"
+            }
+          }
+        },
+        "table": {
+          "title": "همهٔ گفتگوها",
+          "filters": {
+            "open": {
+              "label": "باز"
+            },
+            "team": {
+              "label": "تیم"
+            },
+            "assignee": {
+              "label": "مسئول"
+            },
+            "status": {
+              "label": "وضعیت"
+            },
+            "priority": {
+              "label": "اولویت"
+            },
+            "channel": {
+              "label": "کانال"
+            },
+            "tag": {
+              "label": "برچسب"
+            }
+          },
+          "search": "جست‌وجو در نام و آخرین پیام",
+          "columns": {
+            "name": {
+              "label": "گفتگو"
+            },
+            "status": {
+              "label": "وضعیت"
+            },
+            "team": {
+              "label": "تیم"
+            },
+            "who": {
+              "label": "مسئول"
+            },
+            "last": {
+              "label": "آخرین پیام"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "باز کردن"
+            },
+            "pick-up": {
+              "label": "برداشتن",
+              "toast": "گفتگو با شماست"
+            }
+          },
+          "bulk": {
+            "assign": {
+              "label": "واگذاری"
+            },
+            "status": {
+              "label": "وضعیت"
+            },
+            "tag": {
+              "label": "برچسب"
+            },
+            "give-back": {
+              "label": "بازگرداندن به صف",
+              "toast": "به صف بازگشتند"
+            },
+            "spam": {
+              "label": "هرزنامه",
+              "toast": "هرزنامه شدند"
+            }
+          },
+          "empty": {
+            "title": "اینجا چیزی نیست",
+            "body": "تیکت‌ها و گفتگوهایی که به تیم‌های شما می‌رسند اینجا می‌آیند."
+          }
+        },
+        "canned": {
+          "title": "پشتیبانی",
+          "actions": {
+            "new-canned-reply": {
+              "label": "پاسخ آمادهٔ تازه"
+            }
+          },
+          "filters": {
+            "kind": {
+              "label": "گونه"
+            },
+            "team": {
+              "label": "تیم"
+            }
+          },
+          "search": "جست‌وجو با میان‌بر یا عنوان",
+          "columns": {
+            "sc": {
+              "label": "میان‌بر"
+            },
+            "title": {
+              "label": "عنوان"
+            },
+            "kind": {
+              "label": "از آنِ"
+            },
+            "langs": {
+              "label": "زبان‌ها"
+            },
+            "upd": {
+              "label": "آخرین تغییر"
+            }
+          },
+          "rowActions": {
+            "edit": {
+              "label": "ویرایش"
+            },
+            "delete": {
+              "label": "حذف"
+            }
+          },
+          "empty": {
+            "title": "هنوز پاسخ آماده‌ای نیست",
+            "body": "جواب‌هایی را که زیاد می‌نویسید یک بار بنویسید و در گفتگو با / پیدا کنید.",
+            "action": {
+              "label": "پاسخ آمادهٔ تازه"
+            }
+          }
+        },
+        "cannedForm": {
+          "title": "پاسخ آماده",
+          "side": {
+            "placeholders": {
+              "title": "جای‌نماها",
+              "note": "هنگام فرستادن پر می‌شوند.",
+              "items": {
+                "requester-name": {
+                  "label": "'{{requester.name}}'",
+                  "description": "نامی که درخواست‌کننده داده"
+                },
+                "agent-name": {
+                  "label": "'{{agent.name}}'",
+                  "description": "نام شما"
+                },
+                "conversation-number": {
+                  "label": "'{{conversation.number}}'",
+                  "description": "شمارهٔ تیکت"
+                }
+              }
+            }
+          },
+          "sections": {
+            "the-reply": {
+              "title": "پاسخ",
+              "fields": {
+                "shortcut": {
+                  "label": "میان‌بر"
+                },
+                "title": {
+                  "label": "عنوان"
+                },
+                "body": {
+                  "label": "متن",
+                  "help": "در گفتگو به زبان همان گفتگو می‌آید؛ اگر نباشد، به زبان پیش‌فرض."
+                }
+              }
+            },
+            "who-uses-it": {
+              "title": "چه کسی به کار می‌برد",
+              "fields": {
+                "shared": {
+                  "label": "مشترک در سازمان",
+                  "help": "خاموش باشد، فقط خودتان می‌بینید. برای مشترک کردن، مجوز تنظیم پشتیبانی لازم است."
+                },
+                "departmentId": {
+                  "label": "فقط برای یک تیم",
+                  "help": "فقط پاسخ مشترک را می‌توان به یک تیم محدود کرد."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "ذخیره",
+            "toast": "پاسخ آماده ذخیره شد"
+          }
+        },
+        "bans": {
+          "title": "پشتیبانی",
+          "filters": {
+            "state": {
+              "label": "وضعیت"
+            }
+          },
+          "columns": {
+            "name": {
+              "label": "بازدیدکننده"
+            },
+            "covers": {
+              "label": "شامل"
+            },
+            "reason": {
+              "label": "دلیل"
+            },
+            "until": {
+              "label": "تا"
+            },
+            "state": {
+              "label": "وضعیت"
+            }
+          },
+          "rowActions": {
+            "lift-the-ban": {
+              "label": "برداشتن مسدودسازی"
+            }
+          },
+          "callout": {
+            "body": "مسدودسازی از خودِ گفتگو آغاز می‌شود. به بازدیدکننده خبری داده نمی‌شود و نشانی او هم نگه داشته نمی‌شود."
+          },
+          "empty": {
+            "title": "کسی مسدود نیست",
+            "body": "اگر بازدیدکننده‌ای آزار داد، از همان گفتگو مسدودش کنید."
+          }
+        }
+      },
+      "dialogs": {
+        "filters": {
+          "fields": {
+            "q": {
+              "label": "جست‌وجو",
+              "placeholder": "نام یا متن آخرین پیام"
+            },
+            "dep": {
+              "label": "تیم"
+            },
+            "who": {
+              "label": "مسئول"
+            },
+            "kind": {
+              "label": "گونه"
+            },
+            "sess": {
+              "label": "گفتگوی زنده"
+            },
+            "st": {
+              "label": "وضعیت تیکت"
+            },
+            "pr": {
+              "label": "اولویت"
+            },
+            "tag": {
+              "label": "برچسب",
+              "placeholder": "مثلاً ارسال"
+            }
+          },
+          "title": "جست‌وجو و فیلتر",
+          "confirm": {
+            "label": "نمایش"
+          },
+          "toast": "فهرست تازه شد"
+        },
+        "requester": {
+          "title": "درخواست‌کننده",
+          "confirm": {
+            "label": "بستن"
+          }
+        },
+        "transfer": {
+          "fields": {
+            "team": {
+              "label": "یا به یک تیم",
+              "help": "تیم‌های فعال این سازمان. اگر عضو تیم تازه نباشید، گفتگو از میز شما می‌رود."
+            },
+            "note": {
+              "label": "یادداشت برای همکار بعدی",
+              "help": "فقط همکاران می‌خوانند."
+            }
+          },
+          "title": "انتقال گفتگو",
+          "confirm": {
+            "label": "انتقال"
+          },
+          "toast": "گفتگو منتقل شد"
+        },
+        "assign": {
+          "fields": {
+            "dep": {
+              "label": "تیم",
+              "help": "اگر عضو تیم تازه نباشید، گفتگو ممکن است از فهرست شما برود."
+            },
+            "note": {
+              "label": "یادداشت برای همکار بعدی",
+              "help": "اگر تیم عوض شود لازم است. فقط همکاران می‌خوانند."
+            }
+          },
+          "title": "واگذاری",
+          "body": "واگذاری سرپرست، سقف گفتگو را حساب نمی‌کند.",
+          "confirm": {
+            "label": "واگذاری"
+          },
+          "toast": "واگذار شد"
+        },
+        "end": {
+          "title": "پایان دادن به گفتگو؟",
+          "body": "بازدیدکننده می‌بیند که گفتگو پایان یافته است. تا مدتی، اگر بنویسد همین گفتگو ادامه پیدا می‌کند.",
+          "confirm": {
+            "label": "پایان گفتگو"
+          },
+          "toast": "گفتگو پایان یافت"
+        },
+        "convert": {
+          "fields": {
+            "subject": {
+              "label": "موضوع"
+            },
+            "priority": {
+              "label": "اولویت"
+            }
+          },
+          "title": "تبدیل به تیکت",
+          "callout": {
+            "body": "گفتگوی زنده تمام می‌شود و پیام‌ها می‌مانند. این کار برگشت ندارد."
+          },
+          "confirm": {
+            "label": "ساخت تیکت"
+          },
+          "toast": "تیکت ساخته شد"
+        },
+        "redact": {
+          "fields": {
+            "reason": {
+              "label": "دلیل"
+            }
+          },
+          "title": "حذف همیشگی این پیام؟",
+          "callout": {
+            "body": "متن و همهٔ فایل‌های این پیام برای شما و مشتری پاک می‌شود و برنمی‌گردد. جای پیام در گفتگو می‌ماند."
+          },
+          "confirm": {
+            "label": "حذف متن و فایل‌ها"
+          },
+          "toast": "متن و فایل‌های پیام برداشته شد"
+        },
+        "editNote": {
+          "fields": {
+            "body": {
+              "label": "یادداشت داخلی",
+              "help": "فقط نویسنده و فقط تا چند دقیقه پس از نوشتن."
+            }
+          },
+          "title": "ویرایش یادداشت",
+          "confirm": {
+            "label": "ذخیره"
+          },
+          "toast": "یادداشت ذخیره شد"
+        },
+        "ticket": {
+          "fields": {
+            "subject": {
+              "label": "موضوع"
+            },
+            "status": {
+              "options": {
+                "open": {
+                  "label": "باز"
+                },
+                "waiting-for-the-customer": {
+                  "label": "در انتظار پاسخ مشتری"
+                },
+                "on-hold": {
+                  "label": "معلق"
+                },
+                "solved": {
+                  "label": "حل‌شده"
+                }
+              },
+              "label": "وضعیت",
+              "help": "تیکت حل‌شده باز هم پاسخ می‌پذیرد. بسته شدن خودکار است."
+            },
+            "priority": {
+              "options": {
+                "low": {
+                  "label": "کم"
+                },
+                "normal": {
+                  "label": "معمولی"
+                },
+                "high": {
+                  "label": "زیاد"
+                },
+                "urgent": {
+                  "label": "فوری"
+                }
+              },
+              "label": "اولویت"
+            }
+          },
+          "title": "تیکت #{number}",
+          "confirm": {
+            "label": "ذخیره"
+          },
+          "toast": "تیکت ذخیره شد"
+        },
+        "tags": {
+          "fields": {
+            "tags": {
+              "label": "برچسب‌ها"
+            }
+          },
+          "title": "برچسب‌های گفتگو",
+          "confirm": {
+            "label": "ذخیره"
+          },
+          "toast": "برچسب‌ها ذخیره شد"
+        },
+        "spam": {
+          "title": "هرزنامه است؟",
+          "body": "این نشان را هر وقت بخواهید برمی‌دارید. فرستنده مسدود نمی‌شود.",
+          "confirm": {
+            "label": "هرزنامه"
+          },
+          "toast": "هرزنامه شد"
+        },
+        "guestLink": {
+          "title": "فرستادن پیوند تازه به مهمان",
+          "body": "پیوند تازه‌ای به ایمیل مهمان می‌رود و پیوندهای پیشین دیگر تیکت را باز نمی‌کنند. اگر ایمیل نرود، پیوند پیشین هنوز کار می‌کند.",
+          "confirm": {
+            "label": "فرستادن"
+          },
+          "toast": "فرستاده شد؛ پیوندهای پیشین دیگر کار نمی‌کنند"
+        },
+        "overCapacity": {
+          "title": "اول یک گفتگو را تمام کنید",
+          "body": "پیش از برداشتن گفتگوی دیگر، یکی را به پایان برسانید.",
+          "confirm": {
+            "label": "بستن"
+          }
+        },
+        "newTicket": {
+          "fields": {
+            "who": {
+              "options": {
+                "an-account": {
+                  "label": "یک حساب کاربری"
+                },
+                "an-email-address": {
+                  "label": "یک نشانی ایمیل",
+                  "description": "به حساب کسی وصل نمی‌شود"
+                }
+              },
+              "label": "برای"
+            },
+            "userId": {
+              "label": "حساب"
+            },
+            "email": {
+              "label": "ایمیل"
+            },
+            "name": {
+              "label": "نام"
+            },
+            "subject": {
+              "label": "موضوع"
+            },
+            "body": {
+              "label": "متن"
+            },
+            "dep": {
+              "label": "تیم"
+            },
+            "pr": {
+              "label": "اولویت"
+            }
+          },
+          "title": "تیکت برای مشتری",
+          "confirm": {
+            "label": "ساخت تیکت"
+          },
+          "toast": "تیکت #{number} ساخته شد"
+        },
+        "ban": {
+          "fields": {
+            "covers": {
+              "options": {
+                "this-visitor-only": {
+                  "label": "فقط همین بازدیدکننده",
+                  "description": "تا وقتی بردارید، یا تا یک تاریخ"
+                },
+                "and-the-address-they-came-from": {
+                  "label": "و نشانی‌ای که از آن آمده",
+                  "description": "دفتر یا شبکهٔ موبایل یک نشانی مشترک دارد: همهٔ کسانی که پشت آن‌اند مسدود می‌شوند"
+                },
+                "and-its-whole-network": {
+                  "label": "و کل شبکه‌اش",
+                  "description": "همان هشدار، در اندازهٔ بزرگ‌تر"
+                }
+              },
+              "label": "چه چیزی مسدود شود"
+            },
+            "until": {
+              "options": {
+                "until-lifted": {
+                  "label": "تا وقتی بردارید"
+                },
+                "1-hour": {
+                  "label": "۱ ساعت"
+                },
+                "1-day": {
+                  "label": "۱ روز"
+                },
+                "1-week": {
+                  "label": "۱ هفته"
+                },
+                "30-days": {
+                  "label": "۳۰ روز"
+                }
+              },
+              "label": "برای چه مدت",
+              "help": "نشانی مشترک است و زود به کس دیگری می‌رسد؛ برای همین پایان لازم است."
+            },
+            "reason": {
+              "label": "دلیل"
+            }
+          },
+          "title": "مسدود کردن بازدیدکننده",
+          "callout": {
+            "body": "به بازدیدکننده خبری داده نمی‌شود: گفتگویش مثل گفتگوی پایان‌یافته از کار می‌افتد."
+          },
+          "confirm": {
+            "label": "مسدود کردن"
+          },
+          "toast": "بازدیدکننده مسدود شد"
+        },
+        "lift": {
+          "title": "برداشتن مسدودسازی؟",
+          "body": "از درخواست بعدی، بازدیدکننده و نشانی‌اش دوباره می‌توانند گفتگو کنند.",
+          "confirm": {
+            "label": "برداشتن"
+          },
+          "toast": "مسدودسازی برداشته شد"
+        },
+        "cannedDelete": {
+          "title": "حذف «{name}»؟",
+          "body": "پیام‌هایی که با آن فرستاده شده‌اند همان‌طور می‌مانند.",
+          "confirm": {
+            "label": "حذف"
+          },
+          "toast": "پاسخ آماده حذف شد"
+        }
+      },
+      "words": {
+        "tabs": "بخش‌های پشتیبانی",
+        "tab-desk": "میز کار",
+        "tab-canned": "پاسخ‌های آماده",
+        "tab-bans": "مسدودسازی‌ها",
+        "queues": "صف‌ها",
+        "queue-mine": "مال من",
+        "queue-unassigned": "بدون مسئول",
+        "queue-department": "تیم‌های من",
+        "queue-all": "همه",
+        "queue-waiting": "گفتگوی منتظر",
+        "open-conversations": "گفتگوهای باز",
+        "filter": "فیلتر",
+        "table": "جدول",
+        "clear-filters": "پاک کردن فیلترها",
+        "none-match": "هیچ گفتگویی با این فیلترها جور نیست.",
+        "queue-empty": "در این صف گفتگوی بازی نیست.",
+        "newer-page": "تازه‌ترها",
+        "older-page": "قدیمی‌ترها",
+        "page-of": "صفحهٔ {page, number} از {pages, number}",
+        "stale-list": "فهرست تازه نشد؛ دوباره تلاش می‌کنیم.",
+        "visitor-unnamed": "بازدیدکنندهٔ بی‌نام",
+        "yours": "با شما",
+        "me": "خودم",
+        "a-ticket": "تیکت",
+        "a-chat": "گفتگوی زنده",
+        "waiting-since": "در صف از",
+        "unread": "{count, plural, other {# پیام خوانده‌نشده}}",
+        "chat-waiting": "گفتگو در صف",
+        "chat-served": "گفتگوی در جریان",
+        "chat-ended": "گفتگو پایان یافت",
+        "status-NEW": "جدید",
+        "status-OPEN": "باز",
+        "status-PENDING": "در انتظار پاسخ مشتری",
+        "status-ON_HOLD": "معلق",
+        "status-SOLVED": "حل‌شده",
+        "status-CLOSED": "بسته",
+        "priority-LOW": "کم",
+        "priority-NORMAL": "معمولی",
+        "priority-HIGH": "زیاد",
+        "priority-URGENT": "فوری",
+        "a-colleague": "یک همکار",
+        "event-assigned": "به {name} واگذار شد",
+        "event-assigned-in": "به {name} در تیم {team} واگذار شد",
+        "event-to-team": "به صف تیم {team} رفت",
+        "event-released": "به صف بازگشت",
+        "event-unrouted": "دیگر در صف هیچ تیمی نیست",
+        "event-status": "وضعیت «{status}» شد",
+        "event-status-by": "{name} وضعیت را «{status}» کرد",
+        "event-ended-by": "{name} گفتگو را پایان داد",
+        "event-ended-visitor": "بازدیدکننده گفتگو را پایان داد",
+        "event-ended-idle": "گفتگو چون کسی چیزی ننوشت پایان یافت",
+        "event-ended": "گفتگو پایان یافت",
+        "event-converted": "به تیکت #{number} تبدیل شد",
+        "event-idle": "به بازدیدکننده یادآوری شد که گفتگو به‌زودی پایان می‌یابد",
+        "event-reopened": "بازدیدکننده گفتگو را از سر گرفت",
+        "event-transferred": "گفتگو منتقل شد",
+        "event-offline": "کسی پاسخ‌گو نبود و پیام نگه داشته شد",
+        "event-other": "رویدادی در گفتگو",
+        "note-mark": "یادداشت داخلی، مشتری نمی‌بیند",
+        "automatic": "خودکار",
+        "edited": "ویرایش‌شده",
+        "redacted": "متن و فایل‌های این پیام برای همیشه برداشته شد.",
+        "edit-note": "ویرایش یادداشت",
+        "take-back": "حذف متن و فایل‌ها",
+        "thread": "پیام‌های گفتگو",
+        "older-messages": "پیام‌های پیشین",
+        "older-failed": "پیام‌های پیشین خوانده نشد. دوباره تلاش کنید.",
+        "no-messages": "هنوز پیامی نیست.",
+        "open": "باز کردن",
+        "open-file": "باز کردن {name}",
+        "file-checking": "در حال بررسی…",
+        "file-being-checked": "{name} · در حال بررسی",
+        "file-unopenable": "این فایل باز نمی‌شود.",
+        "file-blocked": "مرورگر جلوی باز شدن برگه را گرفت. اجازه بدهید و دوباره بزنید.",
+        "file-not-sent": "فایل بارگذاری نشد. دوباره پیوست کنید.",
+        "files-most": "{count, plural, other {هر پیام حداکثر # فایل دارد}}",
+        "write-as": "نوع نوشته",
+        "write-reply": "نوشتن پاسخ",
+        "write-note": "نوشتن یادداشت",
+        "to-customer": "پاسخ به مشتری",
+        "internal-note": "یادداشت داخلی",
+        "reply-placeholder": "پاسخ خود را بنویسید؛ / برای پاسخ آماده",
+        "note-placeholder": "یادداشتی برای همکاران بنویسید",
+        "reply-hint": "مشتری می‌بیند؛ بعداً ویرایش نمی‌شود.",
+        "note-hint": "فقط همکاران می‌بینند.",
+        "reply-files-hint": "مشتری متن را می‌بیند و فایل‌ها را باز می‌کند.",
+        "note-files-hint": "متن و فایل‌ها را فقط همکاران می‌بینند.",
+        "attach": "پیوست",
+        "attach-what": "JPEG، PNG، WebP یا PDF، تا ۱۰ مگابایت",
+        "canned": "پاسخ آماده",
+        "canned-search": "جست‌وجو با میان‌بر یا عنوان",
+        "canned-none": "پاسخ آماده‌ای پیدا نشد.",
+        "send-reply": "ارسال پاسخ",
+        "add-note": "افزودن یادداشت",
+        "reply-sent": "پاسخ فرستاده شد",
+        "note-added": "یادداشت افزوده شد",
+        "not-sent": "پاسخ شما فرستاده نشد",
+        "send-anyway": "ارسال با همین متن",
+        "edit-reply": "ویرایش پاسخ",
+        "read-then-decide": "پیام تازه را بخوانید، بعد تصمیم بگیرید.",
+        "requester": "درخواست‌کننده",
+        "identity": "هویت",
+        "identity-account": "از حساب کاربری‌اش",
+        "identity-site": "از سایت",
+        "identity-typed": "نوشتهٔ خودش، تأیید نشده",
+        "name": "نام",
+        "email": "ایمیل",
+        "phone": "تلفن",
+        "language": "زبان",
+        "other-conversations": "گفتگوهای دیگر",
+        "not-given": "گفته نشده",
+        "no-address": "نشانی‌ای اینجا نیست",
+        "not-verified": "هویت تأیید نشده",
+        "not-verified-body": "این نام و ایمیل را خودش نوشته است. بر پایهٔ آن، اطلاعات سفارش هیچ حسابی را ندهید.",
+        "ticket-n": "تیکت #{number}",
+        "change": "تغییر",
+        "change-ticket": "تغییر تیکت",
+        "status": "وضعیت",
+        "priority": "اولویت",
+        "team": "تیم",
+        "assignee": "مسئول",
+        "tags": "برچسب‌ها",
+        "no-team": "بدون تیم",
+        "nobody": "بدون مسئول",
+        "no-tags": "بدون برچسب",
+        "more": "کارهای دیگر",
+        "live-chat": "گفتگوی زنده",
+        "owned-by": "مسئول: {name}",
+        "waiting-title": "این گفتگو منتظر است",
+        "waiting-body": "با برداشتن، پاسخ‌گوی آن شما هستید. اگر به سقف خود رسیده باشید، اول باید یکی را به پایان برسانید.",
+        "closed-says": "این گفتگو بسته شده است و چیزی به آن افزوده نمی‌شود.",
+        "follows": "ادامهٔ تیکت #{number}",
+        "continued-in": "ادامه در تیکت #{number}",
+        "act-transfer": "انتقال",
+        "act-end": "پایان گفتگو",
+        "act-assign": "واگذاری",
+        "act-convert": "تبدیل به تیکت",
+        "act-follow": "دنبال کردن",
+        "act-unfollow": "توقف دنبال کردن",
+        "act-tags": "برچسب‌ها",
+        "act-release": "بازگرداندن به صف",
+        "act-guest-link": "فرستادن پیوند تازه",
+        "act-spam": "هرزنامه",
+        "act-not-spam": "هرزنامه نیست",
+        "act-ban": "مسدود کردن بازدیدکننده",
+        "act-pick-up": "برداشتن",
+        "act-pick-up-chat": "برداشتن گفتگو",
+        "picked-up": "گفتگو با شماست",
+        "followed": "این گفتگو را دنبال می‌کنید",
+        "unfollowed": "دیگر دنبال نمی‌کنید",
+        "released": "به صف بازگشت",
+        "spam-off": "نشان هرزنامه برداشته شد",
+        "moved-to": "به تیم «{team}» منتقل شد",
+        "moved-elsewhere": "به تیم دیگری منتقل شد",
+        "moved-body": "«{name}» دیگر در فهرست شما نیست، چون عضو آن تیم نیستید.",
+        "choose": "یک گفتگو را باز کنید",
+        "choose-body": "پیام‌ها و کارهای آن اینجا می‌آید.",
+        "not-found": "این گفتگو پیدا نشد",
+        "not-found-body": "شاید به تیم دیگری رفته یا پاک شده باشد.",
+        "to-the-desk": "بازگشت به میز کار",
+        "colleague": "همکار",
+        "agent": "کارشناس",
+        "nobody-there": "کسی نیست که بتواند آن را بگیرد.",
+        "nobody-chosen": "برداشتن انتخاب همکار",
+        "full-use-assign": "برای سپردن به همکاری که به سقفش رسیده، «واگذاری» را بزنید.",
+        "or-to-a-team": "یا به یک تیم",
+        "team-help": "اگر عضو تیم تازه نباشید، گفتگو ممکن است از فهرست شما برود.",
+        "team-full": "اکنون کسی در این تیم نمی‌تواند گفتگو بگیرد.",
+        "none-chosen": "انتخاب نشده",
+        "no-change": "بدون تغییر",
+        "choose-somebody": "یک همکار یا یک تیم انتخاب کنید.",
+        "note-needed": "بنویسید چرا؛ همکار بعدی می‌خواند.",
+        "is-online": "آنلاین",
+        "is-away": "دور است",
+        "away-absent": "پنل را باز ندارد",
+        "away-status": "دور است",
+        "away-full": "به سقف خود رسیده",
+        "away-now": "اکنون نمی‌تواند بگیرد",
+        "full-still": "به سقف خود رسیده؛ باز هم می‌شود واگذار کرد",
+        "limit-own": "سقف خودش",
+        "limit-team": "سقف تیم",
+        "limit-default": "سقف پیش‌فرض",
+        "load": "{load} از {limit}",
+        "any": "همه",
+        "any-team": "همهٔ تیم‌ها",
+        "anyone": "هر کس",
+        "tickets-and-chats": "تیکت و گفتگوی زنده",
+        "yes": "بله",
+        "no": "خیر",
+        "count-total": "{count, plural, other {# گفتگو}}",
+        "count-canned": "{count, plural, other {# پاسخ}}",
+        "count-bans": "{count, plural, other {# مسدودسازی}}",
+        "belongs-organisation": "سازمان",
+        "belongs-team": "یک تیم",
+        "belongs-you": "فقط شما",
+        "every-team": "همهٔ تیم‌ها",
+        "kind-shared": "مشترک",
+        "kind-personal": "شخصی",
+        "covers-visitor": "فقط همین بازدیدکننده",
+        "covers-address": "خودش و نشانی‌اش",
+        "covers-bucket": "خودش و کل شبکه‌اش",
+        "anonymous": "بازدیدکنندهٔ بی‌نام",
+        "site-user": "در سایت شما وارد شده · {id}",
+        "typed-no-name": "نامی ننوشته",
+        "active": "برقرار",
+        "expired": "پایان‌یافته",
+        "until-lifted": "تا وقتی بردارید",
+        "edit-canned": "ویرایش پاسخ آماده",
+        "tag-to-add": "برچسبی که افزوده می‌شود",
+        "state-active": "برقرار",
+        "state-expired": "پایان‌یافته",
+        "shortcut-help": "فقط حروف کوچک لاتین، رقم، خط تیره و زیرخط.",
+        "unnamed": "شخص بی‌نام"
       }
     }
   }

@@ -211,6 +211,8 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
     "system/security/blocks/[id]",
     "system/service-clients/[id]",
     "engagement/cases/[id]",
+    "engagement/helpdesk/[id]",
+    "engagement/helpdesk/canned-replies/[id]",
     "system/webhooks/[id]",
     "commerce/claims/[id]",
     "people/profile-fields/[id]/edit",

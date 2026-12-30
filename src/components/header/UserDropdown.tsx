@@ -21,7 +21,23 @@ import { useTheme } from "@/context/ThemeProvider";
 import { localeNames, locales, showLocaleSwitcher, type Locale } from "@/i18n/config";
 import { useSwitchLocale } from "@/i18n/useSwitchLocale";
 import { useSession } from "@/lib/api/react/SessionProvider";
+import { cn } from "@/lib/cn";
 import { signOut } from "@/lib/api/react/session-refresh";
+
+/** Whether colleagues find this operator here, where some part of the panel keeps that. */
+export interface Presence {
+  /** Said with the menu's own name, since the dot beside the picture is only drawn. */
+  label: string;
+  tone: "success" | "warning" | "neutral";
+  /** The switch, at the top of the menu below `lg`: above it the header has one of its own. */
+  menu: React.ReactNode;
+}
+
+const PRESENCE_DOT: Readonly<Record<Presence["tone"], string>> = {
+  success: "bg-success",
+  warning: "bg-warning",
+  neutral: "bg-foreground-subtle",
+};
 
 /**
  * The account menu: who is signed in, how the panel looks and reads to them,
@@ -31,7 +47,7 @@ import { signOut } from "@/lib/api/react/session-refresh";
  * on a phone this is the only place that has room for them. Each is a radio
  * group, so which one is on is announced and not only coloured.
  */
-export default function UserDropdown() {
+export default function UserDropdown({ presence }: { presence?: Presence }) {
   const t = useTranslations("header.userdropdown");
   const locale = useLocale() as Locale;
   const { switchLocale } = useSwitchLocale();
@@ -68,11 +84,21 @@ export default function UserDropdown() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="focus-visible:outline-ring flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="focus-visible:outline-ring relative flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <Avatar name={who.name} src={who.avatar} size="medium" decorative />
+          {presence && (
+            <span
+              aria-hidden="true"
+              className={cn(
+                "border-surface absolute end-1 bottom-1 size-3 rounded-full border-2 lg:hidden",
+                PRESENCE_DOT[presence.tone],
+              )}
+            />
+          )}
           <span className="sr-only">
             {t("user")} <bdi>{who.short}</bdi>
+            {presence && <span className="lg:hidden"> {presence.label}</span>}
           </span>
         </button>
       </DropdownMenuTrigger>
@@ -89,6 +115,13 @@ export default function UserDropdown() {
             <bdi dir="ltr">{who.email}</bdi>
           </span>
         </DropdownMenuLabel>
+
+        {presence && (
+          <div className="mt-3 lg:hidden">
+            {presence.menu}
+            <DropdownMenuSeparator />
+          </div>
+        )}
 
         <DropdownMenuItem asChild className="mt-3">
           <Link href="/account">

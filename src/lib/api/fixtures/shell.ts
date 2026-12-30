@@ -183,6 +183,14 @@ const GROUPS: [key: string, icon: string, en: string, fa: string, items: Row[]][
         "فرم‌ها",
         { creatable: true },
       ],
+      [
+        "engagement.helpdesk",
+        "headset",
+        "/engagement/helpdesk",
+        "Helpdesk",
+        "پشتیبانی",
+        { creatable: true },
+      ],
       ["engagement.newsletter", "mail", "/engagement/newsletter", "Newsletter", "خبرنامه"],
       ["engagement.cases", "folder-open", "/engagement/cases", "Cases", "پرونده‌ها", { badge: 3 }],
       [

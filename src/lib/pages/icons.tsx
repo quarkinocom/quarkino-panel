@@ -1,4 +1,8 @@
 import {
+  Paperclip,
+  Headset,
+  Ban,
+  ArrowLeftRight,
   Activity,
   Archive,
   BadgeCheck,
@@ -193,6 +197,10 @@ export const PAGE_ICONS = {
   gauge: Gauge,
   server: Server,
   panel: PanelLeft,
+  transfer: ArrowLeftRight,
+  ban: Ban,
+  headset: Headset,
+  paperclip: Paperclip,
   warning: TriangleAlert,
 } as const satisfies Record<string, LucideIcon>;
 

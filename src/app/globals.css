@@ -1070,6 +1070,10 @@
   --window-tray-height: 0px;
   /* A form page's save bar, while there is one. */
   --save-bar-height: 0px;
+  /* A pane that scrolls by itself: what is left of the window under the header. */
+  --pane-height: calc(
+    100dvh - var(--header-height) - var(--window-tray-height) - var(--spacing) * 12
+  );
 
   /* Latin default. Vazirmatn also covers Latin, so a Persian panel needs one
      face rather than a fallback chain that changes shape mid-sentence. */

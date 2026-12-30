@@ -115,7 +115,7 @@ export function PageBulk({
         const results: BulkRecordResult[] = [];
         for (const ids of batches([...ticked.keys()], binding.most)) {
           try {
-            const request = binding.request?.(action, ids) ?? {
+            const request = binding.request?.(action, ids, params) ?? {
               body: { action, ids, ...(params ? { params } : {}), ...(dryRun ? { dryRun } : {}) },
             };
             const answer = await perform(binding.operation, {

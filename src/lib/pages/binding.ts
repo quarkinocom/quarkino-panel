@@ -475,9 +475,14 @@ export interface BulkBinding {
   params: PageParams;
   /**
    * The request for one batch, for an operation that takes another body than
-   * `{ action, ids, params }`: given the server's name for the act.
+   * `{ action, ids, params }`: given the server's name for the act, and what was
+   * asked for before it.
    */
-  request?(action: string, ids: readonly string[]): RequestParts;
+  request?(
+    action: string,
+    ids: readonly string[],
+    params?: Readonly<Record<string, unknown>>,
+  ): RequestParts;
   /** How each id came out, for an answer that says it in its own words. */
   results?(answer: unknown): readonly BulkRecordResult[];
   /** The server's own name for each of the config's acts, by id. */

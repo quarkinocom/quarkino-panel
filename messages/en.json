@@ -1478,6 +1478,20 @@
       "everyone": "Show everyone’s"
     }
   },
+  "agent-status": {
+    "status": "Helpdesk status",
+    "ONLINE": "Online",
+    "AWAY": "Away",
+    "OFFLINE": "Offline",
+    "connecting": "Connecting",
+    "load": "{load, number}/{limit, number}",
+    "load-words": "{load, number} of {limit, number} chats",
+    "limit-own": "your own limit",
+    "limit-team": "the team’s limit",
+    "limit-default": "the default limit",
+    "away-keeps": "Going away keeps the conversations you have.",
+    "trigger": "Helpdesk status: {status}, {load}"
+  },
   "screens": {
     "currencies": {
       "title": "Currencies",
@@ -33150,6 +33164,786 @@
         "documents": "{count, plural, one {one document} other {# documents}}",
         "no-case": "No case",
         "ticket-note": "Each download mints a one-time ticket that works for you alone. The file is always downloaded, never shown here. One that is not checked yet, or is infected, does not open."
+      }
+    },
+    "helpdesk": {
+      "title": "Helpdesk",
+      "views": {
+        "desk": {
+          "title": "Helpdesk",
+          "actions": {
+            "ticket-for-a-customer": {
+              "label": "Ticket for a customer"
+            }
+          }
+        },
+        "ticket": {
+          "title": "Helpdesk",
+          "actions": {
+            "ticket-for-a-customer": {
+              "label": "Ticket for a customer"
+            }
+          }
+        },
+        "table": {
+          "title": "All conversations",
+          "filters": {
+            "open": {
+              "label": "Open"
+            },
+            "team": {
+              "label": "Team"
+            },
+            "assignee": {
+              "label": "Assignee"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "priority": {
+              "label": "Priority"
+            },
+            "channel": {
+              "label": "Channel"
+            },
+            "tag": {
+              "label": "Tag"
+            }
+          },
+          "search": "Search the name and the last message",
+          "columns": {
+            "name": {
+              "label": "Conversation"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "team": {
+              "label": "Team"
+            },
+            "who": {
+              "label": "Assignee"
+            },
+            "last": {
+              "label": "Last message"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "pick-up": {
+              "label": "Pick up",
+              "toast": "The conversation is yours"
+            }
+          },
+          "bulk": {
+            "assign": {
+              "label": "Assign"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "tag": {
+              "label": "Tag"
+            },
+            "give-back": {
+              "label": "Give back",
+              "toast": "Back in the queue"
+            },
+            "spam": {
+              "label": "Spam",
+              "toast": "Marked as spam"
+            }
+          },
+          "empty": {
+            "title": "Nothing here",
+            "body": "Tickets and chats that reach your teams appear here."
+          }
+        },
+        "canned": {
+          "title": "Helpdesk",
+          "actions": {
+            "new-canned-reply": {
+              "label": "New canned reply"
+            }
+          },
+          "filters": {
+            "kind": {
+              "label": "Kind"
+            },
+            "team": {
+              "label": "Team"
+            }
+          },
+          "search": "Search by shortcut or title",
+          "columns": {
+            "sc": {
+              "label": "Shortcut"
+            },
+            "title": {
+              "label": "Title"
+            },
+            "kind": {
+              "label": "Belongs to"
+            },
+            "langs": {
+              "label": "Languages"
+            },
+            "upd": {
+              "label": "Updated"
+            }
+          },
+          "rowActions": {
+            "edit": {
+              "label": "Edit"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No canned replies yet",
+            "body": "Write the answers you repeat once, then find them with / in a conversation.",
+            "action": {
+              "label": "New canned reply"
+            }
+          }
+        },
+        "cannedForm": {
+          "title": "Canned reply",
+          "side": {
+            "placeholders": {
+              "title": "Placeholders",
+              "note": "Filled when the reply is sent.",
+              "items": {
+                "requester-name": {
+                  "label": "'{{requester.name}}'",
+                  "description": "The name the requester gave"
+                },
+                "agent-name": {
+                  "label": "'{{agent.name}}'",
+                  "description": "Your name"
+                },
+                "conversation-number": {
+                  "label": "'{{conversation.number}}'",
+                  "description": "The ticket’s number"
+                }
+              }
+            }
+          },
+          "sections": {
+            "the-reply": {
+              "title": "The reply",
+              "fields": {
+                "shortcut": {
+                  "label": "Shortcut"
+                },
+                "title": {
+                  "label": "Title"
+                },
+                "body": {
+                  "label": "Text",
+                  "help": "Shown in the conversation’s language, else the default one."
+                }
+              }
+            },
+            "who-uses-it": {
+              "title": "Who uses it",
+              "fields": {
+                "shared": {
+                  "label": "Shared in the organisation",
+                  "help": "Off: only you see it. Sharing needs the right to configure the helpdesk."
+                },
+                "departmentId": {
+                  "label": "Only for one team",
+                  "help": "Only a shared reply can be kept to a team."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Canned reply saved"
+          }
+        },
+        "bans": {
+          "title": "Helpdesk",
+          "filters": {
+            "state": {
+              "label": "State"
+            }
+          },
+          "columns": {
+            "name": {
+              "label": "Visitor"
+            },
+            "covers": {
+              "label": "Covers"
+            },
+            "reason": {
+              "label": "Reason"
+            },
+            "until": {
+              "label": "Until"
+            },
+            "state": {
+              "label": "State"
+            }
+          },
+          "rowActions": {
+            "lift-the-ban": {
+              "label": "Lift the ban"
+            }
+          },
+          "callout": {
+            "body": "A ban starts from the chat itself. The visitor is never told, and their address is not kept."
+          },
+          "empty": {
+            "title": "Nobody is banned",
+            "body": "If a visitor is abusive, ban them from their chat."
+          }
+        }
+      },
+      "dialogs": {
+        "filters": {
+          "fields": {
+            "q": {
+              "label": "Search",
+              "placeholder": "A name, or the last message"
+            },
+            "dep": {
+              "label": "Team"
+            },
+            "who": {
+              "label": "Assignee"
+            },
+            "kind": {
+              "label": "Kind"
+            },
+            "sess": {
+              "label": "Live chat"
+            },
+            "st": {
+              "label": "Ticket status"
+            },
+            "pr": {
+              "label": "Priority"
+            },
+            "tag": {
+              "label": "Tag",
+              "placeholder": "e.g. delivery"
+            }
+          },
+          "title": "Search and filter",
+          "confirm": {
+            "label": "Show"
+          },
+          "toast": "List updated"
+        },
+        "requester": {
+          "title": "Requester",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "transfer": {
+          "fields": {
+            "team": {
+              "label": "Or to a team",
+              "help": "The active teams of this organisation. If you are not on the new team, the chat leaves your desk."
+            },
+            "note": {
+              "label": "Note for the next colleague",
+              "help": "Only colleagues read it."
+            }
+          },
+          "title": "Transfer the chat",
+          "confirm": {
+            "label": "Transfer"
+          },
+          "toast": "The chat was transferred"
+        },
+        "assign": {
+          "fields": {
+            "dep": {
+              "label": "Team",
+              "help": "If you are not on the new team, the conversation may leave your list."
+            },
+            "note": {
+              "label": "Note for the next colleague",
+              "help": "Needed when the team changes. Only colleagues read it."
+            }
+          },
+          "title": "Assign",
+          "body": "A lead’s assignment does not count the chat limit.",
+          "confirm": {
+            "label": "Assign"
+          },
+          "toast": "Assigned"
+        },
+        "end": {
+          "title": "End this chat?",
+          "body": "The visitor sees that the chat ended. For a while, if they write, the same conversation goes on.",
+          "confirm": {
+            "label": "End chat"
+          },
+          "toast": "Chat ended"
+        },
+        "convert": {
+          "fields": {
+            "subject": {
+              "label": "Subject"
+            },
+            "priority": {
+              "label": "Priority"
+            }
+          },
+          "title": "Turn into a ticket",
+          "callout": {
+            "body": "The live chat ends and the messages stay. This cannot be undone."
+          },
+          "confirm": {
+            "label": "Make the ticket"
+          },
+          "toast": "The ticket was made"
+        },
+        "redact": {
+          "fields": {
+            "reason": {
+              "label": "Reason"
+            }
+          },
+          "title": "Take this message back for good?",
+          "callout": {
+            "body": "The text and every file of this message go, for you and for the customer, and never come back. The message’s place stays."
+          },
+          "confirm": {
+            "label": "Take back"
+          },
+          "toast": "The message’s text and files are gone"
+        },
+        "editNote": {
+          "fields": {
+            "body": {
+              "label": "Internal note",
+              "help": "Only its author, and only for a few minutes."
+            }
+          },
+          "title": "Edit the note",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Note saved"
+        },
+        "ticket": {
+          "fields": {
+            "subject": {
+              "label": "Subject"
+            },
+            "status": {
+              "options": {
+                "open": {
+                  "label": "Open"
+                },
+                "waiting-for-the-customer": {
+                  "label": "Waiting for the customer"
+                },
+                "on-hold": {
+                  "label": "On hold"
+                },
+                "solved": {
+                  "label": "Solved"
+                }
+              },
+              "label": "Status",
+              "help": "A solved ticket can still be answered. Closing happens by itself."
+            },
+            "priority": {
+              "options": {
+                "low": {
+                  "label": "Low"
+                },
+                "normal": {
+                  "label": "Normal"
+                },
+                "high": {
+                  "label": "High"
+                },
+                "urgent": {
+                  "label": "Urgent"
+                }
+              },
+              "label": "Priority"
+            }
+          },
+          "title": "Ticket #{number}",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Ticket saved"
+        },
+        "tags": {
+          "fields": {
+            "tags": {
+              "label": "Tags"
+            }
+          },
+          "title": "Conversation tags",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Tags saved"
+        },
+        "spam": {
+          "title": "Mark as spam?",
+          "body": "You can take the mark off any time. The sender is not banned.",
+          "confirm": {
+            "label": "Mark as spam"
+          },
+          "toast": "Marked as spam"
+        },
+        "guestLink": {
+          "title": "Send the guest a new link",
+          "body": "A new link goes to the guest’s email and the older links stop opening the ticket. If no email goes, the current link still works.",
+          "confirm": {
+            "label": "Send"
+          },
+          "toast": "Sent; the older links no longer open the ticket"
+        },
+        "overCapacity": {
+          "title": "Finish a chat first",
+          "body": "End one before picking up another.",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "newTicket": {
+          "fields": {
+            "who": {
+              "options": {
+                "an-account": {
+                  "label": "An account"
+                },
+                "an-email-address": {
+                  "label": "An email address",
+                  "description": "Not matched to anybody’s account"
+                }
+              },
+              "label": "For"
+            },
+            "userId": {
+              "label": "Account"
+            },
+            "email": {
+              "label": "Email"
+            },
+            "name": {
+              "label": "Name"
+            },
+            "subject": {
+              "label": "Subject"
+            },
+            "body": {
+              "label": "Text"
+            },
+            "dep": {
+              "label": "Team"
+            },
+            "pr": {
+              "label": "Priority"
+            }
+          },
+          "title": "Ticket for a customer",
+          "confirm": {
+            "label": "Create ticket"
+          },
+          "toast": "Ticket #{number} created"
+        },
+        "ban": {
+          "fields": {
+            "covers": {
+              "options": {
+                "this-visitor-only": {
+                  "label": "This visitor only",
+                  "description": "Until lifted, or until a date"
+                },
+                "and-the-address-they-came-from": {
+                  "label": "And the address they came from",
+                  "description": "An office or a mobile network shares one address: everybody behind it is banned"
+                },
+                "and-its-whole-network": {
+                  "label": "And its whole network",
+                  "description": "The same warning, wider"
+                }
+              },
+              "label": "What to ban"
+            },
+            "until": {
+              "options": {
+                "until-lifted": {
+                  "label": "Until lifted"
+                },
+                "1-hour": {
+                  "label": "1 hour"
+                },
+                "1-day": {
+                  "label": "1 day"
+                },
+                "1-week": {
+                  "label": "1 week"
+                },
+                "30-days": {
+                  "label": "30 days"
+                }
+              },
+              "label": "For how long",
+              "help": "An address is shared and soon somebody else’s, so an end is required."
+            },
+            "reason": {
+              "label": "Reason"
+            }
+          },
+          "title": "Ban the visitor",
+          "callout": {
+            "body": "The visitor is not told: their chat stops as if it had expired."
+          },
+          "confirm": {
+            "label": "Ban"
+          },
+          "toast": "Visitor banned"
+        },
+        "lift": {
+          "title": "Lift this ban?",
+          "body": "From the next request, the visitor and the address can chat again.",
+          "confirm": {
+            "label": "Lift"
+          },
+          "toast": "Ban lifted"
+        },
+        "cannedDelete": {
+          "title": "Delete “{name}”?",
+          "body": "Messages already sent with it keep their words.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Canned reply deleted"
+        }
+      },
+      "words": {
+        "tabs": "Helpdesk sections",
+        "tab-desk": "Desk",
+        "tab-canned": "Canned replies",
+        "tab-bans": "Bans",
+        "queues": "Queues",
+        "queue-mine": "Mine",
+        "queue-unassigned": "Unassigned",
+        "queue-department": "My teams",
+        "queue-all": "All",
+        "queue-waiting": "Chats waiting",
+        "open-conversations": "Open conversations",
+        "filter": "Filter",
+        "table": "Table",
+        "clear-filters": "Clear filters",
+        "none-match": "No conversation matches these filters.",
+        "queue-empty": "There is no open conversation in this queue.",
+        "newer-page": "Newer",
+        "older-page": "Older",
+        "page-of": "Page {page, number} of {pages, number}",
+        "stale-list": "The list could not be refreshed. Trying again.",
+        "visitor-unnamed": "A visitor with no name",
+        "yours": "Yours",
+        "me": "Me",
+        "a-ticket": "Ticket",
+        "a-chat": "Live chat",
+        "waiting-since": "In the queue since",
+        "unread": "{count, plural, one {# unread message} other {# unread messages}}",
+        "chat-waiting": "Chat waiting",
+        "chat-served": "Chat being served",
+        "chat-ended": "Chat ended",
+        "status-NEW": "New",
+        "status-OPEN": "Open",
+        "status-PENDING": "Waiting for the customer",
+        "status-ON_HOLD": "On hold",
+        "status-SOLVED": "Solved",
+        "status-CLOSED": "Closed",
+        "priority-LOW": "Low",
+        "priority-NORMAL": "Normal",
+        "priority-HIGH": "High",
+        "priority-URGENT": "Urgent",
+        "a-colleague": "a colleague",
+        "event-assigned": "Assigned to {name}",
+        "event-assigned-in": "Assigned to {name} in {team}",
+        "event-to-team": "Moved to the {team} queue",
+        "event-released": "Back in the queue",
+        "event-unrouted": "No longer in any team’s queue",
+        "event-status": "Set to {status}",
+        "event-status-by": "{name} set it to {status}",
+        "event-ended-by": "{name} ended the chat",
+        "event-ended-visitor": "The visitor ended the chat",
+        "event-ended-idle": "The chat ended because nobody wrote",
+        "event-ended": "The chat ended",
+        "event-converted": "Turned into ticket #{number}",
+        "event-idle": "The visitor was told the chat will end soon",
+        "event-reopened": "The visitor took the chat up again",
+        "event-transferred": "The chat was transferred",
+        "event-offline": "Nobody was there, and the message was kept",
+        "event-other": "Something happened in the conversation",
+        "note-mark": "Internal note, the customer does not see it",
+        "automatic": "Automatic",
+        "edited": "edited",
+        "redacted": "This message’s text and files were taken back for good.",
+        "edit-note": "Edit the note",
+        "take-back": "Take back",
+        "thread": "Messages",
+        "older-messages": "Earlier messages",
+        "older-failed": "The earlier messages could not be read. Try again.",
+        "no-messages": "No messages yet.",
+        "open": "Open",
+        "open-file": "Open {name}",
+        "file-checking": "being checked…",
+        "file-being-checked": "{name} · being checked",
+        "file-unopenable": "This file can’t be opened.",
+        "file-blocked": "The browser blocked the new tab. Allow it and press again.",
+        "file-not-sent": "The file was not uploaded. Attach it again.",
+        "files-most": "{count, plural, one {A message carries at most # file} other {A message carries at most # files}}",
+        "write-as": "What you write",
+        "write-reply": "Write a reply",
+        "write-note": "Write a note",
+        "to-customer": "Reply to the customer",
+        "internal-note": "Internal note",
+        "reply-placeholder": "Write your reply; / for a canned reply",
+        "note-placeholder": "Write a note for your colleagues",
+        "reply-hint": "The customer sees it; it cannot be edited later.",
+        "note-hint": "Only colleagues see it.",
+        "reply-files-hint": "The customer sees the text and can open the files.",
+        "note-files-hint": "Only colleagues see the text and the files.",
+        "attach": "Attach",
+        "attach-what": "JPEG, PNG, WebP or PDF, up to 10 MB",
+        "canned": "Canned reply",
+        "canned-search": "Search by shortcut or title",
+        "canned-none": "No canned reply was found.",
+        "send-reply": "Send reply",
+        "add-note": "Add the note",
+        "reply-sent": "Reply sent",
+        "note-added": "Note added",
+        "not-sent": "Your reply was not sent",
+        "send-anyway": "Send anyway",
+        "edit-reply": "Edit reply",
+        "read-then-decide": "Read the new message, then decide.",
+        "requester": "Requester",
+        "identity": "Identity",
+        "identity-account": "From their account",
+        "identity-site": "From the site",
+        "identity-typed": "Typed, not verified",
+        "name": "Name",
+        "email": "Email",
+        "phone": "Phone",
+        "language": "Language",
+        "other-conversations": "Other conversations",
+        "not-given": "Not given",
+        "no-address": "No address here",
+        "not-verified": "Not verified",
+        "not-verified-body": "They typed this name and email. Do not give out any account’s order on its strength.",
+        "ticket-n": "Ticket #{number}",
+        "change": "Change",
+        "change-ticket": "Change the ticket",
+        "status": "Status",
+        "priority": "Priority",
+        "team": "Team",
+        "assignee": "Assignee",
+        "tags": "Tags",
+        "no-team": "No team",
+        "nobody": "No assignee",
+        "no-tags": "No tags",
+        "more": "More",
+        "live-chat": "Live chat",
+        "owned-by": "Assignee: {name}",
+        "waiting-title": "This chat is waiting",
+        "waiting-body": "Picking it up makes it yours. At your limit, end one first.",
+        "closed-says": "This conversation is closed; nothing can be added to it.",
+        "follows": "Follows #{number}",
+        "continued-in": "Continued in #{number}",
+        "act-transfer": "Transfer",
+        "act-end": "End chat",
+        "act-assign": "Assign",
+        "act-convert": "Turn into a ticket",
+        "act-follow": "Follow",
+        "act-unfollow": "Stop following",
+        "act-tags": "Tags",
+        "act-release": "Give back to the queue",
+        "act-guest-link": "Send a new link",
+        "act-spam": "Mark as spam",
+        "act-not-spam": "Not spam",
+        "act-ban": "Ban the visitor",
+        "act-pick-up": "Pick up",
+        "act-pick-up-chat": "Pick up",
+        "picked-up": "The conversation is yours",
+        "followed": "You follow this conversation",
+        "unfollowed": "You no longer follow it",
+        "released": "Back in the queue",
+        "spam-off": "No longer marked as spam",
+        "moved-to": "Moved to {team}",
+        "moved-elsewhere": "Moved to another team",
+        "moved-body": "“{name}” is no longer in your list, as you are not on that team.",
+        "choose": "Open a conversation",
+        "choose-body": "Its messages and what can be done appear here.",
+        "not-found": "This conversation was not found",
+        "not-found-body": "It may have moved to another team, or be gone.",
+        "to-the-desk": "Back to the desk",
+        "colleague": "Colleague",
+        "agent": "Agent",
+        "nobody-there": "There is nobody who may take it.",
+        "nobody-chosen": "Clear the choice",
+        "full-use-assign": "To give it to a colleague at their limit, use Assign.",
+        "or-to-a-team": "Or to a team",
+        "team-help": "If you are not on the new team, the conversation may leave your list.",
+        "team-full": "Nobody on this team can take a chat now.",
+        "none-chosen": "None chosen",
+        "no-change": "No change",
+        "choose-somebody": "Choose a colleague or a team.",
+        "note-needed": "Write why; the next colleague reads it.",
+        "is-online": "Online",
+        "is-away": "Away",
+        "away-absent": "Does not have the panel open",
+        "away-status": "Away",
+        "away-full": "At their limit",
+        "away-now": "Cannot take one now",
+        "full-still": "At their limit; you can still assign",
+        "limit-own": "their own limit",
+        "limit-team": "the team’s limit",
+        "limit-default": "the default limit",
+        "load": "{load} of {limit}",
+        "any": "Any",
+        "any-team": "All teams",
+        "anyone": "Anyone",
+        "tickets-and-chats": "Tickets and chats",
+        "yes": "Yes",
+        "no": "No",
+        "count-total": "{count, plural, one {# conversation} other {# conversations}}",
+        "count-canned": "{count, plural, one {# reply} other {# replies}}",
+        "count-bans": "{count, plural, one {# ban} other {# bans}}",
+        "belongs-organisation": "Organisation",
+        "belongs-team": "One team",
+        "belongs-you": "Only you",
+        "every-team": "Every team",
+        "kind-shared": "Shared",
+        "kind-personal": "Personal",
+        "covers-visitor": "This visitor only",
+        "covers-address": "The visitor and their address",
+        "covers-bucket": "The visitor and their whole network",
+        "anonymous": "An anonymous visitor",
+        "site-user": "Signed in on your site · {id}",
+        "typed-no-name": "Typed no name",
+        "active": "Active",
+        "expired": "Expired",
+        "until-lifted": "Until lifted",
+        "edit-canned": "Edit the canned reply",
+        "tag-to-add": "Tag to add",
+        "state-active": "Active",
+        "state-expired": "Expired",
+        "shortcut-help": "Lower-case letters, digits, a hyphen or an underscore only.",
+        "unnamed": "Unnamed person"
       }
     }
   }
