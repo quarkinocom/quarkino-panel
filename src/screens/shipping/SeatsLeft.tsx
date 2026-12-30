@@ -54,7 +54,7 @@ function Seats({
         <Button
           type="button"
           size="sm"
-          variant={open ? "secondary" : "ghost"}
+          variant={open ? "outline" : "ghost"}
           aria-expanded={open}
           aria-label={`${left}. ${words("see-bookings", { day, slot: slotName(slot) })}`}
           onClick={onOpen}
