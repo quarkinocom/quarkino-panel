@@ -77,3 +77,23 @@ export const BotWebhookDialog = dynamic(() =>
 export const BotUpdateDialog = dynamic(() =>
   import("./bot-dialogs").then((module) => module.BotUpdateDialog),
 );
+
+/** The parts of a page only one address draws, so a form beside them does not carry them. */
+export const BoundPatterns = dynamic(
+  () => import("./bound-patterns").then((module) => module.BoundPatterns),
+  { loading },
+);
+export const MissingPatterns = dynamic(
+  () => import("./bound-patterns").then((module) => module.MissingPatterns),
+  { loading },
+);
+export const Routes = dynamic(() => import("./Routes").then((module) => module.Routes), {
+  loading,
+});
+export const Variables = dynamic(() => import("./Variables").then((module) => module.Variables), {
+  loading,
+});
+export const Events = dynamic(() => import("./Events").then((module) => module.Events), {
+  loading,
+});
+export const Bots = dynamic(() => import("./Bots").then((module) => module.Bots), { loading });

@@ -25,7 +25,7 @@ import { DeleteTermDialog } from "./DeleteTermDialog";
 import { NameTranslations } from "./NameTranslations";
 import { TermTree } from "./TermTree";
 import { fromPairs, toPairs } from "@/lib/forms/key-value";
-import { ClearTranslationDialog, translateDialog } from "../translation/translate-dialogs";
+import { ClearTranslationDialog, translateDialog } from "../translation/lazy";
 import { findTerm, parentOf, placed, type Placed, type Taxonomy, type Term } from "./taxonomies";
 
 type Listed = Row<"listTaxonomies", "taxonomies">;
