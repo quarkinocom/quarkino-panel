@@ -33,11 +33,50 @@ test("each refund is drawn in the currency that came with it", async () => {
   assert.ok(sent.some(({ path }) => path === "/admin/refund-attempts/"));
 });
 
-test("the list asks for refunds pending over an hour, which the server leaves out otherwise", async () => {
+test("the age of a pending refund is the server's to choose until the operator picks one", async () => {
   const { sent } = renderScreen(list, as);
   assert.ok(await screen.findByRole("row", { name: /QK-10415/ }));
   const asked = sent.find(({ path }) => path === "/admin/refund-attempts/");
-  assert.equal(asked?.query?.stalePendingMinutes, "60");
+  assert.equal(asked?.query?.stalePendingMinutes, undefined);
+});
+
+test("one attempt opens by its id, as an order leads to it", async () => {
+  const { sent } = renderScreen(list, { ...as, search: "f.ids=ra_2" });
+  assert.ok(await screen.findByRole("row", { name: /QK-10401/ }));
+  assert.equal(screen.queryByRole("row", { name: /QK-10377/ }), null);
+  assert.ok(sent.every(({ query }) => query?.ids === "ra_2"));
+});
+
+test("an attempt too young to decide says so, and offers no decision", async () => {
+  renderScreen(list, {
+    ...as,
+    answer: ({ method }) =>
+      method === "POST"
+        ? {
+            ok: false,
+            status: 409,
+            body: {
+              error: {
+                code: "CONFLICT",
+                key: "refund_resolution.attempt_in_flight",
+                message: "The gateway may still answer.",
+              },
+            },
+          }
+        : null,
+  });
+  const dialog = await openOutcome("QK-10415");
+  fireEvent.click(within(dialog).getByRole("radio", { name: /did not go back/ }));
+  fireEvent.change(within(dialog).getByLabelText(/^Note/), { target: { value: "Checked." } });
+  fireEvent.submit(dialog.querySelector("form")!);
+  assert.ok(await screen.findByText("The gateway may still answer."));
+  assert.equal(screen.getByRole("dialog").querySelector("form"), null);
+});
+
+test("the page says step by step how to decide", async () => {
+  renderScreen(list, as);
+  fireEvent.click(await screen.findByRole("button", { name: "How to decide" }));
+  assert.equal(within(await screen.findByRole("dialog")).getAllByRole("listitem").length, 4);
 });
 
 test("nothing is sent until the statement's outcome is chosen and a note written", async () => {

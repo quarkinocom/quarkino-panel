@@ -1444,7 +1444,8 @@
     "experimental": "Experimental",
     "shared": "Every organisation shares this. It is changed only from the instance’s own organisation.",
     "figures": "Figures of this list",
-    "not-copied": "It could not be copied. Select it and copy it by hand."
+    "not-copied": "It could not be copied. Select it and copy it by hand.",
+    "close": "Close"
   },
   "screens": {
     "currencies": {
@@ -24868,10 +24869,26 @@
       "views": {
         "list": {
           "subtitle": "Refunds the gateway never answered. Check the gateway’s own statement before you decide.",
+          "actions": {
+            "how-to-decide": {
+              "label": "How to decide"
+            }
+          },
+          "filters": {
+            "pending-older-than": {
+              "label": "Pending older than"
+            },
+            "requested": {
+              "label": "Requested"
+            }
+          },
           "search": "Search by the gateway’s refund reference",
           "columns": {
             "order": {
               "label": "Order"
+            },
+            "prov": {
+              "label": "Gateway"
             },
             "amount": {
               "label": "Amount"
@@ -24907,11 +24924,11 @@
               "options": {
                 "the-money-went-back-succeeded": {
                   "label": "The money went back (succeeded)",
-                  "description": "The claim stays as it is."
+                  "description": "Nothing moves. If the whole order was being refunded, then press Refund on the order; it moves to refunded without sending again. If it was only the excess, you are done."
                 },
                 "it-did-not-go-back-failed": {
                   "label": "It did not go back (failed)",
-                  "description": "The amount is refundable again."
+                  "description": "The amount is refundable again and the same button on the order sends for real."
                 }
               },
               "label": "What did the gateway’s statement show?"
@@ -24932,18 +24949,36 @@
             "label": "Record the outcome"
           },
           "toast": "Outcome recorded"
+        },
+        "howto": {
+          "title": "How do I decide?",
+          "confirm": {
+            "label": "Close"
+          }
         }
       },
       "words": {
         "error": "No answer from the gateway",
-        "pending": "Pending"
+        "pending": "Pending",
+        "age-60": "An hour",
+        "age-360": "6 hours",
+        "age-1440": "A day",
+        "age-10080": "A week",
+        "howto": {
+          "open": "Open the row, and note the amount and the order.",
+          "look": "Look in the gateway’s panel by the order number and the amount.",
+          "record": "Record what you found with a note: succeeded or failed.",
+          "back": "For a refund of the whole order, go back to the order and press Refund.",
+          "until": "Until the outcome is recorded, Refund on the order is refused.",
+          "once": "If the gateway has announced a refund meanwhile, the row still waits for your decision. The money is counted once."
+        }
       }
     },
     "reservations": {
       "title": "Reservations",
       "views": {
         "list": {
-          "subtitle": "Pieces held in somebody’s cart, checkout or draft order.",
+          "subtitle": "Pieces held in somebody’s cart, draft or unpaid order.",
           "filters": {
             "status": {
               "label": "Status"
@@ -24953,14 +24988,26 @@
             "piece": {
               "label": "Piece"
             },
+            "qty": {
+              "label": "Qty"
+            },
             "holder": {
               "label": "Held by"
             },
             "kind": {
               "label": "Kind"
             },
+            "since": {
+              "label": "Since"
+            },
+            "until": {
+              "label": "Until"
+            },
             "left": {
               "label": "Time left"
+            },
+            "ext": {
+              "label": "Extended"
             }
           },
           "rowActions": {
@@ -24972,6 +25019,12 @@
             },
             "move-onto-a-draft-order": {
               "label": "Move onto a draft order"
+            },
+            "open-the-order": {
+              "label": "Open the order"
+            },
+            "open-the-draft": {
+              "label": "Open the draft"
             },
             "release": {
               "label": "Release"
@@ -24997,13 +25050,14 @@
               "help": "There is a bound for each extension and for the hold’s whole life; past either, the pricing power is needed and the override is recorded."
             },
             "reason": {
-              "label": "Reason"
+              "label": "Reason",
+              "help": "This reason is kept in the audit log."
             }
           },
           "title": "Extend the hold on {name}",
-          "body": "The hours are added to the current end. An extension cannot be shortened, and sending it twice extends twice.",
+          "body": "The hours are added to the current end. An extension cannot be shortened.",
           "callout": {
-            "body": "The holder is not told."
+            "body": "The holder is not told. If the hold belongs to a draft, the draft’s end moves with it. A finalised order’s hold is not extended; it ends with the order."
           },
           "confirm": {
             "label": "Extend"
@@ -25018,9 +25072,9 @@
             }
           },
           "title": "Release the hold on {name} by {holder}?",
-          "body": "The piece is free at once. This cannot be undone.",
+          "body": "The piece is free at once and whoever held it is not told. If it is an unpaid order’s, that customer can still pay. This cannot be undone.",
           "callout": {
-            "body": "For a product without variants, every active hold of that product is released together."
+            "body": "Only this hold is released. A draft that held it keeps the line, without the piece."
           },
           "confirm": {
             "label": "Release"
@@ -25035,7 +25089,7 @@
             }
           },
           "title": "Move {name} onto a draft order",
-          "body": "The hold moves from the cart to the draft; the piece is never free in between. The price is today’s, not the cart’s.",
+          "body": "The hold moves from the customer’s cart to the draft; the piece is never free in between. The price is today’s, not the cart’s. The customer is not told.",
           "confirm": {
             "label": "Move"
           },
@@ -25048,7 +25102,7 @@
         "draft": "Draft order",
         "orphaned": "Orphaned",
         "active": "Active",
-        "expiring": "Expiring",
+        "expiring": "Past its end",
         "released": "Released",
         "consumed": "Consumed",
         "all": "All",
@@ -25070,7 +25124,19 @@
         "no-drafts": "There is no open draft order. Open one on the order desk first.",
         "drafts-hidden": "You may not see the orders, so there is no draft to choose.",
         "convert-stale": "Somebody changed this draft after it was read, and the hold was not moved. The drafts have been read again: choose it again and send.",
-        "convert-version-required": "The draft’s version did not go with the request, and the hold was not moved. The drafts have been read again: send it again."
+        "convert-version-required": "The draft’s version did not go with the request, and the hold was not moved. The drafts have been read again: send it again.",
+        "order": "Order",
+        "ends-with-order": "Ends with the order",
+        "no-end": "No end",
+        "order-hold": "This piece is held for an unpaid order. It has no end of its own and ends with the order: paid, the piece is sold; cancelled, it is free.",
+        "phone": "Phone",
+        "since": "Since",
+        "extended": "Times extended",
+        "holder-kind": "Kind",
+        "open-order": "Open the order",
+        "open-draft": "Open the draft",
+        "new-end": "New end: {date}",
+        "other-customer": "The two customers differ: the hold is {holder}’s and the draft is {customer}’s. Go on only if this is meant."
       }
     },
     "export-destinations": {

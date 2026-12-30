@@ -10,10 +10,18 @@ import {
 } from "@/lib/api/generated/quarkino-operations";
 import { usePage } from "@/lib/pages/PageProvider";
 
-import { excessOf, halfRefunded, returnableByHand, unansweredRefund } from "./money-back";
+import {
+  excessOf,
+  halfRefunded,
+  returnableByHand,
+  unansweredRefund,
+  type Refund,
+} from "./money-back";
 import { amount, type Order } from "./orders";
 
-export const REFUND_ATTEMPTS = "/commerce/refund-attempts";
+/** The one attempt, in the list where it is decided. */
+export const attemptHref = ({ id }: Pick<Refund, "id">) =>
+  `/commerce/refund-attempts${id ? `?f.ids=${encodeURIComponent(id)}` : ""}`;
 
 /**
  * What the money of an order still asks of somebody, above its tabs until it is
@@ -43,7 +51,7 @@ export function OrderStanding({ record: order }: { record: Order }) {
               <p>{words("money.silent-body")}</p>
               {offered(listRefundAttempts) && (
                 <Button asChild size="sm" variant="outline">
-                  <Link href={REFUND_ATTEMPTS}>{words("money.settle")}</Link>
+                  <Link href={attemptHref(silent)}>{words("money.settle")}</Link>
                 </Button>
               )}
             </div>

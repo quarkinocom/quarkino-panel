@@ -66,7 +66,7 @@ import {
   type OrderLine,
   type PaymentLink,
 } from "./orders";
-import { OrderStanding, REFUND_ATTEMPTS } from "./OrderStanding";
+import { attemptHref, OrderStanding } from "./OrderStanding";
 import { OrderSteps } from "./OrderSteps";
 import { PaymentDialog } from "./PaymentDialog";
 import { PaymentLinks } from "./PaymentLinks";
@@ -512,7 +512,7 @@ export const binding: PageBinding = {
     "copy-the-gateway-s-reference": { copies: ({ reference }: Refund) => reference },
     "settle-it": {
       when: ({ outcome }: Refund) => outcome === "ERROR",
-      href: () => REFUND_ATTEMPTS,
+      href: attemptHref,
     },
     "record-money-given-back": { when: (order: Order) => returnableByHand(order) > 0 },
     "give-back-the-excess": { when: excessRefundable },

@@ -2345,7 +2345,7 @@ const EXCHANGES: Exchange[] = [
     body: { reason: "No" },
   },
   { operation: operations.rejectPaymentTransaction, params: { id: "nope" }, status: 404 },
-  { operation: operations.listRefundAttempts, query: { stalePendingMinutes: "60" } },
+  { operation: operations.listRefundAttempts },
   {
     operation: operations.resolveRefundAttempt,
     params: { id: "ra_1" },

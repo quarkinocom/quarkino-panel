@@ -31,9 +31,14 @@ export const config: PageConfig = {
           kind: "title",
         },
         {
+          id: "qty",
+          label: "views.list.columns.qty.label",
+          kind: "num",
+        },
+        {
           id: "holder",
           label: "views.list.columns.holder.label",
-          kind: "person",
+          kind: "text",
         },
         {
           id: "kind",
@@ -41,16 +46,32 @@ export const config: PageConfig = {
           kind: "chip",
         },
         {
+          id: "since",
+          label: "views.list.columns.since.label",
+          kind: "date",
+        },
+        {
+          id: "until",
+          label: "views.list.columns.until.label",
+          kind: "text",
+        },
+        {
           id: "left",
           label: "views.list.columns.left.label",
           kind: "chip",
+        },
+        {
+          id: "ext",
+          label: "views.list.columns.ext.label",
+          kind: "num",
         },
       ],
       card: {
         title: "piece",
         sub: "holder",
         chips: ["left"],
-        meta: ["kind"],
+        meta: ["kind", "until"],
+        end: "qty",
       },
       rowActions: [
         {
@@ -73,6 +94,16 @@ export const config: PageConfig = {
           icon: "receipt",
           operation: convertReservation,
           to: "dialog:convert",
+        },
+        {
+          id: "open-the-order",
+          label: "views.list.rowActions.open-the-order.label",
+          icon: "external",
+        },
+        {
+          id: "open-the-draft",
+          label: "views.list.rowActions.open-the-draft.label",
+          icon: "external",
         },
         {
           id: "release",
@@ -125,6 +156,7 @@ export const config: PageConfig = {
           label: "dialogs.extend.fields.reason.label",
           kind: "textarea",
           required: true,
+          help: "dialogs.extend.fields.reason.help",
         },
       ],
       confirm: {
@@ -173,6 +205,7 @@ export const config: PageConfig = {
           help: "dialogs.convert.fields.draft.help",
         },
       ],
+      design: ["callout"],
       confirm: {
         id: "confirm",
         label: "dialogs.convert.confirm.label",

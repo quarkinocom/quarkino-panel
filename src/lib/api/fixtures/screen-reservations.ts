@@ -14,8 +14,9 @@ const hold = (
   title: string,
   reference: string,
   status: string,
-  remainingSeconds: number,
+  remainingSeconds: number | null,
   holder: Hold["holder"],
+  extensionCount = 0,
 ): Hold => ({
   id,
   title,
@@ -25,8 +26,10 @@ const hold = (
   holder,
   productEntryId: `pe_${id}`,
   quantity: 1,
+  heldSince: "2026-12-19T09:12:00.000Z",
+  extensionCount,
   expiresAt: new Date(
-    Date.parse("2026-12-21T08:00:00.000Z") + remainingSeconds * 1000,
+    Date.parse("2026-12-21T08:00:00.000Z") + (remainingSeconds ?? 0) * 1000,
   ).toISOString(),
 });
 
@@ -35,9 +38,19 @@ export function reservationAnswers(): FixtureAnswer[] {
   let holds: Hold[] = [
     hold("res_1", "Linen coat, M", "REF-1048", "expiring", 2520, {
       kind: "customer",
+      name: "Negar Rezaei",
       email: "negar@example.test",
       userId: "usr_negar",
     }),
+    hold(
+      "res_4",
+      "Brass lamp",
+      "REF-0508",
+      "active",
+      null,
+      { kind: "order", name: "Hossein Moradi", email: "hossein@example.test", orderId: "ord_2" },
+      2,
+    ),
     hold("res_2", "Clay vase", "REF-1050", "active", 86400, { kind: "guest" }),
     hold("res_3", "Oak stool", "REF-1033", "released", 0, { kind: "draft", orderId: "ord_9" }),
   ];
