@@ -269,7 +269,11 @@ export function platformAnswers(): FixtureAnswer[] {
     [
       listLabels,
       (request) => {
-        const answer = paged("labels", labels, request);
+        const { ownerType } = request.query;
+        const fitting = labels.filter(
+          ({ applicableOwnerTypes: on }) => !ownerType || !on.length || on.includes(ownerType),
+        );
+        const answer = paged("labels", fitting, request);
         return { ...answer, body: { ...(answer.body as object), ownerTypes: OWNER_TYPES } };
       },
     ],

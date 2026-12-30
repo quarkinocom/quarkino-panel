@@ -136,6 +136,7 @@ const list: ListBinding<Asset> = {
       key: "label",
       choices: {
         operation: listLabels,
+        query: () => ({ filters: { ownerType: "media" } }),
         choice: (label: Row<"listLabels", "labels">) => ({
           value: label.key,
           label: label.displayName ?? label.name,

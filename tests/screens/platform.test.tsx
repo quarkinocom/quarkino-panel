@@ -61,6 +61,9 @@ test("a label is made with the server's own names for what it goes on", async ()
   const { sent } = show(<PlatformScreen view="labels" />);
   fireEvent.click(await screen.findByRole("button", { name: "New label" }));
   const dialog = within(await screen.findByRole("dialog"));
+  // The kinds are those core says can carry one.
+  assert.ok(await dialog.findByText("Order"));
+  assert.equal(dialog.queryByText("User content"), null);
   fireEvent.change(dialog.getByRole("textbox", { name: /^Name/ }), {
     target: { value: "Disputed" },
   });
@@ -192,6 +195,7 @@ test("adding a label offers only those this operator may put on this kind of rec
   fireEvent.click(await screen.findByRole("button", { name: "Add a label" }));
   const dialog = within(await screen.findByRole("dialog"));
   await dialog.findByRole("option", { name: "VIP" });
+  assert.ok(sent.some(({ query }) => query?.ownerType === "orders"));
   // Already on it, and kept for others: neither is offered.
   assert.ok(dialog.queryByRole("option", { name: "Phone follow-up" }) === null);
   assert.ok(dialog.queryByRole("option", { name: "Fraud review" }) === null);

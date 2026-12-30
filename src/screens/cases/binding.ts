@@ -58,6 +58,7 @@ const labelAsk: BulkAskBinding = {
   label: "bulk-label",
   choices: {
     operation: listLabels,
+    query: () => ({ filters: { ownerType: "cases" } }),
     choice: (label: Row<"listLabels", "labels">) =>
       label.canApply === false
         ? null

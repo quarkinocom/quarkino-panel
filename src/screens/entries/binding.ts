@@ -109,6 +109,7 @@ const labelAsk: BulkAskBinding = {
   label: "bulk-label",
   choices: {
     operation: listLabels,
+    query: () => ({ filters: { ownerType: "entries" } }),
     choice: (label: Label) =>
       label.canApply === false
         ? null
@@ -193,6 +194,7 @@ const list: ListBinding<EntryRow> = {
       key: "label",
       choices: {
         operation: listLabels,
+        query: () => ({ filters: { ownerType: "entries" } }),
         choice: ({ key, name, displayName }: Label) => ({
           value: key,
           label: displayName ?? name,

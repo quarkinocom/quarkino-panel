@@ -12,7 +12,6 @@ import type {
 import { HistorySearch } from "./HistorySearch";
 import { OperatorsDialog } from "./OperatorsDialog";
 import {
-  OWNERS,
   ownerName,
   STEPS,
   type Label,
@@ -67,8 +66,15 @@ const newLabel: FormDialogBinding<unknown> = {
     color: { name: "colour" },
     on: {
       name: "applicableOwnerTypes",
-      options: (reading) =>
-        OWNERS.map((owner) => ({ value: owner, label: ownerName(owner, reading) })),
+      // Core says which kinds of record can carry a label.
+      choices: {
+        operation: listLabels,
+        pick: ({ ownerTypes }: Answer<"listLabels">) => ownerTypes,
+        choice: (owner: string, _page, _about, reading) => ({
+          value: owner,
+          label: ownerName(owner, reading),
+        }),
+      },
       errors: ["label.unknown_owner_type"],
     },
   },
@@ -92,11 +98,9 @@ const applyLabel: FormDialogBinding<LabelTarget> = {
       name: "label",
       choices: {
         operation: listLabels,
+        query: (_page, { ownerType }: LabelTarget) => ({ filters: { ownerType } }),
         choice: (label: Label, _page, target: LabelTarget) =>
-          label.canApply === false ||
-          target.carried.includes(label.key) ||
-          (label.applicableOwnerTypes.length > 0 &&
-            !label.applicableOwnerTypes.includes(target.ownerType))
+          label.canApply === false || target.carried.includes(label.key)
             ? null
             : { value: label.key, label: label.displayName ?? label.name },
       },
