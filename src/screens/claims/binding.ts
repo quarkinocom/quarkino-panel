@@ -218,14 +218,11 @@ const detail: RecordBinding<Claim> = {
 };
 
 /** A move of the whole return: the workflow's own key, and whether to tell the customer. */
-const move = (
-  to: string,
-  extra: Partial<Body<"transitionClaim">> = {},
-): FormDialogBinding<Moved> => ({
+const move = (to: string, fields: FieldBindings = {}): FormDialogBinding<Moved> => ({
   kind: "form",
   fields: {
     notify: { name: "notifyUser", required: false },
-    note: { name: "note", rules: { maxLength: 1000 } },
+    ...fields,
   },
   initial: () => ({ notifyUser: true }),
   request: ({ notifyUser, note }, _page, one) => ({
@@ -234,7 +231,6 @@ const move = (
       toStateKey: to,
       notifyUser: notifyUser === true,
       ...(text(note) && { note: text(note) }),
-      ...extra,
     } satisfies Body<"transitionClaim">,
   }),
 });
@@ -468,7 +464,9 @@ export const binding: PageBinding = {
     pickOrder,
     receive: move(MOVES.received),
     inspect,
+    // Two steps of one dialog.
     decide: { kind: "custom", Component: DecideDialog },
+    decideSure: { kind: "custom", Component: DecideDialog },
     inspected: {
       kind: "confirm",
       request: ({ id }: Moved) => ({
@@ -477,7 +475,8 @@ export const binding: PageBinding = {
       }),
     },
     finalise: { kind: "custom", Component: FinaliseDialog },
-    reject: move(MOVES.rejected),
+    // Its reason is asked for, and its customer reads it.
+    reject: move(MOVES.rejected, { note: { name: "note", rules: { maxLength: 1000 } } }),
     cancel: {
       kind: "confirm",
       request: ({ id }: Moved) => ({

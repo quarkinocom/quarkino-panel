@@ -93,7 +93,8 @@
     "dialogs.askAgain.toast": [
       "درگاه تأیید کرد؛ پرداخت انجام شده است",
       "The gateway confirmed it; the payment is settled"
-    ]
+    ],
+    "dialogs.unflag.confirm.label": ["برداشتن پرچم", "Take it off"]
   },
   "words": {
     "pending": ["در جریان", "Pending"],

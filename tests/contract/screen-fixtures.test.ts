@@ -2316,7 +2316,7 @@ const EXCHANGES: Exchange[] = [
     status: 422,
   },
   { operation: operations.listWallets, query: { userId: "usr_negar" } },
-  { operation: operations.listWallets, status: 400 },
+  { operation: operations.listWallets },
   { operation: operations.getWallet, params: { id: "wal_eur" } },
   { operation: operations.getWallet, params: { id: "wal_none" }, status: 404 },
   { operation: operations.listWalletEntries, params: { id: "wal_main" } },

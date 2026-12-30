@@ -214,6 +214,7 @@ export const binding: PageBinding = {
     adjust: { kind: "custom", Component: AdjustDialog },
     freeze,
     unfreeze: { kind: "custom", Component: UnfreezeDialog },
+    unfreezeOwed: { kind: "custom", Component: UnfreezeDialog },
     backfill: {
       kind: "confirm",
       request: () => ({}),

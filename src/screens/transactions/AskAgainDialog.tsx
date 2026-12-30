@@ -37,7 +37,8 @@ export function AskAgainDialog({ record, onClose }: CustomDialogProps) {
     try {
       await perform(confirmPaymentTransaction, { params: { id: payment.id } });
     } catch (error) {
-      const id = isAppError(error) ? ANSWERS[error.key as keyof typeof ANSWERS] : undefined;
+      if (!isAppError(error)) throw error;
+      const id = ANSWERS[error.key as keyof typeof ANSWERS] as Answered | undefined;
       if (!id) throw error;
       // Its mark may have come off, so the list is read again.
       tools.refresh();
