@@ -133,14 +133,18 @@ const prompt = (field: FieldMetadata) =>
  * Keeps what the form holds to what is offered, each time that changes: a new
  * list drops what was ticked or typed for the last one.
  */
-function useKeptTo(offeredKeys: readonly string[], prune: (keep: ReadonlySet<string>) => void) {
+function useKeptTo(
+  offeredKeys: readonly string[],
+  prune: (keep: ReadonlySet<string>) => void,
+  list?: unknown,
+) {
   const signature = offeredKeys.join("\u0000");
   const run = React.useEffectEvent((keys: string) =>
     prune(new Set(keys ? keys.split("\u0000") : [])),
   );
   React.useEffect(() => {
     run(signature);
-  }, [signature]);
+  }, [signature, list]);
 }
 
 /** What the form holds when its columns are saved as a set. */
@@ -198,24 +202,24 @@ function FiltersField({ field, value, onChange, disabled }: FieldControlProps<Fi
   const options = optionsOf(field);
   const held: Filters = value && typeof value === "object" ? value : {};
   const exporters = useRecord<Exporter[]>(allExporters);
+  // Two lists may have a filter of one name with choices of their own.
+  const list = exporters.record?.find(({ key }) => key === field.config?.list);
+  const declared = new Map(declaredFilters(list).map((one) => [one.key, one]));
   useKeptTo(
     options.map(({ value: key }) => key),
     (keep) => {
-      const kept = Object.entries(held).filter(([key]) => keep.has(key));
+      const kept = Object.entries(held).filter(([key, one]) => {
+        const choices = declared.get(key)?.options;
+        return keep.has(key) && (!choices || choices.some(({ value: choice }) => choice === one));
+      });
       if (kept.length !== Object.keys(held).length) onChange(Object.fromEntries(kept));
     },
+    list?.key,
   );
 
   if (options.length === 0) {
     return <p className="text-theme-sm text-foreground-muted">{prompt(field)}</p>;
   }
-  const keys = new Set(options.map(({ value: key }) => key));
-  const declared = new Map(
-    (exporters.record ?? [])
-      .flatMap((exporter) => declaredFilters(exporter))
-      .filter(({ key }) => keys.has(key))
-      .map((one) => [one.key, one]),
-  );
   const set = (key: string, next: string | null) => onChange({ ...held, [key]: next ?? "" });
 
   return (

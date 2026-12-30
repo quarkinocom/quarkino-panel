@@ -284,7 +284,20 @@ const EXPORTERS: Exporter[] = [
     description: "Every order placed.",
     formats: ["csv", "xlsx", "json"],
     mayIncludePersonal: false,
-    filterSchema: { type: "object", properties: {} },
+    filterSchema: {
+      type: "object",
+      properties: {
+        status: {
+          type: "string",
+          label: "Status",
+          labelKey: "transfer.filter.status",
+          options: [
+            { value: "PENDING", label: "Waiting for payment", labelKey: "transfer.option.pending" },
+            { value: "PAID", label: "Paid", labelKey: "transfer.option.paid" },
+          ],
+        },
+      },
+    },
     columns: [
       { key: "number", label: "Order number", type: "text" },
       { key: "placedAt", label: "Placed", type: "date" },

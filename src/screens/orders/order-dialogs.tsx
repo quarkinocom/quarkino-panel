@@ -9,6 +9,7 @@ import {
   createDeskCustomer,
   getOrderEditPolicy,
 } from "@/lib/api/generated/quarkino-operations";
+import { useSession } from "@/lib/api/react/SessionProvider";
 import type { Answer, Body } from "@/lib/api/shapes";
 import type { CustomDialogProps, RecordSource } from "@/lib/pages/binding";
 import { ReadFailure } from "@/lib/pages/blocks";
@@ -17,7 +18,7 @@ import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import { addressBindings, addressFields, heldAddress, sentAddress } from "./address";
 import { PIECES, type FoundPiece } from "./desk";
-import { customerFields, orderLineFields } from "./dialog-fields";
+import { customerFields, orderLineFields, PRICES } from "./dialog-fields";
 import { DialogForm, unsent } from "./DialogForm";
 import { because, FROZEN_ADDRESS } from "./EditOrder";
 import { LookupField } from "./LookupField";
@@ -67,6 +68,7 @@ export function AddressDialog({ record, onClose }: CustomDialogProps) {
 export function LineDialog({ record, onClose }: CustomDialogProps) {
   const { id, currency = "" } = record as Order;
   const { perform, reading, tools } = usePage();
+  const { can } = useSession();
   const [silent, setSilent] = React.useState(false);
   const [piece, setPiece] = React.useState<FoundPiece | null>(null);
   // Its catalogue price is an answer only in the money the order was made in.
@@ -78,7 +80,8 @@ export function LineDialog({ record, onClose }: CustomDialogProps) {
     <DialogForm
       id="addLine"
       formKey={piece?.id ?? ""}
-      bindings={orderLineFields(moneyUnit(currency, reading), piece?.kind)}
+      bindings={orderLineFields(moneyUnit(currency, reading), piece?.kind, can(PRICES))}
+      about={piece ?? undefined}
       initial={{
         title: piece?.title.slice(0, 200) ?? "",
         unitPriceCents: price,

@@ -26,7 +26,7 @@ import {
 } from "./reports";
 import { CreatorLacksRightDialog } from "./CreatorLacksRightDialog";
 import { ReportView, ScheduleEdit } from "./lazy";
-import { schedForm, schedule, schedules } from "./schedules";
+import { schedForm, scheduleFor, schedules } from "./schedules";
 
 const list: ListBinding<Listed> = {
   kind: "list",
@@ -223,7 +223,7 @@ const schedDelete: ConfirmDialogBinding<Schedule> = {
   after: (_answer: unknown, tools) => tools.go("schedules"),
 };
 
-export const binding: PageBinding = {
+export const bindingFor = (reports: readonly Report[]): PageBinding => ({
   recordName: ({ name }: Schedule) => name ?? "",
   views: {
     list,
@@ -246,7 +246,7 @@ export const binding: PageBinding = {
         },
       ],
     },
-    schedule,
+    schedule: scheduleFor(reports),
     schedForm,
     schedEdit: { kind: "custom", Component: ScheduleEdit },
   },
@@ -280,4 +280,6 @@ export const binding: PageBinding = {
     schedDelete,
     creatorLacksRight: { kind: "custom", Component: CreatorLacksRightDialog },
   },
-};
+});
+
+export const binding: PageBinding = bindingFor([]);

@@ -25,6 +25,9 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
+import { namedColumns, namedFilters } from "@/lib/pages/named-filters";
+
+import type { Exporter } from "./export-fields";
 import { collectable, directionChip, nameOf, running, stateChip, type Listed } from "./jobs";
 import { DownloadPage } from "./DownloadPage";
 import { JobPage } from "./JobPage";
@@ -33,6 +36,7 @@ import { ScheduleNote, ToggleScheduleDialog } from "./schedule-dialogs";
 import {
   BeforeYouOpenIt,
   columnsOfChosen,
+  declaredFilters,
   EachPress,
   EXPORT_COLUMNS,
   EXPORT_FILTERS,
@@ -155,7 +159,10 @@ const create: FormBinding<Preset> = {
       control: EXPORT_FILTERS,
       follows: true,
       choices: filtersOfChosen,
-      config: ({ words }) => ({ prompt: words("pick-list-first-rows") }),
+      config: ({ words }, _about, values) => ({
+        prompt: words("pick-list-first-rows"),
+        list: values.definitionKey,
+      }),
     },
     reason: { name: "reason", rules: { minLength: 3, maxLength: 500 }, required: false },
   },
@@ -332,11 +339,6 @@ const thisSchedule = {
   pick: (answer: Answer<"getExportSchedule">) => answer.schedule,
 };
 
-const filtersOf = (schedule: Pick<ScheduleRow, "filters">) =>
-  Object.entries(schedule.filters ?? {})
-    .map(([key, value]) => `${key}=${String(value)}`)
-    .join(", ");
-
 const RUNS: Readonly<Record<string, [word: string, tone: Chip["tone"]]>> = {
   DELIVERED: ["run-delivered", "success"],
   FAILED: ["run-failed", "danger"],
@@ -368,7 +370,10 @@ const runs: TableBlockBinding<Run> = {
   },
 };
 
-const schedule: RecordBinding<Schedule> = {
+const exporterOf = (one: Schedule, exporters: readonly Exporter[]) =>
+  exporters.find(({ key }) => key === one.exporterKey);
+
+const scheduleFor = (exporters: readonly Exporter[]): RecordBinding<Schedule> => ({
   kind: "record",
   source: thisSchedule,
   title: (one) => one.name ?? "",
@@ -400,10 +405,15 @@ const schedule: RecordBinding<Schedule> = {
         format: { value: (one: Schedule) => one.format },
         "columns-fixed-when-made": {
           value: (one: Schedule, { words }) =>
-            one.columnKeys?.length ? one.columnKeys.join(", ") : words("all-columns"),
+            one.columnKeys?.length
+              ? namedColumns(one.columnKeys, exporterOf(one, exporters)?.columns ?? [])
+              : words("all-columns"),
         },
         "filters-fixed-values": {
-          value: (one: Schedule, { words }) => filtersOf(one) || words("none"),
+          value: (one: Schedule, { words }) => {
+            const named = namedFilters(one.filters, declaredFilters(exporterOf(one, exporters)));
+            return named.length > 0 ? named : words("none");
+          },
         },
         reason: { value: (one: Schedule) => one.reason },
       },
@@ -420,7 +430,7 @@ const schedule: RecordBinding<Schedule> = {
     "overview.callout": { kind: "callout" },
     "runs.what-was-actually-delivered": runs,
   },
-};
+});
 
 const CADENCES = { daily: "DAILY", weekly: "WEEKLY", monthly: "MONTHLY" } as const;
 const SCHEDULE_FORMATS = { csv: "csv", xlsx: "xlsx", json: "json" } as const;
@@ -528,7 +538,7 @@ const move: FormDialogBinding<ScheduleRow> = {
   }),
 };
 
-export const binding: PageBinding = {
+export const bindingFor = (exporters: readonly Exporter[]): PageBinding => ({
   views: {
     jobs,
     new: create,
@@ -536,7 +546,7 @@ export const binding: PageBinding = {
     dlPreparing: { kind: "custom", Component: DownloadPage },
     presets: columnSets,
     schedules,
-    schedule,
+    schedule: scheduleFor(exporters),
     schedForm: createSchedule,
   },
   actions: {
@@ -567,4 +577,6 @@ export const binding: PageBinding = {
       request: ({ id }: ScheduleRow) => ({ params: { id: id! } }),
     },
   },
-};
+});
+
+export const binding: PageBinding = bindingFor([]);

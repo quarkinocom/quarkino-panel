@@ -149,7 +149,19 @@ test("the new export offers the chosen list's own columns and filters, and sends
     (one) => one.tagName === "SELECT",
   )!;
   assert.ok(within(status).getByRole("option", { name: "Suspended" }));
-  fireEvent.change(status, { target: { value: "ACTIVE" } });
+  // Orders have a filter of the same name: its choices are its own, and drop what was chosen here.
+  fireEvent.change(status, { target: { value: "SUSPENDED" } });
+  fireEvent.change(screen.getByLabelText(/^List/), { target: { value: "commerce.orders" } });
+  assert.ok(await screen.findByRole("option", { name: "Waiting for payment" }));
+  assert.equal(screen.queryByRole("option", { name: "Suspended" }), null);
+  fireEvent.change(screen.getByLabelText(/^List/), { target: { value: "people.customers" } });
+  await screen.findByRole("option", { name: "Suspended" });
+  const again = screen
+    .getAllByLabelText<HTMLSelectElement>("Status")
+    .find((one) => one.tagName === "SELECT")!;
+  assert.equal(again.value, "");
+  fireEvent.click(await screen.findByRole("checkbox", { name: "Name" }));
+  fireEvent.change(again, { target: { value: "ACTIVE" } });
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.equal(pushed.length, 1));
   assert.deepEqual(writes(sent)[0]!.body, {
@@ -207,7 +219,8 @@ test("switching a schedule off asks first and sends the opposite of what it is",
 test("a schedule's page draws what is sent and its runs, with the failed one's reason", async () => {
   renderScreen(<ExportsScreen view="schedule" params={{ id: "sch_1" }} />, as);
   assert.ok(await screen.findByRole("heading", { level: 1, name: "Orders for the warehouse" }));
-  assert.ok(screen.getByText("number, placedAt"));
+  assert.ok(await screen.findByText("Status: Paid"));
+  assert.ok(screen.getByText("Order number"));
   const tab = await screen.findByRole("tab", { name: "Runs" });
   fireEvent.mouseDown(tab, { button: 0 });
   fireEvent.focus(tab);

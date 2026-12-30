@@ -82,9 +82,12 @@ export function recordViewOf(
 
 /** The way up from a view, in the words of the views above it. */
 function useTrail(view: PageView, here: string): BreadcrumbCrumb[] {
-  const { config, t, viewHref } = usePage();
+  const { binding, config, offered, t, viewHref } = usePage();
   const above = view.back ? config.views[view.back] : undefined;
   if (!view.back || !above) return [];
+  // No way back to a list this operator may not read.
+  const list = binding.views[view.back];
+  if (list?.kind === "list" && !offered(list.operation)) return [];
   return [
     { key: view.back, label: t(above.title), href: viewHref(view.back) },
     { key: "here", label: here },

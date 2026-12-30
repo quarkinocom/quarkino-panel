@@ -10,7 +10,6 @@ import { isAppError, type AppError } from "@/lib/api/app-error";
 import { deleteRole, listRoles } from "@/lib/api/generated/quarkino-operations";
 import { emptyListQuery } from "@/lib/api/list-query";
 import { useApi, useApiMutation } from "@/lib/api/react/hooks";
-import { useSession } from "@/lib/api/react/SessionProvider";
 import type { CustomDialogProps, RowSource } from "@/lib/pages/binding";
 import { Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
@@ -19,7 +18,8 @@ import { fillPath } from "@/lib/pages/schema";
 
 import { takenOver } from "../orders/DialogForm";
 import { leavesNoAdministrator, NoAdministrator } from "../users/no-administrator";
-import { holdsAll, type Role } from "./capabilities";
+import type { Role } from "./capabilities";
+import { useMayGive } from "./giving";
 import { roleName } from "./system-roles";
 
 const ROLES: RowSource<Role> = {
@@ -41,7 +41,7 @@ function NextRole({
 }) {
   const { reading, t } = usePage();
   const tPages = useTranslations("pages");
-  const mine = useSession().session?.capabilities;
+  const mayGive = useMayGive();
   const { result, error } = useRows(ROLES as RowSource<unknown>, EVERY);
   return (
     <FormField
@@ -53,7 +53,7 @@ function NextRole({
       <NativeSelect value={value} onChange={(event) => onChange(event.target.value)}>
         <option value="">{reading.words("choose-role")}</option>
         {((result?.items ?? []) as Role[])
-          .filter((one) => one.id !== role.id && holdsAll(mine, one.capabilities))
+          .filter((one) => one.id !== role.id && mayGive(one))
           .map((one) => (
             <option key={one.id} value={one.id}>
               {roleName(one, reading.words)}

@@ -352,6 +352,11 @@ test("a schedule that was switched off says why, and its runs are listed", async
   assert.ok(screen.getByText(/Day 1 of the month/));
 });
 
+test("a schedule's filters go by the names its report gives them", async () => {
+  show(<ReportsScreen view="schedule" params={{ id: "rsc_weekly" }} />);
+  assert.ok(await screen.findByText("Currency: EUR"));
+});
+
 test("an edit sends the whole schedule back", async () => {
   const { sent } = show(<ReportsScreen view="schedEdit" params={{ id: "rsc_weekly" }} />);
   fireEvent.change(await screen.findByDisplayValue("Weekly revenue"), {

@@ -11987,7 +11987,7 @@
         "quote-empty": "{count, number} left out: nothing to translate",
         "quote-units": "{count, number} characters bought, {free, number} free from memory",
         "quote-cost": "About {cost}, with {saved} saved by the memory",
-        "quote-force": "Text people wrote is overwritten too, even on a published page, without going to review.",
+        "quote-force": "Text people wrote is overwritten too. A page that is on the site becomes a draft, and stays off it until the text is approved in the review queue.",
         "unpriced": "Not priced: machine translation is not set up",
         "unpriced-body": "A run cannot start until a provider is configured.",
         "nothing-to-do": "There is nothing to translate",
@@ -21974,7 +21974,8 @@
         "coupon-which": "Which code",
         "dropped-title": "Changed since you last looked",
         "dropped-total": "The total has changed; tell the customer.",
-        "return-action": "Record money given back"
+        "return-action": "Record money given back",
+        "catalogue-price-only": "The catalogue’s price. Another one is set by somebody who may discount orders."
       }
     },
     "order-workflow": {

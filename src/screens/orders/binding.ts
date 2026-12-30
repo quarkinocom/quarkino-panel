@@ -9,6 +9,7 @@ import {
   listRemarks,
   runBulkAction,
 } from "@/lib/api/generated/quarkino-operations";
+import { useSession } from "@/lib/api/react/SessionProvider";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
 import type {
   Chip,
@@ -27,6 +28,7 @@ import { CANCELLED, CancelDialog } from "./CancelDialog";
 import { CouponDialog } from "./CouponDialog";
 import { deliveries, deliveryActions } from "./deliveries-binding";
 import { DeliveryAnswers } from "./DeliveryAnswers";
+import { PRICES } from "./dialog-fields";
 import type { ReadDraft } from "./draft";
 import { draft, draftDialogs } from "./draft-binding";
 import { EditOrder } from "./EditOrder";
@@ -509,6 +511,8 @@ export const binding: PageBinding = {
     edit: { kind: "custom", Component: EditOrder },
     newDraft: { kind: "custom", Component: NewDraft },
   },
+  // An agreed price and a discount are for whoever may price.
+  useKnown: () => useSession().can(PRICES),
   actions: {
     ...fiscalActions,
     ...deliveryActions,
@@ -533,7 +537,11 @@ export const binding: PageBinding = {
         customerUserId ? person(customerUserId) : null,
     },
     "edit-the-order": { when: placed },
-    "remove-discount": { when: ({ manualDiscountCents }: Order) => Boolean(manualDiscountCents) },
+    discount: { when: (_order: Order, mayPrice) => mayPrice === true },
+    "remove-discount": {
+      when: ({ manualDiscountCents }: Order, mayPrice) =>
+        mayPrice === true && Boolean(manualDiscountCents),
+    },
     // A list's row does not say which moves there are; the order's own page does.
     "move-to": {
       when: (order: Shown) => placed(order) && order.availableMoves?.length !== 0,

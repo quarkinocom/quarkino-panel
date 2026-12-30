@@ -9,12 +9,14 @@ import {
   overrideOrderDraftLinePrice,
   removeOrderDraftLine,
 } from "@/lib/api/generated/quarkino-operations";
+import { useSession } from "@/lib/api/react/SessionProvider";
 import { emptyListQuery, type ListEndpoint } from "@/lib/api/list-query";
 import type { CellValue, Chip, Reading } from "@/lib/pages/binding";
 import { Cell } from "@/lib/pages/cells";
 import { usePage } from "@/lib/pages/PageProvider";
 
 import { config } from "./config";
+import { PRICES } from "./dialog-fields";
 import type { DraftLine } from "./draft";
 import { RemoveLineDialog } from "./draft-confirms";
 import { amount, type Order } from "./orders";
@@ -65,13 +67,14 @@ const values: Record<string, (line: DraftLine, reading: Reading) => CellValue> =
  */
 export function DraftLines({ record: draft }: { record: Order }) {
   const { offered, reading, t, tools } = usePage();
+  const { can } = useSession();
   const tPages = useTranslations("pages");
   const [query, setQuery] = React.useState(() => emptyListQuery(100));
   const [removing, setRemoving] = React.useState<DraftLine | null>(null);
   if (block?.type !== "table") return null;
 
   const actionsOf = (line: DraftLine): RecordAction[] => [
-    ...(offered(overrideOrderDraftLinePrice) && !isFree(line)
+    ...(offered(overrideOrderDraftLinePrice) && can(PRICES) && !isFree(line)
       ? [
           {
             id: "agreed-price",

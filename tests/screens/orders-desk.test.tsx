@@ -14,8 +14,10 @@ import { refusal, renderScreen } from "../support/screen.tsx";
 
 const as = {
   permissions: ["orders.*", "order_desk.*", "shipping.*", "tax.*"],
-  capabilities: [],
+  capabilities: ["order_discounts:manage"],
 };
+/** Writes orders, and may not set a price of their own. */
+const cataloguePrices = { ...as, capabilities: [] };
 const draft = <OrdersScreen view="draft" params={{ id: "ord_draft" }} />;
 const fresh = <OrdersScreen view="newDraft" />;
 const edit = (id: string) => <OrdersScreen view="edit" params={{ id }} />;
@@ -120,6 +122,15 @@ test("an empty agreed price goes back to the catalogue's", async () => {
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.equal(call(writes(sent)[0]!), "PUT /admin/orders/drafts/ord_draft/lines/line_10/price");
   assert.deepEqual(writes(sent)[0]!.body, { unitPriceCents: null, reason: "Called off" });
+});
+
+test("without the right to discount, a draft offers no agreed price and no discount", async () => {
+  renderScreen(draft, cataloguePrices);
+  const menu = await screen.findByRole("button", { name: /^Actions.*Walnut side table/ });
+  fireEvent.keyDown(menu, { key: "Enter" });
+  assert.ok(await screen.findByRole("menuitem", { name: "Remove line" }));
+  assert.equal(screen.queryByRole("menuitem", { name: "Agreed price" }), null);
+  assert.equal(screen.queryByRole("button", { name: "Discount", hidden: true }), null);
 });
 
 test("a line that is in no catalogue has no other price to agree on", async () => {
@@ -437,6 +448,14 @@ test("a piece fills the line it is added as, and the refusal of one that is gone
     unitPriceCents: 890_000,
     quantity: 1,
   });
+});
+
+test("without the right to discount, a line is added at the catalogue's price", async () => {
+  renderScreen(edit("ord_2"), cataloguePrices);
+  await press("Add a line");
+  const dialog = await screen.findByRole("dialog");
+  await find(/^Find a piece/, "lamp", /Brass desk lamp/);
+  assert.ok(await within(dialog).findByText(/^The catalogue’s price\./));
 });
 
 test("a line that got no answer is sent again under the same key, and added once", async () => {

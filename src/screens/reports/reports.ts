@@ -481,11 +481,6 @@ export function repeats(schedule: Schedule, { words, locale }: Reading): string 
   return words("every-day", { time });
 }
 
-export const filtersText = ({ filters }: Schedule): string =>
-  Object.entries(filters ?? {})
-    .map(([key, value]) => `${key}=${typeof value === "object" ? JSON.stringify(value) : value}`)
-    .join(", ");
-
 /** "The report's own", "the shop's own": `null` in the contract, and no option may be empty. */
 export const DEFAULT = "default";
 

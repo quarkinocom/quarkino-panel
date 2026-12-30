@@ -17,13 +17,14 @@ import type {
   RecordSource,
   TableBlockBinding,
 } from "@/lib/pages/binding";
+import { namedFilters } from "@/lib/pages/named-filters";
 
 import { OfAnother } from "./OfAnother";
 import { Recipients } from "./Recipients";
 import {
   clockOf,
   DEFAULT,
-  filtersText,
+  filtersOf,
   GRANULARITIES,
   metricsOf,
   repeats,
@@ -289,7 +290,7 @@ function lastRunText({ lastRun, lastRunAt }: Schedule, reading: Reading): string
   return why ? words("last-run-why", { line, reason: why }) : line;
 }
 
-export const schedule: RecordBinding<Schedule> = {
+export const scheduleFor = (reports: readonly Report[]): RecordBinding<Schedule> => ({
   kind: "record",
   source: THIS_SCHEDULE,
   title: ({ name }) => name ?? "",
@@ -330,7 +331,11 @@ export const schedule: RecordBinding<Schedule> = {
         },
         "file-format": { value: ({ format }: Schedule) => format },
         filters: {
-          value: (record: Schedule, { words }) => filtersText(record) || words("no-filters"),
+          value: (record: Schedule, { words }) => {
+            const report = reports.find(({ key }) => key === record.reportKey);
+            const named = namedFilters(record.filters, report ? filtersOf(report) : []);
+            return named.length > 0 ? named : words("no-filters");
+          },
         },
       },
     },
@@ -377,4 +382,4 @@ export const schedule: RecordBinding<Schedule> = {
     "overview.callout": { kind: "callout" },
     "runs.what-this-schedule-actually-did": runs,
   },
-};
+});

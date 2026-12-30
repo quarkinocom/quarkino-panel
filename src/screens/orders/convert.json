@@ -1126,7 +1126,11 @@
       "مبلغ کل عوض شده؛ به مشتری بگویید.",
       "The total has changed; tell the customer."
     ],
-    "return-action": ["ثبت برگشت دستی", "Record money given back"]
+    "return-action": ["ثبت برگشت دستی", "Record money given back"],
+    "catalogue-price-only": [
+      "قیمت کاتالوگ. قیمت دیگر را کسی می‌گذارد که اجازهٔ تخفیف سفارش دارد.",
+      "The catalogue’s price. Another one is set by somebody who may discount orders."
+    ]
   },
   "ids": {
     "views.detail.actions.hand-to-courier": "move-to",
