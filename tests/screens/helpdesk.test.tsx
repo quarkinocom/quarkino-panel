@@ -68,7 +68,7 @@ test("a reply carries the last message that was on the screen and one id of its 
   await reply("It is on its way.");
   fireEvent.click(screen.getByRole("button", { name: "Send reply" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
-  const [{ body }] = writes(sent) as [{ body: Record<string, unknown> }];
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
   assert.equal(body.visibility, "PUBLIC");
   assert.equal(body.basedOnSeq, 6);
   assert.match(String(body.clientMessageId), /^[0-9a-f-]{36}$/);

@@ -44,7 +44,12 @@ const monthly = {
   dayOfMonth: 1,
   recipientIds: ["usr_amir"],
 };
-const EXCHANGES: Exchange[] = [
+/**
+ * Each exchange checked as an argument of its own: as one array literal there are
+ * by now too many shapes for the type checker to take a union of.
+ */
+const exchanges = (...all: Exchange[]) => all;
+const EXCHANGES = exchanges(
   /* The helpdesk's settings */
   { operation: operations.getHelpdeskDepartmentSettings, params: { id: "dep_support" } },
   { operation: operations.getHelpdeskDepartmentSettings, params: { id: "dep_accounts" } },
@@ -3039,7 +3044,7 @@ const EXCHANGES: Exchange[] = [
   },
   { operation: operations.cancelStorageMigration, params: { id: "smg_6" } },
   { operation: operations.getStorageMigration, params: { id: "smg_6" } },
-];
+);
 
 test("every answer has the shape the contract gives it", () => {
   // One memory through all of them, as a page has.

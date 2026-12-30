@@ -17,6 +17,7 @@
  * **the browser never holds a token**, and a fixture path that took a shortcut
  * around `storeCredentials` would be a path where that rule is untested.
  */
+import { subscribeRealtimeSse } from "../generated/quarkino-operations.ts";
 import type { BackendConfig } from "../session/backend.ts";
 import { provesWork, type ProofChallenge } from "../session/proof-of-work.ts";
 import { isFileAnswer } from "../file-answer.ts";
@@ -381,6 +382,18 @@ export async function fixtureUpstream(
 }
 
 /**
+ * The event stream of a backend where nothing happens. It never says it has subscribed,
+ * so whoever listens goes on asking as if there were none.
+ */
+const quietStream = () =>
+  new Response(
+    new ReadableStream<Uint8Array>({
+      start: (controller) => controller.enqueue(new TextEncoder().encode(": open\n\n")),
+    }),
+    { headers: { "content-type": "text/event-stream", "cache-control": "no-store" } },
+  );
+
+/**
  * One data call on its last hop, as `fetch` would make it: the shell's menu and
  * inbox and the screens from the fixtures, and anything else from wherever it was
  * going.
@@ -398,14 +411,16 @@ export function fixtureFetch(config: BackendConfig, next: typeof fetch = fetch):
       path: url.pathname,
       query: Object.fromEntries(url.searchParams),
     } as RequestSpec;
+    const live = spec.path === subscribeRealtimeSse.path;
     // Whose call it is, before its body is read: a stream can be read once.
     const screens = isScreenCall(spec);
-    if (!screens && !answerShell(spec, language, unopened())) return next(input, init);
+    if (!live && !screens && !answerShell(spec, language, unopened())) return next(input, init);
 
     const { access } = config.cookieNames;
     if (!presents(init, FIXTURE_ACCESS_TOKEN, access) && !firstPasswordToken(init, access)) {
       return refused("auth.missing_or_invalid_access_token");
     }
+    if (live) return quietStream();
     const body = init.body ? safeParse(await new Response(init.body).text()) : undefined;
     const asked = { ...spec, body: body ?? undefined };
     const answer = screens

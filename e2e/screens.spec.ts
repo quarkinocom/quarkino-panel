@@ -1228,3 +1228,42 @@ test("an import job is checked before it is applied", async ({ page, consoleErro
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("a chat is opened from the desk and answered, and a canned reply is read", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/engagement/helpdesk");
+  await page.getByRole("link", { name: /#12 Parcel not arrived/ }).click();
+  await expect(page).toHaveURL(/\/engagement\/helpdesk\/cnv_ticket(\?.*)?$/);
+  await expect(page.getByRole("log").getByText(/Still nothing/)).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("textbox", { name: "Reply to the customer" }).fill("It is on its way.");
+  await page.getByRole("button", { name: "Send reply" }).click();
+  await expect(page.getByRole("textbox", { name: "Reply to the customer" })).toHaveValue("");
+
+  await page.goto("/engagement/helpdesk/canned-replies/can_delay");
+  await expect(page.getByLabel(/^Shortcut/)).toHaveValue("delay");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a team's queue, its agents and a widget are set up", async ({ page, consoleErrors }) => {
+  await page.goto("/engagement/helpdesk/settings/teams/dep_support");
+  await expect(page.getByRole("radio", { name: /In turn/ })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/engagement/helpdesk/settings/teams/dep_support/agents");
+  await page.getByRole("button", { name: "Amir Kazemi" }).first().click();
+  await expect(page.getByRole("dialog").getByLabel(/Chats at once/)).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/engagement/helpdesk/settings/widgets/wdg_main");
+  await expect(page.getByRole("button", { name: /Make a new one/ })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/engagement/helpdesk/settings/widgets/wdg_main/edit");
+  await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue("Main shop");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

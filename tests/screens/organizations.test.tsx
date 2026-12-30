@@ -106,7 +106,7 @@ test("an organisation is made from the form and its page opens", async () => {
 
 test("the edit page sends the name and not the key it did not change", async () => {
   const { sent, pushed } = renderScreen(
-    <OrganizationsScreen view="edit" editing params={{ id: "org_north" }} />,
+    <OrganizationsScreen view="edit" params={{ id: "org_north" }} />,
     as,
   );
   const name = (await screen.findByLabelText(/^Name/)) as HTMLInputElement;
