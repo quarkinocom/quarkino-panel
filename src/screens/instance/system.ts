@@ -36,15 +36,18 @@ export const everyPoint = {
 /** Longer than a working queue keeps its first job waiting. */
 const PATIENCE = 5 * 60_000;
 
-/** Jobs wait, none runs, and the first has waited too long: nobody is working. */
+/**
+ * The first job has waited too long for a queue nobody paused: the worker may be
+ * down. How many wait or run says nothing of it, since a busy queue has both.
+ */
 export const isStuck = ({
-  counts,
+  paused,
   oldestWaitingAt,
-}: Pick<Row<"listSystemQueues", "queues">, "counts" | "oldestWaitingAt">): boolean =>
-  counts.active === 0 &&
-  counts.waiting > 0 &&
-  oldestWaitingAt !== null &&
-  Date.now() - Date.parse(oldestWaitingAt) > PATIENCE;
+}: Pick<Row<"listSystemQueues", "queues">, "paused" | "oldestWaitingAt">): boolean =>
+  !paused &&
+  // A queue that could not be read says neither.
+  Boolean(oldestWaitingAt) &&
+  Date.now() - Date.parse(oldestWaitingAt!) > PATIENCE;
 
 /** The modules the panel has a name for; another keeps its key. */
 const NAMED_MODULES = new Set([

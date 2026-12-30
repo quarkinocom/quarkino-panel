@@ -3782,7 +3782,7 @@
         "queue": {
           "paused": "متوقف",
           "failed": "{count, number} ناموفق",
-          "stuck": "پردازشگر خاموش؟",
+          "stuck": "شاید پردازشگر خاموش است",
           "flowing": "روان"
         },
         "kind": {

@@ -3782,7 +3782,7 @@
         "queue": {
           "paused": "Paused",
           "failed": "{count, number} failed",
-          "stuck": "Worker down?",
+          "stuck": "Worker may be down",
           "flowing": "Flowing"
         },
         "kind": {

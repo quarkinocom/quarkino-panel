@@ -42,13 +42,12 @@ const count = (queue: Queue, key: keyof Queue["counts"]) => countsOf(queue)?.[ke
 
 function stateOf(queue: Queue, { words }: Reading): Chip | null {
   if (queue.paused) return { label: words("queue.paused"), tone: "neutral" };
+  // Before the failed ones, which have a column of their own.
+  if (isStuck(queue)) return { label: words("queue.stuck"), tone: "warning" };
   // Without its counts, whether a queue flows is not known, and is not said.
   if (!countsOf(queue)) return null;
-  if (queue.counts.failed > 0) {
-    return { label: words("queue.failed", { count: queue.counts.failed }), tone: "danger" };
-  }
-  return isStuck(queue)
-    ? { label: words("queue.stuck"), tone: "warning" }
+  return queue.counts.failed > 0
+    ? { label: words("queue.failed", { count: queue.counts.failed }), tone: "danger" }
     : { label: words("queue.flowing"), tone: "success" };
 }
 
