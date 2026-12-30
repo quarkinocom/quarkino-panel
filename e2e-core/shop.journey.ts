@@ -62,8 +62,7 @@ async function pay(page: Page, amount?: string) {
   if (amount) await payment.getByLabel(/^Amount/).fill(amount);
   await payment.getByLabel(/^Bank reference/).fill(`TRF-${amount ?? "rest"}`);
   await payment.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("alertdialog").getByRole("button").last().click();
-  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await confirm(page);
 }
 
 /** The demo shop sends nothing anywhere: a courier, and a price to take a parcel to Iran. */
@@ -134,7 +133,7 @@ test("an order is taken at the desk, finalised, paid by hand and edited", async 
   await page.getByRole("button", { name: "Add a line" }).click();
   const line = page.getByRole("dialog");
   await choose(page, line.getByRole("combobox").first(), another);
-  await line.getByRole("button").last().click();
+  await line.getByRole("button", { name: "Add", exact: true }).click();
   await expect(line).toHaveCount(0);
 
   await page.goto(`/commerce/orders/${orderId}`);
@@ -142,7 +141,10 @@ test("an order is taken at the desk, finalised, paid by hand and edited", async 
   const made = page.waitForResponse(
     (one) => one.request().method() === "POST" && /payment-link/.test(one.url()),
   );
-  await page.getByRole("dialog").getByRole("button").last().click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Make the link", exact: true })
+    .click();
   expect((await made).ok(), "the link for what is owed").toBe(true);
 
   await page.goto(`/commerce/orders/${orderId}`);
