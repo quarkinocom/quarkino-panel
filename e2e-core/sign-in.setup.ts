@@ -12,14 +12,23 @@ test("the owner signs in, and replaces the first password", async ({ page }) => 
 
   const change = page.getByRole("heading", { name: "Change your password" });
   const dashboard = page.getByRole("heading", { level: 1, name: "Dashboard" });
-  await expect(change.or(dashboard)).toBeVisible();
-  if (await change.isVisible()) {
-    const password = `Aa1!${randomBytes(12).toString("base64url")}`;
+  const password = `Aa1!${randomBytes(12).toString("base64url")}`;
+  // The page's own heading can be on screen for a moment before the form takes its
+  // place, and a form pressed before its scripts arrive sends nothing: tried until
+  // the server has answered.
+  await expect(change).toBeVisible();
+  await expect(async () => {
     await page.locator("input[name=current-password]").fill(process.env.CORE_OWNER_PASSWORD!);
     await page.locator("input[name=new-password]").fill(password);
     await page.locator("input[name=repeat-password]").fill(password);
+    const answered = page.waitForResponse(
+      (response) => response.request().method() === "POST" && /password/.test(response.url()),
+      { timeout: 5_000 },
+    );
     await page.getByRole("button", { name: "Save password" }).click();
-  }
+    expect((await answered).ok()).toBe(true);
+  }).toPass({ timeout: 60_000 });
+  await expect(change).toHaveCount(0);
   await expect(dashboard).toBeVisible();
   await page.context().storageState({ path: "e2e-core/.auth/owner.json" });
 });
