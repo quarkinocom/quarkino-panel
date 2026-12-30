@@ -701,7 +701,8 @@ test("a draft is started, and written on from the version it was read with", asy
   await passesAxe(page);
   await page.getByRole("tab", { name: "Delivery and codes" }).click();
   await passesAxe(page);
-  await page.getByRole("button", { name: "Choose" }).click();
+  // The address has one too, above the courier's.
+  await page.getByRole("button", { name: "Change", exact: true }).last().click();
   await page.getByLabel(/^Method/).selectOption({ label: "Standard post" });
   await passesAxe(page);
   const sent = page.waitForRequest((request) => request.method() === "PUT");
