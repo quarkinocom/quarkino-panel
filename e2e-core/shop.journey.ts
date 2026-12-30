@@ -6,7 +6,7 @@ let orderId = "";
 
 /** Types into a search box and takes the first answer, once the answers stand still. */
 async function choose(page: Page, box: Locator, words: string) {
-  const options = page.getByRole("option");
+  const options = page.getByRole("listbox").getByRole("option");
   // What is typed before the page's scripts run is not heard, so it is typed again.
   await expect(async () => {
     await box.fill("");
