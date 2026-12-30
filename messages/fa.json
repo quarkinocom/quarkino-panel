@@ -24653,9 +24653,9 @@
         "amounts": "اعتبار {credit} · قیمت {price}",
         "made": "{name} بسته را ساخت",
         "changed": "{name} بسته را ویرایش کرد",
-        "somebody": "سامانه",
-        "no-history": "هنوز چیزی ثبت نشده است",
-        "history-hidden": "نقش شما گزارش رویدادها را نمی‌خواند."
+        "history-hidden": "نقش شما گزارش رویدادها را نمی‌خواند.",
+        "history-system": "سامانه",
+        "history-none": "هنوز چیزی ثبت نشده است"
       }
     },
     "wallets": {

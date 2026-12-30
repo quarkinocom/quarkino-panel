@@ -24653,9 +24653,9 @@
         "amounts": "Credit {credit} · price {price}",
         "made": "{name} created the product",
         "changed": "{name} updated the product",
-        "somebody": "The system",
-        "no-history": "Nothing recorded yet",
-        "history-hidden": "Your role does not read the audit log."
+        "history-hidden": "Your role does not read the audit log.",
+        "history-system": "The system",
+        "history-none": "Nothing recorded yet"
       }
     },
     "wallets": {
