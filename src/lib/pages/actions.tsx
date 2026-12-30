@@ -133,6 +133,11 @@ export function usePageActions() {
         own.request(subject.record, params, subject.query),
       );
     } catch (error) {
+      const said = isAppError(error) && error.key ? own.refusals?.[error.key] : undefined;
+      if (said) {
+        tools.open(said, { error, record: subject.record }, subject.name);
+        return;
+      }
       if (!isAppError(error) || !error.key || !own.overtaken?.includes(error.key)) throw error;
       toast({ title: error.message, variant: "info" });
       tools.refresh();
@@ -193,7 +198,54 @@ export function usePageActions() {
     else setOpened({ action, subject });
   };
 
-  return { available, call, confirm, copy, dialogValues, download, start, typedFor };
+  /** What a confirmation says: its sentence, and the warning beside it. */
+  const describe = (id: string, subject: Subject): React.ReactNode => {
+    const { body, callout } = config.dialogs[id]!;
+    const values = dialogValues(id, subject);
+    return (
+      <>
+        {body && t(body, values)}
+        {callout && <span className="text-foreground mt-3 block">{t(callout.body, values)}</span>}
+      </>
+    );
+  };
+
+  /** The pages of what a refusal says is in the way, for a dialog that knows them. */
+  const leadsFor = (id: string, subject: Subject) => {
+    const own = binding.dialogs?.[id];
+    if (own?.kind !== "confirm" || !own.leads) return undefined;
+    return function Leads(error: unknown): React.ReactNode {
+      const leads = isAppError(error)
+        ? own.leads!(error, subject.record, reading).filter(({ operation }) => offered(operation))
+        : [];
+      return (
+        leads.length > 0 && (
+          <ul className="flex flex-wrap gap-2">
+            {leads.map(({ href, label }) => (
+              <li key={href}>
+                <Button asChild size="sm" variant="outline">
+                  <Link href={href}>{label}</Link>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )
+      );
+    };
+  };
+
+  return {
+    available,
+    call,
+    confirm,
+    copy,
+    describe,
+    dialogValues,
+    download,
+    leadsFor,
+    start,
+    typedFor,
+  };
 }
 
 /** One action as a button, or as a link where it goes somewhere. */
@@ -347,8 +399,18 @@ export function ActionMenu({
   const { config, binding, t, hrefOf } = usePage();
   const tPages = useTranslations("pages");
   const router = useRouter();
-  const { available, call, confirm, copy, dialogValues, download, start, typedFor } =
-    usePageActions();
+  const {
+    available,
+    call,
+    confirm,
+    copy,
+    describe,
+    dialogValues,
+    download,
+    leadsFor,
+    start,
+    typedFor,
+  } = usePageActions();
 
   const entries = actions
     .filter((action) => available(action, subject))
@@ -375,10 +437,11 @@ export function ActionMenu({
           tone: danger ? "danger" : "default",
           confirm: {
             title: t(dialog.title, values),
-            description: dialog.body ? t(dialog.body, values) : "",
+            description: describe(id, subject),
             confirmLabel: t(dialog.confirm.label),
             cancelLabel: tPages("cancel"),
             typed: typedFor(id, subject),
+            afterRefusal: leadsFor(id, subject),
           },
           onSelect: () => confirm(id, subject),
         };

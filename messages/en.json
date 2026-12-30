@@ -1484,6 +1484,11 @@
               "label": "New currency"
             }
           },
+          "filters": {
+            "state": {
+              "label": "State"
+            }
+          },
           "search": "Code or name",
           "columns": {
             "c": {
@@ -1608,7 +1613,7 @@
               "fields": {
                 "code": {
                   "label": "Code",
-                  "help": "Three letters; cannot change later."
+                  "help": "Three letters; cannot change later. A code that exists is not made again; activate that one."
                 },
                 "name": {
                   "label": "Name"
@@ -1663,7 +1668,8 @@
                   "label": "Active"
                 },
                 "def": {
-                  "label": "Default currency"
+                  "label": "Default currency",
+                  "help": "It takes the place of the present default. The default must be active."
                 }
               }
             }
@@ -1682,7 +1688,7 @@
             },
             "rate": {
               "label": "Rate",
-              "help": "Exact decimal text; no rounding."
+              "help": "A plain positive decimal; kept to ten places."
             },
             "at": {
               "label": "Effective from",
@@ -1700,7 +1706,7 @@
         },
         "deactivate": {
           "title": "Deactivate {name}?",
-          "body": "Refused while a shop type or an order depends on it. Its rates stay.",
+          "body": "Refused while it is the default, or a content type, an order, a payment, a refund, a subscription charge, a wallet, a wallet deposit or a wallet top-up product still needs it; the instance says which. Its rates stay.",
           "confirm": {
             "label": "Deactivate"
           },
@@ -1708,11 +1714,19 @@
         },
         "default": {
           "title": "Make {name} the default?",
-          "body": "New prices default to this currency. Existing amounts are not converted.",
+          "body": "It takes the place of the present default; there is always one. New prices default to this currency. Existing amounts are not converted: the same numbers take another meaning.",
           "confirm": {
             "label": "Make default"
           },
           "toast": "Default currency changed"
+        },
+        "defaultChanged": {
+          "title": "The default has changed",
+          "body": "Another currency was made the default at the same moment. Look at the list and try again.",
+          "confirm": {
+            "label": "See the list"
+          },
+          "toast": "List reloaded"
         }
       },
       "words": {
@@ -1737,7 +1751,23 @@
         "sample-after": "{amount} {symbol}",
         "count-total": "{count, plural, one {# currency} other {# currencies}}",
         "figure-active": "Active",
-        "figure-inactive": "Inactive"
+        "figure-inactive": "Inactive",
+        "source": {
+          "manual": "Manual",
+          "ecb": "European Central Bank"
+        },
+        "to-any": "Any currency",
+        "to": "To currency",
+        "recorded": "Recorded",
+        "use": {
+          "orders": "Orders ({count, number})",
+          "contentType": "Content types ({count, number})",
+          "orderRefundAttempts": "Refunds ({count, number})",
+          "paymentTransactions": "Payments ({count, number})",
+          "wallets": "Wallets ({count, number})",
+          "walletDeposits": "Deposits ({count, number})",
+          "walletTopUpProducts": "Top-up products ({count, number})"
+        }
       }
     },
     "my-account": {

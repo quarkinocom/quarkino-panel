@@ -19,7 +19,9 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
+import { DefaultChangedDialog } from "./DefaultChangedDialog";
 import { samplePrice } from "./sample";
+import { usesOf } from "./uses";
 
 type Currency = Answer<"getCurrency">;
 type Rate = Row<"listCurrencyRates", "rates">;
@@ -64,6 +66,15 @@ const list: ListBinding<Currency> = {
   rowId: (currency) => currency.code,
   rowName: (currency) => currency.name,
   rowParams: ({ code }) => ({ code }),
+  filters: {
+    state: {
+      key: "isActive",
+      options: ({ words }) => [
+        { value: "true", label: words("active") },
+        { value: "false", label: words("inactive") },
+      ],
+    },
+  },
   counts: [{ words: "count-total" }],
   figures: [
     {
@@ -94,6 +105,11 @@ const list: ListBinding<Currency> = {
   },
 };
 
+/** Where a rate came from, in words where the panel has them. */
+const SOURCES: readonly string[] = ["manual", "ecb"];
+const sourceOf = ({ source }: Rate, { words }: Reading) =>
+  source && SOURCES.includes(source) ? words(`source.${source}`) : source;
+
 const rates: TableBlockBinding<Rate> = {
   kind: "table",
   operation: listCurrencyRates,
@@ -104,7 +120,18 @@ const rates: TableBlockBinding<Rate> = {
     to: { value: (rate) => rate.toCode },
     r: { value: (rate) => rate.rate },
     at: { value: (rate) => rate.effectiveAt, sort: "effectiveAt" },
-    src: { value: (rate) => rate.source },
+    src: { value: sourceOf },
+  },
+  within: "recorded",
+  narrowedBy: {
+    key: "to",
+    label: "to",
+    all: "to-any",
+    choices: {
+      operation: listCurrencies,
+      choice: ({ code, name }: Currency, page, _about, reading) =>
+        code === page.code ? null : { value: code, label: currencyName(code, name, reading) },
+    },
   },
 };
 
@@ -235,13 +262,17 @@ export const binding: PageBinding = {
         params: { code },
         body: { isActive: false } satisfies Changes,
       }),
+      leads: (error, _currency, reading) => usesOf(error, reading),
     },
+    defaultChanged: { kind: "custom", Component: DefaultChangedDialog },
     default: {
       kind: "confirm",
       request: ({ code }: Currency) => ({
         params: { code },
         body: { isDefault: true } satisfies Changes,
       }),
+      // A colleague made another one the default at the same moment.
+      refusals: { "currency.default_changed": "defaultChanged" },
     },
   },
 };

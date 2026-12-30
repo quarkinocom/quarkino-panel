@@ -77,6 +77,8 @@ export interface ConfirmDialogProps {
   dryRun?: ConfirmDryRun;
   /** Whatever the decision needs besides: where to move things, a warning. */
   children?: React.ReactNode;
+  /** What stands under a refusal: where the thing in the way can be seen. */
+  afterRefusal?: (error: unknown) => React.ReactNode;
   /** The action is not ready, because a field in `children` is not. */
   disabled?: boolean;
   /**
@@ -135,6 +137,7 @@ function ConfirmDialogBody({
   typedAlso,
   dryRun,
   children,
+  afterRefusal,
   disabled = false,
   onCloseAutoFocus,
   pending = false,
@@ -157,6 +160,7 @@ function ConfirmDialogBody({
   const [dryRunReady, setDryRunReady] = React.useState(!dryRun);
   const [waiting, setWaiting] = React.useState(false);
   const [failure, setFailure] = React.useState<string | null>(null);
+  const [refusal, setRefusal] = React.useState<unknown>(null);
   const busy = pending || waiting;
   const [retryAt, setRetryAt] = React.useState<number | null>(null);
   const left = useCountdown(retryAt) ?? 0;
@@ -182,6 +186,7 @@ function ConfirmDialogBody({
       },
       (error: unknown) => {
         setWaiting(false);
+        setRefusal(error);
         const until = (error as { retryAt?: unknown } | null)?.retryAt;
         setRetryAt(typeof until === "number" ? until : null);
         setFailure(
@@ -283,6 +288,7 @@ function ConfirmDialogBody({
                   {failure}
                 </p>
               )}
+              {failure && afterRefusal?.(refusal)}
             </div>
 
             <span role="status" className="sr-only">

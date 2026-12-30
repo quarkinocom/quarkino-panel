@@ -612,6 +612,8 @@ export interface TableBlockBinding<Row> extends RowSource<Row> {
   empty: string;
   /** One choice over the rows, sent as a filter: its words are keys under `words`. */
   narrowedBy?: { key: string; label: string; all: string; choices: ChoiceSource };
+  /** The days between which its operation's own date falls: what they are called, under `words`. */
+  within?: string;
 }
 export interface TimelineEntry {
   title: string;
@@ -724,6 +726,13 @@ interface Named<T> {
   values?(record: T, reading: Reading): Record<string, string | number>;
 }
 
+/** A page that has what a refusal is about, for whoever may read it. */
+export interface Lead {
+  operation: Operation;
+  href: string;
+  label: string;
+}
+
 /** What a dialog named under `refusals` is opened with. */
 export interface Refusal<T = unknown> {
   error: AppError;
@@ -739,6 +748,13 @@ export interface ConfirmDialogBinding<T> extends Named<T> {
   after?(answer: never, tools: PageTools, record: T, page: PageParams): void;
   /** More values for the toast's words, which only the answer has. */
   answered?(answer: never): Record<string, string | number>;
+  /**
+   * Refusals that are more than a sentence, by `error.key`: the dialog that says
+   * them, opened with a `Refusal` in place of this one.
+   */
+  refusals?: Readonly<Record<string, string>>;
+  /** Where what stands in the way can be seen, out of a refusal that names it. */
+  leads?(error: AppError, record: T, reading: Reading): readonly Lead[];
   /**
    * The `error.key`s that say there is nothing left to do: somebody was faster.
    * The dialog closes, the operator is told, and the page is read again.

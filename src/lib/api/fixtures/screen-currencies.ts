@@ -79,7 +79,7 @@ const seedRates = (): Rate[] =>
     toCode: toCode!,
     rate: rate!,
     effectiveAt: effectiveAt!,
-    source: "manual",
+    source: index === 2 ? "ecb" : "manual",
   }));
 
 export function currencyAnswers(): FixtureAnswer[] {
@@ -112,7 +112,7 @@ export function currencyAnswers(): FixtureAnswer[] {
       createCurrency,
       ({ body }) => {
         if (currencies.some((one) => one.code === body.code)) {
-          return conflict("currency.code_taken", "A currency with this code already exists.");
+          return conflict("currency.already_exists", "A currency with this code already exists.");
         }
         return ok(
           keep({
@@ -134,7 +134,18 @@ export function currencyAnswers(): FixtureAnswer[] {
         const found = currencies.find((one) => one.code === params.code);
         if (!found) return missing();
         if (found.isDefault && body.isActive === false) {
-          return conflict("currency.default_inactive", "The default currency stays active.");
+          return refuse(
+            409,
+            "CONFLICT",
+            "currency.in_use",
+            "This currency is still in use: the default currency, 3 order(s). Change those first.",
+            {
+              uses: [
+                { use: "default", count: 1 },
+                { use: "orders", count: 3 },
+              ],
+            },
+          );
         }
         return ok(keep({ ...found, ...(body as Partial<Currency>) }));
       },
@@ -144,7 +155,11 @@ export function currencyAnswers(): FixtureAnswer[] {
       (request) =>
         paged(
           "rates",
-          rates.filter((rate) => rate.fromCode === request.params.code),
+          rates.filter(
+            ({ fromCode, toCode }) =>
+              fromCode === request.params.code &&
+              (!request.query.to || toCode === request.query.to),
+          ),
           request,
         ),
     ],

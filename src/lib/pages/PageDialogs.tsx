@@ -180,7 +180,7 @@ function FormDialog({
 function Confirmation({ open, onClose }: { open: OpenDialog; onClose: () => void }) {
   const { config, t } = usePage();
   const tPages = useTranslations("pages");
-  const { call, confirm, dialogValues, typedFor } = usePageActions();
+  const { call, confirm, describe, dialogValues, leadsFor, typedFor } = usePageActions();
   const { subject } = open;
   const shared = {
     open: true,
@@ -213,14 +213,8 @@ function Confirmation({ open, onClose }: { open: OpenDialog; onClose: () => void
       typed={typedFor(id, subject)}
       icon={dialog.icon && <PageIcon name={dialog.icon} className="size-6" />}
       title={t(dialog.title, values)}
-      description={
-        <>
-          {dialog.body && t(dialog.body, values)}
-          {dialog.callout && (
-            <span className="text-foreground mt-3 block">{t(dialog.callout.body, values)}</span>
-          )}
-        </>
-      }
+      description={describe(id, subject)}
+      afterRefusal={leadsFor(id, subject)}
       confirmLabel={t(dialog.confirm.label)}
       onConfirm={() => confirm(id, subject)}
     />

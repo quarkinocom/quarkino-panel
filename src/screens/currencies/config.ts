@@ -38,6 +38,12 @@ export const config: PageConfig = {
         },
       ],
       search: "views.list.search",
+      filters: [
+        {
+          id: "state",
+          label: "views.list.filters.state.label",
+        },
+      ],
       columns: [
         {
           id: "c",
@@ -191,7 +197,7 @@ export const config: PageConfig = {
                 {
                   id: "src",
                   label: "views.detail.tabs.rates.main.rate-history.columns.src.label",
-                  kind: "code",
+                  kind: "text",
                 },
               ],
             },
@@ -351,6 +357,7 @@ export const config: PageConfig = {
               id: "def",
               label: "views.form.sections.display.fields.def.label",
               kind: "toggle",
+              help: "views.form.sections.display.fields.def.help",
             },
           ],
         },
@@ -425,6 +432,19 @@ export const config: PageConfig = {
         operation: updateCurrency,
       },
       toast: "dialogs.default.toast",
+    },
+    defaultChanged: {
+      kind: "confirm",
+      icon: "refresh",
+      title: "dialogs.defaultChanged.title",
+      body: "dialogs.defaultChanged.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.defaultChanged.confirm.label",
+        operation: listCurrencies,
+        to: "view:list",
+      },
+      toast: "dialogs.defaultChanged.toast",
     },
   },
 };

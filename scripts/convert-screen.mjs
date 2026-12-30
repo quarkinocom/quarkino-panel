@@ -27,6 +27,8 @@
  *   add        what the contract needs and the spec forgot, each with the reason: `entry`
  *              in the spec's own spelling, put at `index` of the list `to` names, or
  *              under `key` of the dialogs or of the view `to` names, where it has none
+ *   same       a view the panel draws with another of them, each with the reason: `at` the
+ *              view, `as` the one, which everything that led to the first leads to instead
  *   links      tabs that are another page of the panel, each with the reason: `at` the
  *              tab, `href` the page and `op` the operation that page reads, so a person
  *              it would refuse is not offered the tab
@@ -85,11 +87,28 @@ function operationsNamed(node, at = "", found = []) {
   return found;
 }
 
+/** Sends everything that led to one view to another. */
+function leadTo(node, from, to) {
+  for (const [key, value] of Object.entries(node)) {
+    if (value === from) node[key] = to;
+    else if (value && typeof value === "object") leadTo(value, from, to);
+  }
+}
+
 const EMPTY_LISTS = new Set(["actions", "filters", "more", "rowActions", "side"]);
 
 /** The spec with the recipe's own entries in it. The one given is left as it was. */
-function completed(spec, { add: additions = [], ops: others = [] }, errors) {
+function completed(spec, { add: additions = [], ops: others = [], same = [] }, errors) {
   const whole = structuredClone(spec);
+  for (const { at, as, why } of same) {
+    if (!why?.trim()) errors.push(`convert.json: "${at}" is drawn as another without a reason`);
+    if (!whole.views?.[at] || !whole.views[as] || at === as) {
+      errors.push(`convert.json: "same" names "${at}" and "${as}", which are not both views`);
+      continue;
+    }
+    delete whole.views[at];
+    leadTo(whole, `view:${at}`, `view:${as}`);
+  }
   for (const { at, op, why } of others) {
     if (!why?.trim()) errors.push(`convert.json: "${at}" calls another operation without a reason`);
     const entry = at.split(".").reduce((node, key) => node?.[key], whole);
