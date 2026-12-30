@@ -108,7 +108,8 @@ export function PageForm({
   about?: unknown;
   editing?: boolean;
   submitLabel: string;
-  successMessage: string;
+  /** Asked for once the write has worked, where only its answer has the words. */
+  successMessage: string | (() => string);
   cancel?: React.ReactNode;
   /** For a form that is the page: its buttons stay in view at the foot. */
   saveBar?: SchemaFormProps["saveBar"];

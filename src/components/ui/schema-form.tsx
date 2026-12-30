@@ -44,7 +44,7 @@ export interface SchemaFormProps extends Omit<
    * rather than "Success" — so a form that submits without saying what it did
    * does not compile.
    */
-  successMessage: string;
+  successMessage: string | (() => string);
   cancel?: React.ReactNode;
   disabled?: boolean;
   /**
@@ -194,7 +194,10 @@ export function SchemaForm({
     try {
       await onSubmit(serialise(fields, values));
       setDirty(false);
-      toast({ title: successMessage, variant: "success" });
+      toast({
+        title: typeof successMessage === "function" ? successMessage() : successMessage,
+        variant: "success",
+      });
     } catch (error) {
       // `AppError.fields` is already flattened to dotted paths by the adapter,
       // which is the whole reason client issues use the same shape: one place

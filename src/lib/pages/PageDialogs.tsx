@@ -94,6 +94,7 @@ function FormDialog({
   // A second Enter before the first answer is not a second request: what this
   // sends may move money or stock, and nothing on the server tells the two apart.
   const sending = React.useRef(false);
+  const answered = React.useRef<Record<string, string | number>>({});
 
   if (ended !== null) {
     return (
@@ -121,7 +122,7 @@ function FormDialog({
           initial={binding.initial?.(subject.record)}
           about={subject.record}
           submitLabel={t(dialog.confirm.label)}
-          successMessage={t(toast, values)}
+          successMessage={() => t(toast, { ...values, ...answered.current })}
           cancel={
             <Button type="button" variant="outline" onClick={onClose}>
               {tPages("cancel")}
@@ -159,6 +160,7 @@ function FormDialog({
               }
               throw error;
             }
+            answered.current = binding.answered?.(answer as never) ?? {};
             onClose();
             binding.after?.(answer as never, tools, sent);
           }}

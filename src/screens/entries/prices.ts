@@ -63,8 +63,16 @@ export function priceBody(values: FormValues, price?: Price): Body<"setEntryPric
 export const priceFields = (known: FieldChoice[], lists: boolean): FieldBindings => ({
   cur: { name: "currency", errors: ["currencyCode"], options: () => known },
   ...(lists && { list: { name: "priceListId", choices: priceLists } }),
-  amt: { name: "amount", errors: ["amountMinor"], rules: { min: 0 } },
-  cmp: { name: "compareAt", errors: ["compareAtMinor"], rules: { min: 0 } },
+  amt: {
+    name: "amount",
+    errors: ["amountMinor", "price.negative", "money.amount_too_large"],
+    rules: { min: 0 },
+  },
+  cmp: {
+    name: "compareAt",
+    errors: ["compareAtMinor", "price.compare_at_below_price"],
+    rules: { min: 0 },
+  },
   from: { name: "validFrom" },
-  until: { name: "validTo" },
+  until: { name: "validTo", errors: ["price.window_inverted"] },
 });

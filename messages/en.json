@@ -12283,14 +12283,23 @@
             "status": {
               "label": "Status"
             },
+            "language": {
+              "label": "Language"
+            },
             "template": {
               "label": "Template"
+            },
+            "schedule": {
+              "label": "Schedule"
+            },
+            "label": {
+              "label": "Label"
             },
             "created": {
               "label": "Created"
             }
           },
-          "search": "Search titles and text",
+          "search": "Search entries",
           "columns": {
             "title": {
               "label": "Title"
@@ -12326,6 +12335,10 @@
             },
             "pin-to-the-top": {
               "label": "Pin to the top"
+            },
+            "unpin": {
+              "label": "Unpin",
+              "toast": "Unpinned: {count, plural, one {one entry} other {# entries}} across all languages"
             },
             "duplicate": {
               "label": "Duplicate"
@@ -12423,6 +12436,10 @@
             "change-pin": {
               "label": "Pin to the top"
             },
+            "unpin": {
+              "label": "Unpin",
+              "toast": "Unpinned: {count, plural, one {one entry} other {# entries}} across all languages"
+            },
             "move-in-the-page-tree": {
               "label": "Move in the page tree"
             },
@@ -12472,6 +12489,9 @@
                     "unpublishes-on": {
                       "label": "Unpublishes on"
                     },
+                    "pin": {
+                      "label": "Pin"
+                    },
                     "template": {
                       "label": "Template"
                     }
@@ -12500,6 +12520,9 @@
                       "description": "Nobody else sees it"
                     }
                   }
+                },
+                "labels": {
+                  "title": "Labels"
                 }
               },
               "label": "Content",
@@ -12513,7 +12536,7 @@
                   }
                 },
                 "inherited": {
-                  "title": "Inherited from the parent page",
+                  "title": "Inherited from the parent chain",
                   "actions": {
                     "own-vs-inherited": {
                       "label": "Own vs inherited"
@@ -12631,8 +12654,8 @@
                     "missing": {
                       "label": "Missing"
                     },
-                    "awaiting-review": {
-                      "label": "Awaiting review"
+                    "languages-awaiting-review": {
+                      "label": "Languages awaiting review"
                     }
                   }
                 },
@@ -12677,6 +12700,19 @@
                   "rowActions": {
                     "open": {
                       "label": "Open"
+                    }
+                  }
+                }
+              }
+            },
+            "change-history": {
+              "label": "Change history",
+              "main": {
+                "who-changed-what": {
+                  "title": "Who changed what",
+                  "actions": {
+                    "reload": {
+                      "label": "Reload"
                     }
                   }
                 }
@@ -12831,7 +12867,7 @@
           "fields": {
             "pub": {
               "label": "Publish at",
-              "help": "In your time zone. Runs up to a minute late."
+              "help": "In your time zone, up to a minute late. A published entry takes no publish time: unpublish it first, or set only the unpublish time."
             },
             "unpub": {
               "label": "Unpublish at (optional)",
@@ -12859,11 +12895,11 @@
             }
           },
           "title": "Pin to the top of listings",
-          "body": "Every translation is pinned too. A pinned draft rises once published.",
+          "body": "Every translation is pinned too, even those you cannot see. A pinned draft rises in the panel’s list, but on the site only once published.",
           "confirm": {
             "label": "Pin"
           },
-          "toast": "Pinned in every language"
+          "toast": "Pinned: {count, plural, one {one entry} other {# entries}} across all languages"
         },
         "parent": {
           "fields": {
@@ -12933,7 +12969,7 @@
         },
         "delete": {
           "title": "Move “{name}” to the trash?",
-          "body": "It leaves the site and can be restored from the trash any time. Child pages move up one level and their addresses change without redirects.",
+          "body": "It leaves the site and can be restored from the trash any time. Child pages move up one level, with redirects made from their old addresses.",
           "callout": {
             "body": "It cannot be deleted while entries point to it. Remove the reference from them first."
           },
@@ -12944,7 +12980,7 @@
         },
         "restore": {
           "title": "Restore “{name}”?",
-          "body": "It comes back as a draft with no schedule, and someone must publish it again. If its slug or its place among the translations was taken, it returns under a new slug or on its own.",
+          "body": "It comes back as a draft with no schedule, and someone must publish it again. If its slug or its place among the translations was taken, it returns under a new slug or on its own. If another product has taken its unique code, nothing is restored until that code is free.",
           "confirm": {
             "label": "Restore"
           },
@@ -12968,7 +13004,7 @@
         },
         "effective": {
           "title": "Own, inherited, effective",
-          "body": "Values supplied by the parent page. The entry’s own value always wins.",
+          "body": "Values from the parent chain (up to 5 levels). The entry’s own value always wins.",
           "confirm": {
             "label": "Close"
           }
@@ -12977,7 +13013,7 @@
           "title": "Spec sheet",
           "body": "Turn off any group or key that does not apply to this entry.",
           "callout": {
-            "body": "Saving replaces every value; a key left empty is cleared. It goes live at once."
+            "body": "Saving replaces every value of this sheet and goes live at once; a key left empty is cleared. If someone saved the sheet after you opened it, your save is refused until you see the new version."
           },
           "confirm": {
             "label": "Save specs"
@@ -13008,7 +13044,7 @@
           },
           "title": "Price in a currency",
           "callout": {
-            "body": "Each currency and list holds one price. Saving a future-dated price replaces the current one, and the base price shows until then."
+            "body": "Each currency, price list and sales unit together hold one price. A future-dated price replaces the current one, and the base price shows until then. A field left empty is cleared."
           },
           "confirm": {
             "label": "Save price"
@@ -13086,11 +13122,11 @@
                 },
                 "only-stale-fields": {
                   "label": "Only stale fields",
-                  "description": "Only machine-written fields nobody has edited"
+                  "description": "Only machine-written fields nobody has edited; a published translation goes back to draft"
                 },
                 "overwrite": {
                   "label": "Overwrite",
-                  "description": "Replaces the existing translation"
+                  "description": "Replaces the existing translation; a published one goes back to draft"
                 }
               },
               "label": "What"
@@ -13107,6 +13143,26 @@
             "label": "Start translating"
           },
           "toast": "Queued for translation"
+        },
+        "assist": {
+          "fields": {
+            "pick": {
+              "label": "Suggestions"
+            },
+            "value": {
+              "label": "Text to save",
+              "help": "You can edit it before accepting."
+            }
+          },
+          "title": "The assistant’s suggestion",
+          "body": "Read the suggestion, and edit it before you accept it.",
+          "callout": {
+            "body": "Accepting makes the entry a draft. It stays off the site until somebody approves the text in the translation review queue and publishes the entry again."
+          },
+          "confirm": {
+            "label": "Accept and take off the site"
+          },
+          "toast": "Text saved; the entry is a draft now"
         },
         "job": {
           "title": "Translation job",
@@ -13166,7 +13222,7 @@
             }
           },
           "title": "Copy a row from another page",
-          "body": "An independent copy with its blocks and data is made; the source page is untouched.",
+          "body": "An independent copy with its blocks and data is made; the source page is untouched. The membership limit and the display window are copied too.",
           "confirm": {
             "label": "Copy"
           },
@@ -13244,7 +13300,7 @@
           },
           "title": "Apply a layout template",
           "callout": {
-            "body": "The template is copied once and cannot be undone. Duplicate the entry before replacing."
+            "body": "The template is copied in one go, inner rows too: all of it or nothing. It cannot be undone; duplicate the entry before replacing."
           },
           "confirm": {
             "label": "Apply"
@@ -13337,12 +13393,12 @@
         "noindex": "Hide from search engines",
         "settings": "Visibility and order",
         "roles": "Only for these roles",
-        "roles-help": "Left empty, everyone sees it.",
+        "roles-help": "Left empty, everyone sees it. If you pick roles, one of your own must be among them.",
         "is-template": "This entry is a template",
         "is-template-help": "A template is never published; entries are copied from it.",
         "sort-order": "Order",
         "empty": "Empty",
-        "nothing-inherited": "Nothing comes from the parent page",
+        "nothing-inherited": "Nothing comes from the parent chain",
         "no-spec-form": "This content type has no spec form",
         "spec-form": "Spec form: {name}",
         "turned-off": "Turned off",
@@ -13415,8 +13471,6 @@
         "shape-9-3": "Very wide, then narrow",
         "shape-3-9": "Narrow, then very wide",
         "bulk-label": "Label",
-        "preset-drafts": "Drafts",
-        "preset-published": "Published",
         "preset-templates": "Templates",
         "preset-mine": "My entries",
         "layout-closed": "The type “{type}” is not built of rows and columns, so this entry has no layout. Turn the layout on in the type’s settings if it needs one.",
@@ -13425,7 +13479,47 @@
         "figure-drafts": "Drafts",
         "figure-published": "Published",
         "figure-to-publish": "To be published",
-        "figure-to-unpublish": "To be unpublished"
+        "figure-to-unpublish": "To be unpublished",
+        "pinned": "Pinned",
+        "pinned-until": "Pinned until {until}",
+        "pin-place": "Order {order, number}",
+        "pin-end": "Order {order, number} · until {until}",
+        "order": "Order among pins",
+        "order-help": "0 comes first.",
+        "until": "Until (optional)",
+        "until-help": "Up to 5 years. Without it, it stays until removed.",
+        "search-in": "Search {language} entries",
+        "no-labels": "This entry has no labels",
+        "changed": "{field} changed",
+        "changed-from-to": "{before} → {after}",
+        "no-history": "No change has been recorded yet",
+        "by-system": "The system",
+        "withheld-value": "Not recorded",
+        "may-not-write": "You may not write this field in this organisation.",
+        "worked-out": "The server works this value out.",
+        "base-price-is": "Base price: {amount}",
+        "assist": "Assistant",
+        "assist-saved-first": "Save the form’s changes first: accepting a suggestion changes the entry.",
+        "assist-accept": "Accept",
+        "assist-saved": "Text saved",
+        "assist-discard": "Discard the suggestion",
+        "assist-discarded": "Suggestion discarded",
+        "assist-again": "Suggest again",
+        "assist-none": "The assistant had nothing to suggest this time.",
+        "assist-no-publish": "This page is on the site, and an accepted answer takes it off until it is reviewed. Ask somebody who may publish.",
+        "assist-copy": "Copy the text",
+        "translate-live": "A translation that is on the site leaves it until it is reviewed and published again: {languages}",
+        "translate-needs-publish": "Rewriting existing translations needs the right to publish. You can make the missing languages.",
+        "into-state": "{language} · {state}",
+        "job-final": "A job cannot be cancelled. After 1 hour running or 24 hours queued it counts as failed. To try again, start a new translation.",
+        "translate-again": "Translate again",
+        "open-it": "Open “{name}”",
+        "specs-conflict": "The spec sheet was not saved",
+        "reload": "Reload",
+        "rollback-refused": "Not rolled back to this version",
+        "rollback-refused-body": "Nothing changed. You can look at this version’s values and type them in the editor.",
+        "view-compare": "View and compare",
+        "page-holds": "This page has {rows, plural, one {one row} other {# rows}} and {blocks, plural, one {one block} other {# blocks}}. With this template it would have {next, number} of 50 rows; inner rows count too."
       }
     },
     "newsletter": {

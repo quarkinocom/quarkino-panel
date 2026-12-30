@@ -219,6 +219,10 @@ export const experimentalOperations: readonly string[] = [
   // What each of the assistant's actions is called, beside how many of its
   // suggestions were kept. Without it the table shows bare keys.
   "listAssistActions",
+  // Its suggestions on an entry's edit page, and what became of each.
+  "runAssistAction",
+  "acceptAssistAction",
+  "discardAssistSuggestion",
   // The stock locations a transfer moves between: without the list, the move of
   // stock asks for raw location ids. It does not yet say what each one holds.
   "listStockLocations",

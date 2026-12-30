@@ -14,7 +14,6 @@ import { useCountdown } from "@/hooks/useNow";
 import { isAppError, type AppError } from "@/lib/api/app-error";
 import {
   getMedia,
-  listMedia,
   mintMediaPrivateLink,
   rescanMedia,
   uploadMedia,
@@ -31,7 +30,6 @@ import { fillPath } from "@/lib/pages/schema";
 
 import {
   checkFailed,
-  library,
   privateLinkHref,
   scanOf,
   scans,
@@ -39,6 +37,7 @@ import {
   thisAsset,
   type Asset,
 } from "./media";
+import { useLibrary } from "./useLibrary";
 
 const ORIGINAL = "original";
 const CHECKING = "media.private_link_being_checked";
@@ -79,7 +78,7 @@ export function PrivateLinkDialog({ record, onClose }: CustomDialogProps) {
       : undefined,
   );
   const asset = fresh ?? opened;
-  const { record: known } = useRecord(withheld && offered(listMedia) ? library : undefined);
+  const known = useLibrary();
 
   // Nothing else is worth sending once the server has said why there is no link.
   const over = refused?.key !== undefined && !checking;

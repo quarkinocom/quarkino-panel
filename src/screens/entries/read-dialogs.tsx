@@ -15,13 +15,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { AppError } from "@/lib/api/app-error";
-import { getEntryVersion } from "@/lib/api/generated/quarkino-operations";
+import { getEntryVersion, translateEntry } from "@/lib/api/generated/quarkino-operations";
 import type { Answer } from "@/lib/api/shapes";
 import type { CellValue, CustomDialogProps } from "@/lib/pages/binding";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { Cell } from "@/lib/pages/cells";
 import { useKept } from "@/lib/pages/kept";
-import { DialogHeading } from "@/lib/pages/PageDialogs";
+import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import { compared, inheritedRows, NOTHING_KNOWN } from "./content";
@@ -225,7 +225,7 @@ export function VersionDialog({ record, onClose }: CustomDialogProps) {
 
 /** How far a translation is, language by language. */
 export function JobDialog({ record, onClose }: CustomDialogProps) {
-  const { reading } = usePage();
+  const { offered, reading, tools } = usePage();
   const { words } = reading;
   const id = (record as Entry).id!;
   const [jobId] = useKept(lastJobKey(id));
@@ -243,7 +243,13 @@ export function JobDialog({ record, onClose }: CustomDialogProps) {
       id="job"
       onClose={onClose}
       extra={
-        !over && (
+        over ? (
+          offered(translateEntry) && (
+            <Button type="button" onClick={() => tools.open("translate", { id })}>
+              {words("translate-again")}
+            </Button>
+          )
+        ) : (
           <Button type="button" loading={isFetching} onClick={() => void refetch()}>
             {words("ask-again")}
           </Button>
@@ -267,6 +273,7 @@ export function JobDialog({ record, onClose }: CustomDialogProps) {
               },
             ]}
           />
+          <Note tone="info">{words("job-final")}</Note>
           {(job.results ?? []).length > 0 && (
             <Lines
               heads={["language", "field", "result", "reason"]}

@@ -1,5 +1,6 @@
 /** Written by scripts/convert-screen.mjs. Change convert.json and run it again. */
 import {
+  acceptAssistAction,
   addEntryBlock,
   addEntryRow,
   applyEntryLayoutTemplate,
@@ -9,6 +10,7 @@ import {
   createEntryTranslation,
   deleteEntry,
   deleteEntryPrice,
+  discardAssistSuggestion,
   duplicateEntry,
   getContentType,
   getContentTypeFieldMetadata,
@@ -20,8 +22,10 @@ import {
   getEntryTranslationJob,
   getEntryVersion,
   getMedia,
+  getRecordHistory,
   getTaxonomy,
   linkEntryTranslation,
+  listAssistActions,
   listBulkActions,
   listContentTypes,
   listCurrencies,
@@ -31,6 +35,8 @@ import {
   listEntryRows,
   listEntryVersions,
   listIncomingEntryReferences,
+  listLabels,
+  listLabelsOnRecord,
   listLayoutTemplates,
   listMembershipPlanEntitlements,
   listPriceLists,
@@ -45,6 +51,7 @@ import {
   restoreEntry,
   revokeEntryPreviewTokens,
   rollbackEntryVersion,
+  runAssistAction,
   runBulkAction,
   scheduleEntry,
   setEntryParent,
@@ -66,6 +73,7 @@ export const config: PageConfig = {
   nav: "content.entries",
   title: "title",
   operations: [
+    acceptAssistAction,
     addEntryBlock,
     addEntryRow,
     applyEntryLayoutTemplate,
@@ -75,6 +83,7 @@ export const config: PageConfig = {
     createEntryTranslation,
     deleteEntry,
     deleteEntryPrice,
+    discardAssistSuggestion,
     duplicateEntry,
     getContentType,
     getContentTypeFieldMetadata,
@@ -86,8 +95,10 @@ export const config: PageConfig = {
     getEntryTranslationJob,
     getEntryVersion,
     getMedia,
+    getRecordHistory,
     getTaxonomy,
     linkEntryTranslation,
+    listAssistActions,
     listBulkActions,
     listContentTypes,
     listCurrencies,
@@ -97,6 +108,8 @@ export const config: PageConfig = {
     listEntryRows,
     listEntryVersions,
     listIncomingEntryReferences,
+    listLabels,
+    listLabelsOnRecord,
     listLayoutTemplates,
     listMembershipPlanEntitlements,
     listPriceLists,
@@ -111,6 +124,7 @@ export const config: PageConfig = {
     restoreEntry,
     revokeEntryPreviewTokens,
     rollbackEntryVersion,
+    runAssistAction,
     runBulkAction,
     scheduleEntry,
     setEntryParent,
@@ -158,8 +172,20 @@ export const config: PageConfig = {
           label: "views.list.filters.status.label",
         },
         {
+          id: "language",
+          label: "views.list.filters.language.label",
+        },
+        {
           id: "template",
           label: "views.list.filters.template.label",
+        },
+        {
+          id: "schedule",
+          label: "views.list.filters.schedule.label",
+        },
+        {
+          id: "label",
+          label: "views.list.filters.label.label",
         },
         {
           id: "created",
@@ -239,6 +265,13 @@ export const config: PageConfig = {
           icon: "pin",
           operation: pinEntry,
           to: "dialog:pin",
+        },
+        {
+          id: "unpin",
+          label: "views.list.rowActions.unpin.label",
+          icon: "x",
+          operation: unpinEntry,
+          toast: "views.list.rowActions.unpin.toast",
         },
         {
           id: "duplicate",
@@ -419,6 +452,13 @@ export const config: PageConfig = {
           to: "dialog:pin",
         },
         {
+          id: "unpin",
+          label: "views.detail.more.unpin.label",
+          icon: "x",
+          operation: unpinEntry,
+          toast: "views.detail.more.unpin.toast",
+        },
+        {
           id: "move-in-the-page-tree",
           label: "views.detail.more.move-in-the-page-tree.label",
           icon: "workflow",
@@ -546,6 +586,11 @@ export const config: PageConfig = {
                   kind: "text",
                 },
                 {
+                  id: "pin",
+                  label: "views.detail.tabs.content.side.publishing.rows.pin.label",
+                  kind: "text",
+                },
+                {
                   id: "template",
                   label: "views.detail.tabs.content.side.publishing.rows.template.label",
                   kind: "bool",
@@ -589,6 +634,12 @@ export const config: PageConfig = {
                   icon: "lock",
                 },
               ],
+            },
+            {
+              id: "labels",
+              type: "list",
+              title: "views.detail.tabs.content.side.labels.title",
+              items: [],
             },
           ],
         },
@@ -788,8 +839,9 @@ export const config: PageConfig = {
                   kind: "text",
                 },
                 {
-                  id: "awaiting-review",
-                  label: "views.detail.tabs.translations.main.stats.items.awaiting-review.label",
+                  id: "languages-awaiting-review",
+                  label:
+                    "views.detail.tabs.translations.main.stats.items.languages-awaiting-review.label",
                   kind: "text",
                 },
               ],
@@ -870,6 +922,26 @@ export const config: PageConfig = {
                     "views.detail.tabs.references.main.entries-that-point-to-this-one.rowActions.open.label",
                   icon: "eye",
                   to: "view:detail",
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "change-history",
+          label: "views.detail.tabs.change-history.label",
+          main: [
+            {
+              id: "who-changed-what",
+              type: "timeline",
+              title: "views.detail.tabs.change-history.main.who-changed-what.title",
+              actions: [
+                {
+                  id: "reload",
+                  label:
+                    "views.detail.tabs.change-history.main.who-changed-what.actions.reload.label",
+                  icon: "refresh",
+                  operation: getRecordHistory,
                 },
               ],
             },
@@ -1547,6 +1619,7 @@ export const config: PageConfig = {
           kind: "tags",
         },
       ],
+      design: ["callout"],
       confirm: {
         id: "confirm",
         label: "dialogs.translate.confirm.label",
@@ -1554,11 +1627,41 @@ export const config: PageConfig = {
       },
       toast: "dialogs.translate.toast",
     },
+    assist: {
+      kind: "form",
+      icon: "sparkles",
+      title: "dialogs.assist.title",
+      body: "dialogs.assist.body",
+      callout: {
+        tone: "warning",
+        body: "dialogs.assist.callout.body",
+      },
+      fields: [
+        {
+          id: "pick",
+          label: "dialogs.assist.fields.pick.label",
+          kind: "radio",
+        },
+        {
+          id: "value",
+          label: "dialogs.assist.fields.value.label",
+          kind: "textarea",
+          help: "dialogs.assist.fields.value.help",
+        },
+      ],
+      design: ["form"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.assist.confirm.label",
+        operation: acceptAssistAction,
+      },
+      toast: "dialogs.assist.toast",
+    },
     job: {
       kind: "form",
       icon: "sparkles",
       title: "dialogs.job.title",
-      design: ["steps", "table", "fields"],
+      design: ["steps", "table", "fields", "callout"],
       confirm: {
         id: "confirm",
         label: "dialogs.job.confirm.label",

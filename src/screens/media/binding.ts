@@ -58,6 +58,7 @@ import { PrivateLinkDialog } from "./PrivateLinkDialog";
 import { RescanDialog } from "./RescanDialog";
 import { Texts } from "./Texts";
 import { UploadDialog } from "./UploadDialog";
+import { useLibrary } from "./useLibrary";
 
 type Unused = Answer<"listOrphanMedia">;
 type Changes = Body<"updateMediaMetadata">;
@@ -415,7 +416,7 @@ export const binding: PageBinding = {
   recordName: ({ originalName }: Asset) => originalName,
   views: { list, detail, describe, orphans },
   // Only the list's answer says whether the instance checks files at all.
-  knows: library,
+  useKnown: useLibrary,
   actions: {
     "focal-point": { when: ({ kind }: Asset) => kind === "IMAGE" },
     "where-is-it-used": { query: () => ({ tab: "usages" }) },

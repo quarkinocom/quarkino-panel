@@ -13,7 +13,7 @@ import { isAppError } from "@/lib/api/app-error";
 
 import type { PageBinding } from "./binding";
 import { PageIcon } from "./icons";
-import { operationOf, usePage, useRecord, type Subject } from "./PageProvider";
+import { operationOf, usePage, type Subject } from "./PageProvider";
 import type { PageAction, PageConfig } from "./schema";
 
 /** Reads the page again, rather than changing anything. */
@@ -38,14 +38,16 @@ function confirmationOf(config: PageConfig, binding: PageBinding, action: PageAc
   return dialog?.kind === "confirm" ? { id, dialog } : null;
 }
 
+const nothingKnown = () => undefined;
+
 /** Whether an action is drawn for this subject, and what doing it does. */
 export function usePageActions() {
   const { config, binding, t, params, tools, offered, perform, setOpened, reading, hrefOf } =
     usePage();
   const toast = useToast();
   const tPages = useTranslations("pages");
-  const { knows } = binding;
-  const { record: known } = useRecord(knows && offered(knows.operation) ? knows : undefined);
+  const useKnown = binding.useKnown ?? nothingKnown;
+  const known = useKnown();
 
   const available = (action: PageAction, subject: Subject): boolean =>
     offered(operationOf(config, action)) &&
@@ -76,14 +78,17 @@ export function usePageActions() {
   const call = async (action: PageAction, subject: Subject): Promise<void> => {
     const own = binding.actions?.[action.id];
     if (!action.operation) return;
-    await perform(action.operation, own?.request?.(subject.record, params, subject.query));
+    const answer = await perform(
+      action.operation,
+      own?.request?.(subject.record, params, subject.query),
+    );
     // The browser says a file has come, and `perform` when it has not yet.
     const operation = action.operation;
     // A reversible action is done at once and offers its undo, rather than asking first.
     const undo = own?.undo?.(subject.record, params);
     if (action.toast && !operation.file)
       toast({
-        title: t(action.toast),
+        title: t(action.toast, own?.answered?.(answer as never)),
         variant: "success",
         ...(undo && {
           action: {

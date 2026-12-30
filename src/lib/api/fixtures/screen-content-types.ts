@@ -188,6 +188,7 @@ const ARTICLE = [
   attached(field("cfd_27", "words", "Words", "NUMBER"), 7, {
     computed: { op: "concat", args: [{ field: "body" }] },
   }),
+  attached(field("cfd_28", "price_cents", "Base price", "NUMBER"), 8),
 ];
 const HERO = [
   attached(field("cfd_30", "heading", "Heading", "TEXT", { maxLength: 80 }), 0, {

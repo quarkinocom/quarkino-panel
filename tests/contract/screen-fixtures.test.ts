@@ -1224,6 +1224,23 @@ const EXCHANGES: Exchange[] = [
   },
   { operation: operations.pinEntry, params: spring, body: { order: 1 } },
   { operation: operations.unpinEntry, params: spring },
+  {
+    operation: operations.runAssistAction,
+    params: { action: "entry.summarise" },
+    body: { entryId: "ent_1" },
+  },
+  {
+    operation: operations.acceptAssistAction,
+    params: { action: "entry.summarise" },
+    body: { entryId: "ent_1", value: "Light cotton.", usageId: "use_1" },
+  },
+  { operation: operations.discardAssistSuggestion, body: { usageId: "use_1" } },
+  { operation: operations.getRecordHistory, params: { targetType: "entry", targetId: "ent_1" } },
+  {
+    operation: operations.listLabelsOnRecord,
+    params: { ownerType: "entries", ownerId: "ent_1" },
+  },
+  { operation: operations.listEntries, query: { schedule: "publish", locale: "en" } },
   { operation: operations.setEntryParent, params: { id: "ent_2" }, body: { parentId: "ent_1" } },
   { operation: operations.setEntryParent, params: { id: "ent_2" }, body: {}, status: 400 },
   { operation: operations.duplicateEntry, params: spring, body: { count: 2 }, status: 201 },

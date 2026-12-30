@@ -309,6 +309,8 @@ export interface ListBinding<Row> extends RowSource<Row> {
   >;
   /** For rows read all at once: the text a search looks in. */
   searchText?(row: Row, reading: Reading): string;
+  /** What stands in the search box, where it depends on what the list is narrowed to. */
+  searchHint?(query: ListQuery, reading: Reading): string | undefined;
   /** For an operation that only searches: what to say before it is asked, under `words`. */
   needsSearch?: string;
   /** The filter `needsSearch` waits for, where it is not the search box: a key of `ListQuery.filters`. */
@@ -437,6 +439,8 @@ export interface BulkBinding {
   results?(answer: unknown): readonly BulkRecordResult[];
   /** The server's own name for each of the config's acts, by id. */
   acts: Readonly<Record<string, string>>;
+  /** Each act is called what `offered` calls it, in the reader's language. */
+  namedByServer?: true;
   /** How many rows one request may name. */
   most: number;
   /** The word that counts the rows, under `words`: it is given `count`. */
@@ -455,8 +459,10 @@ export interface BulkAskBinding {
   key: string;
   /** What it is called, under `words`. */
   label: string;
-  /** A choice by default; `text` is typed. */
-  kind?: "select" | "text";
+  /** A choice by default; the others are typed, and sent as what they are. */
+  kind?: "select" | "text" | "number" | "datetime";
+  /** One line under it, under `words`. */
+  help?: string;
   /** Where a choice's options come from. */
   choices?: ChoiceSource;
   /** Or the choices themselves, when they are fixed: a status the contract lists. */
@@ -495,6 +501,11 @@ export interface RecordBinding<T> {
    * own, so a tab whose count failed is still a tab. `null` shows no number.
    */
   counts?: RecordSource<Readonly<Record<string, number | null>>>;
+  /**
+   * A hook naming the tabs this record has nothing for, by id: prices on a type
+   * that is not sold. Asked before the record is there too, with nothing.
+   */
+  useHiddenTabs?(record: T | undefined): readonly string[];
   /** A count beside a tab's name, by the tab's id, read on its own. `null` shows none. */
   tabCounts?: Readonly<Record<string, RecordSource<number | null>>>;
   /**
@@ -651,13 +662,15 @@ export type BlockBinding =
 
 export interface ActionBinding<T> {
   /**
-   * Whether this record has the action at all. `known` is what `PageBinding.knows`
-   * reads: nothing while it is on its way, or where this role may not read it.
+   * Whether this record has the action at all. `known` is what
+   * `PageBinding.useKnown` answers.
    */
   when?(record: T, known?: unknown): boolean;
   /** For an action that calls its operation itself. */
   request?(record: T, page: PageParams, asked?: ListQuery): RequestParts;
   after?(record: T, tools: PageTools): void;
+  /** Values for its toast's words, which only the answer has. */
+  answered?(answer: never): Record<string, string | number>;
   /** What sends it back, for an action that is reversible: its toast then offers an undo. */
   undo?(record: T, page: PageParams): RequestParts;
   /** For an action that leads to a page: what its address carries along. */
@@ -722,6 +735,8 @@ export interface FormDialogBinding<T> extends Named<T> {
    * them, opened with a `Refusal` in place of this one.
    */
   refusals?: Readonly<Record<string, string>>;
+  /** More values for the toast's words, which only the answer has. */
+  answered?(answer: never): Record<string, string | number>;
   /** `values` are what was sent, for a dialog that leads to another about the same thing. */
   after?(answer: never, tools: PageTools, values: FormValues): void;
 }
@@ -746,8 +761,12 @@ export interface PageBinding {
   /** What the page's own record is called in its dialogs and menus, where not its title. */
   recordName?(record: never): string | undefined;
   views: Readonly<Record<string, ViewBinding>>;
-  /** Read once for the page, for actions that depend on more than their record. */
-  knows?: RecordSource<unknown>;
+  /**
+   * A hook for actions that depend on more than their record: what it answers is
+   * given to each action's `when`. Nothing while it is on its way, or where this
+   * role may not read it.
+   */
+  useKnown?(): unknown;
   /** By the action's id, wherever on the page it is. */
   actions?: Readonly<Record<string, ActionBinding<unknown>>>;
   /** Of those, the ones no config has: actions of a view a component draws by hand. */

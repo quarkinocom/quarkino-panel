@@ -48,7 +48,7 @@ export function PageBulk({
   const tBulk = useTranslations("bulk");
   const toast = useToast();
   const { offered } = binding;
-  const { record: allowed } = useRecord<{ actions: { action: string }[] }>(
+  const { record: allowed } = useRecord<{ actions: { action: string; label?: string }[] }>(
     ticked.size > 0 && offered ? { operation: offered, params: () => binding.params } : undefined,
   );
   const allows = (action: string) =>
@@ -79,6 +79,7 @@ export function PageBulk({
     const asks = (binding.asks?.[act.id] ?? []).map((ask): BulkAsk => ({
       key: ask.key,
       label: reading.words(ask.label),
+      help: ask.help && reading.words(ask.help),
       kind: ask.kind ?? "select",
       options: [...(ask.options?.(reading) ?? []), ...(byId[`${act.id}.${ask.key}`] ?? [])],
       loading: ask.choices !== undefined && pending,
@@ -87,9 +88,14 @@ export function PageBulk({
     return [
       {
         action,
-        label: t(act.label),
+        label:
+          (binding.namedByServer && allowed?.actions.find((one) => one.action === action)?.label) ||
+          t(act.label),
         destructive: act.tone === "danger",
-        ...(binding.rehearses ? { supportsDryRun: true } : {}),
+        // One that waits for a value has nothing to rehearse before it is given.
+        ...(binding.rehearses && asks.every(({ optional }) => optional)
+          ? { supportsDryRun: true }
+          : {}),
         ...(warning
           ? { warning: { body: reading.words(warning.body), typed: warning.typed } }
           : {}),

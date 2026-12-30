@@ -77,8 +77,27 @@ export const chipsOf = (entry: Entry | EntryRow, reading: Reading): Chip[] => {
     ...(entry.scheduledPublishAt || entry.scheduledUnpublishAt
       ? [{ label: reading.words("scheduled"), tone: "info" as const }]
       : []),
+    ...(entry.pinnedAt
+      ? [
+          {
+            label: entry.pinnedUntil
+              ? reading.words("pinned-until", { until: moment(entry.pinnedUntil, reading)! })
+              : reading.words("pinned"),
+            tone: "progress" as const,
+          },
+        ]
+      : []),
     ...(entry.isTemplate ? [{ label: reading.words("template"), tone: "neutral" as const }] : []),
   ];
+};
+
+/** Its place among the pinned ones, and when that ends. */
+export const pinOf = ({ pinnedAt, pinnedOrder, pinnedUntil }: Entry, reading: Reading) => {
+  if (!pinnedAt) return null;
+  const order = pinnedOrder ?? 0;
+  return pinnedUntil
+    ? reading.words("pin-end", { order, until: moment(pinnedUntil, reading)! })
+    : reading.words("pin-place", { order });
 };
 
 export const canPublish = ({ status, isTemplate }: EntryRow) =>
@@ -174,8 +193,7 @@ export function translationBody({
   const named = Array.isArray(only) ? (only as string[]).filter(Boolean) : [];
   return {
     targetLocales: to as string[],
-    // Without `force` too, the server passes over every language that has a text.
-    ...(mode === "stale" && { staleOnly: true, force: true }),
+    ...(mode === "stale" && { staleOnly: true }),
     ...(mode === "overwrite" && { force: true }),
     ...(mode !== "stale" && named.length > 0 && { only: named }),
   };

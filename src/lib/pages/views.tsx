@@ -413,7 +413,9 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
             query={query}
             onQueryChange={setQuery}
             resultCount={result?.total}
-            searchPlaceholder={view.search && t(view.search)}
+            searchPlaceholder={
+              binding.searchHint?.(query, reading) ?? (view.search && t(view.search))
+            }
             searching={rows.isFetching}
             // A phone orders its cards from the line above them, and has no columns to pick.
             end={
@@ -519,6 +521,9 @@ function Closable<T>({
   return <>{children(useClosed(record, reading))}</>;
 }
 
+const NONE: readonly string[] = [];
+const noneHidden = () => NONE;
+
 /** The count beside a tab's name, once it is read. */
 function TabCount({ source }: { source: RecordSource<number | null> }) {
   const { reading } = usePage();
@@ -541,8 +546,12 @@ export function RecordView({
 
   const ready = record !== undefined && record !== null;
   const counted = useRecord(ready ? binding.counts : undefined).record;
+  const useHidden = binding.useHiddenTabs ?? noneHidden;
+  const hidden = useHidden(record);
   // A tab that is another page is a link to it, for whoever that page would let in.
-  const shown = view.tabs.filter((tab) => !tab.href || offered(tab.operation));
+  const shown = view.tabs.filter(
+    (tab) => !hidden.includes(tab.id) && (!tab.href || offered(tab.operation)),
+  );
   const own = shown.filter((tab) => !tab.href);
   const links = shown.flatMap((tab) =>
     tab.href ? [{ id: tab.id, label: t(tab.label), href: tab.href }] : [],

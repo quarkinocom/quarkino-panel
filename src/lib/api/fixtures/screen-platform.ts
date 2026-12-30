@@ -170,6 +170,7 @@ export function platformAnswers(): FixtureAnswer[] {
   ];
   /** The labels on each record, by `ownerType/ownerId`, with when each was put on. */
   const carried = new Map<string, { key: string; assignedAt: string }[]>([
+    ["entries/ent_1", [{ key: "phone_follow_up", assignedAt: "2026-06-20T07:58:00.000Z" }]],
     [
       "orders/ord_1",
       [
@@ -408,7 +409,20 @@ export function platformAnswers(): FixtureAnswer[] {
     ],
     [
       listAssistActions,
-      () => ok({ actions: [{ key: "entry.summarise", label: "Summarise this entry" }] }),
+      () =>
+        ok({
+          actions: [
+            {
+              key: "entry.summarise",
+              label: "Summarise this entry",
+              description: "Shortens the text for a listing, and adds nothing to it.",
+              capability: "content:manage",
+              costClass: "small",
+              maxSuggestions: 3,
+              outputField: "summary",
+            },
+          ],
+        }),
     ],
     [
       recordTimelineNode,
