@@ -819,6 +819,7 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.setFeatures, body: { features: { reviews: false, shipping: false } } },
   { operation: operations.listContentTypes },
   { operation: operations.listSpecForms },
+  { operation: operations.listTerms, query: { q: "care" } },
   { operation: operations.listTaxonomies },
   { operation: operations.listTerms },
   { operation: operations.getTaxonomy, params: { id: "tax_cat" } },

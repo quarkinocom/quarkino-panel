@@ -1,10 +1,15 @@
 "use client";
+import { usePage } from "@/lib/pages/PageProvider";
+
 import { RecordHistory } from "../audit/RecordHistory";
-import type { Group, PriceList } from "./groups";
+import type { Group } from "./groups";
 
 export const GroupHistory = ({ record: { id } }: { record: Group }) => (
   <RecordHistory targetType="customer_group" targetId={id} />
 );
 
-export const PriceListHistory = ({ record }: { record: PriceList | undefined }) =>
-  record ? <RecordHistory targetType="price_list" targetId={record.id} /> : null;
+/** Beside the form, which is about the list the address names. */
+export function PriceListHistory() {
+  const { params } = usePage();
+  return <RecordHistory targetType="price_list" targetId={params.id!} />;
+}

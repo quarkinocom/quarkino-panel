@@ -15,9 +15,9 @@ export function HolderFigures({ record: { id } }: { record: { id: string } }) {
 }
 
 /** Beside the form that changes a plan: whom the change reaches, and when. */
-export function HoldersNote({ record }: { record: { id: string } | undefined }) {
+export function HoldersNote() {
   const { params, reading } = usePage();
-  const count = useTotal(listMemberships, active(record?.id ?? params.id ?? ""));
+  const count = useTotal(listMemberships, active(params.id!));
   return (
     <Note tone="warning">
       {typeof count === "number" && (

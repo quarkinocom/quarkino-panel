@@ -52,6 +52,7 @@ const seed = (): Campaign[] => [
     currencyCode: "EUR",
     scope: "TERM",
     targets: ["term_nuts"],
+    targetNames: [{ id: "term_nuts", name: "Nuts" }],
     priority: 5,
   }),
   campaign("cmp_spring", "spring", "Spring opening", {
@@ -70,7 +71,7 @@ export function campaignAnswers(): FixtureAnswer[] {
   let campaigns = seed();
   let made = 0;
   const missing = () =>
-    refuse(404, "NOT_FOUND", "campaigns.not_found", "There is no such campaign.");
+    refuse(404, "NOT_FOUND", "campaign.not_found", "There is no such campaign.");
   const tooHigh = () =>
     refuse(422, "VALIDATION_FAILED", "campaign.percent_too_high", "That percent is too high.");
 
@@ -87,7 +88,7 @@ export function campaignAnswers(): FixtureAnswer[] {
       createCampaign,
       ({ body }) => {
         if (campaigns.some((one) => one.key === body.key))
-          return refuse(409, "CONFLICT", "campaign.key_taken", "A campaign has this key.");
+          return refuse(409, "CONFLICT", "campaign.exists", "A campaign has this key.");
         if (body.discountKind === "PERCENT" && Number(body.value) > 9000) return tooHigh();
         made += 1;
         const created = campaign(

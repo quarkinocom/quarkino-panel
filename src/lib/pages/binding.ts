@@ -221,8 +221,8 @@ export interface FieldBinding {
     search?: {
       /** What is offered before anything is typed. */
       first?: Pick<RowSource<never>, "operation" | "params" | "query">;
-      /** What the form opens on, which no search has found yet. */
-      chosen?(about: never, reading: Reading): FieldChoice | null;
+      /** What the form opens on, which no search has found yet: one, or each of several. */
+      chosen?(about: never, reading: Reading): FieldChoice | readonly FieldChoice[] | null;
     };
   };
   rules?: {

@@ -16,6 +16,7 @@ import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
 type Taxonomy = NonNullable<Answer<"getTaxonomy">["taxonomy"]>;
 type Term = Taxonomy["terms"][number];
+type Listed = Row<"listTerms", "terms">;
 
 const term = (id: string, name: string, slug: string, children: Term[] = [], more = {}): Term => ({
   id,
@@ -145,13 +146,19 @@ export function taxonomyAnswers(): FixtureAnswer[] {
     [
       listTerms,
       (request) => {
-        const { taxonomyId, isActive } = request.query;
+        const { taxonomyId, isActive, ids, q } = request.query;
+        const wanted = ids?.split(",");
         return paged(
           "terms",
           all
             .filter(({ id }) => !taxonomyId || id === taxonomyId)
             .flatMap((one) => listed(one))
-            .filter((one) => !isActive || String(one.isActive) === isActive),
+            .filter(
+              (one) =>
+                (!isActive || String(one.isActive) === isActive) &&
+                (!wanted || wanted.includes(one.id)) &&
+                (!q || one.name.toLowerCase().includes(q.toLowerCase())),
+            ),
           request,
         );
       },

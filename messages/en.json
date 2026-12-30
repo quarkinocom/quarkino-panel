@@ -13630,6 +13630,9 @@
           "filters": {
             "state": {
               "label": "State"
+            },
+            "created": {
+              "label": "Created"
             }
           },
           "search": "Search key and name",
@@ -13671,7 +13674,7 @@
             },
             "switch-on": {
               "label": "Switch on",
-              "toast": "Campaign switched on"
+              "toast": "Campaign switched on; prices change at the next read"
             },
             "copy-as-a-new-campaign": {
               "label": "Copy as a new campaign"
@@ -13690,8 +13693,12 @@
         },
         "form": {
           "title": "New campaign",
-          "subtitle": "While it is switched on and inside its window, it lowers the price.",
+          "subtitle": "From its start every price read is lowered: the grid, the product page, the cart and the order desk.",
           "side": {
+            "how-they-combine": {
+              "title": "How they combine",
+              "body": "Among switched-on campaigns inside their window, the highest priority wins. Stackable ones apply one after another to what is left. Coupon codes then work on the new price."
+            },
             "no-preview": {
               "title": "No preview",
               "body": "There is no way to see which prices change, from what to what, before it is on. Pick the targets carefully."
@@ -13707,7 +13714,7 @@
                 },
                 "key": {
                   "label": "Key",
-                  "help": "It cannot be changed later."
+                  "help": "Lower-case letters, digits and dashes. It cannot be changed later and is written on orders."
                 },
                 "badge": {
                   "label": "Badge on the product",
@@ -13738,7 +13745,7 @@
                 },
                 "value": {
                   "label": "Percent or amount",
-                  "help": "For percent off, a percent (12.5 works too); for the other two, an amount in the currency below."
+                  "help": "For percent off, a percent (12.5 works too), no higher than the content type’s ceiling; for the other two, an amount in the currency below."
                 },
                 "currency": {
                   "label": "Currency",
@@ -13770,8 +13777,8 @@
                   "label": "Scope"
                 },
                 "targets": {
-                  "label": "Term ids",
-                  "help": "Type each term’s id; up to 500."
+                  "label": "Terms",
+                  "help": "Find them by name; up to 500. One with no name is gone or hidden from you."
                 },
                 "target-types": {
                   "label": "Content types",
@@ -13806,11 +13813,11 @@
               "fields": {
                 "prio": {
                   "label": "Priority",
-                  "help": "A higher number has more priority."
+                  "help": "Higher wins; on a tie, the key."
                 },
                 "stack": {
                   "label": "Stack with other stackable campaigns",
-                  "help": "Lets it apply together with other stackable campaigns."
+                  "help": "Stackable campaigns together never take off more than the content type’s ceiling."
                 },
                 "on": {
                   "label": "Switched on",
@@ -13821,12 +13828,22 @@
           },
           "submit": {
             "label": "Create campaign",
-            "toast": "Campaign created"
+            "toast": "Campaign created; it lands on prices at its start"
           }
         },
         "edit": {
           "title": "Edit campaign",
           "subtitle": "The key cannot be changed.",
+          "side": {
+            "this-campaign-is-on-prices-right-now": {
+              "title": "This campaign is on prices right now",
+              "body": "Every change applies at the next price read. Open carts are priced again; placed orders keep their price."
+            },
+            "history": {
+              "title": "History",
+              "note": "From the audit log: before and after each change."
+            }
+          },
           "sections": {
             "name-and-badge": {
               "title": "Name and badge",
@@ -13856,8 +13873,8 @@
                   "label": "Scope"
                 },
                 "targets": {
-                  "label": "Term ids",
-                  "help": "A target with no name is gone or hidden from you."
+                  "label": "Terms",
+                  "help": "Find them by name; up to 500. One with no name is gone or hidden from you."
                 },
                 "target-types": {
                   "label": "Content types",
@@ -13899,14 +13916,14 @@
           },
           "submit": {
             "label": "Save",
-            "toast": "Changes saved"
+            "toast": "Saved; prices change at the next read"
           }
         }
       },
       "dialogs": {
         "stop": {
           "title": "Stop “{name}”?",
-          "body": "The campaign is switched off and stops lowering prices. You can switch it on again; its key and settings stay.",
+          "body": "The campaign is switched off and prices return to normal at the next read. You can switch it on again; the key and the history stay.",
           "confirm": {
             "label": "Stop"
           },
@@ -13914,7 +13931,7 @@
         },
         "delete": {
           "title": "Delete “{name}”?",
-          "body": "The campaign is deleted and stops lowering prices. This cannot be undone. If you only want prices back to normal, stop the campaign instead.",
+          "body": "Prices go up at once. Deleting cannot be undone, and the audit log keeps not even its key. Past orders keep the key; a later campaign given the same key will look like this one in their history.",
           "callout": {
             "body": "Most of the time “Stop” is enough."
           },
@@ -13943,7 +13960,7 @@
         "until-date": "Until {date}",
         "edit-title": "Edit “{name}”",
         "edit-submit": "Save",
-        "edit-toast": "Changes saved",
+        "edit-toast": "Saved; prices change at the next read",
         "typed-note": "To confirm, type the campaign’s key.",
         "kind-percent": "Percent off",
         "kind-fixed": "Fixed amount off",
@@ -13952,7 +13969,13 @@
         "figure-running": "Running",
         "figure-scheduled": "Scheduled",
         "figure-ended": "Ended",
-        "figure-off": "Off"
+        "figure-off": "Off",
+        "history-by": "{name} · {what}",
+        "history-system": "System",
+        "history-none": "Nothing recorded yet",
+        "history-hidden": "Your role cannot read the audit log.",
+        "one-target": "{scope}: {name}",
+        "nameless": "No name ({id})"
       }
     },
     "broadcasts": {

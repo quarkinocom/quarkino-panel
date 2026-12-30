@@ -207,7 +207,7 @@ export function fieldMetadata(
     /** Read from the server, for a field that names a source. */
     choices?: readonly FieldChoice[];
     /** For a field that searches: what it opens on. */
-    chosen?: FieldChoice | null;
+    chosen?: FieldChoice | readonly FieldChoice[] | null;
     reading: Reading;
     /** The record the form is about. */
     about?: unknown;
@@ -263,7 +263,9 @@ export function fieldMetadata(
       config: {
         resource: field.id,
         multiple: field.kind === "multiselect",
-        selectedLabels: chosen ? { [chosen.value]: chosen.label } : undefined,
+        selectedLabels: chosen
+          ? Object.fromEntries([chosen].flat().map(({ label, value }) => [value, label]))
+          : undefined,
       },
     };
   }

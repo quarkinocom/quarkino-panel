@@ -4,6 +4,7 @@ import {
   listCurrencies,
   listEntries,
   listPriceLists,
+  listTerms,
   updateCampaign,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
@@ -24,17 +25,20 @@ import {
   formValues,
   isOn,
   kindOptions,
+  savedTargets,
   scopeOptions,
   scopeText,
   statusChip,
   windowText,
   type Campaign,
 } from "./campaigns";
+import { CampaignHistory } from "./CampaignHistory";
 import { DeleteCampaignDialog } from "./DeleteCampaignDialog";
 
 type Currency = Row<"listCurrencies", "currencies">;
 type ContentType = Row<"listContentTypes", "contentTypes">;
 type Entry = Row<"listEntries", "entries">;
+type Term = Row<"listTerms", "terms">;
 type PriceList = Row<"listPriceLists", "priceLists">;
 
 /** Shown, checked and sent only while the scope is this one. */
@@ -68,6 +72,14 @@ const list: ListBinding<Campaign> = {
     },
     { name: "off", words: "figure-off", filter: { key: "state", value: "off" }, tone: "neutral" },
   ],
+  filters: {
+    state: {
+      key: "state",
+      options: ({ words }) =>
+        ["running", "scheduled", "ended", "off"].map((value) => ({ value, label: words(value) })),
+    },
+    created: { key: "created", range: true },
+  },
   columns: {
     name: { value: ({ name, key }) => ({ title: name, subtitle: key }) },
     off: { value: discountText },
@@ -85,9 +97,21 @@ const shared: FieldBindings = {
   badge: { name: "badgeLabel", rules: { maxLength: 60 } },
   value: { name: "value", rules: { min: 0 } },
   // Each scope names its own kind of target: a type by its key, the rest by their ids.
-  targets: { name: "targets", when: whileScope("TERM") },
+  targets: {
+    name: "targets",
+    when: whileScope("TERM"),
+    choices: {
+      operation: listTerms,
+      search: { first: { operation: listTerms }, chosen: savedTargets },
+      choice: ({ id, displayName, taxonomy }: Term) => ({
+        value: id,
+        label: `${displayName} · ${taxonomy.name}`,
+      }),
+    },
+  },
   "target-types": {
     name: "targetTypes",
+    errors: ["targets"],
     when: whileScope("CONTENT_TYPE"),
     choices: {
       operation: listContentTypes,
@@ -96,15 +120,17 @@ const shared: FieldBindings = {
   },
   "target-entries": {
     name: "targetEntries",
+    errors: ["targets"],
     when: whileScope("ENTRY"),
     choices: {
       operation: listEntries,
-      search: { first: { operation: listEntries } },
+      search: { first: { operation: listEntries }, chosen: savedTargets },
       choice: ({ id, title }: Entry) => (id ? { value: id, label: title || id } : null),
     },
   },
   "target-lists": {
     name: "targetLists",
+    errors: ["targets"],
     when: whileScope("PRICE_LIST"),
     choices: {
       operation: listPriceLists,
@@ -170,6 +196,8 @@ const create: FormBinding<Campaign> = {
   after: (_created: Answer<"createCampaign">, tools) => tools.go("list"),
 };
 
+const edited = campaignAt((params) => params.id);
+
 const edit: FormBinding<Campaign> = {
   kind: "form",
   fields: {
@@ -181,10 +209,19 @@ const edit: FormBinding<Campaign> = {
   request: () => {
     throw new Error("The edit page never creates.");
   },
+  blocks: {
+    "this-campaign-is-on-prices-right-now": {
+      kind: "callout",
+      source: edited,
+      when: ({ active }: Campaign) => active,
+    },
+    history: { kind: "custom", Component: CampaignHistory },
+  },
   edit: {
-    source: campaignAt((params) => params.id),
+    source: edited,
     operation: updateCampaign,
     name: (campaign) => campaign.name,
+    chips: (campaign, reading) => [statusChip(campaign, reading)],
     initial: formValues,
     request: (values, params, campaign) => ({
       params: { id: params.id ?? campaign.id },
