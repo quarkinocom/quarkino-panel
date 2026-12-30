@@ -39,6 +39,23 @@ export async function read<T>(page: Page, path: string): Promise<T> {
   return (await response.json()) as T;
 }
 
+/** One write through the panel's own server, for what a journey needs and is not about. */
+export async function write<T>(page: Page, path: string, body: unknown): Promise<T> {
+  const { status, text } = await page.evaluate(
+    async ([to, sent]) => {
+      const response = await fetch(to, {
+        method: "POST",
+        headers: { "content-type": "application/json", "idempotency-key": crypto.randomUUID() },
+        body: sent,
+      });
+      return { status: response.status, text: await response.text() };
+    },
+    [`/api/backend${path}`, JSON.stringify(body)] as const,
+  );
+  expect(status, `${path} answered ${text.slice(0, 400)}`).toBeLessThan(300);
+  return JSON.parse(text) as T;
+}
+
 /** Presses the page's own action, behind `⋯` where it is folded. */
 export async function act(page: Page, name: string) {
   const button = page.getByRole("button", { name, exact: true });

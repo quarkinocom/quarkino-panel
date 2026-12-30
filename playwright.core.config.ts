@@ -15,7 +15,12 @@ export default defineConfig({
   timeout: 240_000,
   expect: { timeout: 20_000 },
   reporter: [["list"]],
-  use: { ...devices["Desktop Chrome"], locale: "en", baseURL: `http://localhost:${PORT}` },
+  use: {
+    ...devices["Desktop Chrome"],
+    locale: "en",
+    actionTimeout: 20_000,
+    baseURL: `http://localhost:${PORT}`,
+  },
   projects: [
     { name: "sign-in", testMatch: /sign-in\.setup\.ts/ },
     {

@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 
-import { act, confirm, expect, read, rowAct, test } from "./support";
+import { act, confirm, expect, read, rowAct, test, write } from "./support";
 
 let orderId = "";
 
@@ -53,8 +53,28 @@ async function move(page: Page, wanted: RegExp) {
   throw new Error("the order never came to where it was wanted");
 }
 
+/** The demo shop sends nothing anywhere: a courier, and a price to take a parcel to Iran. */
+async function shipSomewhere(page: Page) {
+  const { zone } = await write<{ zone: { id: string } }>(page, "/admin/shipping/zones", {
+    name: "Iran",
+    countryCodes: ["IR"],
+  });
+  const { method } = await write<{ method: { id: string } }>(page, "/admin/shipping/methods", {
+    key: "courier",
+    title: "Courier",
+    deliveryType: "HOME_DELIVERY",
+    enabled: true,
+  });
+  await write(page, "/admin/shipping/rates", {
+    methodId: method.id,
+    zoneId: zone.id,
+    amountMinor: 500,
+  });
+}
+
 test("an order is taken at the desk, finalised, paid by hand and edited", async ({ page }) => {
   await page.goto("/commerce/orders/new");
+  await shipSomewhere(page);
   await choose(page, page.getByRole("combobox", { name: /^Find a customer/ }), "customer.one");
   const piece = await sellable(page);
   await choose(page, page.getByRole("combobox", { name: /^Find a piece/ }), piece);
