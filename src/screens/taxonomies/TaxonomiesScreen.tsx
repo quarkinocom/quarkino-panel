@@ -6,8 +6,11 @@ import { PageFromSpec } from "@/lib/pages/PageFromSpec";
 
 import { binding } from "./binding";
 import { config } from "./config";
+import { registerImageField } from "../settings/ImageField";
 
-type View = "list" | "detail" | "form" | "edit" | "termForm" | "termEdit";
+registerImageField();
+
+type View = "list" | "terms" | "detail" | "form" | "edit" | "termForm" | "termEdit";
 
 export function TaxonomiesScreen({
   view,

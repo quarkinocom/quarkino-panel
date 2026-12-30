@@ -98,6 +98,10 @@ export function SchemaForm({
   const formId = React.useId();
 
   const [values, setValues] = React.useState<FormValues>(() => seed(fields, defaultValues));
+  // A field that was not there when the form opened starts as the form was told
+  // to open it, not empty: a switch that is on would otherwise appear as off.
+  const complete = seedNew(fields, values, defaultValues);
+  if (complete !== values) setValues(complete);
   const [touched, setTouched] = React.useState<ReadonlySet<string>>(new Set());
   const [submitted, setSubmitted] = React.useState(false);
   const [pending, setPending] = React.useState(false);
@@ -699,6 +703,25 @@ function seed(fields: readonly FieldMetadata[], defaults?: FormValues): FormValu
 }
 
 /** And back out again, so the server receives what it described. */
+/** The values with those of fields that have none yet, or the same object where all have. */
+function seedNew(
+  fields: readonly FieldMetadata[],
+  values: FormValues,
+  defaults?: FormValues,
+): FormValues {
+  let next = values;
+  for (const field of fields) {
+    if (!(field.key in values)) {
+      next = { ...next, ...seed([field], defaults) };
+    } else if (getField(field.type)?.container && field.fields?.length && !field.repeatable) {
+      const held = (values[field.key] ?? {}) as FormValues;
+      const inside = seedNew(field.fields, held, defaults?.[field.key] as FormValues | undefined);
+      if (inside !== held) next = { ...next, [field.key]: inside };
+    }
+  }
+  return next;
+}
+
 function serialise(fields: readonly FieldMetadata[], values: FormValues): FormValues {
   const out: FormValues = {};
   for (const field of fields) {

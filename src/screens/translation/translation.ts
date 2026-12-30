@@ -2,11 +2,14 @@ import {
   getBulkTranslation,
   getTranslatableFields,
   getTranslationMemorySavings,
+  saveTranslations,
 } from "@/lib/api/generated/quarkino-operations";
+import { isAppError } from "@/lib/api/app-error";
+import type { Operation } from "@/lib/api/operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
 import { formatNumber } from "@/lib/format";
 import type { FieldMetadata, FormValues } from "@/lib/forms/types";
-import type { Chip, Reading, RecordSource } from "@/lib/pages/binding";
+import type { Chip, Reading, RecordSource, RequestParts } from "@/lib/pages/binding";
 
 export type Coverage = Answer<"getTranslationCoverage">;
 export type Gap = Coverage["missing"][number];
@@ -214,6 +217,99 @@ export function changedIn(
   }
   return changed;
 }
+
+/** Sends what changed, and says a refusal on the field it is about. */
+export async function writeWords(
+  perform: (operation: Operation, parts?: RequestParts) => Promise<unknown>,
+  record: Translatable,
+  language: string,
+  values: FormValues,
+): Promise<void> {
+  const changed = changedIn(record, language, values);
+  const names = Object.keys(changed);
+  if (names.length === 0) return;
+  try {
+    await perform(saveTranslations, {
+      params: { entityType: record.entityType, id: record.id },
+      body: { locale: language, values: changed } satisfies Body<"saveTranslations">,
+    });
+  } catch (refused) {
+    // A text that is too long is refused without its name. Alone, it is that one.
+    const [only] = names;
+    if (names.length === 1 && isAppError(refused) && refused.fields?.value) {
+      throw { ...refused, fields: { [only!]: refused.fields.value } };
+    }
+    throw refused;
+  }
+}
+
+/* ---- A record's words, on its own page ---------------------------------- */
+
+/** A record another page has, by the name it is called there. */
+export interface Translated {
+  id: string;
+  name?: string;
+  label?: string;
+  /** The language to open on. */
+  language?: string;
+}
+export type Asked = Translated & { entity: Kind; language: string };
+
+export const calledBy = ({ name, label, id }: Translated) => name || label || id;
+
+export const wordsOf = (entity: Kind, id: string): RecordSource<Translatable> => ({
+  operation: getTranslatableFields,
+  params: () => ({ entityType: entity, id }),
+});
+
+export const otherLanguages = ({ enabledLocales, defaultLocale }: Translatable) =>
+  enabledLocales.filter((one) => one !== defaultLocale);
+
+export type Standing = "done" | "partial" | "missing";
+
+/** How much of what the record says is said in that language too. */
+export function standingIn({ fields }: Translatable, language: string): Standing {
+  let said = 0;
+  let asked = 0;
+  for (const field of fields) {
+    const now = field.values?.[language];
+    if (isLabels(field)) {
+      const labels = labelsOf(now);
+      const options = Object.keys(labelsOf(field.source));
+      asked += options.length;
+      said += options.filter((option) => labels[option]).length;
+    } else if (textOf(field.source) || textOf(now)) {
+      asked += 1;
+      if (textOf(now)) said += 1;
+    }
+  }
+  if (said === 0) return "missing";
+  return said < asked ? "partial" : "done";
+}
+
+export const standingChip = (standing: Standing, { words }: Reading): Chip => ({
+  label: words(standing),
+  tone: standing === "done" ? "success" : "warning",
+});
+
+/** What the record is called in that language. */
+export const wordIn = ({ fields }: Translatable, language: string): string =>
+  textOf(fields.find((field) => !isLabels(field))?.values?.[language]);
+
+/** Every field that has words in that language, emptied. */
+export const wipedIn = (
+  { fields }: Translatable,
+  language: string,
+): Body<"saveTranslations">["values"] =>
+  Object.fromEntries(
+    fields
+      .filter((field) =>
+        isLabels(field)
+          ? Object.keys(labelsOf(field.values?.[language])).length > 0
+          : textOf(field.values?.[language]) !== "",
+      )
+      .map((field) => [field.field, isLabels(field) ? {} : ""]),
+  );
 
 /* ---- Review ------------------------------------------------------------- */
 

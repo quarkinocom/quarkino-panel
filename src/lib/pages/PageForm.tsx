@@ -137,7 +137,13 @@ export function PageForm({
     says !== undefined ||
     Object.values(bindings).some((binding) => binding.when || binding.held || binding.follows);
   const [typed, setTyped] = React.useState<FormValues | null>(null);
-  const now = typed ? flattened(typed) : (initial ?? {});
+  // What the form was opened with beside its fields: where an address was, say,
+  // for a field that comes once it is another.
+  const names = new Set(Object.values(bindings).map(({ name }) => name));
+  const beside = Object.fromEntries(
+    Object.entries(initial ?? {}).filter(([key]) => !names.has(key)),
+  );
+  const now = typed ? { ...beside, ...flattened(typed) } : (initial ?? {});
   const { byId, failed } = useChoices(asked, about, now);
   const services = useSearch(groups, bindings, about);
 

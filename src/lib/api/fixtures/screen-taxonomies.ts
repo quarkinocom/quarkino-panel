@@ -5,12 +5,13 @@ import {
   deleteTaxonomyTerm,
   getTaxonomy,
   listTaxonomies,
+  listTerms,
   reorderTaxonomyTerms,
   setTaxonomyTermTranslation,
   updateTaxonomy,
   updateTaxonomyTerm,
 } from "../generated/quarkino-operations.ts";
-import type { Answer } from "../shapes.ts";
+import type { Answer, Row } from "../shapes.ts";
 import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
 type Taxonomy = NonNullable<Answer<"getTaxonomy">["taxonomy"]>;
@@ -54,6 +55,7 @@ const bare = ({ terms: _terms, ...rest }: Taxonomy) => rest;
 const seed = (): Taxonomy[] => [
   taxonomy("tax_cat", "categories", "Store categories", {
     contentTypeKeys: ["product"],
+    pathPattern: "/c/{slug}",
     terms: [
       term("term_home", "Home and kitchen", "home-kitchen", [
         term("term_cook", "Cookware", "cookware", [
@@ -79,6 +81,35 @@ const seed = (): Taxonomy[] => [
 /** Every term, wherever it is. */
 const flat = (terms: Term[]): Term[] => terms.flatMap((one) => [one, ...flat(one.children)]);
 
+/** The words of every term and taxonomy that is here from the start, by kind and id. */
+export const TAXONOMY_NAMES: Readonly<Record<"taxonomy" | "term", Record<string, string>>> = {
+  taxonomy: Object.fromEntries(seed().map(({ id, name }) => [id, name])),
+  term: Object.fromEntries(
+    seed().flatMap(({ terms }) => flat(terms).map((one) => [one.id, one.name])),
+  ),
+};
+
+/** The list of every term, as the server flattens it. */
+const listed = (
+  of: Taxonomy,
+  terms = of.terms,
+  parentId: string | null = null,
+  depth = 0,
+): Row<"listTerms", "terms">[] =>
+  terms.flatMap((one) => [
+    {
+      id: one.id,
+      name: one.name,
+      displayName: one.name,
+      slug: one.slug,
+      isActive: one.isActive,
+      parentId,
+      depth,
+      taxonomy: { id: of.id, key: of.key, name: of.name, isActive: of.isActive !== false },
+    },
+    ...listed(of, one.children, one.id, depth + 1),
+  ]);
+
 const rebuild = (terms: Term[], change: (one: Term) => Term | null): Term[] =>
   terms.flatMap((one) => {
     const next = change(one);
@@ -97,7 +128,34 @@ export function taxonomyAnswers(): FixtureAnswer[] {
   };
 
   return [
-    [listTaxonomies, (request) => paged("taxonomies", all.map(bare), request)],
+    [
+      listTaxonomies,
+      (request) =>
+        paged(
+          "taxonomies",
+          all
+            .filter(
+              ({ hierarchical }) =>
+                !request.query.hierarchical || String(hierarchical) === request.query.hierarchical,
+            )
+            .map(bare),
+          request,
+        ),
+    ],
+    [
+      listTerms,
+      (request) => {
+        const { taxonomyId, isActive } = request.query;
+        return paged(
+          "terms",
+          all
+            .filter(({ id }) => !taxonomyId || id === taxonomyId)
+            .flatMap((one) => listed(one))
+            .filter((one) => !isActive || String(one.isActive) === isActive),
+          request,
+        );
+      },
+    ],
     [
       getTaxonomy,
       ({ params }) => {

@@ -19,6 +19,7 @@ import {
 } from "../generated/quarkino-operations.ts";
 import type { Answer, Body, Row } from "../shapes.ts";
 import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
+import { TAXONOMY_NAMES } from "./screen-taxonomies.ts";
 
 type Coverage = Answer<"getTranslationCoverage">;
 type Translatable = Answer<"getTranslatableFields">;
@@ -46,7 +47,14 @@ const text = (field: string, source: string, en?: string): Field => ({
  * not. All that the screen asks for are: a browser writes every refusal in its
  * console, which the browser tests hold to be empty.
  */
+/** Records of other screens, whose words are translated on their own pages. */
+const named = (names: Record<string, string>) =>
+  Object.fromEntries(
+    Object.entries(names).map(([id, name]) => [id, [text("name", name), text("description", "")]]),
+  );
+
 const RECORDS: Record<string, Record<string, Field[]>> = {
+  taxonomy: named(TAXONOMY_NAMES.taxonomy),
   coupon: {
     cpn_81A: [text("description", "ده درصد تخفیف برای نخستین خرید")],
     cpn_81B: [text("description", "ارسال رایگان تا پایان هفته")],
@@ -57,6 +65,8 @@ const RECORDS: Record<string, Record<string, Field[]>> = {
     ost_2: [text("name", "آمادهٔ ارسال")],
   },
   term: {
+    ...named(TAXONOMY_NAMES.term),
+    term_cook: [text("name", "Cookware", "Pots and pans"), text("description", "")],
     trm_1: [text("name", "کفش", "Shoes"), text("description", "همهٔ کفش‌ها", "Every shoe")],
   },
   specKey: {
@@ -73,7 +83,6 @@ const RECORDS: Record<string, Record<string, Field[]>> = {
   },
   contentType: {},
   contentField: {},
-  taxonomy: {},
   specForm: {},
   specGroup: {},
   form: {},

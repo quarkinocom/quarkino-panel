@@ -4,9 +4,15 @@ import {
   createTaxonomyTerm,
   deleteTaxonomy,
   deleteTaxonomyTerm,
+  getMedia,
   getTaxonomy,
+  getTranslatableFields,
+  listLabels,
+  listMedia,
   listTaxonomies,
+  listTerms,
   reorderTaxonomyTerms,
+  saveTranslations,
   setTaxonomyTermTranslation,
   updateTaxonomy,
   updateTaxonomyTerm,
@@ -22,9 +28,15 @@ export const config: PageConfig = {
     createTaxonomyTerm,
     deleteTaxonomy,
     deleteTaxonomyTerm,
+    getMedia,
     getTaxonomy,
+    getTranslatableFields,
+    listLabels,
+    listMedia,
     listTaxonomies,
+    listTerms,
     reorderTaxonomyTerms,
+    saveTranslations,
     setTaxonomyTermTranslation,
     updateTaxonomy,
     updateTaxonomyTerm,
@@ -37,6 +49,13 @@ export const config: PageConfig = {
       path: "/content/taxonomy",
       actions: [
         {
+          id: "all-terms",
+          label: "views.list.actions.all-terms.label",
+          icon: "search",
+          operation: listTerms,
+          to: "view:terms",
+        },
+        {
           id: "new-taxonomy",
           label: "views.list.actions.new-taxonomy.label",
           icon: "plus",
@@ -46,6 +65,20 @@ export const config: PageConfig = {
         },
       ],
       search: "views.list.search",
+      filters: [
+        {
+          id: "structure",
+          label: "views.list.filters.structure.label",
+        },
+        {
+          id: "label",
+          label: "views.list.filters.label.label",
+        },
+        {
+          id: "created",
+          label: "views.list.filters.created.label",
+        },
+      ],
       columns: [
         {
           id: "n",
@@ -206,6 +239,11 @@ export const config: PageConfig = {
                   kind: "text",
                 },
                 {
+                  id: "term-page-address",
+                  label: "views.detail.tabs.settings.main.fields.rows.term-page-address.label",
+                  kind: "code",
+                },
+                {
                   id: "description",
                   label: "views.detail.tabs.settings.main.fields.rows.description.label",
                   kind: "text",
@@ -217,9 +255,68 @@ export const config: PageConfig = {
                 },
               ],
             },
+            {
+              id: "translations",
+              type: "list",
+              title: "views.detail.tabs.settings.main.translations.title",
+              items: [],
+            },
           ],
         },
       ],
+    },
+    terms: {
+      kind: "list",
+      title: "views.terms.title",
+      subtitle: "views.terms.subtitle",
+      path: "/content/taxonomy/terms",
+      back: "list",
+      search: "views.terms.search",
+      filters: [
+        {
+          id: "taxonomy",
+          label: "views.terms.filters.taxonomy.label",
+        },
+        {
+          id: "active",
+          label: "views.terms.filters.active.label",
+        },
+      ],
+      columns: [
+        {
+          id: "n",
+          label: "views.terms.columns.n.label",
+          kind: "title",
+        },
+        {
+          id: "x",
+          label: "views.terms.columns.x.label",
+          kind: "text",
+        },
+        {
+          id: "a",
+          label: "views.terms.columns.a.label",
+          kind: "chip",
+        },
+      ],
+      card: {
+        title: "n",
+        sub: "x",
+        chips: ["a"],
+      },
+      rowActions: [
+        {
+          id: "edit",
+          label: "views.terms.rowActions.edit.label",
+          icon: "edit",
+          operation: updateTaxonomyTerm,
+          to: "view:termEdit",
+        },
+      ],
+      open: "view:detail",
+      empty: {
+        title: "views.terms.empty.title",
+      },
     },
     form: {
       kind: "form",
@@ -263,6 +360,14 @@ export const config: PageConfig = {
               label: "views.form.sections.basics.fields.types.label",
               kind: "multiselect",
               help: "views.form.sections.basics.fields.types.help",
+            },
+            {
+              id: "path",
+              label: "views.form.sections.basics.fields.path.label",
+              kind: "text",
+              ltr: true,
+              help: "views.form.sections.basics.fields.path.help",
+              placeholder: "views.form.sections.basics.fields.path.placeholder",
             },
             {
               id: "active",
@@ -319,6 +424,20 @@ export const config: PageConfig = {
               help: "views.edit.sections.basics.fields.types.help",
             },
             {
+              id: "path",
+              label: "views.edit.sections.basics.fields.path.label",
+              kind: "text",
+              ltr: true,
+              help: "views.edit.sections.basics.fields.path.help",
+              placeholder: "views.edit.sections.basics.fields.path.placeholder",
+            },
+            {
+              id: "keepOld",
+              label: "views.edit.sections.basics.fields.keepOld.label",
+              kind: "toggle",
+              help: "views.edit.sections.basics.fields.keepOld.help",
+            },
+            {
               id: "active",
               label: "views.edit.sections.basics.fields.active.label",
               kind: "toggle",
@@ -361,6 +480,12 @@ export const config: PageConfig = {
               help: "views.termForm.sections.term.fields.slug.help",
             },
             {
+              id: "parent",
+              label: "views.termForm.sections.term.fields.parent.label",
+              kind: "select",
+              help: "views.termForm.sections.term.fields.parent.help",
+            },
+            {
               id: "desc",
               label: "views.termForm.sections.term.fields.desc.label",
               kind: "textarea",
@@ -372,6 +497,11 @@ export const config: PageConfig = {
           title: "views.termForm.sections.display.title",
           description: "views.termForm.sections.display.description",
           fields: [
+            {
+              id: "img",
+              label: "views.termForm.sections.display.fields.img.label",
+              kind: "text",
+            },
             {
               id: "icon",
               label: "views.termForm.sections.display.fields.icon.label",
@@ -442,6 +572,17 @@ export const config: PageConfig = {
               ltr: true,
             },
             {
+              id: "parent",
+              label: "views.termEdit.sections.term.fields.parent.label",
+              kind: "select",
+              help: "views.termEdit.sections.term.fields.parent.help",
+            },
+            {
+              id: "img",
+              label: "views.termEdit.sections.term.fields.img.label",
+              kind: "text",
+            },
+            {
               id: "spec",
               label: "views.termEdit.sections.term.fields.spec.label",
               kind: "select",
@@ -475,7 +616,7 @@ export const config: PageConfig = {
       title: "dialogs.delete.title",
       body: "dialogs.delete.body",
       callout: {
-        tone: "warning",
+        tone: "danger",
         body: "dialogs.delete.callout.body",
       },
       confirm: {
@@ -526,6 +667,47 @@ export const config: PageConfig = {
         operation: setTaxonomyTermTranslation,
       },
       toast: "dialogs.translate.toast",
+    },
+    translateTaxonomy: {
+      kind: "form",
+      icon: "languages",
+      title: "dialogs.translateTaxonomy.title",
+      fields: [
+        {
+          id: "loc",
+          label: "dialogs.translateTaxonomy.fields.loc.label",
+          kind: "select",
+          required: true,
+        },
+        {
+          id: "name",
+          label: "dialogs.translateTaxonomy.fields.name.label",
+          kind: "text",
+        },
+        {
+          id: "desc",
+          label: "dialogs.translateTaxonomy.fields.desc.label",
+          kind: "textarea",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.translateTaxonomy.confirm.label",
+        operation: saveTranslations,
+      },
+      toast: "dialogs.translateTaxonomy.toast",
+    },
+    clearTranslation: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.clearTranslation.title",
+      body: "dialogs.clearTranslation.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.clearTranslation.confirm.label",
+        operation: saveTranslations,
+      },
+      toast: "dialogs.clearTranslation.toast",
     },
   },
 };

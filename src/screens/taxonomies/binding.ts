@@ -1,19 +1,18 @@
 import {
   getTaxonomy,
   listContentTypes,
+  listLabels,
   listSpecForms,
   listTaxonomies,
+  listTerms,
   updateTaxonomy,
   updateTaxonomyTerm,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
-import { locales } from "@/i18n/config";
-import { formatLanguage } from "@/lib/format";
 import type {
   Chip,
   FieldBindings,
   FormBinding,
-  FormDialogBinding,
   ListBinding,
   PageBinding,
   PageParams,
@@ -23,11 +22,14 @@ import type {
 
 import { DeleteTaxonomyDialog } from "./DeleteTaxonomyDialog";
 import { DeleteTermDialog } from "./DeleteTermDialog";
+import { NameTranslations } from "./NameTranslations";
 import { TermTree } from "./TermTree";
 import { fromPairs, toPairs } from "@/lib/forms/key-value";
-import { findTerm, type Taxonomy, type Term } from "./taxonomies";
+import { ClearTranslationDialog, translateDialog } from "../translation/TranslateDialogs";
+import { findTerm, parentOf, placed, type Placed, type Taxonomy, type Term } from "./taxonomies";
 
 type Listed = Row<"listTaxonomies", "taxonomies">;
+type Found = Row<"listTerms", "terms">;
 type Created = Body<"createTaxonomy">;
 type Changes = Body<"updateTaxonomy">;
 type TermCreated = Body<"createTaxonomyTerm">;
@@ -90,6 +92,26 @@ const listing: ListBinding<Listed> = {
   rowName: (taxonomy) => taxonomy.name,
   rowParams: ({ id }) => ({ id }),
   counts: [{ words: "count-total" }],
+  filters: {
+    structure: {
+      key: "hierarchical",
+      options: ({ words }) => [
+        { value: "true", label: words("tree") },
+        { value: "false", label: words("flat") },
+      ],
+    },
+    label: {
+      key: "label",
+      choices: {
+        operation: listLabels,
+        choice: (label: Row<"listLabels", "labels">) => ({
+          value: label.key,
+          label: label.displayName ?? label.name,
+        }),
+      },
+    },
+    created: { key: "created", range: true },
+  },
   columns: {
     n: { value: (taxonomy) => taxonomy.name },
     k: { value: (taxonomy) => taxonomy.key, sort: "key" },
@@ -101,6 +123,37 @@ const listing: ListBinding<Listed> = {
     },
     a: { value: (taxonomy, reading) => standing(taxonomy.isActive, reading) },
     u: { value: (taxonomy) => taxonomy.updatedAt },
+  },
+};
+
+/** Every term there is, whichever taxonomy it is of. */
+const terms: ListBinding<Found> = {
+  kind: "list",
+  operation: listTerms,
+  rowId: (term) => term.id,
+  rowName: (term) => term.displayName,
+  rowParams: ({ id, taxonomy }) => ({ id: taxonomy.id, termId: id }),
+  counts: [{ words: "count-terms" }],
+  filters: {
+    taxonomy: {
+      key: "taxonomyId",
+      choices: {
+        operation: listTaxonomies,
+        choice: (taxonomy: Listed) => ({ value: taxonomy.id, label: taxonomy.name }),
+      },
+    },
+    active: {
+      key: "isActive",
+      options: ({ words }) => [
+        { value: "true", label: words("active") },
+        { value: "false", label: words("inactive") },
+      ],
+    },
+  },
+  columns: {
+    n: { value: (term) => ({ title: term.displayName, subtitle: term.slug }), sort: "name" },
+    x: { value: ({ taxonomy }) => taxonomy.name },
+    a: { value: (term, reading) => standing(term.isActive, reading) },
   },
 };
 
@@ -132,10 +185,12 @@ const detail: RecordBinding<Taxonomy> = {
           value: ({ contentTypeKeys }: Taxonomy, reading) => typeChips(contentTypeKeys, reading),
           names: contentTypes,
         },
+        "term-page-address": { value: ({ pathPattern }: Taxonomy) => pathPattern },
         description: { value: (taxonomy: Taxonomy) => taxonomy.description },
         "active-on-the-site": { value: (taxonomy: Taxonomy) => taxonomy.isActive !== false },
       },
     },
+    "settings.translations": { kind: "custom", Component: NameTranslations, framed: true },
   },
 };
 
@@ -144,6 +199,7 @@ const taxonomyFields: FieldBindings = {
   desc: { name: "description", rules: { maxLength: 500 } },
   tree: { name: "hierarchical" },
   types: { name: "contentTypeKeys", choices: contentTypes },
+  path: { name: "pathPattern", rules: { maxLength: 200 } },
   active: { name: "isActive" },
 };
 
@@ -161,6 +217,7 @@ const create: FormBinding<Taxonomy> = {
       ...(text(values.description) ? { description: text(values.description) } : {}),
       hierarchical: values.hierarchical !== false,
       contentTypeKeys: list(values.contentTypeKeys),
+      ...(text(values.pathPattern) ? { pathPattern: text(values.pathPattern) } : {}),
       isActive: values.isActive !== false,
     } satisfies Created,
   }),
@@ -170,7 +227,15 @@ const create: FormBinding<Taxonomy> = {
 
 const edit: FormBinding<Taxonomy> = {
   kind: "form",
-  fields: { ...taxonomyFields, key: { name: "key" } },
+  fields: {
+    ...taxonomyFields,
+    key: { name: "key" },
+    // Asked only once the addresses would move; ticked, the server is told nothing.
+    keepOld: {
+      name: "keepOld",
+      when: ({ pathPattern, pathWas }) => text(pathPattern) !== text(pathWas),
+    },
+  },
   request: () => {
     throw new Error("The edit page never creates.");
   },
@@ -187,6 +252,9 @@ const edit: FormBinding<Taxonomy> = {
       description: taxonomy.description,
       hierarchical: taxonomy.hierarchical !== false,
       contentTypeKeys: taxonomy.contentTypeKeys ?? [],
+      pathPattern: taxonomy.pathPattern ?? "",
+      pathWas: taxonomy.pathPattern ?? "",
+      keepOld: true,
       isActive: taxonomy.isActive !== false,
     }),
     request: (values, params, taxonomy) => ({
@@ -197,6 +265,12 @@ const edit: FormBinding<Taxonomy> = {
         hierarchical: values.hierarchical !== false,
         contentTypeKeys: list(values.contentTypeKeys),
         isActive: values.isActive !== false,
+        ...(text(values.pathPattern) !== (taxonomy.pathPattern ?? "")
+          ? {
+              pathPattern: optional(values.pathPattern),
+              ...(values.keepOld === false ? { redirectOldAddresses: false } : {}),
+            }
+          : {}),
       } satisfies Changes,
     }),
     title: "edit-title",
@@ -207,8 +281,30 @@ const edit: FormBinding<Taxonomy> = {
 
 const termFields: FieldBindings = {
   name: { name: "name", rules: { maxLength: 160 } },
-  slug: { name: "slug", rules: SLUG, errors: ["term.slug_exists"] },
-  spec: { name: "specFormId", choices: specForms },
+  // The design's prefix is one taxonomy's; where a term lives is each one's own.
+  slug: {
+    name: "slug",
+    rules: SLUG,
+    errors: ["term.slug_exists"],
+    config: () => ({ prefix: undefined }),
+  },
+  parent: {
+    name: "parentId",
+    choices: {
+      operation: getTaxonomy,
+      pick: ({ taxonomy }: Answer<"getTaxonomy">): Placed[] =>
+        taxonomy && taxonomy.hierarchical !== false ? placed(taxonomy.terms) : [],
+      // Nothing goes under itself, or under what is under it.
+      choice: ({ id, path, within }: Placed, _page, about?: Term) =>
+        about && within.includes(about.id) ? null : { value: id, label: path },
+    },
+  },
+  img: {
+    name: "imageAssetId",
+    control: "SETTING_IMAGE",
+    errors: ["term.image_asset_unknown", "term.icon_or_image"],
+  },
+  spec: { name: "specFormId", choices: specForms, errors: ["term.spec_form_unknown"] },
   active: { name: "isActive" },
 };
 
@@ -226,6 +322,8 @@ const termCreate: FormBinding<Term> = {
       name: text(values.name),
       slug: text(values.slug),
       ...(text(values.description) ? { description: text(values.description) } : {}),
+      ...(text(values.parentId) ? { parentId: text(values.parentId) } : {}),
+      ...(text(values.imageAssetId) ? { imageAssetId: text(values.imageAssetId) } : {}),
       ...(text(values.iconSlug) ? { iconSlug: text(values.iconSlug) } : {}),
       ...(text(values.specFormId) ? { specFormId: text(values.specFormId) } : {}),
       ...(pairs(values.metadata).length > 0 ? { metadata: fromPairs(pairs(values.metadata)) } : {}),
@@ -234,8 +332,11 @@ const termCreate: FormBinding<Term> = {
   }),
 };
 
+/** A term with where it stands, which only the tree says. */
+type Opened = Term & { parentId: string | null };
+
 /** The form that edits a term, which the taxonomy's own answer holds. */
-const termEdit: FormBinding<Term> = {
+const termEdit: FormBinding<Opened> = {
   kind: "form",
   fields: {
     ...termFields,
@@ -249,14 +350,19 @@ const termEdit: FormBinding<Term> = {
   edit: {
     source: {
       operation: getTaxonomy,
-      pick: (answer: Answer<"getTaxonomy">, page: PageParams) =>
-        findTerm(answer.taxonomy?.terms ?? [], page.termId),
+      pick: ({ taxonomy }: Answer<"getTaxonomy">, page: PageParams): Opened | undefined => {
+        const all = taxonomy?.terms ?? [];
+        const found = findTerm(all, page.termId);
+        return found && { ...found, parentId: parentOf(all, found.id) ?? null };
+      },
     },
     operation: updateTaxonomyTerm,
     name: (term) => term.name,
     initial: (term) => ({
       name: term.name,
       slug: term.slug,
+      parentId: term.parentId ?? "",
+      imageAssetId: term.imageAssetId ?? "",
       specFormId: term.specFormId,
       description: term.description ?? "",
       iconSlug: term.iconSlug ?? "",
@@ -270,6 +376,13 @@ const termEdit: FormBinding<Term> = {
         // An address that did not change is not sent: it would be refused as taken.
         ...(text(values.slug) && text(values.slug) !== term.slug
           ? { slug: text(values.slug) }
+          : {}),
+        // Moving takes the whole branch along, and puts it last: said only when it is meant.
+        ...(text(values.parentId) !== (term.parentId ?? "")
+          ? { parentId: optional(values.parentId) }
+          : {}),
+        ...(text(values.imageAssetId) !== (term.imageAssetId ?? "")
+          ? { imageAssetId: optional(values.imageAssetId) }
           : {}),
         specFormId: optional(values.specFormId),
         description: optional(values.description),
@@ -289,33 +402,17 @@ const termEdit: FormBinding<Term> = {
   },
 };
 
-/** The languages the panel is written in: a name is saved in one at a time. */
-const translate: FormDialogBinding<Term> = {
-  kind: "form",
-  fields: {
-    loc: {
-      name: "locale",
-      options: (reading) =>
-        locales.map((locale) => ({ value: locale, label: formatLanguage(locale, reading) })),
-    },
-    name: { name: "name" },
-    desc: { name: "description" },
-  },
-  request: ({ locale, name, description }, params, term) => ({
-    params: { id: params.id ?? "", termId: term.id, locale: text(locale) },
-    body: {
-      name: text(name),
-      ...(text(description) ? { description: text(description) } : {}),
-    } satisfies Body<"setTaxonomyTermTranslation">,
-  }),
-};
-
 export const binding: PageBinding = {
   recordName: (taxonomy: Taxonomy) => taxonomy.name,
-  views: { list: listing, detail, form: create, edit, termForm: termCreate, termEdit },
+  views: { list: listing, terms, detail, form: create, edit, termForm: termCreate, termEdit },
   dialogs: {
     delete: { kind: "custom", Component: DeleteTaxonomyDialog },
     deleteTerm: { kind: "custom", Component: DeleteTermDialog },
-    translate,
+    translate: { kind: "custom", Component: translateDialog("translate", "term") },
+    translateTaxonomy: {
+      kind: "custom",
+      Component: translateDialog("translateTaxonomy", "taxonomy"),
+    },
+    clearTranslation: { kind: "custom", Component: ClearTranslationDialog },
   },
 };

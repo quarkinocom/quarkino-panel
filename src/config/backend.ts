@@ -105,6 +105,8 @@ export const experimentalOperations: readonly string[] = [
   // The audit log's own filters, and one entry with the organisation it is of.
   "listAuditActions",
   "getAuditLog",
+  // A term by its name, whichever vocabulary it is in: nothing promised finds one.
+  "listTerms",
   // The instance page: what the queues hold and what this app composed. The
   // backend has no promised way to see a stopped worker.
   "listSystemQueues",
