@@ -1,6 +1,7 @@
 import {
   adjustWallet,
   backfillWallets,
+  createWallet,
   getWallet,
   listWalletEntries,
   listWallets,
@@ -15,6 +16,18 @@ type Wallet = Answer<"getWallet">["wallet"];
 type Entry = Row<"listWalletEntries", "items">;
 type Owned = Wallet & { owner: string };
 
+const OWNERS: Record<string, string> = {
+  usr_negar: "Negar Rezaei",
+  usr_ali: "Ali Nouri",
+  usr_hossein: "Hossein Moradi",
+};
+const person = (id: string, displayName: string) => ({
+  id,
+  displayName,
+  avatarUrl: null,
+  deleted: false,
+});
+
 const wallet = (
   id: string,
   owner: string,
@@ -23,6 +36,7 @@ const wallet = (
   balanceMinor: number,
   heldMinor: number,
   isDefault: boolean,
+  more: Partial<Wallet> = {},
 ): Owned => ({
   id,
   owner,
@@ -38,6 +52,9 @@ const wallet = (
   isDefault,
   purpose: null,
   status: "ACTIVE",
+  freeze: null,
+  user: person(owner, OWNERS[owner] ?? owner),
+  ...more,
 });
 
 const entry = (
@@ -50,6 +67,7 @@ const entry = (
   currencyCode: string,
   createdAt: string,
   reason: string | null = null,
+  reference: Entry["reference"] = null,
 ): Entry => ({
   id,
   code,
@@ -60,7 +78,7 @@ const entry = (
   currencyCode,
   createdAt,
   reason,
-  reference: { type: "order", id: "ord_1" },
+  reference,
 });
 
 /** Invented wallets and their ledgers, every figure in the smallest unit of its currency. */
@@ -68,6 +86,24 @@ export function walletAnswers(): FixtureAnswer[] {
   let wallets: Owned[] = [
     wallet("wal_main", "usr_negar", "Main wallet", "IRT", 350000, 120000, true),
     wallet("wal_eur", "usr_negar", "Euro wallet", "EUR", 4500, 0, false),
+    wallet("wal_ali", "usr_ali", "Main wallet", "IRT", 90000, 0, true, {
+      drifted: true,
+      driftMinor: 5000,
+    }),
+    wallet("wal_gift", "usr_ali", "Yalda gift", "IRT", 70000, 0, false, {
+      status: "FROZEN",
+      freeze: {
+        at: "2026-12-15T07:35:00.000Z",
+        reason: "A suspicious sign-in",
+        by: person("usr_sara", "Sara Mohammadi"),
+        depositId: null,
+      },
+    }),
+    // Its top-up was refunded after the credit was spent: see the deposit it names.
+    wallet("wal_hossein", "usr_hossein", "Main wallet", "IRT", 0, 0, true, {
+      status: "FROZEN",
+      freeze: { at: "2026-12-18T14:50:00.000Z", reason: null, by: null, depositId: "dep_5" },
+    }),
   ];
   let entries: Record<string, Entry[]> = {
     wal_main: [
@@ -80,6 +116,8 @@ export function walletAnswers(): FixtureAnswer[] {
         350000,
         "IRT",
         "2026-12-17T10:00:00.000Z",
+        null,
+        { type: "order", id: "ord_1", label: "QK-10482" },
       ),
       entry(
         "ent_1",
@@ -94,7 +132,21 @@ export function walletAnswers(): FixtureAnswer[] {
       ),
     ],
     wal_eur: [
-      entry("ent_3", 2001, "DEPOSIT", "CREDIT", 4500, 4500, "EUR", "2026-12-11T10:00:00.000Z"),
+      entry(
+        "ent_3",
+        2001,
+        "DEPOSIT",
+        "CREDIT",
+        4500,
+        4500,
+        "EUR",
+        "2026-12-11T10:00:00.000Z",
+        null,
+        {
+          type: "wallet_deposit",
+          id: "dep_2",
+        },
+      ),
     ],
   };
   const seen = new Map<string, Owned>();
@@ -107,10 +159,9 @@ export function walletAnswers(): FixtureAnswer[] {
     [
       listWallets,
       ({ query }) => {
-        if (!query.userId) {
-          return refuse(400, "BAD_REQUEST", "validation.failed", "userId is required.");
-        }
-        const rows = wallets.filter(({ owner }) => owner === query.userId).map(bare);
+        const rows = wallets
+          .filter(({ owner }) => !query.userId || owner === query.userId)
+          .map(bare);
         return ok({ wallets: rows, total: rows.length, page: 1, pageSize: 20 });
       },
     ],
@@ -127,7 +178,10 @@ export function walletAnswers(): FixtureAnswer[] {
       listWalletEntries,
       (request) => {
         const found = find(request);
-        return found ? cursored(entries[found.id] ?? [], request) : missing();
+        if (!found) return missing();
+        const { kind } = request.query;
+        const rows = (entries[found.id] ?? []).filter((one) => !kind || one.kind === kind);
+        return cursored(rows, request);
       },
     ],
     [
@@ -213,9 +267,54 @@ export function walletAnswers(): FixtureAnswer[] {
       (request) => {
         const found = find(request);
         if (!found) return missing();
-        const next = { ...found, status: String(request.body.status) };
+        const status = String(request.body.status);
+        const next = {
+          ...found,
+          status,
+          freeze:
+            status === "FROZEN"
+              ? {
+                  at: "2026-12-21T09:00:00.000Z",
+                  reason: (request.body.reason as string | undefined) ?? null,
+                  by: person("usr_sara", "Sara Mohammadi"),
+                  depositId: null,
+                }
+              : null,
+        };
         wallets = wallets.map((one) => (one.id === next.id ? next : one));
         return ok({ wallet: bare(next) });
+      },
+    ],
+    [
+      createWallet,
+      ({ body }) => {
+        const owner = String(body.ownerUserId);
+        const code = String(body.code ?? `w${wallets.length + 1}`);
+        const mine = wallets.find((one) => one.owner === owner && one.code === code);
+        if (mine) {
+          return mine.currencyCode === body.currencyCode
+            ? ok({ wallet: bare(mine) })
+            : refuse(
+                409,
+                "CONFLICT",
+                "wallet.code_taken_other_currency",
+                "This customer has a wallet with this code in another currency.",
+              );
+        }
+        const made: Owned = {
+          ...wallet(
+            `wal_${code}`,
+            owner,
+            String(body.title),
+            String(body.currencyCode),
+            0,
+            0,
+            body.isDefault === true,
+          ),
+          code,
+        };
+        wallets = [...wallets, made];
+        return ok({ wallet: bare(made) }, 201);
       },
     ],
     [backfillWallets, () => ok({ usersProcessed: 12 })],

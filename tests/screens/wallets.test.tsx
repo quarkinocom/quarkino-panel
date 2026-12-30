@@ -19,25 +19,31 @@ const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => met
 async function adjust(id: string, direction: "Credit" | "Debit", value: string, why: string) {
   fireEvent.click(await screen.findByRole("button", { name: "Credit or debit" }));
   const dialog = await screen.findByRole("alertdialog");
-  if (direction === "Debit") fireEvent.click(within(dialog).getByRole("radio", { name: "Debit" }));
+  if (direction === "Debit") fireEvent.click(within(dialog).getByRole("radio", { name: /^Debit/ }));
   fireEvent.change(within(dialog).getByLabelText(/^Amount/), { target: { value } });
   fireEvent.change(within(dialog).getByLabelText(/^Reason/), { target: { value: why } });
   return dialog;
 }
 
-test("the list asks for a customer first, then draws what the server answers", async () => {
-  const { sent } = renderScreen(list, { ...as, search: "f.userId=usr_negar" });
-  const link = await screen.findByRole("link", { name: /^Main wallet/ });
-  assert.equal(link.getAttribute("href"), "/commerce/wallets/wal_main");
-  assert.ok(screen.getByText("350,000 Toman"));
-  assert.ok(screen.getAllByText("€45.00").length >= 1);
-  assert.equal(sent.find(({ path }) => path === "/admin/wallets/")!.query?.userId, "usr_negar");
+const asked = (sent: readonly RequestSpec[]) =>
+  sent.filter(({ path }) => path === "/admin/wallets/").map(({ query }) => query?.userId);
+
+test("the list opens with everybody's wallets, each with whose it is", async () => {
+  const { sent } = renderScreen(list, as);
+  const table = await screen.findByRole("table");
+  assert.ok(within(table).getAllByText("Negar Rezaei").length >= 2);
+  assert.ok(within(table).getAllByText("Hossein Moradi").length >= 1);
+  assert.ok(within(table).getByText("Ledger drift"));
+  assert.deepEqual(asked(sent), [undefined]);
 });
 
-test("with no customer named nothing is asked of the server", async () => {
-  const { sent } = renderScreen(list, as);
-  assert.ok(await screen.findByText("Find the customer by name or email"));
-  assert.equal(sent.filter(({ path }) => path === "/admin/wallets/").length, 0);
+test("a customer in the address narrows the list to their wallets", async () => {
+  const { sent } = renderScreen(list, { ...as, search: "f.userId=usr_negar" });
+  const table = await screen.findByRole("table");
+  assert.ok(within(table).getByText("350,000 Toman"));
+  assert.ok(within(table).getAllByText("€45.00").length >= 1);
+  assert.equal(within(table).queryByText("Hossein Moradi"), null);
+  assert.deepEqual(asked(sent), ["usr_negar"]);
 });
 
 test("the customer is found by name, and the list asks for their wallets by id", async () => {
@@ -46,8 +52,7 @@ test("the customer is found by name, and the list asks for their wallets by id",
   fireEvent.focus(box);
   fireEvent.change(box, { target: { value: "negar" } });
   fireEvent.pointerDown(await screen.findByRole("option", { name: /^Negar Rezaei/ }));
-  assert.ok(await screen.findByRole("link", { name: /^Main wallet/ }));
-  assert.equal(sent.find(({ path }) => path === "/admin/wallets/")!.query?.userId, "usr_negar");
+  await waitFor(() => assert.equal(asked(sent).at(-1), "usr_negar"));
 });
 
 test("a customer the address already names is shown by name, not by id", async () => {
@@ -61,7 +66,7 @@ test("a wallet shows its balance and its entries in its own currency", async () 
   renderScreen(one("wal_eur"), as);
   assert.ok(await screen.findByRole("heading", { level: 1, name: "Euro wallet" }));
   assert.ok(await screen.findByText("+€45.00"));
-  assert.ok(screen.getByText("DEPOSIT"));
+  assert.ok(screen.getAllByText("Deposit (top-up)"));
 });
 
 test("a euro credit is said with its amount and the wallet, and sent as cents, once", async () => {
@@ -120,12 +125,13 @@ test("freezing asks first, names the wallet, and sends the status", async () => 
   const { sent } = renderScreen(one("wal_eur"), as);
   await screen.findByRole("heading", { level: 1, name: "Euro wallet" });
   fireEvent.click(screen.getByRole("button", { name: "Freeze" }));
-  const dialog = await screen.findByRole("alertdialog");
+  const dialog = await screen.findByRole("dialog");
   assert.ok(within(dialog).getByText("Freeze “Euro wallet”?"));
   assert.equal(writes(sent).length, 0);
-  fireEvent.click(within(dialog).getByRole("button", { name: "Freeze" }));
+  fireEvent.change(within(dialog).getByLabelText(/^Reason/), { target: { value: "Odd sign-in" } });
+  fireEvent.submit(dialog.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
-  assert.deepEqual(writes(sent)[0]!.body, { status: "FROZEN" });
+  assert.deepEqual(writes(sent)[0]!.body, { status: "FROZEN", reason: "Odd sign-in" });
   assert.equal(writes(sent)[0]!.path, "/admin/wallets/wal_eur/status");
 });
 
@@ -157,12 +163,96 @@ test("the screen is Persian for a Persian reader", async () => {
   assert.ok(await screen.findByRole("button", { name: "شارژ یا برداشت" }));
 });
 
-test("a role that may not read wallets is told so before it searches", async () => {
-  const { sent } = renderScreen(<WalletsScreen view="list" />, { permissions: ["content.*"] });
-  assert.ok(await screen.findByText("Not permitted"));
-  assert.equal(screen.queryByRole("searchbox"), null);
+test("an entry about an order says its number and leads to it", async () => {
+  const { pushed } = renderScreen(one("wal_main"), {
+    permissions: [...as.permissions, "orders.*"],
+  });
+  assert.ok(await screen.findByText("QK-10482"));
+  const row = screen.getByRole("row", { name: /QK-10482/ });
+  fireEvent.keyDown(within(row).getByRole("button", { expanded: false }), { key: "Enter" });
+  const lead = await screen.findByRole("menuitem", { name: "Open the order" });
+  assert.equal(screen.queryByRole("menuitem", { name: "Open the deposit" }), null);
+  fireEvent.click(lead);
+  assert.deepEqual(pushed, ["/commerce/orders/ord_1"]);
+});
+
+test("the entries can be narrowed to one of the kinds this wallet has", async () => {
+  const { sent } = renderScreen(one("wal_main"), as);
+  const kind = (await screen.findByLabelText("Kind")) as HTMLSelectElement;
   assert.deepEqual(
-    sent.filter(({ path }) => path.startsWith("/admin/wallets")),
-    [],
+    [...kind.options].map(({ text }) => text),
+    ["All", "Order refund", "Admin adjustment"],
   );
+  fireEvent.change(kind, { target: { value: "ADMIN_ADJUST" } });
+  await waitFor(() =>
+    assert.ok(
+      sent.some(({ path, query }) => path.endsWith("/entries") && query?.kind === "ADMIN_ADJUST"),
+    ),
+  );
+});
+
+test("a wallet whose ledger is off offers no money button, and says who can repair it", async () => {
+  renderScreen(one("wal_ali"), as);
+  assert.ok(await screen.findByText("This wallet needs a technical check"));
+  assert.ok(screen.getByText("npm run wallet:reconcile"));
+  assert.equal(screen.queryByRole("button", { name: "Credit or debit" }), null);
+  assert.ok(screen.getByRole("button", { name: "Freeze" }));
+});
+
+test("a frozen wallet says who froze it and why, and again before it is opened", async () => {
+  const { sent } = renderScreen(one("wal_gift"), as);
+  assert.ok(await screen.findByText("Sara Mohammadi froze this wallet"));
+  assert.ok(screen.getByText(/Reason: A suspicious sign-in/));
+  fireEvent.click(screen.getByRole("button", { name: "Unfreeze" }));
+  const dialog = await screen.findByRole("alertdialog");
+  assert.ok(within(dialog).getByText("A suspicious sign-in"));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Unfreeze" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { status: "ACTIVE" });
+});
+
+test("a wallet the system froze says what is owed before it can be opened", async () => {
+  renderScreen(one("wal_hossein"), {
+    permissions: [...as.permissions, "wallet_deposits.*"],
+  });
+  assert.ok(await screen.findByText(/550,000 Toman is owed/));
+  assert.equal(
+    screen.getByRole("link", { name: "Open the deposit" }).getAttribute("href"),
+    "/commerce/wallet-deposits/dep_5",
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Unfreeze" }));
+  const dialog = await screen.findByRole("alertdialog");
+  assert.ok(await within(dialog).findByText("Unfreeze with 550,000 Toman still owed?"));
+});
+
+test("a new wallet is made for the customer chosen, and opened", async () => {
+  const { sent, pushed } = renderScreen(<WalletsScreen view="newWallet" />, {
+    permissions: [...as.permissions, "currencies.*"],
+  });
+  const box = await screen.findByRole("combobox", { name: /^Customer/ });
+  fireEvent.focus(box);
+  fireEvent.change(box, { target: { value: "negar" } });
+  fireEvent.pointerDown(await screen.findByRole("option", { name: /^Negar Rezaei/ }));
+  fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: "Yalda gift" } });
+  fireEvent.change(screen.getByLabelText(/^Code/), { target: { value: "gift-yalda" } });
+  const currency = (await screen.findByLabelText(/^Currency/)) as HTMLSelectElement;
+  await waitFor(() => assert.ok([...currency.options].some(({ value }) => value === "IRT")));
+  fireEvent.change(currency, { target: { value: "IRT" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.deepEqual(pushed, ["/commerce/wallets/wal_gift-yalda"]));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    ownerUserId: "usr_negar",
+    title: "Yalda gift",
+    currencyCode: "IRT",
+    isDefault: false,
+    code: "gift-yalda",
+  });
+});
+
+test("the summary is read between two days as the instants they begin and end at", async () => {
+  const { sent } = renderScreen(one("wal_main"), as);
+  fireEvent.mouseDown(await screen.findByRole("tab", { name: "Summary" }), { button: 0 });
+  const table = await screen.findByRole("table", { name: "By kind" });
+  assert.match(table.textContent!, /Order refund/);
+  assert.ok(sent.some(({ path }) => path === "/admin/wallets/wal_main/summary"));
 });

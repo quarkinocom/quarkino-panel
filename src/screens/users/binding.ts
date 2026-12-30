@@ -28,7 +28,7 @@ import type {
   TableBlockBinding,
   TimelineBlockBinding,
 } from "@/lib/pages/binding";
-import { instantOf } from "@/lib/pages/instant";
+import { instantOf } from "@/lib/instant";
 import { roleName } from "@/screens/roles/system-roles";
 
 import { savedViewsFor } from "../saved-views";

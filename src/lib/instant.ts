@@ -1,5 +1,5 @@
-import { defaultTimeZone } from "@/i18n/config";
-import { clockIn, isoDayIn } from "@/lib/format";
+import { defaultTimeZone } from "../i18n/config.ts";
+import { clockIn, isoDayIn } from "./format.ts";
 
 /**
  * A day and a time on the panel's clock, as the instant they name.
@@ -16,6 +16,15 @@ export function instantOf(day: string, time: string, zone = defaultTimeZone): st
   const first = new Date(guess.getTime() - offsetMinutes(guess, zone) * 60_000);
   return new Date(guess.getTime() - offsetMinutes(first, zone) * 60_000).toISOString();
 }
+
+/** The instants a span of days begins and ends at: its end is the moment the day after it begins. */
+export const instantsOf = ({ from, to }: { from?: string; to?: string }) => ({
+  ...(from ? { from: instantOf(from, "00:00") } : {}),
+  ...(to ? { to: instantOf(dayAfter(to), "00:00") } : {}),
+});
+
+const dayAfter = (day: string) =>
+  new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
 
 /** Minutes the clock of `zone` is ahead of UTC at that instant. */
 function offsetMinutes(at: Date, zone: string): number {

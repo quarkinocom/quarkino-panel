@@ -8,6 +8,7 @@ import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { FactList } from "@/components/ui/fact-list";
+import { FormField } from "@/components/ui/form-field";
 import { Heading, HeadingLevelProvider, useHeadingLevel } from "@/components/ui/heading-level";
 import {
   Item,
@@ -18,6 +19,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
+import { NativeSelect } from "@/components/ui/native-select";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { StatusChip } from "@/components/ui/status-chip";
@@ -230,7 +232,7 @@ function TableBlock({
   empty: React.ReactNode;
   subject: Subject;
 }) {
-  const { t } = usePage();
+  const { t, reading } = usePage();
   const tPages = useTranslations("pages");
   const level = useHeadingLevel();
   const [query, setQuery] = React.useState(() => emptyListQuery(TABLE_ROWS));
@@ -241,6 +243,9 @@ function TableBlock({
     block.title || others?.length ? (
       <BlockHead block={block} subject={subject} level={level} actions={others} />
     ) : undefined;
+  const { narrowedBy } = binding;
+  const { byId } = useChoices(narrowedBy ? [{ id: "narrow", choices: narrowedBy.choices }] : []);
+  const chosen = narrowedBy && query.filters?.[narrowedBy.key];
   const body = (
     <PageTable
       source={binding}
@@ -263,7 +268,30 @@ function TableBlock({
         fallback={<ErrorState title={tPages("unreadable")} message={tPages("unreadable-body")} />}
       >
         {/* The rows' own headings sit under the card's title. */}
-        <HeadingLevelProvider level="nested">{body}</HeadingLevelProvider>
+        <HeadingLevelProvider level="nested">
+          {narrowedBy && byId.narrow!.length > 1 && (
+            <FormField label={reading.words(narrowedBy.label)} className="max-w-xs">
+              <NativeSelect
+                value={typeof chosen === "string" ? chosen : ""}
+                onChange={({ target: { value } }) =>
+                  setQuery((now) => ({
+                    ...emptyListQuery(TABLE_ROWS),
+                    sort: now.sort,
+                    filters: value ? { [narrowedBy.key]: value } : {},
+                  }))
+                }
+              >
+                <option value="">{reading.words(narrowedBy.all)}</option>
+                {byId.narrow!.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </NativeSelect>
+            </FormField>
+          )}
+          {body}
+        </HeadingLevelProvider>
       </BlockBoundary>
       {block.note && (
         <p className="text-theme-sm text-foreground-muted leading-prose">{t(block.note)}</p>

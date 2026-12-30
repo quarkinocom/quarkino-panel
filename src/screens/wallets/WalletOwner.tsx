@@ -5,8 +5,8 @@ import { usePage } from "@/lib/pages/PageProvider";
 import { UserPicker } from "../users/UserPicker";
 
 /**
- * Whose wallets the list shows. The operation needs a person's id; the operator
- * finds the person by name or email, and the list asks for that id.
+ * Whose rows the list shows, everybody's until somebody is chosen: found by name,
+ * email or phone, and asked for by id.
  */
 export function WalletOwner({
   query,

@@ -81,6 +81,11 @@ export function AdjustDialog({ record, onClose }: CustomDialogProps) {
           </RadioGroupItem>
           <RadioGroupItem value="DEBIT" appearance="card">
             {t("dialogs.adjust.fields.dir.options.debit.label")}
+            <span className="text-theme-sm text-foreground-muted block">
+              {t("dialogs.adjust.fields.dir.options.debit.description", {
+                available: reading.money(wallet.availableMinor, wallet.currencyCode),
+              })}
+            </span>
           </RadioGroupItem>
         </RadioGroup>
       </FormField>

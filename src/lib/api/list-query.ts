@@ -144,7 +144,12 @@ export interface ListEndpoint {
    * Most of Quarkino's lists say `createdFrom`/`createdTo`; others filter on
    * the date they are about (`occurredFrom`, `issuedFrom`), and some on none.
    */
-  range?: { readonly from: string; readonly to: string };
+  range?: {
+    readonly from: string;
+    readonly to: string;
+    /** It takes instants and not days: the ones the first day begins at and the last one ends at. */
+    readonly instants?: true;
+  };
   /** The largest page the endpoint answers. A bigger one is a 400, so it is never sent. */
   maxPageSize?: number;
 }

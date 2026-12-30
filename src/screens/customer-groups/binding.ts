@@ -30,7 +30,7 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
-import { instantOf } from "@/lib/pages/instant";
+import { instantOf } from "@/lib/instant";
 import { perAnswer } from "@/lib/pages/per-answer";
 
 import { pickUser } from "../users/pick";
