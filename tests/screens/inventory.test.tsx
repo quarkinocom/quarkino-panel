@@ -430,6 +430,16 @@ test("closing a stocktake asks for the number of lines counted, and says what wa
   );
 });
 
+test("a stocktake leads back to the list only for somebody who may read it", async () => {
+  const reviewer = { permissions: ["stocktake.view"] };
+  const { unmount } = renderScreen(backRoom, as);
+  assert.ok(await screen.findByRole("link", { name: "Stocktakes" }));
+  unmount();
+  renderScreen(backRoom, reviewer);
+  await screen.findByRole("heading", { level: 1 });
+  assert.equal(screen.queryByRole("link", { name: "Stocktakes" }), null);
+});
+
 test("a closed stocktake shows its corrections and offers no more counting", async () => {
   renderScreen(<InventoryScreen view="stocktake" params={{ id: "stk_november" }} />, as);
   const row = await screen.findByRole("row", { name: /MUG-01/ });
