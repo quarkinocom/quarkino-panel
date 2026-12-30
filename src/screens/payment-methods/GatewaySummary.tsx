@@ -52,9 +52,6 @@ export function GatewaySummary({ record: method }: { record: Method }) {
           message={words("summary-unread")}
         />
       )}
-      {!method.isOffline && (
-        <Alert variant="info" title={words("ip-hint")} message={words("ip-hint-body")} />
-      )}
       <section className="flex flex-col gap-2">
         <h3 className="text-theme-sm text-foreground font-medium">
           {words("gateway-credentials")}

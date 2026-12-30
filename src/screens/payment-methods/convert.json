@@ -8,7 +8,7 @@
     "form": "/commerce/payment-methods/[id]/edit"
   },
   "ids": {
-    "views.list.filters.created": "trash"
+    "views.form.sections.settings-and-credentials.fields.none": "settings"
   },
   "omit": [
     {
@@ -16,28 +16,91 @@
       "why": "The saved views would each be a request of their own. Online and Offline are the Kind filter, and the Trash is a filter beside it."
     },
     {
-      "at": "views.detail.callout",
-      "why": "Nothing draws a callout above the tabs. The form says that a currency is three capital letters, and capitals are what it sends."
-    },
-    {
       "at": "views.detail.tabs.credentials.main.stored",
       "why": "Its one item is a sample name. The credentials tab is drawn from what the method's provider declares, each as set or not set."
-    },
-    {
-      "at": "views.detail.tabs.credentials.main.plain-settings.rows.callback-url",
-      "why": "A sample setting. The settings are drawn from what the method's provider declares, with the server's own label for each."
     },
     {
       "at": "views.form.sections.what-the-payer-sees.fields.logo",
       "why": "Nothing draws a file field yet, and the contract takes an uploaded asset's id."
     },
     {
-      "at": "views.form.sections.settings-and-credentials.fields.merchant",
-      "why": "merchantId is a sample. The credentials and settings are drawn from what the chosen provider declares, never from a list in the panel."
+      "at": "views.form.sections.provider.fields.provider.options.offline-payment",
+      "why": "A provider is named only by the core."
+    },
+    {
+      "at": "views.form.sections.provider.fields.provider.options.stripe",
+      "why": "A provider is named only by the core."
+    },
+    {
+      "at": "views.form.sections.provider.fields.provider.options.zarinpal",
+      "why": "A provider is named only by the core."
+    },
+    {
+      "at": "views.form.sections.provider.fields.provider.options.zibal",
+      "why": "A provider is named only by the core."
+    },
+    {
+      "at": "views.form.sections.provider.fields.provider.options.vandar",
+      "why": "A provider is named only by the core."
+    },
+    {
+      "at": "views.form.sections.provider.fields.provider.options.payping",
+      "why": "A provider is named only by the core."
+    },
+    {
+      "at": "views.form.sections.provider.fields.provider.options.aqayepardakht",
+      "why": "A provider is named only by the core."
+    },
+    {
+      "at": "views.form.sections.provider.fields.provider.options.nextpay",
+      "why": "A provider is named only by the core."
+    },
+    {
+      "at": "views.form.sections.provider.fields.provider.options.bitpay-bitpay-ir",
+      "why": "A provider is named only by the core."
+    },
+    {
+      "at": "views.form.sections.provider.fields.provider.options.behpardakht-mellat",
+      "why": "A provider is named only by the core."
+    },
+    {
+      "at": "views.form.sections.provider.fields.provider.options.saman-electronic-payment-sep",
+      "why": "A provider is named only by the core."
+    },
+    {
+      "at": "views.form.sections.provider.fields.provider.options.sadad-bank-melli",
+      "why": "A provider is named only by the core."
+    },
+    {
+      "at": "views.form.sections.provider.fields.provider.options.parsian-e-commerce-pec",
+      "why": "A provider is named only by the core."
+    },
+    {
+      "at": "views.form.sections.provider.fields.provider.options.pasargad-electronic-payment-pep",
+      "why": "A provider is named only by the core."
+    },
+    {
+      "at": "views.form.sections.provider.fields.provider.options.iran-kish-ikc",
+      "why": "A provider is named only by the core."
+    },
+    {
+      "at": "views.form.sections.provider.fields.provider.options.asan-pardakht-ap",
+      "why": "A provider is named only by the core."
+    },
+    {
+      "at": "views.detail.tabs.credentials.main.plain-settings.rows.return-address",
+      "why": "A sample setting. The settings are drawn from what the method's provider declares, with the server's own label for each."
+    },
+    {
+      "at": "views.detail.tabs.credentials.main.plain-settings.rows.the-gateway-s-test-environment",
+      "why": "A sample setting. The settings are drawn from what the method's provider declares, with the server's own label for each."
+    },
+    {
+      "at": "dialogs.credentials.fields.merchant_id",
+      "why": "A sample credential. The dialog asks for what the method's provider declares."
     }
   ],
   "text": {
-    "views.list.filters.trash.label": ["نمایش", "Show"],
     "views.list.filters.kind.label": ["نوع", "Kind"],
     "views.form.sections.provider.fields.provider.help": [
       "از ارائه‌دهندگانی که این سامانه می‌شناسد. برای روش دستی «آفلاین» را انتخاب کنید.",
@@ -49,14 +112,6 @@
     ],
     "views.detail.tabs.overview.main.what-a-payer-reads.body": ["{text}", "{text}"],
     "views.detail.tabs.credentials.main.plain-settings.title": ["درگاه", "Gateway"],
-    "views.detail.tabs.credentials.main.plain-settings.rows.sandbox.label": [
-      "نام فیلدها",
-      "Field names"
-    ],
-    "views.detail.tabs.credentials.main.plain-settings.note": [
-      "از هر اعتبارنامه فقط این دیده می‌شود که ذخیره شده یا نه، هرگز مقدارش.",
-      "A credential shows only whether it is set, never its value."
-    ],
     "dialogs.disable.title": ["«{name}» خاموش شود؟", "Switch off “{name}”?"],
     "dialogs.trash.title": ["«{name}» به سطل زباله برود؟", "Move “{name}” to the trash?"],
     "dialogs.restore.title": ["«{name}» بازگردانده شود؟", "Restore “{name}”?"],
@@ -131,11 +186,6 @@
       "نام‌های زیر همان کلیدهای خود سرور است.",
       "The names below are the server’s own keys."
     ],
-    "ip-hint": ["نشانی سرور را در بانک ثبت کنید", "Register this server with the bank"],
-    "ip-hint-body": [
-      "درگاه‌های بانکی فقط درخواستی را می‌پذیرند که از نشانی ثبت‌شده در بانک بیاید. اگر این درگاه بانکی است، پیش از روشن کردن روش، نشانی IP خروجی این سرور را به بانک بدهید. این کار از پنل انجام نمی‌شود.",
-      "Bank gateways accept requests only from a server address registered with the bank. If this is a bank gateway, give the bank this server’s outgoing IP address before you switch the method on. The panel cannot do this for you."
-    ],
     "gateway-credentials": ["اعتبارنامه‌ها", "Credentials"],
     "gateway-settings": ["تنظیمات", "Settings"],
     "gateway-options": ["نشانی‌ها و گزینه‌های درگاه", "The gateway’s addresses and options"],
@@ -161,12 +211,106 @@
     "count-total": [
       "{count, plural, other {# روش}}",
       "{count, plural, one {# method} other {# methods}}"
+    ],
+    "incomplete": ["ناقص", "Incomplete"],
+    "complete": ["کامل", "Complete"],
+    "missing": ["فیلدهای خالی", "Missing fields"],
+    "missing-required": ["لازم", "Required"],
+    "register": ["اول در درگاه ثبت کنید", "Register with the gateway first"],
+    "provider-with-key": ["{name} ({key})", "{name} ({key})"],
+    "credential-needed": [
+      "هنوز ذخیره نشده است. تا پر نشود، روش «ناقص» می‌ماند و به خریدار نشان داده نمی‌شود.",
+      "Not set yet. Until it is filled the method stays “Incomplete” and payers do not see it."
+    ],
+    "setting-needed": [
+      "تا پر نشود، روش «ناقص» می‌ماند و به خریدار نشان داده نمی‌شود.",
+      "Until it is filled the method stays “Incomplete” and payers do not see it."
+    ],
+    "count-trash": [
+      "{count, plural, other {# در سطل زباله}}",
+      "{count, plural, other {# in the trash}}"
+    ],
+    "register-server-ip": ["نشانی این سرور", "This server’s address"],
+    "register-server-ip-how": [
+      "نشانی IP را از کسی بپرسید که سرور را اداره می‌کند",
+      "Ask whoever runs the server for its IP address"
+    ],
+    "register-domain": ["دامنه‌ای که خریدار به آن برمی‌گردد", "The domain a payer comes back to"],
+    "register-domain-how": [
+      "دامنهٔ API همین سامانه، مگر اینکه نشانی بازگشت را پر کرده باشید",
+      "This instance’s API domain, unless you filled the return address"
     ]
   },
-  "perms": [
+  "perms": [],
+  "same": [
     {
-      "at": "views.list.rowActions.4",
-      "why": "Core now asks for the right to delete methods to take one back out of the trash, not the right to create one."
+      "at": "gateway",
+      "as": "detail",
+      "why": "One page for a method, whatever it lacks. What the design draws on this one is drawn there when the method is incomplete or its gateway is a redirect one."
+    },
+    {
+      "at": "gatewayForm",
+      "as": "form",
+      "why": "One form, drawn from what the chosen provider declares: its three steps are the parts of that form."
+    }
+  ],
+  "ops": [
+    {
+      "at": "views.list.rowActions.1",
+      "op": "updatePaymentMethod",
+      "why": "It is for whoever may change the method, and the read asks for less than that."
+    }
+  ],
+  "add": [
+    {
+      "to": "views.list.filters",
+      "entry": {
+        "k": ["سطل زباله", "Trash"]
+      },
+      "why": "The trash is a question of its own to the server, and the design's saved views are not drawn."
+    },
+    {
+      "to": "views.detail",
+      "key": "callout",
+      "entry": {
+        "type": "callout",
+        "tone": "bad",
+        "title": ["روشن است ولی به خریدار نشان داده نمی‌شود", "It is on, but payers do not see it"],
+        "body": [
+          "فیلدی که لازم است خالی مانده. تا پر نشود، این روش پیشنهاد نمی‌شود.",
+          "A required field is empty. Until it is filled, this method is not offered."
+        ],
+        "action": {
+          "label": ["کامل کردن", "Complete it"],
+          "icon": "edit",
+          "to": "view:form",
+          "op": "updatePaymentMethod",
+          "perm": "payment_methods.edit"
+        }
+      },
+      "why": "From the design's incomplete gateway, which is this page."
+    },
+    {
+      "to": "views.detail.tabs.0.main",
+      "index": 0,
+      "entry": {
+        "type": "list",
+        "items": []
+      },
+      "why": "What the method lacks and what to register with its gateway first, from the design's incomplete gateway."
+    },
+    {
+      "to": "views.detail.tabs.0.side",
+      "entry": {
+        "type": "callout",
+        "tone": "warn",
+        "title": ["بازپرداخت از راه درگاه ندارد", "No refund through the gateway"],
+        "body": [
+          "پولی که از این درگاه آمده باید دستی برگردانده شود.",
+          "Money paid through this gateway has to be returned by hand."
+        ]
+      },
+      "why": "From the design's incomplete gateway: true of every gateway that sends the payer to a page of its own."
     }
   ]
 }

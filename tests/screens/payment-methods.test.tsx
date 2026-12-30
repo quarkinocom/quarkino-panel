@@ -112,9 +112,16 @@ test("each provider's own credentials and settings are drawn, and only those are
   const merchant = await screen.findByLabelText(/^Merchant ID/);
   assert.ok(screen.getByLabelText(/^Return address/));
   assert.ok(screen.getByRole("switch", { name: /^Use the gateway's test environment/ }));
-  assert.ok(screen.getByText("Not set yet."));
-  // The gateway's own step, which no call does.
-  assert.ok(screen.getByText("Register this server with the bank"));
+  assert.ok(screen.getByText(/^Not set yet\. Until it is filled/));
+  // The gateway's own step, which no call does: a line for each thing to register.
+  assert.ok(screen.getByText("Register with the gateway first"));
+  assert.ok(screen.getByText("Ask whoever runs the server for its IP address"));
+  assert.ok(screen.getByText(/^This instance’s API domain/));
+  fireEvent.change(screen.getByLabelText(/^Return address/), {
+    target: { value: "https://pay.example.test/back" },
+  });
+  assert.ok(await screen.findByText("pay.example.test"));
+  fireEvent.change(screen.getByLabelText(/^Return address/), { target: { value: "" } });
   fireEvent.change(merchant, { target: { value: "zp-merchant" } });
 
   fireEvent.change(provider, { target: { value: "pasargad" } });
@@ -142,7 +149,7 @@ test("each provider's own credentials and settings are drawn, and only those are
   assert.deepEqual(body.settings, { service_url: "https://pep.example.test/terminal-7" });
 });
 
-test("a required credential left empty is marked, and nothing is sent", async () => {
+test("a method is saved without what its gateway needs, and the box says what that means", async () => {
   const { sent } = renderScreen(<PaymentMethodsScreen view="form" />, as);
   const provider = await screen.findByLabelText(/^Provider/);
   await screen.findByRole("option", { name: "ZarinPal" });
@@ -151,8 +158,8 @@ test("a required credential left empty is marked, and nothing is sent", async ()
   fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "zp" } });
   fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: "ZarinPal" } });
   fireEvent.submit(document.querySelector("form")!);
-  assert.ok((await screen.findAllByText("This is required.")).length >= 2);
-  assert.equal(writes(sent).length, 0);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.ok(!("credentials" in (writes(sent)[0]!.body as object)));
 });
 
 test("on an edit a credential says whether it is set, its box stays empty, and empty keeps it", async () => {
@@ -165,7 +172,7 @@ test("on an edit a credential says whether it is set, its box stays empty, and e
   assert.equal((terminal as HTMLInputElement).value, "");
   assert.equal((password as HTMLInputElement).value, "");
   assert.equal(screen.getAllByText("Set. Leave the box empty to keep it.").length, 2);
-  assert.equal(screen.getAllByText("Not set yet.").length, 1);
+  assert.equal(screen.getAllByText(/^Not set yet\./).length, 1);
   fireEvent.change(password, { target: { value: "pw" } });
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
@@ -239,7 +246,6 @@ test("the credentials tab says which of the provider's credentials are set, neve
   assert.ok((await row("Terminal ID")).getByText("Set"));
   assert.ok((await row("Username")).getByText("Set"));
   assert.ok((await row("Password")).getByText("Not set"));
-  assert.ok(screen.getByText("Register this server with the bank"));
 });
 
 test("the credentials dialog asks for the provider's own credentials and sends only what is typed", async () => {
@@ -258,4 +264,30 @@ test("the page is drawn in Persian", async () => {
   renderScreen(list, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("link", { name: /^Bank transfer/ }));
   assert.ok(screen.getByRole("heading", { level: 1, name: "روش‌های پرداخت" }));
+});
+
+test("a method that lacks something says so beside being on, and names what is missing", async () => {
+  renderScreen(list, as);
+  const row = await screen.findByRole("row", { name: /Second gateway/ });
+  assert.ok(within(row).getByText("Incomplete"));
+  // The provider by the server's own name, its key under it.
+  assert.ok(await within(row).findByText("ZarinPal"));
+  assert.ok(within(row).getByText("zarinpal"));
+
+  renderScreen(detail("pm_second"), as);
+  assert.ok(await screen.findByText("It is on, but payers do not see it"));
+  const complete = screen.getByRole("link", { name: "Complete it" });
+  assert.equal(complete.getAttribute("href"), "/commerce/payment-methods/pm_second/edit");
+  assert.ok(await screen.findByText("credentials.merchant_id"));
+  assert.ok(await screen.findByText("Merchant ID"));
+  assert.ok(await screen.findByText("Register with the gateway first"));
+  assert.ok(await screen.findByText("No refund through the gateway"));
+});
+
+test("a method with nothing missing and no gateway says none of it", async () => {
+  renderScreen(detail("pm_transfer"), as);
+  await screen.findByText("Offline payment (offline)");
+  for (const text of ["Incomplete", "Missing fields", "Register with the gateway first"])
+    assert.equal(screen.queryByText(text), null);
+  assert.equal(screen.queryByText("No refund through the gateway"), null);
 });

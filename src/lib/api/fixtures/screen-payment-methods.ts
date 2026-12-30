@@ -50,14 +50,24 @@ const field = (
   ...more,
 });
 
-const callback = (required = false) =>
+const callback = () =>
   field("callback_url", "setting", "Return address (leave empty for this instance's own)", {
-    required,
+    required: false,
     type: "url",
   });
 const sandbox = field("sandbox", "setting", "Use the gateway's test environment", {
   type: "boolean",
 });
+
+/** What each gateway has to be told first, as core declares it. Stripe does not say. */
+const REGISTRATIONS: Readonly<Record<string, string[]>> = {
+  offline: [],
+  zarinpal: ["server_ip", "callback_domain"],
+  zibal: ["server_ip", "callback_domain"],
+  mellat: ["server_ip", "callback_domain"],
+  pasargad: ["server_ip", "callback_domain"],
+  irankish: ["server_ip"],
+};
 
 const provider = (
   key: string,
@@ -71,7 +81,7 @@ const provider = (
   localizedLabel: label,
   credentialFields,
   settingFields,
-  registrations: [],
+  registrations: REGISTRATIONS[key] ?? null,
 });
 
 /**
@@ -86,7 +96,7 @@ export const PAYMENT_PROVIDERS: Provider[] = [
     "zarinpal",
     "ZarinPal",
     [field("merchant_id", "credential", "Merchant ID")],
-    [callback(true), sandbox],
+    [callback(), sandbox],
   ),
   provider(
     "zibal",
@@ -135,6 +145,20 @@ export const PAYMENT_PROVIDERS: Provider[] = [
   ),
 ];
 
+/** Whether a method has what its provider requires, and what it lacks, as core works it out. */
+const judged = (one: Method): Method => {
+  const own = PAYMENT_PROVIDERS.find(({ key }) => key === one.providerKey);
+  const missingFields = [
+    ...(own?.credentialFields ?? [])
+      .filter(({ key, required }) => required && !one.credentialFields?.includes(key))
+      .map(({ key }) => `credentials.${key}`),
+    ...(own?.settingFields ?? [])
+      .filter(({ key, required }) => required && !one.settings?.[key])
+      .map(({ key }) => `settings.${key}`),
+  ];
+  return { ...one, missingFields, configured: own !== undefined && missingFields.length === 0 };
+};
+
 /** Invented methods over those providers: no merchant, terminal or address here is real. */
 const seed = (): Method[] => [
   method("pm_zarinpal", "zarinpal", "ZarinPal", {
@@ -166,6 +190,14 @@ const seed = (): Method[] => [
     sortOrder: 3,
     transactionCount: 58,
   }),
+  method("pm_second", "second-gateway", "Second gateway", {
+    providerKey: "zarinpal",
+    isOffline: false,
+    currencyCodes: [],
+    settings: {},
+    sortOrder: 5,
+    transactionCount: 0,
+  }),
   method("pm_transfer", "bank-transfer", "Bank transfer", {
     displayTitle: "Transfer to the shop’s account",
     description: "Pay into the account on the invoice, then send the receipt.",
@@ -189,14 +221,15 @@ const stored = (credentials: unknown, before: readonly string[] = []) => [
 ];
 
 export function paymentMethodAnswers(): FixtureAnswer[] {
-  let methods = seed();
+  let methods = seed().map(judged);
   let made = 0;
   const find = (id: string | undefined) => methods.find((one) => one.id === id);
   const missing = () =>
-    refuse(404, "NOT_FOUND", "payments.method_not_found", "There is no such payment method.");
+    refuse(404, "NOT_FOUND", "payment.method_not_found", "Payment method not found.");
   const keep = (next: Method): Method => {
-    methods = methods.map((one) => (one.id === next.id ? next : one));
-    return next;
+    const whole = judged(next);
+    methods = methods.map((one) => (one.id === next.id ? whole : one));
+    return whole;
   };
   const taken = (key: unknown, except?: string) =>
     typeof key === "string" && methods.some((one) => one.key === key && one.id !== except);
@@ -204,8 +237,8 @@ export function paymentMethodAnswers(): FixtureAnswer[] {
     refuse(
       409,
       "CONFLICT",
-      "payments.method_key_taken",
-      "Another method has this key, maybe in the trash.",
+      "payment.method_key_exists",
+      "A payment method with that key already exists.",
     );
 
   return [
@@ -239,10 +272,12 @@ export function paymentMethodAnswers(): FixtureAnswer[] {
         if (taken(body.key)) return keyTaken();
         made += 1;
         const { credentials, ...rest } = body as Partial<Method> & { credentials?: unknown };
-        const created = method(`pm_new_${made}`, String(body.key), String(body.title), {
-          ...rest,
-          credentialFields: stored(credentials),
-        });
+        const created = judged(
+          method(`pm_new_${made}`, String(body.key), String(body.title), {
+            ...rest,
+            credentialFields: stored(credentials),
+          }),
+        );
         methods = [...methods, created];
         return ok({ method: created }, 201);
       },

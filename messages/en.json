@@ -21999,8 +21999,11 @@
             "kind": {
               "label": "Kind"
             },
+            "created": {
+              "label": "Created"
+            },
             "trash": {
-              "label": "Show"
+              "label": "Trash"
             }
           },
           "search": "Search key and title",
@@ -22011,6 +22014,9 @@
             "p": {
               "label": "Provider"
             },
+            "cf": {
+              "label": "Setup"
+            },
             "k": {
               "label": "Kind"
             },
@@ -22018,7 +22024,7 @@
               "label": "Currencies"
             },
             "n": {
-              "label": "Provider’s payments"
+              "label": "Payments"
             },
             "e": {
               "label": "On"
@@ -22027,6 +22033,9 @@
           "rowActions": {
             "open": {
               "label": "Open"
+            },
+            "complete-it": {
+              "label": "Complete it"
             },
             "edit": {
               "label": "Edit"
@@ -22069,19 +22078,30 @@
               "label": "Move to trash"
             }
           },
+          "callout": {
+            "title": "It is on, but payers do not see it",
+            "body": "A required field is empty. Until it is filled, this method is not offered.",
+            "action": {
+              "label": "Complete it"
+            }
+          },
           "tabs": {
             "overview": {
               "side": {
                 "stats": {
                   "items": {
-                    "this-provider-s-payments": {
-                      "label": "This provider’s payments"
+                    "this-method-s-payments": {
+                      "label": "This method’s payments"
                     }
                   }
                 },
                 "one-language-for-all": {
                   "title": "One language for all",
                   "body": "The title and instructions have no translations; every payer reads the same text."
+                },
+                "no-refund-through-the-gateway": {
+                  "title": "No refund through the gateway",
+                  "body": "Money paid through this gateway has to be returned by hand."
                 }
               },
               "label": "Overview",
@@ -22124,14 +22144,12 @@
             "credentials": {
               "label": "Credentials",
               "main": {
+                "callout": {
+                  "body": "Only the field name shows, never the value. A stored field can be replaced, not removed."
+                },
                 "plain-settings": {
                   "title": "Gateway",
-                  "note": "A credential shows only whether it is set, never its value.",
-                  "rows": {
-                    "sandbox": {
-                      "label": "Field names"
-                    }
-                  }
+                  "note": "A key that looks like a secret (key, secret, token, password) is refused here."
                 }
               }
             }
@@ -22177,7 +22195,7 @@
                 },
                 "cur": {
                   "label": "Currencies",
-                  "help": "Empty means every currency the provider takes. Three capital letters."
+                  "help": "Empty means every currency the provider takes."
                 },
                 "order": {
                   "label": "Order"
@@ -22216,7 +22234,7 @@
           "title": "Move “{name}” to the trash?",
           "body": "Its key stays taken and it can be restored later.",
           "callout": {
-            "body": "A payer who transferred and has not yet sent the receipt can no longer send it, and loses the instructions. If anyone is still paying with it, switch it off instead."
+            "body": "No new payer sees it. Somebody who transferred and has not sent the receipt still sees the instructions, and the receipt is accepted. To set it aside for a while, switching off is enough."
           },
           "confirm": {
             "label": "Move to trash"
@@ -22232,12 +22250,6 @@
           "toast": "Method restored"
         },
         "credentials": {
-          "fields": {
-            "merchant": {
-              "label": "merchantId",
-              "placeholder": "Stored · leave empty to keep it"
-            }
-          },
           "title": "Replace credentials",
           "callout": {
             "body": "Only what you type is replaced. The old value cannot be read. The next payment uses the new one; a payment already at the gateway keeps the old."
@@ -22274,8 +22286,6 @@
         "gateway-unread": "What the providers need could not be read",
         "gateway-unread-body": "Saving now keeps the stored settings and credentials as they are. Reload the page to try again.",
         "summary-unread": "The names below are the server’s own keys.",
-        "ip-hint": "Register this server with the bank",
-        "ip-hint-body": "Bank gateways accept requests only from a server address registered with the bank. If this is a bank gateway, give the bank this server’s outgoing IP address before you switch the method on. The panel cannot do this for you.",
         "gateway-credentials": "Credentials",
         "gateway-settings": "Settings",
         "gateway-options": "The gateway’s addresses and options",
@@ -22289,7 +22299,20 @@
         "setting-no": "No",
         "setting-kept": "A group of values, kept as it is",
         "no-settings": "No settings stored.",
-        "count-total": "{count, plural, one {# method} other {# methods}}"
+        "count-total": "{count, plural, one {# method} other {# methods}}",
+        "incomplete": "Incomplete",
+        "complete": "Complete",
+        "missing": "Missing fields",
+        "missing-required": "Required",
+        "register": "Register with the gateway first",
+        "provider-with-key": "{name} ({key})",
+        "credential-needed": "Not set yet. Until it is filled the method stays “Incomplete” and payers do not see it.",
+        "setting-needed": "Until it is filled the method stays “Incomplete” and payers do not see it.",
+        "count-trash": "{count, plural, other {# in the trash}}",
+        "register-server-ip": "This server’s address",
+        "register-server-ip-how": "Ask whoever runs the server for its IP address",
+        "register-domain": "The domain a payer comes back to",
+        "register-domain-how": "This instance’s API domain, unless you filled the return address"
       }
     },
     "collections": {
