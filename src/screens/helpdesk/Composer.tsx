@@ -6,6 +6,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { UploadList } from "@/components/ui/upload-list";
 import { useToast } from "@/components/ui/toast";
+import { useIsMobile } from "@/hooks/useMediaQuery";
+import { usePublishedHeight } from "@/hooks/usePublishedHeight";
 import { isAppError } from "@/lib/api/app-error";
 import {
   listHelpdeskCannedReplies,
@@ -152,12 +154,18 @@ export function Composer({
     }
   };
 
+  // Nothing focused, and no toast, is left behind it there.
+  const phone = useIsMobile();
+  const publishHeight = usePublishedHeight("--save-bar-height");
   const stale = draft.held?.why === "stale";
   return (
     <form
+      ref={phone ? publishHeight : undefined}
       aria-label={words(note ? "write-note" : "write-reply")}
       className={cn(
         "rounded-surface flex shrink-0 flex-col gap-3 border p-3",
+        // On a phone the page is the conversation, and the reply stays under the thumb.
+        "max-md:save-bar max-md:z-raised max-md:shadow-theme-lg",
         note ? "border-warning-strong bg-warning-subtle" : "border-border-strong bg-surface",
       )}
       onSubmit={(event) => {

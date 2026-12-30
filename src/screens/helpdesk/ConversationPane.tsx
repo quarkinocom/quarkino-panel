@@ -17,6 +17,7 @@ import { formatList } from "@/lib/format";
 import { CARD_LINK, BlockHeadRow, SectionCard } from "@/lib/pages/block-card";
 import { PageIcon } from "@/lib/pages/icons";
 import { Note } from "@/lib/pages/PageDialogs";
+import { usePhoneHeading } from "@/lib/pages/own-heading";
 import { usePage } from "@/lib/pages/PageProvider";
 import { fillPath } from "@/lib/pages/schema";
 
@@ -231,6 +232,7 @@ export function ConversationPane({ opened }: { opened: Opened }) {
   const tellTyping = useToldAttention(conversation.id);
 
   const title = headlineOf(conversation, ticket, reading);
+  usePhoneHeading(title);
   const closed = isClosed(opened);
   const team = conversation.departmentId ? names.team(conversation.departmentId) : undefined;
   const owner = nameOf(conversation.assignee);
@@ -243,7 +245,7 @@ export function ConversationPane({ opened }: { opened: Opened }) {
         <Card className="min-h-0 min-w-0 flex-1 gap-0 overflow-hidden py-0">
           <BlockHeadRow ruled className="shrink-0 pt-3">
             <div className="min-w-0">
-              <h2 className="text-foreground font-semibold wrap-anywhere">
+              <h2 className="text-foreground font-semibold wrap-anywhere max-lg:sr-only">
                 <bdi>{title}</bdi>
               </h2>
               <p className="text-theme-xs text-foreground-muted">

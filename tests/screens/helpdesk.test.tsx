@@ -267,3 +267,8 @@ test("a reply whose file can no longer be used keeps its words and lets the file
   assert.equal((box as HTMLTextAreaElement).value, "The receipt is here.");
   assert.equal(screen.queryByRole("button", { name: /Remove/ }), null);
 });
+
+test("on a phone the page is named by who is asking", async () => {
+  renderScreen(open("cnv_ticket"), as);
+  assert.ok(await screen.findByRole("heading", { level: 1, name: /Parcel not arrived/ }));
+});

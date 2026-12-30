@@ -96,6 +96,7 @@ function PageFrame({
   view,
   title,
   subtitle,
+  phoneTitle,
   subject = NO_SUBJECT,
   actionsRef,
   chipsRef,
@@ -106,6 +107,8 @@ function PageFrame({
   title: string;
   /** In place of the config's own line, already in words. */
   subtitle?: React.ReactNode;
+  /** The one header of a phone, in its top bar. */
+  phoneTitle?: string;
   subject?: Subject;
   /** Where a view drawn by hand puts buttons of its own. */
   actionsRef?: (element: HTMLElement | null) => void;
@@ -120,7 +123,7 @@ function PageFrame({
   const phone = useIsMobile();
   // A page under a list lends its title to the phone's top bar, which is then
   // the one header there: a form's own heading steps back from the eye.
-  usePublishShellTitle(trail.length > 0 ? title : undefined);
+  usePublishShellTitle(phoneTitle ?? (trail.length > 0 ? title : undefined));
   const more = "more" in view ? view.more : undefined;
   return (
     <HeadingLevelProvider level={2}>
@@ -131,7 +134,13 @@ function PageFrame({
             <Breadcrumb items={trail} />
           </div>
         )}
-        <header className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-start md:justify-between">
+        {phoneTitle && <h1 className="sr-only lg:hidden">{phoneTitle}</h1>}
+        <header
+          className={cn(
+            "flex flex-col gap-4 md:flex-row md:flex-wrap md:items-start md:justify-between",
+            phoneTitle && "max-lg:hidden",
+          )}
+        >
           <div className="flex min-w-0 flex-col gap-1 md:flex-1">
             <div className="flex items-start justify-between gap-2">
               <div className="flex min-w-0 flex-wrap items-center gap-3">
@@ -942,6 +951,7 @@ export function CustomView({
       view={view}
       title={heading?.title ?? t(view.title, params)}
       subtitle={heading?.subtitle ?? subtitle}
+      phoneTitle={heading?.phone}
       actionsRef={actionsRef}
       chipsRef={chipsRef}
     >
