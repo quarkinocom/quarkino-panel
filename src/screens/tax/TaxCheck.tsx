@@ -88,7 +88,7 @@ export function TaxCheck() {
       : undefined,
   );
   const [answer, setAnswer] = React.useState<Resolved | null>(null);
-  if (!drawn || drawn.type !== "form") return null;
+  if (!drawn || drawn.type !== "form" || !drawn.submit) return null;
   // The field opens on the customer the address names, once it is known what they are called.
   if (readsUser && isPending) return null;
   const chosen = user && userOption(user as Parameters<typeof userOption>[0]);

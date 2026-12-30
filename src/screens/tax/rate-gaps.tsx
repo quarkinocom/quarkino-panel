@@ -2,7 +2,6 @@
 import * as React from "react";
 
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import {
   Item,
   ItemActions,
@@ -85,11 +84,12 @@ export function Periods({ record: rate }: { record: Rate }) {
                 {one.id === rate.id ? (
                   <span dir="auto">{one.name}</span>
                 ) : (
-                  <Button asChild variant="link" size="sm" className="h-auto p-0">
-                    <Link href={viewHref("rate", { id: one.id })}>
-                      <span dir="auto">{one.name}</span>
-                    </Link>
-                  </Button>
+                  <Link
+                    href={viewHref("rate", { id: one.id })}
+                    className="focus-visible:outline-ring rounded-mark hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  >
+                    <span dir="auto">{one.name}</span>
+                  </Link>
                 )}
               </ItemTitle>
               <ItemDescription>

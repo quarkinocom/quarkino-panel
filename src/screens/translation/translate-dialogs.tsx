@@ -26,7 +26,7 @@ import {
   wordsOf,
   wipedIn,
   writeWords,
-  type Asked,
+  type AskedWords,
   type Kind,
   type Translated,
 } from "./translation";
@@ -99,7 +99,7 @@ export function translateDialog(id: string, entity: Kind, clear = "clearTranslat
               variant="outline"
               className="self-start"
               onClick={() =>
-                tools.open(clear, { ...subject, entity, language } satisfies Asked, name)
+                tools.open(clear, { ...subject, entity, language } satisfies AskedWords, name)
               }
             >
               {reading.words("clear-one", { language: languageName(language, reading) })}
@@ -120,7 +120,7 @@ export function translateDialog(id: string, entity: Kind, clear = "clearTranslat
 
 /** Empties every word a record has in one language: readers then see the default one. */
 export function ClearTranslationDialog({ record: asked, onClose }: CustomDialogProps) {
-  const subject = asked as Asked;
+  const subject = asked as AskedWords;
   const { perform, t } = usePage();
   const tPages = useTranslations("pages");
   const reading = useTranslationReading();

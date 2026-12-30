@@ -24,7 +24,7 @@ import {
   standingIn,
   wordIn,
   wordsOf,
-  type Asked,
+  type AskedWords,
   type Kind,
   type Translated,
 } from "./translation";
@@ -64,7 +64,7 @@ export function Translations({
       {languages.map((code) => {
         const language = languageName(code, reading);
         const standing = standingIn(record, code);
-        const asked: Asked = { ...subject, entity, language: code };
+        const asked: AskedWords = { ...subject, entity, language: code };
         return (
           <Item key={code} className="flex-wrap">
             <ItemContent className="min-w-40">

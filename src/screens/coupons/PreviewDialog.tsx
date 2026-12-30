@@ -3,7 +3,6 @@ import { Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { ComboboxOption } from "@/components/ui/combobox";
 import { FactList } from "@/components/ui/fact-list";
@@ -248,7 +247,11 @@ export function PreviewDialog({ record, onClose }: CustomDialogProps) {
         <FormField label={t("dialogs.preview.fields.aud.label")} orientation="horizontal">
           <Switch checked={inAudience} onCheckedChange={setInAudience} />
         </FormField>
-        {refused && <Alert variant="error" title={refused.message} />}
+        {refused && (
+          <div role="alert">
+            <Note tone="danger">{refused.message}</Note>
+          </div>
+        )}
         <div aria-live="polite">
           {answer && (
             <Note tone={answer.preview.eligible ? "success" : "warning"}>
@@ -266,16 +269,19 @@ export function PreviewDialog({ record, onClose }: CustomDialogProps) {
                   id: "eligible",
                   label: words("try-eligible"),
                   value: yesNo(answer.preview.eligible),
+                  missingReason: tPages("not-set"),
                 },
                 {
                   id: "discount",
                   label: words("try-discount"),
                   value: reading.money(answer.preview.discountMinor, answer.currency),
+                  missingReason: tPages("not-set"),
                 },
                 {
                   id: "free",
                   label: words("try-free"),
                   value: yesNo(answer.preview.freeShipping),
+                  missingReason: tPages("not-set"),
                 },
               ]}
             />

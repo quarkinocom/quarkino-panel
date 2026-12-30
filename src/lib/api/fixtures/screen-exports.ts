@@ -520,7 +520,9 @@ export function exportAnswers(store: JobStore): FixtureAnswer[] {
       ({ params, body }) => {
         const found = schedules.find(({ id }) => id === params.id);
         if (!found) return scheduleMissing();
-        const { destinationId, isEnabled } = body as Body<"updateExportSchedule">;
+        const { destinationId, isEnabled } = body as Partial<Body<"createExportSchedule">> & {
+          isEnabled?: boolean;
+        };
         if (isEnabled && found.disabledReason) {
           return refuse(
             409,

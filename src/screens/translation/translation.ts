@@ -262,7 +262,7 @@ export interface Translated {
   /** The language to open on. */
   language?: string;
 }
-export type Asked = Translated & { entity: Kind; language: string };
+export type AskedWords = Translated & { entity: Kind; language: string };
 
 export const calledBy = ({ name, label, id }: Translated) => name || label || id;
 

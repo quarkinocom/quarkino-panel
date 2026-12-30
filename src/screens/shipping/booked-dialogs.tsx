@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import * as React from "react";
 
 import { Alert } from "@/components/ui/alert";
@@ -34,6 +35,7 @@ function Booked({
   onClose: () => void;
 }) {
   const { config, offered, perform, t } = usePage();
+  const tPages = useTranslations("pages");
   const toast = useToast();
   const [sending, setSending] = React.useState(false);
   const [failure, setFailure] = React.useState<string | null>(null);
@@ -69,7 +71,7 @@ function Booked({
     >
       {failure !== null && (
         <div role="alert">
-          <Alert variant="danger" title={failure} />
+          <Alert variant="danger" title={tPages("not-saved")} message={failure} />
         </div>
       )}
     </RefusalDialog>

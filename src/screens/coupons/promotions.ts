@@ -153,7 +153,7 @@ export const rulebook: RecordBinding<Rulebook> = {
       kind: "fields",
       rows: {
         "published-by": {
-          value: (rulebook: Rulebook) => rulebook.publishedVersion?.publishedBy.displayName,
+          value: (rulebook: Rulebook) => rulebook.publishedVersion?.publishedBy?.displayName,
         },
         published: {
           value: (rulebook: Rulebook, reading: Reading) =>

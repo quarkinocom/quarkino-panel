@@ -87,7 +87,7 @@ export const clicksOfLink: RecordSource<Clicks> = {
   },
 };
 
-type Report = Answer<"runReport">;
+type Report = Extract<Answer<"runReport">, { rows: unknown }>;
 
 /** The clicks of one link by campaign, over the days its chart shows. */
 export const campaignsOf = (key: string): RecordSource<Report> => ({

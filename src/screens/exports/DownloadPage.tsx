@@ -63,7 +63,11 @@ export function DownloadPage() {
   if (standing.was === "asking") {
     return (
       <div role="status">
-        <EmptyState title={words("dl-getting")} description={words("dl-getting-body")} />
+        <EmptyState
+          title={words("dl-getting")}
+          description={words("dl-getting-body")}
+          action={null}
+        />
       </div>
     );
   }

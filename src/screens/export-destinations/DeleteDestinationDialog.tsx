@@ -143,7 +143,7 @@ export function DeleteDestinationDialog({ record, onClose }: CustomDialogProps) 
                       <Button
                         type="button"
                         size="sm"
-                        variant="destructive"
+                        variant="danger"
                         onClick={() => setAsked({ to: "delete", one })}
                       >
                         {t("dialogs.deleteSchedule.confirm.label")}
