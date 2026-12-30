@@ -4,11 +4,15 @@ import {
   createPriceList,
   deleteCustomerGroup,
   deletePriceList,
+  getCustomerGroup,
+  getPriceList,
   grantCustomerMembership,
   listCustomerGroupMemberships,
   listCustomerGroups,
   listCustomerMemberships,
   listPriceLists,
+  listUsers,
+  recordCustomerMembershipUsage,
   revokeCustomerMembership,
   setCustomerGroupMembership,
   updateCustomerGroup,
@@ -25,11 +29,15 @@ export const config: PageConfig = {
     createPriceList,
     deleteCustomerGroup,
     deletePriceList,
+    getCustomerGroup,
+    getPriceList,
     grantCustomerMembership,
     listCustomerGroupMemberships,
     listCustomerGroups,
     listCustomerMemberships,
     listPriceLists,
+    listUsers,
+    recordCustomerMembershipUsage,
     revokeCustomerMembership,
     setCustomerGroupMembership,
     updateCustomerGroup,
@@ -110,6 +118,7 @@ export const config: PageConfig = {
           id: "open",
           label: "views.list.rowActions.open.label",
           icon: "eye",
+          operation: getCustomerGroup,
           to: "view:group",
         },
         {
@@ -185,6 +194,14 @@ export const config: PageConfig = {
           operation: updateCustomerGroup,
           to: "dialog:makeDefault",
         },
+        {
+          id: "delete",
+          label: "views.group.more.delete.label",
+          icon: "trash",
+          tone: "danger",
+          operation: deleteCustomerGroup,
+          to: "dialog:deleteGroup",
+        },
       ],
       tabs: [
         {
@@ -198,6 +215,17 @@ export const config: PageConfig = {
                 {
                   id: "members",
                   label: "views.group.tabs.overview.main.stats.items.members.label",
+                  kind: "text",
+                },
+                {
+                  id: "price-lists",
+                  label: "views.group.tabs.overview.main.stats.items.price-lists.label",
+                  kind: "text",
+                },
+                {
+                  id: "plans-that-give-this-group",
+                  label:
+                    "views.group.tabs.overview.main.stats.items.plans-that-give-this-group.label",
                   kind: "text",
                 },
               ],
@@ -272,6 +300,91 @@ export const config: PageConfig = {
                   kind: "bool",
                 },
               ],
+            },
+            {
+              id: "which-group-counts",
+              type: "callout",
+              title: "views.group.tabs.overview.side.which-group-counts.title",
+              tone: "info",
+              body: "views.group.tabs.overview.side.which-group-counts.body",
+            },
+          ],
+        },
+        {
+          id: "members",
+          label: "views.group.tabs.members.label",
+          main: [
+            {
+              id: "members-of-this-group",
+              type: "table",
+              title: "views.group.tabs.members.main.members-of-this-group.title",
+              actions: [
+                {
+                  id: "all-with-the-users-filters",
+                  label:
+                    "views.group.tabs.members.main.members-of-this-group.actions.all-with-the-users-filters.label",
+                  icon: "external",
+                  operation: listUsers,
+                },
+              ],
+              columns: [
+                {
+                  id: "name",
+                  label: "views.group.tabs.members.main.members-of-this-group.columns.name.label",
+                  kind: "person",
+                },
+                {
+                  id: "mail",
+                  label: "views.group.tabs.members.main.members-of-this-group.columns.mail.label",
+                  kind: "code",
+                },
+                {
+                  id: "st",
+                  label: "views.group.tabs.members.main.members-of-this-group.columns.st.label",
+                  kind: "chip",
+                },
+                {
+                  id: "last",
+                  label: "views.group.tabs.members.main.members-of-this-group.columns.last.label",
+                  kind: "date",
+                },
+              ],
+              card: {
+                title: "name",
+                sub: "mail",
+                chips: ["st"],
+                meta: ["last"],
+              },
+              rowActions: [
+                {
+                  id: "their-groups-and-memberships",
+                  label:
+                    "views.group.tabs.members.main.members-of-this-group.rowActions.their-groups-and-memberships.label",
+                  icon: "user",
+                  operation: listCustomerGroupMemberships,
+                  to: "view:customer",
+                },
+                {
+                  id: "remove-from-the-group",
+                  label:
+                    "views.group.tabs.members.main.members-of-this-group.rowActions.remove-from-the-group.label",
+                  icon: "x",
+                  tone: "danger",
+                  operation: setCustomerGroupMembership,
+                  to: "dialog:removeMember",
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "history",
+          label: "views.group.tabs.history.label",
+          main: [
+            {
+              id: "timeline",
+              type: "timeline",
+              note: "views.group.tabs.history.main.timeline.note",
             },
           ],
         },
@@ -454,6 +567,10 @@ export const config: PageConfig = {
           label: "views.priceLists.filters.group.label",
         },
         {
+          id: "state",
+          label: "views.priceLists.filters.state.label",
+        },
+        {
           id: "currency",
           label: "views.priceLists.filters.currency.label",
         },
@@ -469,6 +586,11 @@ export const config: PageConfig = {
           kind: "title",
         },
         {
+          id: "grp",
+          label: "views.priceLists.columns.grp.label",
+          kind: "text",
+        },
+        {
           id: "cur",
           label: "views.priceLists.columns.cur.label",
           kind: "code",
@@ -481,7 +603,7 @@ export const config: PageConfig = {
         {
           id: "when",
           label: "views.priceLists.columns.when.label",
-          kind: "date",
+          kind: "text",
         },
         {
           id: "status",
@@ -496,16 +618,17 @@ export const config: PageConfig = {
       ],
       card: {
         title: "name",
+        sub: "grp",
         chips: ["status"],
         meta: ["when"],
         end: "prio",
       },
       rowActions: [
         {
-          id: "edit",
-          label: "views.priceLists.rowActions.edit.label",
-          icon: "edit",
-          operation: updatePriceList,
+          id: "open",
+          label: "views.priceLists.rowActions.open.label",
+          icon: "eye",
+          operation: getPriceList,
           to: "view:priceListEdit",
         },
         {
@@ -630,6 +753,25 @@ export const config: PageConfig = {
           tone: "warning",
           body: "views.priceListForm.side.no-group-means-everybody.body",
         },
+        {
+          id: "next",
+          type: "list",
+          title: "views.priceListForm.side.next.title",
+          items: [
+            {
+              id: "type-the-prices-on-each-product",
+              label: "views.priceListForm.side.next.items.type-the-prices-on-each-product.label",
+              description:
+                "views.priceListForm.side.next.items.type-the-prices-on-each-product.description",
+              icon: "tags",
+            },
+            {
+              id: "switch-the-list-on",
+              label: "views.priceListForm.side.next.items.switch-the-list-on.label",
+              icon: "play",
+            },
+          ],
+        },
       ],
       submit: {
         id: "submit",
@@ -705,6 +847,13 @@ export const config: PageConfig = {
           ],
         },
       ],
+      side: [
+        {
+          id: "history",
+          type: "timeline",
+          title: "views.priceListEdit.side.history.title",
+        },
+      ],
       submit: {
         id: "submit",
         label: "views.priceListEdit.submit.label",
@@ -776,6 +925,24 @@ export const config: PageConfig = {
           ],
           side: [
             {
+              id: "group-in-force",
+              type: "fields",
+              title: "views.customer.tabs.groups.side.group-in-force.title",
+              rows: [
+                {
+                  id: "group",
+                  label: "views.customer.tabs.groups.side.group-in-force.rows.group.label",
+                  kind: "text",
+                },
+                {
+                  id: "only-the-shop-s-default",
+                  label:
+                    "views.customer.tabs.groups.side.group-in-force.rows.only-the-shop-s-default.label",
+                  kind: "bool",
+                },
+              ],
+            },
+            {
               id: "callout",
               type: "callout",
               tone: "info",
@@ -821,10 +988,26 @@ export const config: PageConfig = {
                   id: "to",
                   label:
                     "views.customer.tabs.memberships.main.bought-and-given-newest-first.columns.to.label",
-                  kind: "date",
+                  kind: "text",
                 },
               ],
               rowActions: [
+                {
+                  id: "record-use-of-the-allowance",
+                  label:
+                    "views.customer.tabs.memberships.main.bought-and-given-newest-first.rowActions.record-use-of-the-allowance.label",
+                  icon: "edit",
+                  operation: recordCustomerMembershipUsage,
+                  to: "dialog:usage",
+                },
+                {
+                  id: "renewals",
+                  label:
+                    "views.customer.tabs.memberships.main.bought-and-given-newest-first.rowActions.renewals.label",
+                  icon: "refresh",
+                  operation: listCustomerMemberships,
+                  to: "dialog:renewals",
+                },
                 {
                   id: "revoke",
                   label:
@@ -879,6 +1062,19 @@ export const config: PageConfig = {
       },
       toast: "dialogs.deleteGroup.toast",
     },
+    inUse: {
+      kind: "confirm",
+      icon: "alert",
+      title: "dialogs.inUse.title",
+      callout: {
+        tone: "warning",
+        body: "dialogs.inUse.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.inUse.confirm.label",
+      },
+    },
     deletePriceList: {
       kind: "confirm",
       tone: "danger",
@@ -929,6 +1125,18 @@ export const config: PageConfig = {
       },
       toast: "dialogs.removeGroup.toast",
     },
+    removeMember: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.removeMember.title",
+      body: "dialogs.removeMember.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.removeMember.confirm.label",
+        operation: setCustomerGroupMembership,
+      },
+      toast: "dialogs.removeMember.toast",
+    },
     grant: {
       kind: "form",
       icon: "badge",
@@ -966,6 +1174,44 @@ export const config: PageConfig = {
         operation: grantCustomerMembership,
       },
       toast: "dialogs.grant.toast",
+    },
+    usage: {
+      kind: "form",
+      icon: "edit",
+      title: "dialogs.usage.title",
+      body: "dialogs.usage.body",
+      fields: [
+        {
+          id: "amount",
+          label: "dialogs.usage.fields.amount.label",
+          kind: "number",
+          required: true,
+          width: "half",
+          help: "dialogs.usage.fields.amount.help",
+        },
+        {
+          id: "reason",
+          label: "dialogs.usage.fields.reason.label",
+          kind: "textarea",
+          required: true,
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.usage.confirm.label",
+        operation: recordCustomerMembershipUsage,
+      },
+      toast: "dialogs.usage.toast",
+    },
+    renewals: {
+      kind: "form",
+      icon: "refresh",
+      title: "dialogs.renewals.title",
+      design: ["table", "timeline"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.renewals.confirm.label",
+      },
     },
     revoke: {
       kind: "form",

@@ -212,6 +212,8 @@ export const experimentalOperations: readonly string[] = [
   "getCampaign",
   "getCustomerGroup",
   "getPriceList",
+  // An allowance used outside the shop, such as at a counter.
+  "recordCustomerMembershipUsage",
   // The labels on one record, and renaming a label: nothing promised reads the
   // first or does the second.
   "listLabelsOnRecord",

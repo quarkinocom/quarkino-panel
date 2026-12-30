@@ -742,6 +742,12 @@ export interface FormDialogBinding<T> extends Named<T> {
   refusals?: Readonly<Record<string, string>>;
   /** More values for the toast's words, which only the answer has. */
   answered?(answer: never): Record<string, string | number>;
+  /**
+   * By `error.key`, for a refusal whose sentence speaks to somebody else, such as
+   * the customer: what the operator is told in its place, as a key under `words`,
+   * and the request's property it is about.
+   */
+  saysInstead?: Readonly<Record<string, { field: string; words: string }>>;
   /** `values` are what was sent, for a dialog that leads to another about the same thing. */
   after?(answer: never, tools: PageTools, values: FormValues): void;
 }

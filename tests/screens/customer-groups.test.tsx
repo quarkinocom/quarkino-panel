@@ -12,6 +12,15 @@ import { CustomerGroupsScreen } from "../../src/screens/customer-groups/Customer
 import { refusal, renderScreen } from "../support/screen.tsx";
 
 const as = { permissions: ["customer_groups.*", "currencies.*"] };
+const staff = {
+  permissions: [
+    "customer_groups.*",
+    "users.*",
+    "subscriptions.*",
+    "membership_plans.*",
+    "orders.*",
+  ],
+};
 const list = <CustomerGroupsScreen view="list" />;
 const lists = <CustomerGroupsScreen view="priceLists" />;
 const group = (id: string) => <CustomerGroupsScreen view="group" params={{ id }} />;
@@ -98,7 +107,36 @@ test("a group that is in use is refused by the server, and said so", async () =>
   fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.equal(writes(sent)[0]!.method, "DELETE");
+  // The server's answer takes the question's place, with the way out.
   assert.ok(await screen.findByText(/6 members and 1 price lists/));
+  assert.ok(screen.getByText("“Gold members” cannot be deleted yet"));
+  fireEvent.click(screen.getByRole("button", { name: "Got it" }));
+  await waitFor(() => assert.equal(screen.queryByRole("dialog"), null));
+});
+
+test("the default group is not offered to be deleted", async () => {
+  renderScreen(list, as);
+  await openRowMenu("Retail");
+  await screen.findByRole("menuitem", { name: "Open" });
+  assert.equal(screen.queryByRole("menuitem", { name: "Delete" }), null);
+});
+
+test("a group's members are listed, and one is taken out by the group's key", async () => {
+  const { sent } = renderScreen(group("grp_wholesale"), staff);
+  assert.ok(await screen.findByText("48 members"));
+  // Two lists are for it, and no plan gives it.
+  const plans = (await screen.findByText("Plans that give this group")).parentElement!;
+  assert.ok(await within(plans).findByText("0"));
+  fireEvent.mouseDown(screen.getByRole("tab", { name: /^Members/ }), { button: 0 });
+  assert.ok(await screen.findByText("Negar Rezaei"));
+  assert.ok(sent.some(({ path, query }) => path === "/admin/users/" && query?.group));
+  await openRowMenu("Negar Rezaei");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Remove from the group" }));
+  assert.ok(await screen.findByText("Take Negar Rezaei out of “Wholesale”?"));
+  fireEvent.click(screen.getByRole("button", { name: "Take out" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(writes(sent)[0]!.path, "/admin/commerce/customers/usr_negar/groups");
+  assert.deepEqual(writes(sent)[0]!.body, { groupKey: "wholesale", member: false });
 });
 
 test("a group nobody is in is deleted", async () => {
@@ -204,18 +242,35 @@ test("the lists can be asked for one group's", async () => {
   assert.ok(sent.some(({ query }) => query?.groupId === "grp_gold"));
 });
 
-test("deleting a list asks for its key and says it takes the prices", async () => {
+test("a list that holds prices is deleted with them once its key is typed", async () => {
   const { sent } = renderScreen(lists, as);
   await openRowMenu("Wholesale, toman");
   fireEvent.click(await screen.findByRole("menuitem", { name: "Delete with its prices" }));
-  const confirm = await screen.findByRole("button", { name: "Delete list and prices" });
-  assert.equal(writes(sent).length, 0);
+  fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+  assert.ok(await screen.findByText(/holds 148 prices/));
+  assert.equal(writes(sent)[0]!.query, undefined);
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "wholesale-irt" } });
-  fireEvent.click(confirm);
-  await waitFor(() => assert.equal(writes(sent).length, 1));
-  assert.equal(writes(sent)[0]!.method, "DELETE");
-  assert.equal(writes(sent)[0]!.path, "/admin/commerce/price-lists/pl_wholesale");
-  assert.deepEqual(writes(sent)[0]!.query, { force: "true" });
+  fireEvent.click(screen.getByRole("button", { name: "Delete list and prices" }));
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.equal(writes(sent)[1]!.path, "/admin/commerce/price-lists/pl_wholesale");
+  assert.deepEqual(writes(sent)[1]!.query, { force: "true" });
+});
+
+test("a list with no prices is deleted when asked", async () => {
+  const { sent } = renderScreen(lists, as);
+  await openRowMenu("Old wholesale");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete with its prices" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+  assert.ok(await screen.findByText("List deleted"));
+  assert.equal(writes(sent).length, 1);
+});
+
+test("a price list says whose it is, by the group's name", async () => {
+  renderScreen(lists, as);
+  const own = await screen.findByRole("row", { name: /Old wholesale/ });
+  assert.ok(await within(own).findByText("Wholesale"));
+  const fair = screen.getByRole("row", { name: /Two-day fair/ });
+  assert.ok(within(fair).getByText("Everybody (no group)"));
 });
 
 test("editing a list sends no key and no currency", async () => {
@@ -299,9 +354,6 @@ test("a group that is gone is said to be gone", async () => {
   assert.ok(await screen.findByText("Not found"));
 });
 
-const staff = {
-  permissions: ["customer_groups.*", "users.*", "subscriptions.*", "membership_plans.*"],
-};
 const customer = <CustomerGroupsScreen view="customer" params={{ userId: "usr_negar" }} />;
 
 test("a customer is found by name, and their groups and memberships open", async () => {
@@ -360,19 +412,22 @@ test("memberships say where they came from and where they stand, and only live o
   assert.ok(within(late).getByText("In grace"));
   const over = screen.getByRole("row", { name: /Gold, yearly/ });
   assert.ok(within(over).getByText("Ended"));
-  assert.equal(
-    within(over)
-      .queryAllByRole("button")
-      .find((one) => one.getAttribute("aria-haspopup")),
-    undefined,
-  );
+  await openRowMenu("Gold, yearly");
+  await screen.findByRole("menuitem", { name: "Renewals" });
+  assert.equal(screen.queryByRole("menuitem", { name: "Revoke" }), null);
+  fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
   await openRowMenu("Supporter");
   fireEvent.click(await screen.findByRole("menuitem", { name: "Revoke" }));
-  const dialog = await screen.findByRole("dialog");
+  const dialog = await screen.findByRole("alertdialog");
+  assert.ok(within(dialog).getByText(/nothing is refunded/));
+  assert.equal(
+    within(dialog).getByRole("link", { name: "Open the order" }).getAttribute("href"),
+    "/commerce/orders/ord_1",
+  );
   fireEvent.change(within(dialog).getByLabelText(/^Reason/), {
     target: { value: "Asked to stop" },
   });
-  fireEvent.submit(dialog.querySelector("form")!);
+  fireEvent.click(within(dialog).getByRole("button", { name: "Revoke" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.equal(
     writes(sent)[0]!.path,
@@ -387,15 +442,49 @@ test("a membership is given with a plan and a reason, and without an end unless 
   const dialog = await screen.findByRole("dialog");
   const plan = await within(dialog).findByLabelText(/^Plan/);
   await waitFor(() => assert.ok(within(plan).queryByRole("option", { name: "Gold, monthly" })));
-  fireEvent.change(plan, { target: { value: "plan_gold" } });
+  fireEvent.change(plan, { target: { value: "plan_gold_year" } });
   fireEvent.change(within(dialog).getByLabelText(/^Reason/), { target: { value: "Thank you" } });
   fireEvent.submit(dialog.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
-  assert.deepEqual(writes(sent)[0]!.body, { planId: "plan_gold", reason: "Thank you" });
+  assert.deepEqual(writes(sent)[0]!.body, { planId: "plan_gold_year", reason: "Thank you" });
 });
 
 test("a customer's page is in Persian for a Persian reader", async () => {
   renderScreen(customer, { ...staff, locale: "fa" });
   assert.ok(await screen.findByText("در اختیار"));
   assert.ok(screen.getByText("بدون مالیات"));
+});
+
+test("a second membership in one category is refused in words for the operator", async () => {
+  renderScreen(customer, staff);
+  fireEvent.click(await screen.findByRole("button", { name: "Give a membership" }));
+  const dialog = await screen.findByRole("dialog");
+  const plan = await within(dialog).findByLabelText(/^Plan/);
+  await waitFor(() => assert.ok(within(plan).queryByRole("option", { name: "Gold, monthly" })));
+  fireEvent.change(plan, { target: { value: "plan_gold" } });
+  fireEvent.change(within(dialog).getByLabelText(/^Reason/), { target: { value: "Thank you" } });
+  fireEvent.submit(dialog.querySelector("form")!);
+  assert.ok(await within(dialog).findByText(/^This customer already has an active membership/));
+  assert.equal(within(dialog).queryByText(/^You already/), null);
+});
+
+test("use of an allowance is recorded once, and what is left is said", async () => {
+  const { sent } = renderScreen(customer, staff);
+  fireEvent.mouseDown(await screen.findByRole("tab", { name: /Memberships/ }), { button: 0 });
+  await openRowMenu("10 downloads");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Record use of the allowance" }));
+  const dialog = await screen.findByRole("alertdialog");
+  assert.ok(await within(dialog).findByText(/^This plan allows 10 downloads/));
+  fireEvent.change(within(dialog).getByLabelText(/^Reason/), { target: { value: "By hand" } });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Record use" }));
+  assert.ok(await screen.findByText("Recorded; 6 of 10 left"));
+  const { idempotencyKey, ...body } = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.deepEqual(body, { amount: 1, reason: "By hand" });
+  assert.equal(typeof idempotencyKey, "string");
+});
+
+test("who is in no group is priced by the shop's default, and it is said so", async () => {
+  renderScreen(<CustomerGroupsScreen view="customer" params={{ userId: "usr_maryam" }} />, staff);
+  assert.ok(await screen.findByText("Group in force"));
+  assert.ok(await screen.findByText("Retail"));
 });

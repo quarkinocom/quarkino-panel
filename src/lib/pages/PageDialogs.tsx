@@ -6,7 +6,7 @@ import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Modal, ModalBody, ModalHeader, ModalMedallion } from "@/components/ui/modal";
-import { isAppError } from "@/lib/api/app-error";
+import { isAppError, type AppError } from "@/lib/api/app-error";
 
 import { usePageActions } from "./actions";
 import type { FormDialogBinding } from "./binding";
@@ -157,6 +157,11 @@ function FormDialog({
               if (said && isAppError(error)) {
                 tools.open(said, { error, record: subject.record }, subject.name);
                 return new Promise<never>(() => {});
+              }
+              const own = isAppError(error) && binding.saysInstead?.[error.key ?? ""];
+              if (own) {
+                const message = reading.words(own.words);
+                throw { ...(error as AppError), message, fields: { [own.field]: message } };
               }
               throw error;
             }

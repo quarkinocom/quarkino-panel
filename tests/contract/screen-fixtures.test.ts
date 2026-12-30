@@ -573,6 +573,17 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.updateCustomerGroup, params: { id: "grp_x" }, body: {}, status: 404 },
   { operation: operations.deleteCustomerGroup, params: { id: "grp_wholesale" }, status: 409 },
   { operation: operations.getCustomerGroup, params: { id: "grp_gold" } },
+  {
+    operation: operations.recordCustomerMembershipUsage,
+    params: { userId: "usr_negar", subscriptionId: "sub_downloads" },
+    body: { amount: 2, reason: "Handed over", idempotencyKey: "one" },
+  },
+  {
+    operation: operations.recordCustomerMembershipUsage,
+    params: { userId: "usr_negar", subscriptionId: "sub_downloads" },
+    body: { amount: 40, reason: "Handed over", idempotencyKey: "two" },
+    status: 409,
+  },
   { operation: operations.getCustomerGroup, params: { id: "grp_x" }, status: 404 },
   { operation: operations.getPriceList, params: { id: "pl_fair" } },
   { operation: operations.getPriceList, params: { id: "pl_x" }, status: 404 },

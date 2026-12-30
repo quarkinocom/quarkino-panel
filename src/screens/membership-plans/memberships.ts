@@ -60,7 +60,7 @@ export const sourceOf = ({ source }: Membership, { words }: Reading): Chip => ({
 
 /** When it ends, and until when it is held after that. */
 export function endOf(
-  { endsAt, graceEndsAt, inGrace }: Membership,
+  { endsAt, graceEndsAt, inGrace }: Pick<Membership, "endsAt" | "graceEndsAt" | "inGrace">,
   { locale, words }: Reading,
 ): string {
   if (!endsAt) return words("no-end");
@@ -89,8 +89,8 @@ const rows = {
   rowName: ({ planKey, planName }: Membership) => planName || planKey,
 };
 
-/** Who was cut off is not asked here: an order bought it, so it renews. */
-export const renews = ({ source }: Membership) => source === "PURCHASED";
+/** What an operator gave is never charged again, so it has no cycles. */
+export const renews = ({ source }: Pick<Membership, "source">) => source === "PURCHASED";
 
 export const memberships: ListBinding<Membership> = {
   kind: "list",

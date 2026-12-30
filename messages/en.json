@@ -23127,7 +23127,7 @@
               "label": "Prices shown"
             },
             "order": {
-              "label": "Order"
+              "label": "Strength"
             },
             "members": {
               "label": "Members"
@@ -23170,6 +23170,9 @@
             },
             "make-default": {
               "label": "Make default"
+            },
+            "delete": {
+              "label": "Delete"
             }
           },
           "tabs": {
@@ -23188,12 +23191,16 @@
                       "label": "Price display"
                     },
                     "strength": {
-                      "label": "Order"
+                      "label": "Strength"
                     },
                     "default": {
                       "label": "Default"
                     }
                   }
+                },
+                "which-group-counts": {
+                  "title": "Which group counts?",
+                  "body": "Someone in several groups is priced by the strongest (higher order, then key). Outside every group, or not signed in: the default group."
                 }
               },
               "label": "Overview",
@@ -23202,6 +23209,12 @@
                   "items": {
                     "members": {
                       "label": "Members"
+                    },
+                    "price-lists": {
+                      "label": "Price lists"
+                    },
+                    "plans-that-give-this-group": {
+                      "label": "Plans that give this group"
                     }
                   }
                 },
@@ -23228,6 +23241,49 @@
                   }
                 }
               }
+            },
+            "members": {
+              "label": "Members",
+              "main": {
+                "members-of-this-group": {
+                  "title": "Members of this group",
+                  "actions": {
+                    "all-with-the-users-filters": {
+                      "label": "All, with the users’ filters"
+                    }
+                  },
+                  "columns": {
+                    "name": {
+                      "label": "Name"
+                    },
+                    "mail": {
+                      "label": "Email"
+                    },
+                    "st": {
+                      "label": "Status"
+                    },
+                    "last": {
+                      "label": "Last sign-in"
+                    }
+                  },
+                  "rowActions": {
+                    "their-groups-and-memberships": {
+                      "label": "Their groups and memberships"
+                    },
+                    "remove-from-the-group": {
+                      "label": "Remove from the group"
+                    }
+                  }
+                }
+              }
+            },
+            "history": {
+              "label": "History",
+              "main": {
+                "timeline": {
+                  "note": "The audit log has the key, not what was there before."
+                }
+              }
             }
           }
         },
@@ -23236,7 +23292,7 @@
           "side": {
             "next": {
               "title": "Next",
-              "body": "A new group has nobody in it. Give it a price list, or link a membership plan to it."
+              "body": "A new group has nobody in it. Give it a price list, add customers from each customer’s page, or link a membership plan to it."
             }
           },
           "sections": {
@@ -23248,11 +23304,11 @@
                 },
                 "key": {
                   "label": "Key",
-                  "help": "It cannot be changed later."
+                  "help": "Small letters, digits, - and _; starts with a letter or a digit. It cannot be changed later."
                 },
                 "order": {
-                  "label": "Order",
-                  "help": "A whole number."
+                  "label": "Strength",
+                  "help": "A higher number is stronger."
                 }
               }
             },
@@ -23306,7 +23362,7 @@
                   "label": "Key"
                 },
                 "order": {
-                  "label": "Order"
+                  "label": "Strength"
                 },
                 "tax": {
                   "label": "Tax-exempt",
@@ -23354,6 +23410,9 @@
             "name": {
               "label": "List"
             },
+            "grp": {
+              "label": "For"
+            },
             "cur": {
               "label": "Currency"
             },
@@ -23361,7 +23420,7 @@
               "label": "Priority"
             },
             "when": {
-              "label": "Valid until"
+              "label": "Valid"
             },
             "status": {
               "label": "Status"
@@ -23400,6 +23459,18 @@
             "no-group-means-everybody": {
               "title": "No group means everybody",
               "body": "A list with no group applies to every buyer, visitors included."
+            },
+            "next": {
+              "title": "Next",
+              "items": {
+                "type-the-prices-on-each-product": {
+                  "label": "Type the prices on each product",
+                  "description": "The prices tab of the product editor"
+                },
+                "switch-the-list-on": {
+                  "label": "Switch the list on"
+                }
+              }
             }
           },
           "sections": {
@@ -23415,7 +23486,7 @@
                 },
                 "cur": {
                   "label": "Currency",
-                  "help": "It cannot be changed later."
+                  "help": "Cannot be changed. Buyers in another currency never see this list; one list per currency."
                 },
                 "grp": {
                   "label": "For group",
@@ -23453,6 +23524,11 @@
         "priceListEdit": {
           "title": "Wholesale, toman",
           "subtitle": "A list’s key and currency cannot be changed later.",
+          "side": {
+            "history": {
+              "title": "History"
+            }
+          },
           "sections": {
             "list": {
               "title": "List",
@@ -23603,22 +23679,31 @@
         },
         "deleteGroup": {
           "title": "Delete the group “{name}”?",
-          "body": "A deleted group does not come back; making it again makes another group. While anybody is in it or a price list is for it, and always for the default group, the server refuses and says why.",
+          "body": "A deleted group does not come back; making it again makes another group. One that is still in use is not deleted.",
           "confirm": {
             "label": "Delete"
           },
           "toast": "Group deleted"
         },
+        "inUse": {
+          "title": "“{name}” cannot be deleted yet",
+          "callout": {
+            "body": "Take the customers out in the Members tab, delete the price lists or give them to another group, and change the plan’s group."
+          },
+          "confirm": {
+            "label": "Got it"
+          }
+        },
         "deletePriceList": {
-          "title": "Delete “{name}” and its prices?",
-          "body": "Every price of this list goes with it. This cannot be undone: the prices must be typed again.",
+          "title": "Delete the list “{name}”?",
+          "body": "A deleted list does not come back. If it holds prices, you are told how many before anything is deleted.",
           "callout": {
             "body": "To end it, switching it off or setting “Until” is enough."
           },
           "confirm": {
             "label": "Delete list and prices"
           },
-          "toast": "List and its prices deleted"
+          "toast": "List deleted"
         },
         "addGroup": {
           "fields": {
@@ -23637,14 +23722,14 @@
         },
         "removeGroup": {
           "title": "Remove from “{name}”?",
-          "body": "If a membership gave this group, removing it takes the group away although the membership lasts, and nothing puts it back.",
+          "body": "If an active membership gives this group, the person stays in it. They then leave when that membership ends or is revoked.",
           "confirm": {
             "label": "Remove"
           },
           "toast": "Removed from the group"
         },
         "removeMember": {
-          "title": "Take Negar Rezaei out of “Wholesale”?",
+          "title": "Take {name} out of “{group}”?",
           "body": "The next purchase is priced by another group of theirs, or the default one. If an active membership gives this group, the person stays in it until that membership ends.",
           "confirm": {
             "label": "Take out"
@@ -23655,7 +23740,7 @@
           "fields": {
             "plan": {
               "label": "Plan",
-              "help": "Active plans only. Refused if they hold an active one in the same category."
+              "help": "Active plans only. A customer holds one active membership in each category."
             },
             "end": {
               "label": "Ends (optional)",
@@ -23680,21 +23765,21 @@
           "fields": {
             "amount": {
               "label": "How many were used?",
-              "help": "This plan allows 10 downloads. What is left shows after you record."
+              "help": "This plan allows {amount, number} {unit}. What is left shows after you record."
             },
             "reason": {
               "label": "Reason"
             }
           },
-          "title": "Record use of “10 downloads”",
+          "title": "Record use of “{name}”",
           "body": "For use the system does not count by itself. It is recorded under your name. When the allowance runs low, the member is emailed once in a period.",
           "confirm": {
             "label": "Record use"
           },
-          "toast": "Recorded; 6 of 10 left"
+          "toast": "Recorded"
         },
         "renewals": {
-          "title": "Renewals of “Supporter”",
+          "title": "Renewals of “{name}”",
           "confirm": {
             "label": "Close"
           }
@@ -23707,9 +23792,9 @@
             }
           },
           "title": "Revoke the “{name}” membership?",
-          "body": "Access closes at the next request and the group this membership gave is taken away (even if another membership gives the same group). The row stays.",
+          "body": "Access closes at the next request and the group this membership gave is taken away, unless another active membership gives the same group. The row stays.",
           "callout": {
-            "body": "Nothing is refunded for a bought membership. A refund is a separate job, from the order."
+            "body": "This membership was bought: nothing is refunded. A refund is a separate job, from the order."
           },
           "confirm": {
             "label": "Revoke"
@@ -23734,7 +23819,7 @@
         "tax-free": "Tax-free",
         "including-tax": "Including tax",
         "excluding-tax": "Excluding tax",
-        "group-sub": "{key} · {count, plural, one {# member} other {# members}} · order {order, number}",
+        "group-sub": "{key} · strength {order, number}",
         "edit-title": "Edit “{name}”",
         "edit-submit": "Save",
         "edit-toast": "Saved",
@@ -23763,7 +23848,48 @@
         "figure-running": "Running",
         "figure-scheduled": "Scheduled",
         "figure-ended": "Ended",
-        "figure-off": "Off"
+        "figure-off": "Off",
+        "grace-until": "{end} · grace to {until}",
+        "no-end": "No end",
+        "renewal": {
+          "OPEN": "Open",
+          "PAID": "Paid",
+          "FAILED": "Failed"
+        },
+        "attempt": {
+          "PENDING": "Pending",
+          "SUCCEEDED": "Succeeded",
+          "SOFT_DECLINE": "Declined for now",
+          "HARD_DECLINE": "Declined for good",
+          "AUTHENTICATION_REQUIRED": "The bank asks for confirmation",
+          "ERROR": "No answer"
+        },
+        "renewal-cycle": "Cycle {number, number}",
+        "renewal-period": "{from} to {to}",
+        "renewal-invoice": "Invoice {number}",
+        "renewal-no-invoice": "No invoice",
+        "renewal-attempts": "Attempts of cycle {number, number}",
+        "renewals-none": "No renewal yet",
+        "history-by": "{name} · {what}",
+        "history-system": "System",
+        "history-none": "Nothing recorded yet",
+        "history-hidden": "Your role cannot read the audit log.",
+        "members-count": "{count, plural, one {# member} other {# members}}",
+        "figure-members": "Members",
+        "figure-lists": "Price lists",
+        "figure-plans": "Plans that give this group",
+        "no-members": "Nobody is in this group",
+        "member-active": "Active",
+        "member-disabled": "Disabled",
+        "valid-from": "From {from}",
+        "valid-to": "Until {to}",
+        "valid-both": "{from} to {to}",
+        "valid-always": "Always",
+        "list-has-prices": "Its prices, in every organisation, go with it and must be typed or imported again.",
+        "see-members": "See the members",
+        "open-order": "Open the order",
+        "used-left": "Recorded; {left, number} of {all, number} left",
+        "already-in-category": "This customer already has an active membership in this category. Revoke it first, or choose a plan of another category."
       }
     },
     "coupons": {
