@@ -516,6 +516,7 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
           filters: filters.length > 0 ? filters : undefined,
           columns: drawn,
           card: card(at, entry, drawn),
+          more: actions(`${at}.more`, entry.more),
           rowActions: actions(`${at}.rowActions`, entry.rowActions),
           // The bar over the rows asks and reports, so no act leads to a dialog.
           bulk: actions(

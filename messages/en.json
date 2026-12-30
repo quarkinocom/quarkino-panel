@@ -15997,6 +15997,18 @@
               "label": "Sale window"
             }
           },
+          "more": {
+            "stock-locations": {
+              "label": "Stock locations"
+            },
+            "refresh-figures": {
+              "label": "Refresh figures",
+              "toast": "Figures refreshed"
+            },
+            "movement-kinds": {
+              "label": "Movement kinds"
+            }
+          },
           "rowActions": {
             "this-product-s-units": {
               "label": "This product’s units"
@@ -16022,6 +16034,14 @@
             "retire-variant": {
               "label": "Retire variant"
             }
+          },
+          "bulk": {
+            "count-these-in-a-stocktake": {
+              "label": "Count these in a stocktake"
+            }
+          },
+          "callout": {
+            "body": "A unit without a low-stock threshold is never “low”, and that filter never finds it."
           },
           "empty": {
             "title": "No units yet",
@@ -16051,6 +16071,11 @@
             },
             "av": {
               "label": "Availability"
+            }
+          },
+          "more": {
+            "refresh-figures": {
+              "label": "Refresh figures"
             }
           },
           "rowActions": {
@@ -16303,6 +16328,11 @@
               "label": "Retired since"
             }
           },
+          "more": {
+            "refresh": {
+              "label": "Refresh"
+            }
+          },
           "rowActions": {
             "what-it-holds": {
               "label": "What it holds"
@@ -16446,6 +16476,11 @@
             },
             "c": {
               "label": "Closed"
+            }
+          },
+          "more": {
+            "refresh": {
+              "label": "Refresh"
             }
           },
           "rowActions": {
@@ -17216,7 +17251,9 @@
         "cost-note": "The cost shows only to someone allowed to see costs.",
         "any-kind": "Any kind",
         "reasons-elsewhere": "The reasons are shared by every organisation and are changed from the instance’s own.",
-        "system-stays-on": "A system reason cannot be switched off; only renamed."
+        "system-stays-on": "A system reason cannot be switched off; only renamed.",
+        "count-chosen": "{count, plural, one {Only the unit you chose goes} other {Only the {count, number} units you chose go}} into this stocktake.",
+        "units-chosen": "{count, plural, one {{count, number} unit} other {{count, number} units}}"
       }
     },
     "shipping": {

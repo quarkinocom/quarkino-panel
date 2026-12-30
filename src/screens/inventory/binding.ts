@@ -8,6 +8,7 @@ import {
   listStockLocations,
   listStockReasons,
   listStocktakes,
+  openStocktake,
   updateProductUnit,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body } from "@/lib/api/shapes";
@@ -101,6 +102,14 @@ const stock: ListBinding<Listed> = {
     id,
     ...(product?.entryId ? { entryId: product.entryId } : {}),
   }),
+  bulk: {
+    operation: openStocktake,
+    params: {},
+    acts: { "count-these-in-a-stocktake": "count" },
+    opens: { "count-these-in-a-stocktake": "openStocktake" },
+    most: 500,
+    subject: "units-chosen",
+  },
   counts: [
     { words: "count-total" },
     { words: "count-low", filters: { stock: "low" } },

@@ -498,6 +498,11 @@ export interface BulkBinding {
   rehearses?: true;
   /** For an act that destroys, by its id: what its question says, and the word to type. */
   warns?: Readonly<Record<string, { body: string; typed?: string }>>;
+  /**
+   * An act that is asked and sent by a dialog of the page's, by the act's id: the dialog
+   * is given the rows as `{ ids }`.
+   */
+  opens?: Readonly<Record<string, string>>;
   /** What an act asks for before it runs, by the act's id; sent as `params`. */
   asks?: Readonly<Record<string, readonly BulkAskBinding[]>>;
 }

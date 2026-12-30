@@ -5,6 +5,7 @@ import { SkeletonText } from "@/components/ui/skeleton";
 import { isAppError } from "@/lib/api/app-error";
 import { listStockLocations, openStocktake } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body } from "@/lib/api/shapes";
+import type { ChosenRows } from "@/lib/pages/bulk";
 import type { CustomDialogProps, FieldBindings, Refusal, RecordSource } from "@/lib/pages/binding";
 import { Note } from "@/lib/pages/PageDialogs";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
@@ -21,12 +22,15 @@ const PLACE: keyof Body<"openStocktake"> = "stockLocationId";
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
 /**
- * A count of one location: of every counted unit, or of one product's when it is
- * opened from the product's page. Which location is asked only where there is
+ * A count of one location: of every counted unit, of one product's when it is opened
+ * from the product's page, or of the ones chosen in the list. Which location is asked only where there is
  * more than one; alone, the server's default is the one.
  */
 export function OpenStocktakeDialog({ record, onClose }: CustomDialogProps) {
-  const product = record as Units | undefined;
+  const about = record as Units | ChosenRows | undefined;
+  const chosen =
+    about &&
+    ("ids" in about ? about.ids : about.units.filter(isLive).map(({ id }) => id));
   const { config, offered, perform, reading, tools } = usePage();
   const { words } = reading;
   const mayList = offered(listStockLocations);
@@ -47,7 +51,12 @@ export function OpenStocktakeDialog({ record, onClose }: CustomDialogProps) {
   return (
     <DialogForm
       id="openStocktake"
-      values={{ scope: words(product ? "count-product" : "count-every") }}
+      values={{
+        scope:
+          about && "ids" in about
+            ? words("count-chosen", { count: about.ids.length })
+            : words(about ? "count-product" : "count-every"),
+      }}
       fields={(config.dialogs.openStocktake!.fields ?? []).filter(({ id }) => id !== "loc" || asks)}
       bindings={bindings}
       initial={{ stockLocationId: locations?.find(({ isDefault }) => isDefault)?.id }}
@@ -60,7 +69,7 @@ export function OpenStocktakeDialog({ record, onClose }: CustomDialogProps) {
         const body: Body<"openStocktake"> = {
           ...(asks && place ? { stockLocationId: place } : {}),
           ...(note ? { note } : {}),
-          ...(product ? { productUnitIds: product.units.filter(isLive).map(({ id }) => id) } : {}),
+          ...(chosen ? { productUnitIds: [...chosen] } : {}),
         };
         try {
           const answer = (await perform(openStocktake, { body })) as Answer<"openStocktake">;

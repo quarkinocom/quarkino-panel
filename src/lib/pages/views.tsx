@@ -357,7 +357,8 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const hasToolbar = Boolean(saved.bar) || searchable;
   const above = { ...NO_SUBJECT, query };
   const primary = view.actions?.filter((action) => action.primary);
-  const others = view.actions?.filter((action) => !action.primary);
+  const others = view.actions?.filter((action) => !action.primary) ?? [];
+  const behind = others.length > 0 || Boolean(view.more?.length);
   const badges = binding.chips?.(reading) ?? [];
   return (
     <ListShell
@@ -390,14 +391,20 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
               : "ready"
       }
       actions={
-        others?.length && !phone ? (
-          <PageActions actions={others} subject={above} title={title} />
+        behind && !phone ? (
+          <PageActions actions={others} more={view.more} subject={above} title={title} />
         ) : undefined
       }
       // On a phone the `⋯` sits on the title's line, as on every other page.
       menu={
-        others?.length && phone ? (
-          <PageActions actions={others} subject={above} title={title} part="menu" />
+        behind && phone ? (
+          <PageActions
+            actions={others}
+            more={view.more}
+            subject={above}
+            title={title}
+            part="menu"
+          />
         ) : undefined
       }
       primaryAction={<ActionButtons actions={primary} subject={above} />}

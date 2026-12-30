@@ -15997,6 +15997,18 @@
               "label": "بازهٔ فروش"
             }
           },
+          "more": {
+            "stock-locations": {
+              "label": "محل‌های انبار"
+            },
+            "refresh-figures": {
+              "label": "به‌روزرسانی ارقام",
+              "toast": "ارقام تازه شد"
+            },
+            "movement-kinds": {
+              "label": "نوع‌های جابه‌جایی"
+            }
+          },
           "rowActions": {
             "this-product-s-units": {
               "label": "واحدهای این محصول"
@@ -16022,6 +16034,14 @@
             "retire-variant": {
               "label": "بازنشسته کردن گونه"
             }
+          },
+          "bulk": {
+            "count-these-in-a-stocktake": {
+              "label": "شمارش همین‌ها"
+            }
+          },
+          "callout": {
+            "body": "واحدی که آستانهٔ هشدار ندارد هیچ‌وقت «کم» به حساب نمی‌آید و آن فیلتر پیدایش نمی‌کند."
           },
           "empty": {
             "title": "هنوز واحدی نیست",
@@ -16051,6 +16071,11 @@
             },
             "av": {
               "label": "وضعیت فروش"
+            }
+          },
+          "more": {
+            "refresh-figures": {
+              "label": "به‌روزرسانی ارقام"
             }
           },
           "rowActions": {
@@ -16303,6 +16328,11 @@
               "label": "بازنشسته از"
             }
           },
+          "more": {
+            "refresh": {
+              "label": "به‌روزرسانی"
+            }
+          },
           "rowActions": {
             "what-it-holds": {
               "label": "کالاهای این محل"
@@ -16446,6 +16476,11 @@
             },
             "c": {
               "label": "پایان"
+            }
+          },
+          "more": {
+            "refresh": {
+              "label": "به‌روزرسانی"
             }
           },
           "rowActions": {
@@ -17216,7 +17251,9 @@
         "cost-note": "بها فقط برای کسی که اجازهٔ دیدن بها دارد نشان داده می‌شود.",
         "any-kind": "همهٔ نوع‌ها",
         "reasons-elsewhere": "دلیل‌ها میان همهٔ سازمان‌ها مشترک‌اند و از سازمان اصلی سامانه عوض می‌شوند.",
-        "system-stays-on": "دلیل سیستمی خاموش نمی‌شود؛ فقط نامش عوض می‌شود."
+        "system-stays-on": "دلیل سیستمی خاموش نمی‌شود؛ فقط نامش عوض می‌شود.",
+        "count-chosen": "{count, plural, one {فقط همین یک واحد} other {فقط همین {count, number} واحد}} وارد این شمارش می‌شود.",
+        "units-chosen": "{count, plural, one {{count, number} واحد} other {{count, number} واحد}}"
       }
     },
     "shipping": {
