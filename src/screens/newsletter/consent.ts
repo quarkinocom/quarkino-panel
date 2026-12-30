@@ -44,3 +44,7 @@ export const accountName = (subscriber: Pick<Subscriber, "user">, { words }: Rea
 /** The time the person confirmed or, once they left, the time they left. */
 export const proofAt = ({ confirmedAt, unsubscribedAt }: Subscriber) =>
   unsubscribedAt ?? confirmedAt ?? null;
+
+/** Pending ones too: whoever has not left can ask to. */
+export const mayLeave = ({ id, consentStatus }: Subscriber) =>
+  Boolean(id) && consentStatus !== "UNSUBSCRIBED";

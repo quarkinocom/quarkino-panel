@@ -1,11 +1,18 @@
 import { listNewsletterSubscribers } from "@/lib/api/generated/quarkino-operations";
-import type { ConfirmDialogBinding, ListBinding, PageBinding } from "@/lib/pages/binding";
+import type { Body } from "@/lib/api/shapes";
+import type {
+  ConfirmDialogBinding,
+  FormDialogBinding,
+  ListBinding,
+  PageBinding,
+} from "@/lib/pages/binding";
 
 import { NewsletterRowDialog } from "./NewsletterRowDialog";
 import {
   accountName,
   consentChip,
   consentOptions,
+  mayLeave,
   proofAt,
   sourceChip,
   sourceOptions,
@@ -56,14 +63,32 @@ const exportList: ConfirmDialogBinding<undefined> = {
   },
 };
 
+/** For whoever asked in another way: it cannot be undone here, and the reason is kept. */
+const remove: FormDialogBinding<Subscriber> = {
+  kind: "form",
+  fields: { reason: { name: "reason", rules: { minLength: 3, maxLength: 500 } } },
+  request: ({ reason }, _page, { id }) => ({
+    params: { id: id ?? "" },
+    body: {
+      reason: String(reason ?? "").trim(),
+    } satisfies Body<"unsubscribeNewsletterSubscriber">,
+  }),
+};
+
 export const binding: PageBinding = {
   views: { list },
+  recordName: ({ email }: Subscriber) => email ?? "",
   actions: {
+    "unsubscribe-on-request": { when: mayLeave },
     "open-the-person": {
       // An address nobody signed up with, or an erased account, has no page.
       href: (subscriber: Subscriber, _page, { person }) =>
         subscriber.user && !subscriber.user.deleted ? person(subscriber.user.id) : null,
     },
   },
-  dialogs: { export: exportList, row: { kind: "custom", Component: NewsletterRowDialog } },
+  dialogs: {
+    export: exportList,
+    remove,
+    row: { kind: "custom", Component: NewsletterRowDialog },
+  },
 };

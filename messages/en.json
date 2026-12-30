@@ -14305,7 +14305,7 @@
       "title": "Newsletter",
       "views": {
         "list": {
-          "subtitle": "Read only. The list belongs to the whole instance, not one organisation.",
+          "subtitle": "The list belongs to the whole instance, not one organisation. Nobody can be subscribed from here.",
           "actions": {
             "export-csv": {
               "label": "Export CSV"
@@ -14344,11 +14344,14 @@
             }
           },
           "rowActions": {
-            "consent-details": {
+            "consent-details-2": {
               "label": "Consent details"
             },
             "open-the-person": {
               "label": "Open the person"
+            },
+            "unsubscribe-on-request": {
+              "label": "Unsubscribe on request"
             }
           },
           "empty": {
@@ -14364,9 +14367,29 @@
             "label": "Close"
           }
         },
+        "remove": {
+          "fields": {
+            "reason": {
+              "label": "Reason",
+              "help": "3 to 500 characters. Kept in the audit log with your name."
+            }
+          },
+          "title": "Unsubscribe {name} on request",
+          "body": "No marketing message goes to this address any more, and the account that holds it leaves marketing too. Messages about orders and the account still arrive.",
+          "callout": {
+            "body": "It cannot be undone here: only the person can subscribe again."
+          },
+          "confirm": {
+            "label": "Unsubscribe"
+          },
+          "toast": "Unsubscribed"
+        },
         "export": {
           "title": "Export subscribers",
           "body": "The file holds every row that matches the list’s search and filters now. If the consent filter is cleared, people who unsubscribed are in it too.",
+          "callout": {
+            "body": "The export is written to the audit log with its filters and row count."
+          },
           "confirm": {
             "label": "Download CSV"
           },
@@ -14391,9 +14414,11 @@
         "close": "Close",
         "open-account": "Open the account",
         "erased-account": "Erased account",
-        "row-note": "No full consent history is available; only the latest times of confirming and leaving are kept.",
+        "row-note": "This row is the proof of the person’s consent or objection and is kept. Typing the address again does not erase an opt-out; only opening the confirmation link, or the account’s owner, does. No full consent history is available; only the latest times.",
         "count-total": "{count, plural, one {# address} other {# addresses}}",
-        "count-subscribed": "{count, plural, other {# subscribed}}"
+        "count-subscribed": "{count, plural, other {# subscribed}}",
+        "asked-to-leave": "If this person asked by phone or letter to stop the newsletter, unsubscribe them from here.",
+        "unsubscribe": "Unsubscribe…"
       }
     },
     "campaigns": {

@@ -1484,6 +1484,12 @@ const EXCHANGES: Exchange[] = [
     body: { action: "delete", ids: ["ent_1", "ent_22", "nope"] },
   },
   { operation: operations.listNewsletterSubscribers },
+  { operation: operations.getNewsletterSubscriber, params: { id: "nl_1" } },
+  {
+    operation: operations.unsubscribeNewsletterSubscriber,
+    params: { id: "nl_1" },
+    body: { reason: "Asked by phone." },
+  },
   { operation: operations.listCampaigns },
   { operation: operations.getCampaign, params: { id: "cmp_nuts" } },
   { operation: operations.getCampaign, params: { id: "cmp_x" }, status: 404 },

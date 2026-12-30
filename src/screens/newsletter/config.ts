@@ -1,7 +1,9 @@
 /** Written by scripts/convert-screen.mjs. Change convert.json and run it again. */
 import {
   exportNewsletterSubscribers,
+  getNewsletterSubscriber,
   listNewsletterSubscribers,
+  unsubscribeNewsletterSubscriber,
 } from "@/lib/api/generated/quarkino-operations";
 import type { PageConfig } from "@/lib/pages/schema";
 
@@ -9,7 +11,12 @@ export const config: PageConfig = {
   id: "newsletter",
   nav: "engagement.newsletter",
   title: "title",
-  operations: [exportNewsletterSubscribers, listNewsletterSubscribers],
+  operations: [
+    exportNewsletterSubscribers,
+    getNewsletterSubscriber,
+    listNewsletterSubscribers,
+    unsubscribeNewsletterSubscriber,
+  ],
   views: {
     list: {
       kind: "list",
@@ -80,16 +87,24 @@ export const config: PageConfig = {
       },
       rowActions: [
         {
-          id: "consent-details",
-          label: "views.list.rowActions.consent-details.label",
+          id: "consent-details-2",
+          label: "views.list.rowActions.consent-details-2.label",
           icon: "eye",
-          operation: listNewsletterSubscribers,
+          operation: getNewsletterSubscriber,
           to: "dialog:row",
         },
         {
           id: "open-the-person",
           label: "views.list.rowActions.open-the-person.label",
           icon: "user",
+        },
+        {
+          id: "unsubscribe-on-request",
+          label: "views.list.rowActions.unsubscribe-on-request.label",
+          icon: "x",
+          tone: "danger",
+          operation: unsubscribeNewsletterSubscriber,
+          to: "dialog:remove",
         },
       ],
       open: "dialog:row",
@@ -102,20 +117,49 @@ export const config: PageConfig = {
   },
   dialogs: {
     row: {
-      kind: "form",
+      kind: "confirm",
       icon: "mail",
       title: "dialogs.row.title",
-      design: ["fields", "callout"],
       confirm: {
         id: "confirm",
         label: "dialogs.row.confirm.label",
       },
+    },
+    remove: {
+      kind: "form",
+      tone: "danger",
+      icon: "mail",
+      title: "dialogs.remove.title",
+      body: "dialogs.remove.body",
+      callout: {
+        tone: "warning",
+        body: "dialogs.remove.callout.body",
+      },
+      fields: [
+        {
+          id: "reason",
+          label: "dialogs.remove.fields.reason.label",
+          kind: "textarea",
+          required: true,
+          help: "dialogs.remove.fields.reason.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.remove.confirm.label",
+        operation: unsubscribeNewsletterSubscriber,
+      },
+      toast: "dialogs.remove.toast",
     },
     export: {
       kind: "confirm",
       icon: "download",
       title: "dialogs.export.title",
       body: "dialogs.export.body",
+      callout: {
+        tone: "info",
+        body: "dialogs.export.callout.body",
+      },
       confirm: {
         id: "confirm",
         label: "dialogs.export.confirm.label",

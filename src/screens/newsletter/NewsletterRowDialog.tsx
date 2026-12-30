@@ -5,19 +5,34 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { FactList } from "@/components/ui/fact-list";
 import { Modal, ModalBody, ModalFooter } from "@/components/ui/modal";
+import {
+  getNewsletterSubscriber,
+  unsubscribeNewsletterSubscriber,
+} from "@/lib/api/generated/quarkino-operations";
 import { usePersonHref } from "@/lib/navigation/usePersonHref";
-import type { CellValue, CustomDialogProps } from "@/lib/pages/binding";
+import type { CellValue, CustomDialogProps, RecordSource } from "@/lib/pages/binding";
 import { Cell } from "@/lib/pages/cells";
 import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
-import { usePage } from "@/lib/pages/PageProvider";
+import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import type { ColumnKind } from "@/lib/pages/schema";
 
-import { accountName, consentChip, sourceChip, type Subscriber } from "./consent";
+import { accountName, consentChip, mayLeave, sourceChip, type Subscriber } from "./consent";
 
-/** The consent of one address, as far as the list knows it. */
+/** One address by its id: what the server keeps now, over what the list was drawn from. */
+const subscriberOf = (id: string): RecordSource<Subscriber> => ({
+  operation: getNewsletterSubscriber,
+  params: () => ({ id }),
+});
+
+/** The consent of one address, and the way out of it for whoever asked for one. */
 export function NewsletterRowDialog({ record, onClose }: CustomDialogProps) {
-  const subscriber = record as Subscriber;
-  const { config, reading } = usePage();
+  const listed = record as Subscriber;
+  const { config, offered, reading, tools } = usePage();
+  const read = useRecord(
+    listed.id && offered(getNewsletterSubscriber) ? subscriberOf(listed.id) : undefined,
+  );
+  const subscriber = read.record ?? listed;
+  const leaves = mayLeave(subscriber) && offered(unsubscribeNewsletterSubscriber);
   const tPages = useTranslations("pages");
   const { words } = reading;
   const facts: [id: string, kind: ColumnKind, value: CellValue][] = [
@@ -43,12 +58,22 @@ export function NewsletterRowDialog({ record, onClose }: CustomDialogProps) {
             missingReason: tPages("not-set"),
           }))}
         />
+        {leaves && <Note tone="info">{words("asked-to-leave")}</Note>}
         <Note tone="info">{words("row-note")}</Note>
       </ModalBody>
       <ModalFooter>
         <Button type="button" variant="outline" onClick={onClose}>
           {words("close")}
         </Button>
+        {leaves && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => tools.open("remove", subscriber, subscriber.email ?? "")}
+          >
+            {words("unsubscribe")}
+          </Button>
+        )}
         {accountHref && (
           <Button asChild>
             <Link href={accountHref} onClick={onClose}>
