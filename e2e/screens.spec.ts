@@ -1185,6 +1185,21 @@ test("an audit entry is opened, and a support visit is read", async ({ page, con
   expect(consoleErrors).toEqual([]);
 });
 
+test("a sentence of the system is reworded", async ({ page, consoleErrors }) => {
+  await page.goto("/system/messages");
+  await page.getByRole("link", { name: "Media not found." }).first().click();
+  await expect(page).toHaveURL(/\/system\/messages\/en\/media\.media_not_found$/);
+  await expect(page.getByRole("textbox", { name: /^Text/ })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/system/messages/en/order_desk.query_too_short");
+  await expect(page.getByText("Readers are seeing the base")).toBeVisible();
+  await page.getByRole("button", { name: "Insert {min}" }).click();
+  await expect(page.getByText("{min} is not in the text")).toHaveCount(0);
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
 test("an import job is checked before it is applied", async ({ page, consoleErrors }) => {
   await page.goto("/data/imports");
   await page.getByRole("link", { name: "Prices" }).first().click();

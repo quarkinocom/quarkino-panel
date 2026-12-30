@@ -335,6 +335,7 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
     "divisions/[id]",
     "divisions/[id]/edit",
     "instance/queues/[queue]",
+    "messages/[locale]/[key]",
     "documents/[key]",
     "documents/[key]/versions/new",
     "documents/[key]/versions/[version]",

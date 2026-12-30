@@ -166,6 +166,27 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.listLocales },
   { operation: operations.replaceLocales, body: { enabled: ["fa", "en", "de"], default: "fa" } },
   { operation: operations.replaceLocales, body: { enabled: ["en"], default: "fa" }, status: 422 },
+  { operation: operations.listMessages, query: { locale: "fa" } },
+  { operation: operations.listMessages, query: { locale: "en", state: "orphaned" } },
+  {
+    operation: operations.getMessage,
+    params: { locale: "fa", key: "cart.piece_already_in_cart" },
+  },
+  {
+    operation: operations.replaceMessageOverride,
+    params: { locale: "fa", key: "media.media_not_found" },
+    body: { message: "پیدا نشد." },
+  },
+  {
+    operation: operations.replaceMessageOverride,
+    params: { locale: "fa", key: "order_desk.query_too_short" },
+    body: { message: "کوتاه است." },
+    status: 422,
+  },
+  {
+    operation: operations.deleteMessageOverride,
+    params: { locale: "fa", key: "media.media_not_found" },
+  },
   { operation: operations.listPeople, query: { q: "negar" } },
   { operation: operations.getPerson, params: negar },
   { operation: operations.getPerson, params: { id: "nope" }, status: 404 },

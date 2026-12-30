@@ -78,9 +78,10 @@ export function usePageSavedViews(
   // Each counted on the list's own key, so a write that changes the list
   // counts them again with it.
   const path = counting ? fillPath(counting.path, page) : "";
+  const always = binding?.presets?.query?.(page).filters;
   const tallies = useQueries({
     queries: presets.map(({ filters }) => {
-      const asked: ListQuery = { page: 1, pageSize: 1, filters };
+      const asked: ListQuery = { page: 1, pageSize: 1, filters: { ...filters, ...always } };
       return {
         queryKey: queryKeys.list(
           root,

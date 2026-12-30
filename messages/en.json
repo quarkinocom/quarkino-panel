@@ -32115,6 +32115,154 @@
         "each-unit": "Each unit",
         "units-note": "Complete the missing units in the language files, or write single sentences on the Messages page."
       }
+    },
+    "messages": {
+      "title": "System messages",
+      "views": {
+        "list": {
+          "title": "System messages",
+          "subtitle": "The sentences the system says by itself: a refusal, an email subject, the name of a status. You can replace any of them with your own.",
+          "actions": {
+            "reload": {
+              "label": "Reload"
+            }
+          },
+          "filters": {
+            "unit": {
+              "label": "Unit"
+            },
+            "state": {
+              "label": "State"
+            }
+          },
+          "search": "Search the key and every text",
+          "columns": {
+            "eff": {
+              "label": "What readers see"
+            },
+            "en": {
+              "label": "English base"
+            },
+            "base": {
+              "label": "Base in this language"
+            },
+            "s": {
+              "label": "State"
+            },
+            "by": {
+              "label": "Last changed by"
+            }
+          },
+          "rowActions": {
+            "open-and-write": {
+              "label": "Open and write"
+            },
+            "use-the-system-s": {
+              "label": "Use the system’s"
+            }
+          },
+          "empty": {
+            "title": "No message found",
+            "body": "Type the words you saw on the screen. Look in another language too."
+          }
+        },
+        "message": {
+          "title": "{name}",
+          "subtitle": "Persian · unit commerce · last changed by Sara Mohammadi",
+          "side": {
+            "the-base-changed-after-you-wrote-this": {
+              "title": "The base changed after you wrote this",
+              "body": "Your sentence is still shown. Check that it says what the new base means, then save it again to clear the mark."
+            },
+            "readers-are-seeing-the-base": {
+              "title": "Readers are seeing the base",
+              "body": "Your sentence’s placeholders do not match the base. Until you fix them, the system’s own text is shown."
+            },
+            "this-sentence-is-said-nowhere-any-more": {
+              "title": "This sentence is said nowhere any more",
+              "body": "The system no longer has this key. Your sentence is not read, and can be removed."
+            },
+            "it-shows-at-once": {
+              "title": "It shows at once",
+              "body": "A saved sentence reaches every reader within two seconds; later emails say it too."
+            },
+            "history": {
+              "title": "History"
+            }
+          },
+          "more": {
+            "use-the-system-s": {
+              "label": "Use the system’s"
+            }
+          },
+          "sections": {
+            "the-system-s-text": {
+              "title": "The system’s text",
+              "fields": {
+                "en": {
+                  "label": "English (what it must mean)"
+                },
+                "base": {
+                  "label": "In this language"
+                },
+                "effective": {
+                  "label": "What readers see now"
+                }
+              }
+            },
+            "your-sentence": {
+              "title": "Your sentence",
+              "fields": {
+                "message": {
+                  "label": "Text",
+                  "help": "Up to 1,000 characters, no HTML marks."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save the sentence",
+            "toast": "Saved; seen everywhere within two seconds"
+          }
+        }
+      },
+      "dialogs": {
+        "remove": {
+          "title": "Use the system’s sentence?",
+          "body": "Your sentence is removed and the base in this language is shown everywhere again. Yours stays in the history and can be restored.",
+          "confirm": {
+            "label": "Use the system’s"
+          },
+          "toast": "The system’s text is back"
+        }
+      },
+      "words": {
+        "language": "Language",
+        "language-help": "Not finding a message? Look in another language too. The panel’s own buttons and titles are not here.",
+        "count": "{count, plural, one {# message} other {# messages}}",
+        "summary": "{overrides, number} overridden in every language: {outdated, number} outdated, {orphaned, number} orphaned, {invalid, number} invalid",
+        "state-base": "System’s own",
+        "state-overridden": "Overridden",
+        "state-outdated": "Outdated",
+        "state-orphaned": "Orphaned",
+        "state-invalid": "Invalid",
+        "gone": "Gone",
+        "shown-nowhere": "Shown nowhere",
+        "falls-back": "None; falls back to English",
+        "unknown-person": "Not known",
+        "placeholders": "Placeholders it must keep",
+        "no-placeholders": "This sentence has none.",
+        "insert": "Insert {name}",
+        "missing": "{name} is not in the text",
+        "placeholders-help": "A placeholder is where the system puts the real value. Press one to insert it. Their order does not matter.",
+        "orphan-held": "The key is gone, so its sentence cannot be changed.",
+        "history-by": "{name}: {what}",
+        "history-system": "The system",
+        "history-none": "Nothing recorded yet",
+        "history-hidden": "Your role may not read the audit log",
+        "restore-note": "Any earlier text can be restored, if it still fits the base.",
+        "open-history": "Earlier texts"
+      }
     }
   }
 }

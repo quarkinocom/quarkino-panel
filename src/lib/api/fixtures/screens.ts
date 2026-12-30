@@ -47,6 +47,7 @@ import { ugcAnswers } from "./screen-ugc.ts";
 import { specFormAnswers } from "./screen-spec-forms.ts";
 import { notificationAnswers } from "./screen-notifications.ts";
 import { languageAnswers } from "./screen-languages.ts";
+import { messageAnswers } from "./screen-messages.ts";
 import { userAnswers } from "./screen-users.ts";
 import { peopleAnswers } from "./screen-people.ts";
 import { menuAnswers } from "./screen-menus.ts";
@@ -108,6 +109,7 @@ const everyAnswer = (transfers = jobStore()) => [
   ...platformAnswers(),
   ...userAnswers(),
   ...languageAnswers(),
+  ...messageAnswers(),
   ...peopleAnswers(),
   ...securityAnswers(),
   ...serviceClientAnswers(),

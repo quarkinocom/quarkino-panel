@@ -424,7 +424,12 @@ export interface SavedViewsBinding {
    * Views every operator has without saving any, drawn first, as the board
    * draws a list's tabs. Each is counted by asking `operation` for one row.
    */
-  presets?: { operation: Operation; items: readonly SavedViewPreset[] };
+  presets?: {
+    operation: Operation;
+    /** What the list is always asked for, which the count of each view is asked for too. */
+    query?(page: PageParams): Pick<ListQuery, "filters">;
+    items: readonly SavedViewPreset[];
+  };
 }
 
 /** A view the screen ships: a name and what it asks the list. */
