@@ -32,7 +32,7 @@ export function RecheckDialog({ record, onClose }: CustomDialogProps) {
       setAnswer(
         (await perform(bindNotificationChannelPattern, {
           body: {
-            audience: audience === "ADMIN" ? "ADMIN" : "USER",
+            audience: audience as Body<"bindNotificationChannelPattern">["audience"],
             eventKey,
             locale,
             params,

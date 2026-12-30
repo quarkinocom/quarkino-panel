@@ -169,6 +169,14 @@
     {
       "at": "views.event.tabs.routes.main.routes.actions.add-a-fallback",
       "why": "The block draws one table for each kind and audience, and each has this beside its own title."
+    },
+    {
+      "at": "views.event.tabs.routes.main.text",
+      "why": "What sends the event and who gets it is under its title, in the core's own words."
+    },
+    {
+      "at": "dialogs.eventOff.blocks",
+      "why": "The event's own description opens the sentence."
     }
   ],
   "text": {
@@ -351,7 +359,10 @@
     "views.channel.tabs.approved-patterns.main.no-pattern.title": [
       "هنوز الگو ندارند",
       "No pattern yet"
-    ]
+    ],
+    "dialogs.eventOn.confirm.label": ["روشن کردن", "Switch on"],
+    "dialogs.inboxOn.confirm.label": ["روشن کردن", "Switch on"],
+    "dialogs.recheck.confirm.label": ["بررسی", "Check"]
   },
   "words": {
     "reminders": ["یادآورها", "Reminders"],

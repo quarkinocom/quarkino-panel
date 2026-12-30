@@ -575,6 +575,7 @@ export const binding: PageBinding = {
     "remove-step": { when: (step: Step) => !step.primary && step.stepId !== undefined },
     "edit-text": { query: ({ audience, locale }: TextOf) => ({ audience, locale }) },
   },
+  drawsItself: ["switch-the-event-on", "bot-retry", "bot-settle"],
   dialogs: {
     verify: { kind: "custom", Component: VerifyDialog },
     test: { kind: "custom", Component: TestDialog },
@@ -589,7 +590,9 @@ export const binding: PageBinding = {
     recheck: { kind: "custom", Component: RecheckDialog },
     providers: { kind: "custom", Component: ProvidersDialog },
     routeTest: { kind: "custom", Component: RouteTestDialog },
+    // One dialog: the registration, and what to do when nobody answered.
     botWebhook: { kind: "custom", Component: BotWebhookDialog },
+    botUnanswered: { kind: "custom", Component: BotWebhookDialog },
     botUpdate: { kind: "custom", Component: BotUpdateDialog },
     botRetry: { kind: "confirm", request: ({ id }: Update) => ({ params: { id } }) },
     botSettle: { kind: "confirm", request: ({ id }: Update) => ({ params: { id } }) },

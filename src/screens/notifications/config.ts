@@ -613,11 +613,6 @@ export const config: PageConfig = {
           label: "views.event.tabs.routes.label",
           main: [
             {
-              id: "text",
-              type: "custom",
-              design: "text",
-            },
-            {
               id: "callout",
               type: "callout",
               tone: "info",
@@ -1231,11 +1226,10 @@ export const config: PageConfig = {
       toast: "dialogs.eventSettings.toast",
     },
     eventOff: {
-      kind: "form",
+      kind: "confirm",
       tone: "danger",
       title: "dialogs.eventOff.title",
       body: "dialogs.eventOff.body",
-      design: ["text"],
       confirm: {
         id: "confirm",
         label: "dialogs.eventOff.confirm.label",

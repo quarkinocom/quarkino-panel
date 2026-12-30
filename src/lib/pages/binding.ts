@@ -696,6 +696,8 @@ export type DialogBinding =
   ConfirmDialogBinding<unknown> | FormDialogBinding<unknown> | CustomDialogBinding;
 
 export interface PageBinding {
+  /** What it writes decides what the menu holds, so the menu is read again after each write. */
+  movesMenu?: true;
   /** What the page's own record is called in its dialogs and menus, where not its title. */
   recordName?(record: never): string | undefined;
   views: Readonly<Record<string, ViewBinding>>;
