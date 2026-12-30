@@ -18,25 +18,32 @@ import type {
   RecordBinding,
   TableBlockBinding,
 } from "@/lib/pages/binding";
+import { fillPath } from "@/lib/pages/schema";
 
 import { TextInForce } from "./Bodies";
+import { config } from "./config";
+import { DocumentFacts } from "./DocumentFacts";
+import { DocumentHistory } from "./DocumentHistory";
 import {
+  draftIn,
   inForce,
   languagesOf,
   moment,
+  movedOn,
   stateOf,
   upcoming,
   type Document,
   type Listed,
   type Version,
 } from "./documents";
+import { PublishChangedDialog, PublishDialog, PublishNeverDialog } from "./publish-dialogs";
 import { TextDialog } from "./TextDialog";
 
 /** Who is asked, as the list says it. */
 const askedOf = (document: Listed, { words }: Reading): Chip[] => {
   const { isRequired, requiredAtRegistration } = document;
   const chips: Chip[] = [
-    ...(isRequired ? [{ label: words("guarded"), tone: "info" as const }] : []),
+    ...(isRequired ? [{ label: words("account-page"), tone: "info" as const }] : []),
     ...(requiredAtRegistration ? [{ label: words("sign-up"), tone: "progress" as const }] : []),
   ];
   return chips.length > 0 ? chips : [{ label: words("optional"), tone: "neutral" }];
@@ -49,6 +56,7 @@ const list: ListBinding<Listed> = {
   rowName: ({ title, key }) => title || key!,
   rowParams: ({ key }) => ({ key: key! }),
   counts: [{ words: "count-total" }],
+  filters: { created: { key: "created", range: true } },
   columns: {
     title: { value: ({ title, key }) => ({ title: title ?? "", subtitle: key }), sort: "title" },
     cur: {
@@ -104,7 +112,7 @@ const detail: RecordBinding<Document> = {
     currentVersion
       ? { label: words("in-force", { n: currentVersion }), tone: "success" }
       : { label: words("nothing-in-force"), tone: "neutral" },
-    ...(isRequired ? [{ label: words("required"), tone: "info" as const }] : []),
+    ...(isRequired ? [{ label: words("on-account-page"), tone: "info" as const }] : []),
     ...(requiredAtRegistration ? [{ label: words("at-sign-up"), tone: "progress" as const }] : []),
   ],
   blocks: {
@@ -117,21 +125,7 @@ const detail: RecordBinding<Document> = {
       },
     },
     "versions.versions-newest-first": versions,
-    "versions.document": {
-      kind: "fields",
-      rows: {
-        key: { value: ({ key }: Document) => key },
-        title: { value: ({ title }: Document) => title },
-        "required-on-guarded-routes": { value: ({ isRequired }: Document) => isRequired },
-        "required-to-create-an-account": {
-          value: ({ requiredAtRegistration }: Document) => requiredAtRegistration,
-        },
-        "in-force": {
-          value: ({ currentVersion }: Document, { words }) =>
-            currentVersion ? words("version", { n: currentVersion }) : words("no-version"),
-        },
-      },
-    },
+    "versions.document": { kind: "custom", Component: DocumentFacts, framed: true },
     "versions.taking-effect": {
       kind: "list",
       items: {
@@ -141,6 +135,7 @@ const detail: RecordBinding<Document> = {
       },
     },
     "text-in-force.text": { kind: "custom", Component: TextInForce },
+    "history.timeline": { kind: "custom", Component: DocumentHistory },
   },
 };
 
@@ -176,6 +171,7 @@ const version: FormBinding<Version> = {
         all.find((one) => String(one.version) === page.version && one.state === "draft"),
     },
     operation: updateTermsDocumentVersion,
+    movedOn,
     name: ({ version: number }) => String(number),
     initial: ({ bodies, effectiveAt }) => ({ bodies, effectiveAt }),
     request: (values) => ({ body: written(values) satisfies Body<"updateTermsDocumentVersion"> }),
@@ -190,7 +186,17 @@ export const binding: PageBinding = {
   actions: {
     "edit-the-draft": isDraft,
     publish: isDraft,
-    "stop-requiring-it": { when: ({ isRequired }: Document) => isRequired },
+    "continue-the-draft": {
+      when: (document: Document) => draftIn(document) !== undefined,
+      href: (document: Document, { key }) =>
+        fillPath(config.views.version!.path, {
+          key: key ?? document.key,
+          version: String(draftIn(document)?.version),
+        }),
+    },
+    "new-version": { when: (document: Document) => !document.versions || !draftIn(document) },
+    "another-version": { when: (document: Document) => draftIn(document) !== undefined },
+    "stop-asking-on-the-account-page": { when: ({ isRequired }: Document) => isRequired },
   },
   dialogs: {
     create: {
@@ -233,20 +239,9 @@ export const binding: PageBinding = {
         body: { isRequired: false } satisfies Body<"updateTermsDocument">,
       }),
     },
-    publish: {
-      kind: "confirm",
-      values: (draft: Version, reading) => ({
-        n: draft.version ?? 0,
-        languages: languagesOf(draft),
-        when: draft.effectiveAt
-          ? reading.words("from-date", { date: moment(draft.effectiveAt, reading) })
-          : reading.words("from-now"),
-      }),
-      typed: ({ version: number }: Version) => `v${number}`,
-      request: ({ version: number }: Version, { key }) => ({
-        params: { key: key!, version: String(number) },
-      }),
-    },
+    publish: { kind: "custom", Component: PublishDialog },
+    publishNever: { kind: "custom", Component: PublishNeverDialog },
+    publishChanged: { kind: "custom", Component: PublishChangedDialog },
     text: { kind: "custom", Component: TextDialog },
   },
 };

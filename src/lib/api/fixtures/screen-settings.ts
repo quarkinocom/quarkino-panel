@@ -84,6 +84,13 @@ const ROWS: Seed[] = [
   ],
   ["loyalty_season", "Season", "loyalty", "TEXT", "winter"],
   [
+    "checkout_terms_document",
+    "Document a checkout agrees to (key; empty for none)",
+    "legal",
+    "TEXT",
+    "terms",
+  ],
+  [
     "address_division_depth",
     "Address depth",
     "general",

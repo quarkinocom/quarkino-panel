@@ -596,6 +596,12 @@ export interface FormBinding<T> {
      * what it confirms is its own to send.
      */
     asksFirst?(values: FormValues, record: T): string | null;
+    /**
+     * For a record the server keeps no version of: whether somebody saved it
+     * since the form was opened on `held`. It is read again before a save, and
+     * one that moved is not written over: the form says so and keeps what was typed.
+     */
+    movedOn?(held: T, now: T | undefined): boolean;
   };
   /** Blocks beside the form, by id. */
   blocks?: Readonly<Record<string, BlockBinding>>;

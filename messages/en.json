@@ -4299,6 +4299,11 @@
               "label": "New document"
             }
           },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
           "search": "Search key or title",
           "columns": {
             "title": {
@@ -4341,24 +4346,31 @@
             "title-and-requirement": {
               "label": "Title and requirement"
             },
+            "continue-the-draft": {
+              "label": "Continue the draft"
+            },
             "new-version": {
               "label": "New version"
             }
           },
           "more": {
-            "stop-requiring-it": {
-              "label": "Stop requiring it"
+            "another-version": {
+              "label": "New version"
+            },
+            "stop-asking-on-the-account-page": {
+              "label": "Stop asking on the account page"
             }
           },
           "callout": {
             "title": "Version {n, number} takes effect on {when}",
-            "body": "From then, everyone who has not accepted version {n, number}, including those who accepted the one before, must accept again. A scheduled version cannot be changed or withdrawn; only replaced by a new version dated a little later."
+            "body": "From then, everyone who has not accepted version {n, number}, including those who accepted the one before, sees it awaiting acceptance in their account. A scheduled version cannot be changed or withdrawn; only replaced by a new version dated a little later."
           },
           "tabs": {
             "versions": {
               "side": {
                 "document": {
                   "title": "Document",
+                  "note": "The document a buyer agrees to at checkout is chosen in the setting checkout_terms_document. Each order keeps the version it was placed under.",
                   "actions": {
                     "edit": {
                       "label": "Edit"
@@ -4371,14 +4383,17 @@
                     "title": {
                       "label": "Title"
                     },
-                    "required-on-guarded-routes": {
-                      "label": "Required on guarded routes"
+                    "asked-on-the-account-page": {
+                      "label": "Asked on the account page"
                     },
-                    "required-to-create-an-account": {
-                      "label": "Required to create an account"
+                    "when-creating-an-account": {
+                      "label": "When creating an account"
                     },
                     "in-force": {
                       "label": "In force"
+                    },
+                    "at-checkout": {
+                      "label": "At checkout"
                     }
                   }
                 },
@@ -4434,7 +4449,7 @@
                   }
                 },
                 "callout": {
-                  "body": "Only a draft can be edited or published. A published version is the text people accepted; to change it, make a new version. Versions and documents are never deleted."
+                  "body": "Only a draft can be edited or published. A published version is the text people accepted; to change it, make a new version. Versions and documents are never deleted. Each person’s acceptance is in their own data export."
                 }
               }
             },
@@ -4453,9 +4468,12 @@
                   }
                 },
                 "callout": {
-                  "body": "A reader whose language is missing gets the English text. The document title has one language only."
+                  "body": "A reader whose language is missing gets the English text, or without English the first language in alphabetical order. The document title has one language only."
                 }
               }
+            },
+            "history": {
+              "label": "History"
             }
           }
         },
@@ -4474,7 +4492,7 @@
           "sections": {
             "text": {
               "title": "Text",
-              "description": "One text per language. 1 to 32 languages, each up to 200,000 characters. Plain text; its direction follows the language.",
+              "description": "One text per language. 1 to 32 languages, each up to 200,000 characters. Plain text. Every language must mean the same, since the language accepted is not recorded.",
               "fields": {
                 "bodies": {
                   "label": "Version text",
@@ -4487,7 +4505,7 @@
               "fields": {
                 "effectiveAt": {
                   "label": "Date and time",
-                  "help": "Left empty, it takes effect when published. A past date makes a version that may never be in force."
+                  "help": "Empty means when it is published. A past date is accepted too, unless another version took effect after it; publishing is refused then."
                 }
               }
             }
@@ -4502,7 +4520,7 @@
           "subtitle": "The text and date of a draft can be edited until it is published.",
           "side": {
             "callout": {
-              "body": "Saving does not check for a newer copy: if a colleague edits at the same time, the last save wins. Read the text again before publishing."
+              "body": "Before saving and before publishing, the panel looks whether a colleague changed the text, and warns you if so."
             }
           },
           "sections": {
@@ -4520,7 +4538,7 @@
               "fields": {
                 "effectiveAt": {
                   "label": "Date and time",
-                  "help": "Left empty, it takes effect when published."
+                  "help": "Empty means when it is published. A past date is accepted too, unless another version took effect after it; publishing is refused then."
                 }
               }
             }
@@ -4540,11 +4558,11 @@
             },
             "title": {
               "label": "Title",
-              "help": "For the panel; up to 200 characters, one language"
+              "help": "Up to 200 characters, one language. The site shows this same title."
             },
             "isRequired": {
-              "label": "Required on guarded routes",
-              "help": "A route guarded by this document refuses until the current version is accepted."
+              "label": "Ask on the account page",
+              "help": "Until the version in force is accepted, each person’s account shows the document as awaiting acceptance. It blocks nothing."
             },
             "requiredAtRegistration": {
               "label": "Required to create an account",
@@ -4561,11 +4579,12 @@
         "settings": {
           "fields": {
             "title": {
-              "label": "Title"
+              "label": "Title",
+              "help": "The site shows this same title."
             },
             "isRequired": {
-              "label": "Required on guarded routes",
-              "help": "Off opens every guarded route to everybody at once. On closes them at once, with no date, to everyone who has not accepted."
+              "label": "Ask on the account page",
+              "help": "Until the version in force is accepted, each person’s account shows the document as awaiting acceptance. It blocks nothing."
             },
             "requiredAtRegistration": {
               "label": "Required to create an account",
@@ -4580,23 +4599,41 @@
           "toast": "Document saved"
         },
         "notRequired": {
-          "title": "Stop requiring “{name}”?",
-          "body": "Every route guarded by this document opens to everybody now, even people who accepted no version. You can switch it back on.",
+          "title": "Stop asking for “{name}” on the account page?",
+          "body": "Nobody’s account shows this document as awaiting acceptance any more. Checkout and sign-up do not change. You can switch it back on.",
           "confirm": {
-            "label": "Stop requiring"
+            "label": "Stop asking"
           },
-          "toast": "No longer required"
+          "toast": "No longer asked on the account page"
         },
         "publish": {
           "title": "Publish version {n, number}?",
-          "body": "The text and date of this version ({languages}) are fixed for good. {when} it is the version in force, and everyone who has not accepted it, including those who accepted earlier versions, is refused on guarded routes until they do. This cannot be undone.",
+          "body": "The text and date of this version are fixed for good. {when} it is the version in force, and everyone who has not accepted it, including those who accepted earlier versions, sees it awaiting acceptance in their account. This cannot be undone.",
           "callout": {
-            "body": "Nobody is notified; the first thing people see is the request to accept. If a colleague edited a moment ago, the saved text is what gets published."
+            "body": "Nobody is notified. Better choose a date some days ahead and send a broadcast yourself."
           },
           "confirm": {
             "label": "Publish for good"
           },
           "toast": "Version {n, number} published"
+        },
+        "publishNever": {
+          "title": "Not published: it would never be in force",
+          "callout": {
+            "body": "Version 3 took effect after the date of this one, so this one would never be in force. Choose a later date, or none to put it in force now."
+          },
+          "confirm": {
+            "label": "Change the date"
+          }
+        },
+        "publishChanged": {
+          "title": "Not published: the text has changed",
+          "callout": {
+            "body": "This draft was edited while it was being published. Read it again, then publish it."
+          },
+          "confirm": {
+            "label": "Read the new text"
+          }
         },
         "text": {
           "title": "{name}",
@@ -4608,12 +4645,10 @@
       "words": {
         "version": "Version {n, number}",
         "no-version": "None",
-        "guarded": "Guarded routes",
         "sign-up": "Sign-up",
         "optional": "Optional",
         "in-force": "Version {n, number} in force",
         "nothing-in-force": "No version in force",
-        "required": "Required",
         "at-sign-up": "At sign-up",
         "about": "Key {key} · {count, plural, =0 {no versions} one {# version} other {# versions}}",
         "languages": "Languages",
@@ -4635,7 +4670,21 @@
         "no-versions": "No versions yet",
         "nothing-to-read": "No version is in force, so there is no text to read.",
         "new-version": "New version",
-        "count-total": "{count, plural, one {# document} other {# documents}}"
+        "count-total": "{count, plural, one {# document} other {# documents}}",
+        "account-page": "Account page",
+        "on-account-page": "On the account page",
+        "at-checkout": "At checkout",
+        "checkout-this": "Each order keeps the version in force",
+        "checkout-other": "A buyer is not asked for this one",
+        "cannot-change": "Cannot change after publishing",
+        "right-away": "Right away, when published",
+        "before-then": "Before then",
+        "before-next": "Version {n, number} takes effect on {date}",
+        "version-id": "Version id",
+        "history-by": "{name}: {what}",
+        "history-system": "The system",
+        "history-none": "Nothing recorded yet",
+        "history-hidden": "Your role may not read the audit log"
       }
     },
     "service-clients": {

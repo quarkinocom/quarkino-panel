@@ -2,7 +2,9 @@
 import {
   createTermsDocument,
   createTermsDocumentVersion,
+  getSetting,
   getTermsDocument,
+  listAuditLogs,
   listTermsDocuments,
   publishTermsDocumentVersion,
   updateTermsDocument,
@@ -17,7 +19,9 @@ export const config: PageConfig = {
   operations: [
     createTermsDocument,
     createTermsDocumentVersion,
+    getSetting,
     getTermsDocument,
+    listAuditLogs,
     listTermsDocuments,
     publishTermsDocumentVersion,
     updateTermsDocument,
@@ -40,6 +44,12 @@ export const config: PageConfig = {
         },
       ],
       search: "views.list.search",
+      filters: [
+        {
+          id: "created",
+          label: "views.list.filters.created.label",
+        },
+      ],
       columns: [
         {
           id: "title",
@@ -123,6 +133,14 @@ export const config: PageConfig = {
           to: "dialog:settings",
         },
         {
+          id: "continue-the-draft",
+          label: "views.detail.actions.continue-the-draft.label",
+          icon: "edit",
+          primary: true,
+          operation: updateTermsDocumentVersion,
+          to: "view:version",
+        },
+        {
           id: "new-version",
           label: "views.detail.actions.new-version.label",
           icon: "plus",
@@ -133,10 +151,16 @@ export const config: PageConfig = {
       ],
       more: [
         {
-          id: "stop-requiring-it",
-          label: "views.detail.more.stop-requiring-it.label",
+          id: "another-version",
+          label: "views.detail.more.another-version.label",
+          icon: "plus",
+          operation: createTermsDocumentVersion,
+          to: "view:newVersion",
+        },
+        {
+          id: "stop-asking-on-the-account-page",
+          label: "views.detail.more.stop-asking-on-the-account-page.label",
           icon: "toggle",
-          tone: "danger",
           operation: updateTermsDocument,
           to: "dialog:notRequired",
         },
@@ -223,6 +247,7 @@ export const config: PageConfig = {
               id: "document",
               type: "fields",
               title: "views.detail.tabs.versions.side.document.title",
+              note: "views.detail.tabs.versions.side.document.note",
               actions: [
                 {
                   id: "edit",
@@ -244,20 +269,25 @@ export const config: PageConfig = {
                   kind: "text",
                 },
                 {
-                  id: "required-on-guarded-routes",
+                  id: "asked-on-the-account-page",
                   label:
-                    "views.detail.tabs.versions.side.document.rows.required-on-guarded-routes.label",
+                    "views.detail.tabs.versions.side.document.rows.asked-on-the-account-page.label",
                   kind: "bool",
                 },
                 {
-                  id: "required-to-create-an-account",
+                  id: "when-creating-an-account",
                   label:
-                    "views.detail.tabs.versions.side.document.rows.required-to-create-an-account.label",
+                    "views.detail.tabs.versions.side.document.rows.when-creating-an-account.label",
                   kind: "bool",
                 },
                 {
                   id: "in-force",
                   label: "views.detail.tabs.versions.side.document.rows.in-force.label",
+                  kind: "text",
+                },
+                {
+                  id: "at-checkout",
+                  label: "views.detail.tabs.versions.side.document.rows.at-checkout.label",
                   kind: "text",
                 },
               ],
@@ -318,6 +348,16 @@ export const config: PageConfig = {
               type: "callout",
               tone: "info",
               body: "views.detail.tabs.text-in-force.main.callout.body",
+            },
+          ],
+        },
+        {
+          id: "history",
+          label: "views.detail.tabs.history.label",
+          main: [
+            {
+              id: "timeline",
+              type: "timeline",
             },
           ],
         },
@@ -481,6 +521,7 @@ export const config: PageConfig = {
           label: "dialogs.settings.fields.title.label",
           kind: "text",
           required: true,
+          help: "dialogs.settings.fields.title.help",
         },
         {
           id: "isRequired",
@@ -504,7 +545,6 @@ export const config: PageConfig = {
     },
     notRequired: {
       kind: "confirm",
-      tone: "danger",
       title: "dialogs.notRequired.title",
       body: "dialogs.notRequired.body",
       confirm: {
@@ -531,6 +571,36 @@ export const config: PageConfig = {
         operation: publishTermsDocumentVersion,
       },
       toast: "dialogs.publish.toast",
+    },
+    publishNever: {
+      kind: "confirm",
+      icon: "alert",
+      title: "dialogs.publishNever.title",
+      callout: {
+        tone: "danger",
+        body: "dialogs.publishNever.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.publishNever.confirm.label",
+        operation: updateTermsDocumentVersion,
+        to: "view:version",
+      },
+    },
+    publishChanged: {
+      kind: "confirm",
+      icon: "alert",
+      title: "dialogs.publishChanged.title",
+      callout: {
+        tone: "warning",
+        body: "dialogs.publishChanged.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.publishChanged.confirm.label",
+        operation: getTermsDocument,
+        to: "view:version",
+      },
     },
     text: {
       kind: "form",

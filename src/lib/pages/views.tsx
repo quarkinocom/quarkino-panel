@@ -793,6 +793,20 @@ export function FormView({
         status: 0,
       } satisfies AppError;
     }
+    if (edit?.movedOn) {
+      const now = await asked.refetch({ throwOnError: true });
+      const { source } = edit;
+      const fresh = source.pick ? source.pick(now.data as never, params) : now.data;
+      if (edit.movedOn(record, fresh)) {
+        setConflict(true);
+        // The bar at the foot says it, so the refusal has no words of its own.
+        throw {
+          code: TRANSPORT_ERROR.UNKNOWN,
+          message: "",
+          status: 0,
+        } satisfies AppError;
+      }
+    }
     const parts = edit
       ? edit.request(values, params, record)
       : binding.request?.(values, params, record ?? undefined);
