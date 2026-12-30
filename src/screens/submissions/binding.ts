@@ -191,6 +191,8 @@ const replies: TableBlockBinding<Reply> = {
 
 const detail: RecordBinding<Submission> = {
   kind: "record",
+  // Its one table is a part of what the tab says, and not what the tab holds.
+  badges: { message: false },
   source,
   title: called,
   subtitle: (lead, { words, locale }) =>

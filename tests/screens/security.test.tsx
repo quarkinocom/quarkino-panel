@@ -182,6 +182,14 @@ test("automatic and manual blocks this week are one card, the automatic first", 
   assert.ok(screen.getByText("Daily average 2"));
 });
 
+test("in Persian the automatic blocks stand on the right, under their own word", async () => {
+  show(<SecurityScreen view="overview" />, { locale: "fa" });
+  await waitFor(() => {
+    const pairs = [...document.querySelectorAll("span[dir=rtl]")].map((one) => one.textContent);
+    assert.ok(pairs.includes("۱۲ / ۲"), `no pair in ${pairs.join(", ")}`);
+  });
+});
+
 test("the latest failed sign-ins are a glance with no pager, below what ends soonest", async () => {
   show(<SecurityScreen view="overview" />);
   const table = await screen.findByRole("table", { name: "Latest failed sign-ins" });

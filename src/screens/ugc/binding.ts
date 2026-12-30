@@ -190,6 +190,8 @@ const reports: TableBlockBinding<Report> = {
 
 export const detail: RecordBinding<Detail> = {
   kind: "record",
+  // Its one table is a part of what the tab says, and not what the tab holds.
+  badges: { "post-and-thread": false },
   source: { operation: getUgcPost },
   title: (post, reading) =>
     reading.words(post.kind === "REVIEW" ? "review-by" : "comment-by", {

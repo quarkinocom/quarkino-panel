@@ -106,6 +106,8 @@ const points: TableBlockBinding<Point> = {
 
 const overview: RecordBinding<Info> = {
   kind: "record",
+  // Its one table is a part of what the tab says, and not what the tab holds.
+  badges: { "build-and-modules": false },
   source: { operation: getSystemInfo },
   counts: {
     operation: listSystemQueues,

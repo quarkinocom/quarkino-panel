@@ -372,6 +372,8 @@ type Shown = Order & Partial<Pick<Answer<"getOrder">, "availableMoves">>;
 
 const detail: RecordBinding<Shown> = {
   kind: "record",
+  // Its one table is a part of what the tab says, and not what the tab holds.
+  badges: { closing: false },
   source: {
     operation: getOrder,
     pick: ({ order, availableMoves }: Answer<"getOrder">): Shown => ({ ...order, availableMoves }),

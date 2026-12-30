@@ -199,6 +199,7 @@ function Charts({ result }: { result: Result }) {
             <ChartCanvas
               kind={axis === "time" ? "line" : "bar"}
               title={title}
+              titleHidden
               unit={currency}
               categories={categories}
               series={series}

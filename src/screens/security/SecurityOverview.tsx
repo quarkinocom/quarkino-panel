@@ -127,6 +127,7 @@ function Daily({ days }: { days: Overview["daily"] }) {
       <ChartCanvas
         kind="bar"
         title={words("daily")}
+        titleHidden
         categories={days.map(({ date }) => formatDay(date, { locale, style: "short" }))}
         series={[
           { name: words("automatic"), data: days.map(({ automatic }) => automatic) },

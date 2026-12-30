@@ -7,7 +7,6 @@ import { registerExtendedFields } from "@/components/fields/extended";
 import { asList, asText, configNumber, textConfigOf } from "@/components/fields/options";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PasswordInput } from "@/components/ui/password-input";
 import { TagsInput } from "@/components/ui/tags-input";
 import { Textarea } from "@/components/ui/textarea";
 import { registerField, type FieldControlProps } from "@/lib/forms/registry";
@@ -39,18 +38,6 @@ function LatinField({ field, value, onChange, onBlur, disabled }: FieldControlPr
       onChange={(event) => onChange(event.target.value)}
       onBlur={onBlur}
       {...textConfigOf(field, "off")}
-    />
-  );
-}
-
-function PasswordField({ field, value, onChange, onBlur, disabled }: FieldControlProps<string>) {
-  return (
-    <PasswordInput
-      value={asText(value)}
-      disabled={disabled}
-      onChange={(event) => onChange(event.target.value)}
-      onBlur={onBlur}
-      {...textConfigOf(field, "current-password")}
     />
   );
 }
@@ -104,6 +91,12 @@ export function validateCode(value: string, field: Pick<FieldMetadata, "config">
 function ControlPlaceholder() {
   return <Skeleton className="rounded-control h-11 w-full" />;
 }
+
+/** Its strength meter and its eye come with it, and one form in ten asks for a password. */
+const PasswordField = dynamic(
+  () => import("./PasswordField").then((module) => module.PasswordField),
+  { loading: ControlPlaceholder },
+);
 
 /** The time picker comes with these two, and few forms draw either. */
 const TimeField = dynamic(() => import("./time-fields").then((module) => module.TimeField), {

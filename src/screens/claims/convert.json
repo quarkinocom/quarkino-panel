@@ -284,15 +284,16 @@
     },
     {
       "to": "views.list.actions",
-      "index": 0,
       "entry": {
         "label": ["ثبت مرجوعی برای مشتری", "Open a return for a customer"],
         "icon": "plus",
         "to": "dialog:pickOrder",
         "op": "raiseClaimAtDesk",
-        "perm": "claims.create"
+        "perm": "claims.create",
+        "primary": true
       },
-      "why": "The items to return are the chosen order's lines, so the order is found first."
+      "why": "The items to return are the chosen order's lines, so the order is found first.",
+      "index": 0
     },
     {
       "to": "dialogs",

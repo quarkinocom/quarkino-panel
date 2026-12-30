@@ -511,15 +511,19 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   );
 }
 
+const OVERVIEW = "overview";
+
 /**
  * The count beside a tab's name: what the binding says the record carries, or
  * else the total of the one table the tab holds. A tab of several tables, or
- * of none, is not counted, since nothing says which of them it would be.
+ * of none, is not counted, since nothing says which of them it would be, and nor
+ * is an overview: its table is one part of the record, and not what the tab is.
  */
 function badgeOf(tab: PageTab, binding: RecordBinding<unknown>, record: unknown): React.ReactNode {
   const own = binding.badges?.[tab.id];
   if (own === false) return undefined;
   if (own) return own(record as never) ?? undefined;
+  if (tab.id === OVERVIEW) return undefined;
   const tables = [...tab.main, ...(tab.side ?? [])].flatMap((block) => {
     const bound = binding.blocks[`${tab.id}.${block.id}`];
     return bound && (bound.kind === "table" || bound.kind === "timeline") ? [bound] : [];

@@ -45,6 +45,7 @@ export const config: PageConfig = {
           id: "open-a-return-for-a-customer",
           label: "views.list.actions.open-a-return-for-a-customer.label",
           icon: "plus",
+          primary: true,
           operation: raiseClaimAtDesk,
           to: "dialog:pickOrder",
         },
