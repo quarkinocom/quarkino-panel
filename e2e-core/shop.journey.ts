@@ -2,12 +2,6 @@ import type { Page } from "@playwright/test";
 
 import { act, expect, read, test } from "./support";
 
-interface Unit {
-  id: string;
-  code: string | null;
-  quantity: number | null;
-  product: { title: string } | null;
-}
 let orderId = "";
 
 /** Moves an order by the button its workflow gives, until it stands where it is wanted. */
@@ -32,14 +26,10 @@ async function move(page: Page, wanted: RegExp) {
 }
 
 test("an order is taken at the desk, finalised, paid by hand and edited", async ({ page }) => {
-  const { units } = await read<{ units: Unit[] }>(page, "/admin/inventory/units?pageSize=50");
-  const piece = units.find(({ quantity, product }) => product && (quantity ?? 0) > 3);
-  expect(piece, "the demo shop has something in stock").toBeTruthy();
-
   await page.goto("/commerce/orders/new");
   await page.getByRole("combobox", { name: /^Find a customer/ }).fill("customer.one");
   await page.getByRole("option").first().click();
-  await page.getByRole("combobox", { name: /^Find a piece/ }).fill(piece!.product!.title);
+  await page.getByRole("combobox", { name: /^Find a piece/ }).fill("a");
   await page.getByRole("option").first().click();
   await page.getByRole("button", { name: "Open the draft" }).click();
   await expect(page).toHaveURL(/\/commerce\/orders\/drafts\/[^/?]+/);
@@ -90,10 +80,17 @@ test("an order is taken at the desk, finalised, paid by hand and edited", async 
     })
     .toMatch(/paid/i);
 
-  // One more of the same: what it adds is owed, and a link asks for it.
+  // One more line on it: what it adds is owed.
   await page.goto(`/commerce/orders/${orderId}/edit`);
-  const quantity = page.getByLabel(/^Quantity/).first();
-  await expect(quantity).toBeVisible();
+  await page.getByRole("button", { name: "Add a line" }).click();
+  const line = page.getByRole("dialog");
+  await line.getByRole("combobox").first().fill("a");
+  await page.getByRole("option").first().click();
+  await line.getByRole("button").last().click();
+  await expect(line).toHaveCount(0);
+  await page.goto(`/commerce/orders/${orderId}`);
+  await act(page, "Payment link");
+  await expect(page.getByRole("dialog")).toBeVisible();
 });
 
 test("a paid order is delivered, sent back and refunded", async ({ page }) => {

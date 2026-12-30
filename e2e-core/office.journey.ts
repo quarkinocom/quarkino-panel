@@ -2,17 +2,10 @@ import { act, expect, read, test } from "./support";
 
 test("an entry is written, published and found", async ({ page }) => {
   const title = `Opening hours ${Date.now()}`;
-  const { contentTypes } = await read<{
-    contentTypes: { key: string; id: string; kind: string }[];
-  }>(page, "/admin/content-types/?pageSize=100");
-  console.log("content types:", contentTypes.map(({ key, kind }) => `${key}:${kind}`).join(" "));
   await page.goto("/content/entries/new");
-  const type = page.getByLabel(/^(Type|Content type|Kind)/).first();
-  if (await type.isVisible().catch(() => false)) await type.selectOption({ index: 1 });
-  await page
-    .getByLabel(/^Title/)
-    .first()
-    .fill(title);
+  await page.getByLabel(/^Content type/).selectOption({ label: "Blog post" });
+  await page.getByRole("textbox", { name: /^Title/ }).fill(title);
+  await page.getByRole("textbox", { name: /^Slug/ }).fill(`opening-hours-${Date.now()}`);
   await page
     .getByRole("button", { name: /^(Save|Create)/ })
     .last()
@@ -40,26 +33,44 @@ test("a list is built into a file and downloaded", async ({ page }) => {
 });
 
 test("a file is uploaded, previewed and applied", async ({ page }) => {
-  const { importers } = await read<{
-    importers: { key: string; label: string; columns: { key: string; label: string }[] }[];
-  }>(page, "/admin/imports/");
-  console.log(
-    "importers:",
-    importers.map((one) => `${one.key}(${one.columns.map(({ key }) => key).join(",")})`).join(" "),
-  );
-  expect(importers.length).toBeGreaterThan(0);
+  const from = `/old-page-${Date.now()}`;
+  await page.goto("/data/imports/seo.redirects");
+  await page.locator("input[type=file]").setInputFiles({
+    name: "redirects.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(`sourcePath,target,statusCode,enabled\n${from},/new-page,301,true\n`),
+  });
+  await page.getByRole("button", { name: "Upload and check" }).click();
+  await expect(page).toHaveURL(/\/data\/imports\/seo\.redirects\/jobs\/[^/?]+/);
+  await page.getByRole("button", { name: "Check the file" }).click();
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  const dialog = page.getByRole("alertdialog");
+  await dialog.getByRole("textbox").fill("Apply");
+  await dialog.getByRole("button", { name: "Apply" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect
+    .poll(
+      async () => {
+        const { redirects } = await read<{ redirects: { sourcePath: string }[] }>(
+          page,
+          "/admin/links/redirects?pageSize=100",
+        );
+        return redirects.some(({ sourcePath }) => sourcePath === from);
+      },
+      { timeout: 60_000 },
+    )
+    .toBe(true);
 });
 
 test("a customer's conversation is answered from the desk", async ({ page }) => {
   await page.goto("/engagement/helpdesk");
   const link = page.locator('main a[href*="/engagement/helpdesk/"]:not([href*="settings"])');
   await expect(link.first()).toBeVisible();
-  const { conversations } = await read<{ conversations: { id: string; isOpen: boolean }[] }>(
-    page,
-    "/admin/helpdesk/conversations?pageSize=50",
-  );
-  const open = conversations.find(({ isOpen }) => isOpen);
-  expect(open, "the demo desk has an open conversation").toBeTruthy();
+  const { conversations } = await read<{
+    conversations: { id: string; isOpen: boolean; ticket: { status: string } | null }[];
+  }>(page, "/admin/helpdesk/conversations?pageSize=50");
+  const open = conversations.find(({ ticket }) => ticket?.status === "OPEN");
+  expect(open, "the demo desk has an open ticket").toBeTruthy();
   await page.goto(`/engagement/helpdesk/${open!.id}`);
   const box = page.getByRole("textbox", { name: "Reply to the customer" });
   await box.fill("Your parcel leaves today.");

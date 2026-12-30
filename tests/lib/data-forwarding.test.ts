@@ -309,6 +309,17 @@ test("an unreachable backend is a network error, and a redirect is never followe
   assert.equal(redirected.status, 502);
 });
 
+test("an answer that has not changed is passed on as it is, with what it is known by", async () => {
+  const unchanged = await forwardData(
+    dataRequest(),
+    QUARKINO,
+    stubFetch(() => new Response(null, { status: 304, headers: { etag: '"menu-1"' } }), []),
+  );
+  assert.equal(unchanged.status, 304);
+  assert.equal(unchanged.headers.get("etag"), '"menu-1"');
+  assert.equal(await unchanged.text(), "");
+});
+
 /* ---- The browser's half ------------------------------------------------- */
 
 test("a same-origin base path is a prefix, and an absolute base keeps its old resolution", () => {

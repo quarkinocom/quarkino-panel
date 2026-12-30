@@ -56,3 +56,16 @@ export async function act(page: Page, name: string) {
     .click();
   await page.getByRole("menuitem", { name, exact: true }).click();
 }
+
+/** Answers the dialog that is open by its last button, and waits for it to go. */
+export async function confirm(page: Page, name?: string | RegExp) {
+  const dialog = page.locator("[role=dialog], [role=alertdialog]").last();
+  await expect(dialog).toBeVisible();
+  const word = dialog.getByRole("textbox", { name: /^Type / });
+  if (await word.count()) {
+    const asked = /[“"']([^”"']+)[”"']/.exec((await dialog.textContent()) ?? "")?.[1];
+    if (asked) await word.fill(asked);
+  }
+  await (name ? dialog.getByRole("button", { name }) : dialog.getByRole("button")).last().click();
+  await expect(dialog).toHaveCount(0);
+}
