@@ -6,6 +6,7 @@ import {
   getCollection,
   listCollectionItems,
   listCollections,
+  listTerms,
   removeCollectionItem,
   reorderCollectionItems,
   updateCollection,
@@ -23,6 +24,7 @@ export const config: PageConfig = {
     getCollection,
     listCollectionItems,
     listCollections,
+    listTerms,
     removeCollectionItem,
     reorderCollectionItems,
     updateCollection,
@@ -93,6 +95,12 @@ export const config: PageConfig = {
           to: "view:edit",
         },
         {
+          id: "copy-key",
+          label: "views.list.rowActions.copy-key.label",
+          icon: "copy",
+          toast: "views.list.rowActions.copy-key.toast",
+        },
+        {
           id: "delete",
           label: "views.list.rowActions.delete.label",
           icon: "trash",
@@ -143,6 +151,12 @@ export const config: PageConfig = {
           icon: "edit",
           operation: updateCollection,
           to: "view:edit",
+        },
+        {
+          id: "copy-key",
+          label: "views.detail.more.copy-key.label",
+          icon: "copy",
+          toast: "views.detail.more.copy-key.toast",
         },
         {
           id: "delete-collection",
@@ -200,7 +214,18 @@ export const config: PageConfig = {
                   kind: "chip",
                 },
               ],
+              card: {
+                title: "m",
+                sub: "p",
+                chips: ["v"],
+              },
               rowActions: [
+                {
+                  id: "open-the-record",
+                  label:
+                    "views.detail.tabs.members.main.in-display-order.rowActions.open-the-record.label",
+                  icon: "external",
+                },
                 {
                   id: "remove-from-collection",
                   label:
@@ -220,6 +245,12 @@ export const config: PageConfig = {
               type: "fields",
               title: "views.detail.tabs.members.side.collection.title",
               actions: [
+                {
+                  id: "copy-key",
+                  label: "views.detail.tabs.members.side.collection.actions.copy-key.label",
+                  icon: "copy",
+                  toast: "views.detail.tabs.members.side.collection.actions.copy-key.toast",
+                },
                 {
                   id: "edit",
                   label: "views.detail.tabs.members.side.collection.actions.edit.label",
@@ -257,11 +288,18 @@ export const config: PageConfig = {
               ],
             },
             {
-              id: "purpose-is-public",
+              id: "purpose-is-an-internal-note",
               type: "callout",
-              title: "views.detail.tabs.members.side.purpose-is-public.title",
+              title: "views.detail.tabs.members.side.purpose-is-an-internal-note.title",
+              tone: "info",
+              body: "views.detail.tabs.members.side.purpose-is-an-internal-note.body",
+            },
+            {
+              id: "what-does-not-shown-to-everybody-mean",
+              type: "callout",
+              title: "views.detail.tabs.members.side.what-does-not-shown-to-everybody-mean.title",
               tone: "warning",
-              body: "views.detail.tabs.members.side.purpose-is-public.body",
+              body: "views.detail.tabs.members.side.what-does-not-shown-to-everybody-mean.body",
             },
             {
               id: "callout",
@@ -387,7 +425,7 @@ export const config: PageConfig = {
       icon: "plus",
       title: "dialogs.add.title",
       callout: {
-        tone: "warning",
+        tone: "info",
         body: "dialogs.add.callout.body",
       },
       fields: [
@@ -428,9 +466,9 @@ export const config: PageConfig = {
         {
           id: "memberId",
           label: "dialogs.add.fields.memberId.label",
-          kind: "text",
+          kind: "select",
           required: true,
-          ltr: true,
+          help: "dialogs.add.fields.memberId.help",
         },
       ],
       confirm: {

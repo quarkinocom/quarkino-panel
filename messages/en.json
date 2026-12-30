@@ -21757,6 +21757,10 @@
             "rename-or-change-purpose": {
               "label": "Rename or change purpose"
             },
+            "copy-key": {
+              "label": "Copy key",
+              "toast": "Key copied"
+            },
             "delete": {
               "label": "Delete"
             }
@@ -21782,6 +21786,10 @@
             "rename-or-change-purpose": {
               "label": "Rename or change purpose"
             },
+            "copy-key": {
+              "label": "Copy key",
+              "toast": "Key copied"
+            },
             "delete-collection": {
               "label": "Delete collection"
             }
@@ -21792,6 +21800,10 @@
                 "collection": {
                   "title": "Collection",
                   "actions": {
+                    "copy-key": {
+                      "label": "Copy key",
+                      "toast": "Key copied"
+                    },
                     "edit": {
                       "label": "Edit"
                     }
@@ -21814,9 +21826,13 @@
                     }
                   }
                 },
-                "purpose-is-public": {
-                  "title": "“Purpose” is public",
-                  "body": "The purpose text is served to visitors too; do not write internal notes in it."
+                "purpose-is-an-internal-note": {
+                  "title": "“Purpose” is an internal note",
+                  "body": "It is seen only in the panel and is not served to the site."
+                },
+                "what-does-not-shown-to-everybody-mean": {
+                  "title": "What does “Not shown to everybody” mean?",
+                  "body": "A guest does not see this member on the shelf: it is a draft, for members or a role only, still in early access, or has no public profile. It may be published and seen by some."
                 },
                 "callout": {
                   "body": "The site shows only members the reader may see in their language, numbered without gaps."
@@ -21849,6 +21865,9 @@
                     }
                   },
                   "rowActions": {
+                    "open-the-record": {
+                      "label": "Open the record"
+                    },
                     "remove-from-collection": {
                       "label": "Remove from collection"
                     }
@@ -21891,7 +21910,7 @@
                 },
                 "purpose": {
                   "label": "Purpose (optional)",
-                  "help": "Up to 1,000 characters. Also shown to visitors."
+                  "help": "Up to 1,000 characters. Seen only in the panel."
                 }
               }
             }
@@ -21937,7 +21956,7 @@
                 },
                 "term": {
                   "label": "Term",
-                  "description": "Category or tag"
+                  "description": "From any taxonomy, tags too"
                 },
                 "person": {
                   "label": "Person",
@@ -21953,12 +21972,13 @@
               "label": "Person"
             },
             "memberId": {
-              "label": "Term id"
+              "label": "Term",
+              "help": "For a term, the picker shows each one’s taxonomy too."
             }
           },
           "title": "Add a member",
           "callout": {
-            "body": "Do not add one piece in two languages: the site resolves each to the reader’s language and the piece shows twice."
+            "body": "A piece is added once, in any language. If another translation of it is already here, adding is refused; the site shows it in the reader’s language by itself."
           },
           "confirm": {
             "label": "Add at the end"
@@ -21997,15 +22017,19 @@
         "term": "Term",
         "person": "Person",
         "visible": "Visible",
-        "hidden": "Hidden from visitors",
+        "hidden": "Not shown to everybody",
         "no-members": "No members yet",
         "edit-title": "Edit “{name}”",
         "edit-submit": "Save",
         "edit-toast": "Collection saved",
-        "member": "{type} {id}",
+        "member": "{type} · {id}",
         "too-many": "More than {max, number} members cannot be arranged in this window.",
         "nothing-to-order": "Arranging needs at least two members.",
-        "count-total": "{count, plural, one {# collection} other {# collections}}"
+        "count-total": "{count, plural, one {# collection} other {# collections}}",
+        "nameless": "No name: gone, or not yours to see",
+        "order-changed": "Someone changed the order meanwhile",
+        "order-changed-body": "Your arrangement was not saved. Reload the collection and arrange again. You also see this when a member was added or removed.",
+        "reload": "Reload"
       }
     },
     "membership-plans": {

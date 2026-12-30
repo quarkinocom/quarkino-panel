@@ -13,12 +13,6 @@
   },
   "kinds": [
     {
-      "at": "dialogs.add.fields.memberId",
-      "kind": "text",
-      "ltr": true,
-      "why": "The contract takes the member's id, and the page has no operation that lists entries, terms or people to pick from, so the id is typed."
-    },
-    {
       "at": "views.detail.tabs.members.side.collection.rows.order-version",
       "kind": "text",
       "why": "The order's version is a token nobody reads; the page says when the order last changed instead."
@@ -30,14 +24,6 @@
       "why": "The list operation takes one pair of days, createdFrom and createdTo. A second range, updatedFrom and updatedTo, is not something a filter can send."
     },
     {
-      "at": "views.list.rowActions.copy-key",
-      "why": "Nothing on the page copies a value yet, and the key is shown in its own column."
-    },
-    {
-      "at": "views.detail.more.copy-key",
-      "why": "Nothing on the page copies a value yet, and the key is shown in the details."
-    },
-    {
       "at": "views.detail.tabs.members.main.in-display-order.rowActions.move-up",
       "why": "There is no operation that moves one member. The order is always sent whole, so arranging is the Save order dialog."
     },
@@ -46,16 +32,8 @@
       "why": "There is no operation that moves one member. The order is always sent whole, so arranging is the Save order dialog."
     },
     {
-      "at": "views.detail.tabs.members.main.in-display-order.rowActions.open-the-record",
-      "why": "A member is only an id and a type in the contract, with no address of the record it names."
-    },
-    {
       "at": "views.detail.tabs.members.main.in-display-order.note",
       "why": "It speaks of dragging in the table. The table is not draggable; the Save order dialog is."
-    },
-    {
-      "at": "dialogs.order.callout",
-      "why": "A stale order is refused by the server with its own message, and the dialog shows that message."
     },
     {
       "at": "views.form.sections.collection.fields.key.help",
@@ -64,6 +42,10 @@
     {
       "at": "dialogs.delete.typed",
       "why": "The dialog is the screen's own and asks for the collection's real key."
+    },
+    {
+      "at": "dialogs.order.callout",
+      "why": "The dialog draws it itself, and only after the server has refused the order."
     }
   ],
   "text": {
@@ -91,7 +73,7 @@
       "به‌روزرسانی",
       "Refresh"
     ],
-    "dialogs.add.fields.memberId.label": ["شناسهٔ دسته", "Term id"],
+    "dialogs.add.fields.memberId.label": ["دسته", "Term"],
     "views.detail.tabs.members.side.collection.rows.order-version.label": [
       "آخرین تغییر ترتیب",
       "Order last changed"
@@ -107,12 +89,12 @@
     "term": ["دسته یا برچسب", "Term"],
     "person": ["شخص", "Person"],
     "visible": ["دیده می‌شود", "Visible"],
-    "hidden": ["پنهان از بازدیدکنندگان", "Hidden from visitors"],
+    "hidden": ["نه برای همه", "Not shown to everybody"],
     "no-members": ["هنوز عضوی نیست", "No members yet"],
     "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
     "edit-submit": ["ذخیره", "Save"],
     "edit-toast": ["مجموعه ذخیره شد", "Collection saved"],
-    "member": ["{type} {id}", "{type} {id}"],
+    "member": ["{type} · {id}", "{type} · {id}"],
     "too-many": [
       "مرتب‌کردن بیش از {max, number} عضو در این پنجره ممکن نیست.",
       "More than {max, number} members cannot be arranged in this window."
@@ -124,7 +106,20 @@
     "count-total": [
       "{count, plural, other {# مجموعه}}",
       "{count, plural, one {# collection} other {# collections}}"
-    ]
+    ],
+    "nameless": [
+      "نام ندارد: حذف شده یا اجازه‌ی دیدنش را ندارید",
+      "No name: gone, or not yours to see"
+    ],
+    "order-changed": [
+      "کسی در این فاصله ترتیب را تغییر داده",
+      "Someone changed the order meanwhile"
+    ],
+    "order-changed-body": [
+      "جابه‌جایی شما ذخیره نشد. مجموعه را تازه کنید و دوباره بچینید. اگر عضوی اضافه یا حذف شده باشد هم همین پیام را می‌بینید.",
+      "Your arrangement was not saved. Reload the collection and arrange again. You also see this when a member was added or removed."
+    ],
+    "reload": ["تازه کردن", "Reload"]
   },
   "add": [
     {
@@ -148,6 +143,11 @@
         "req": true,
         "label": ["شخص", "Person"]
       }
+    },
+    {
+      "to": "ops",
+      "entry": "listTerms",
+      "why": "A term is found by a search of every taxonomy's terms."
     }
   ]
 }

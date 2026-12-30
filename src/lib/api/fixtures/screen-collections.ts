@@ -173,7 +173,7 @@ export function collectionAnswers(): FixtureAnswer[] {
           return refuse(
             409,
             "CONFLICT",
-            "collection.arrangement_stale",
+            "collection.version_conflict",
             "The order changed meanwhile. Reload and arrange again.",
           );
         }
