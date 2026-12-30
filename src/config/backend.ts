@@ -207,6 +207,9 @@ export const experimentalOperations: readonly string[] = [
   // types and the carrier providers. The rule builder and the carrier and window
   // forms read it, and fall back to what they had where it cannot be read.
   "getShippingDescriptors",
+  // One method with what hangs on it and the fee after each rule, and one zone.
+  "getShippingMethod",
+  "getShippingZone",
   // One campaign, customer group or price list by its id: without them a link
   // to one past the list's first page cannot be opened.
   "getCampaign",

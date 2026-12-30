@@ -1,11 +1,13 @@
 import {
+  getGiftPackagingOption,
   getShippingCarrier,
+  getShippingDescriptors,
   listCountries,
   listForms,
   listMedia,
-  listShippingCarriers,
   listShippingMethodSlots,
   listTaxClasses,
+  updateGiftPackagingOption,
   updateShippingCarrier,
   updateShippingMethod,
   updateShippingZone,
@@ -22,6 +24,7 @@ import {
 import type { FormValues } from "@/lib/forms/types";
 import type {
   ActionBinding,
+  FieldBinding,
   FormBinding,
   FormDialogBinding,
   PageBinding,
@@ -32,7 +35,8 @@ import type {
 
 import { SHIPPED_CLASSES } from "../tax/shipped";
 import { rulesOf } from "./rules";
-import { REGIONS, RULES, SETTINGS } from "./field-controls";
+import { PRICES, REGIONS, RULES, SETTINGS } from "./field-controls";
+import { fromStored, toStored } from "./prices";
 import { settingRows, settingsOf } from "./settings";
 import {
   changedOnly,
@@ -51,7 +55,9 @@ import {
   state,
   text,
   type Carrier,
+  type Gift,
   type Method,
+  type MethodPage,
   type Rate,
   type Slot,
   weekdaysOf,
@@ -64,11 +70,13 @@ import {
   DeleteCarrierDialog,
   DeleteZoneDialog,
   Hub,
+  MethodBookedDialog,
   MethodRates,
   MethodRules,
   NewRateDialog,
   RuleTypes,
   SeatsLeft,
+  SlotBookedDialog,
   SecretsDialog,
   SlotDialog,
   WindowDialog,
@@ -85,17 +93,15 @@ const slots: TableBlockBinding<Slot> = {
   rowName: slotName,
   empty: "no-slots",
   columns: {
-    l: {
-      value: (slot, reading) => ({ title: slotName(slot), subtitle: slotDays(slot, reading) }),
-      sort: "sortOrder",
-    },
+    l: { value: slotName, sort: "sortOrder" },
+    d: { value: slotDays },
     h: { value: hoursOf, sort: "startTime" },
     c: { value: ({ capacity }) => capacity },
     e: { value: ({ enabled }) => enabled },
   },
 };
 
-const method: RecordBinding<Method> = {
+const method: RecordBinding<MethodPage> = {
   kind: "record",
   source: oneMethod,
   title: ({ title }) => title,
@@ -120,6 +126,25 @@ const method: RecordBinding<Method> = {
       },
     },
     "overview.rules": { kind: "custom", Component: MethodRules },
+    "overview.what-hangs-on-this-method": {
+      kind: "fields",
+      rows: {
+        rates: {
+          value: ({ uses }: MethodPage, { words }: Reading) =>
+            words("count-rates", { count: uses.rates }),
+        },
+        slots: {
+          value: ({ uses }: MethodPage, { words }: Reading) =>
+            words("count-rates", { count: uses.slots }),
+        },
+        "deliveries-to-come": {
+          value: ({ uses }: MethodPage, { words }: Reading) => ({
+            label: words("to-come", { count: uses.upcomingBookings }),
+            tone: uses.upcomingBookings > 0 ? "warning" : "neutral",
+          }),
+        },
+      },
+    },
     "rates.fee-in-each-zone": { kind: "custom", Component: MethodRates },
     "calendar-and-slots.bookable-days": {
       kind: "fields",
@@ -146,6 +171,21 @@ const method: RecordBinding<Method> = {
       },
     },
     "calendar-and-slots.slots": slots,
+    "calendar-and-slots.danger-zone": {
+      kind: "list",
+      source: itsWindow,
+      // Nothing to remove where there is none.
+      items: { "remove-the-calendar": { when: (window: Window | null) => window !== null } },
+    },
+    "next-days.all-deliveries-to-come": {
+      kind: "fields",
+      rows: {
+        "with-this-method": {
+          value: ({ uses }: MethodPage, { words }: Reading) =>
+            words("to-come", { count: uses.upcomingBookings }),
+        },
+      },
+    },
     "next-days.seats-left-per-slot": { kind: "custom", Component: SeatsLeft },
   },
 };
@@ -190,6 +230,23 @@ const methodBody = (values: FormValues): Body<"createShippingMethod"> => ({
   enabled: values.enabled === true,
 });
 
+/** A picture of the media library, searched by its name. */
+const picture = (chosenOf: (about: never) => string | null | undefined): FieldBinding => ({
+  name: "mediaAssetId",
+  choices: {
+    operation: listMedia,
+    choice: (one: Row<"listMedia", "assets">) =>
+      // A search looks through every kind of file.
+      one.kind === "IMAGE" ? { value: one.id, label: one.originalName } : null,
+    search: {
+      first: { operation: listMedia, query: () => pictures },
+      chosen: (about, { words }) => {
+        const chosen = chosenOf(about);
+        return chosen ? { value: chosen, label: words("current-picture") } : null;
+      },
+    },
+  },
+});
 const pictures = { filters: { kind: "IMAGE" } };
 
 const methodForm: FormBinding<Method> = {
@@ -232,20 +289,7 @@ const methodForm: FormBinding<Method> = {
           one.id ? { value: one.id, label: one.title ?? one.slug ?? one.id } : null,
       },
     },
-    pic: {
-      name: "mediaAssetId",
-      choices: {
-        operation: listMedia,
-        choice: (one: Row<"listMedia", "assets">) =>
-          // A search looks through every kind of file.
-          one.kind === "IMAGE" ? { value: one.id, label: one.originalName } : null,
-        search: {
-          first: { operation: listMedia, query: () => pictures },
-          chosen: (one: Method | undefined, { words }) =>
-            one?.mediaAssetId ? { value: one.mediaAssetId, label: words("current-picture") } : null,
-        },
-      },
-    },
+    pic: picture((one: Method | undefined) => one?.mediaAssetId),
     max: { name: "maxOffers", rules: { min: 1, max: 50 } },
     order: { name: "sortOrder" },
     on: { name: "enabled" },
@@ -284,6 +328,7 @@ const methodForm: FormBinding<Method> = {
 
 const zoneValues = (zone: Zone): FormValues => ({
   name: zone.name,
+  key: zone.key,
   sortOrder: zone.sortOrder,
   countryCodes: zone.countryCodes,
   regionCodes: zone.regionCodes ?? [],
@@ -325,11 +370,13 @@ const zoneForm: FormBinding<Zone> = {
     ...zoneFields,
     regions: { name: "regionCodes", control: REGIONS },
     union: { name: "matchesUnion" },
+    // Shown, and never sent: it is fixed once the zone is made.
+    key: { name: "key" },
   },
   edit: {
     source: oneZone,
     operation: updateShippingZone,
-    name: ({ name }) => name,
+    name: (zone) => zone.name,
     initial: zoneValues,
     request: (values, _page, zone) => ({
       params: { id: zone.id },
@@ -341,7 +388,11 @@ const zoneForm: FormBinding<Zone> = {
     }),
   },
   blocks: {
-    "this-zone": { kind: "fields", source: oneZone, rows: { status: { value: serves } } },
+    "this-zone": {
+      kind: "fields",
+      source: oneZone,
+      rows: { status: { value: serves } },
+    },
   },
 };
 
@@ -404,11 +455,15 @@ const carrierForm: FormBinding<Carrier> = {
     provider: {
       name: "providerKey",
       choices: {
-        operation: listShippingCarriers,
-        pick: (answer: Answer<"listShippingCarriers">) => answer.providers,
-        choice: (provider: string, _page: unknown, _about: unknown, { words }: Reading) => ({
-          value: provider,
-          label: words("carrier-provider", { key: provider }),
+        // Named by the server, a module's own included.
+        operation: getShippingDescriptors,
+        pick: (answer: Answer<"getShippingDescriptors">) => answer.carrierProviders,
+        choice: ({
+          key: own,
+          label,
+        }: Answer<"getShippingDescriptors">["carrierProviders"][number]) => ({
+          value: own,
+          label,
         }),
       },
     },
@@ -453,8 +508,74 @@ const carrierForm: FormBinding<Carrier> = {
 
 const newZone: FormDialogBinding<undefined> = {
   kind: "form",
-  fields: zoneFields,
-  request: (values) => ({ body: zoneBody(values) }),
+  fields: { ...zoneFields, key: { name: "key", rules: { maxLength: 64, pattern: KEY } } },
+  request: (values) => ({
+    body: {
+      ...zoneBody(values),
+      // Fixed once it is made. Left out, the server makes one of the name.
+      ...(text(values.key) ? { key: text(values.key) } : {}),
+    } satisfies Body<"createShippingZone">,
+  }),
+};
+
+const giftValues = (one: Gift): FormValues => ({
+  name: one.name,
+  key: one.key,
+  nameKey: one.nameKey ?? "",
+  mediaAssetId: one.imageAssetId,
+  position: one.position,
+  isActive: one.isActive,
+  prices: fromStored(one.prices),
+});
+
+const giftBody = (values: FormValues): Body<"createGiftPackagingOption"> => ({
+  name: text(values.name),
+  key: text(values.key),
+  nameKey: text(values.nameKey) || null,
+  imageAssetId: text(values.mediaAssetId) || null,
+  ...(number(values.position) === null ? {} : { position: number(values.position)! }),
+  isActive: values.isActive === true,
+  prices: toStored(values.prices),
+});
+
+const giftForm: FormBinding<Gift> = {
+  kind: "form",
+  fields: {
+    name: { name: "name", rules: { maxLength: 160 } },
+    key: { name: "key", rules: { maxLength: 64, pattern: "^[A-Za-z0-9_-]+$" } },
+    nameKey: { name: "nameKey", rules: { maxLength: 128 } },
+    pic: { ...picture((one: Gift | undefined) => one?.imageAssetId), errors: ["imageAssetId"] },
+    pos: { name: "position", rules: { min: 0, max: 10_000 } },
+    on: { name: "isActive" },
+    // The control draws both columns, since what is offered is read from the server.
+    prices: {
+      name: "prices",
+      control: PRICES,
+      columns: { currency: { name: "currency" }, price: { name: "amount" } },
+    },
+  },
+  initial: { isActive: true, prices: [] },
+  request: (values) => ({ body: giftBody(values) }),
+  edit: {
+    source: {
+      operation: getGiftPackagingOption,
+      pick: ({ option }: Answer<"getGiftPackagingOption">) => option,
+    },
+    operation: updateGiftPackagingOption,
+    name: ({ name }) => name,
+    initial: giftValues,
+    request: (values, _page, one) => ({
+      params: { id: one.id },
+      body: changedOnly(
+        giftBody(giftValues(one)),
+        giftBody(values),
+        "name",
+      ) satisfies Body<"updateGiftPackagingOption">,
+    }),
+    title: "edit-gift",
+    submit: "save",
+    toast: "gift-saved",
+  },
 };
 
 const rate: FormDialogBinding<Rate> = {
@@ -508,10 +629,13 @@ const switched = (enabled: boolean): ActionBinding<Method> => ({
 });
 
 export const binding: PageBinding = {
+  // The switch in the list of wrappings.
+  drawsItself: ["gift-on", "gift-off"],
   views: {
     hub: { kind: "custom", Component: Hub },
     method,
     methodForm,
+    giftForm,
     zoneForm,
     carrier,
     carrierForm,
@@ -521,6 +645,18 @@ export const binding: PageBinding = {
     // page asks first, in its dialog, before switching it off.
     "switch-off": switched(false) as ActionBinding<unknown>,
     "switch-on": switched(true) as ActionBinding<unknown>,
+    "gift-on": {
+      when: ({ isActive }: Gift) => !isActive,
+      request: ({ id }: Gift) => ({
+        params: { id },
+        body: { isActive: true } satisfies Body<"updateGiftPackagingOption">,
+      }),
+      undo: ({ id }: Gift) => ({
+        params: { id },
+        body: { isActive: false } satisfies Body<"updateGiftPackagingOption">,
+      }),
+    },
+    "gift-off": { when: ({ isActive }: Gift) => isActive },
     "slot-off": {
       when: isOn,
       request: ({ id }: Slot) => ({
@@ -537,8 +673,10 @@ export const binding: PageBinding = {
         body: { enabled: false } satisfies Body<"updateShippingMethod">,
       }),
     },
-    deleteMethod: {
+    deleteMethod: { kind: "custom", Component: MethodBookedDialog },
+    deleteUnused: {
       kind: "confirm",
+      refusals: { "shipping.method_booked": "deleteMethod" },
       request: ({ id }: Method) => ({ params: { id } }),
       typed: ({ key: own }: Method) => own,
       // From its own page there is nothing left to stand on.
@@ -558,11 +696,20 @@ export const binding: PageBinding = {
     },
     newSlot,
     slot: { kind: "custom", Component: SlotDialog },
-    deleteSlot: {
+    deleteSlot: { kind: "custom", Component: SlotBookedDialog },
+    deleteSlotFree: {
       kind: "confirm",
       request: ({ id }: Slot) => ({ params: { slotId: id } }),
-      typed: ({ label, startTime }: Slot) => label?.trim() || startTime,
+      refusals: { "shipping.slot_booked": "deleteSlot" },
     },
+    giftOff: {
+      kind: "confirm",
+      request: ({ id }: Gift) => ({
+        params: { id },
+        body: { isActive: false } satisfies Body<"updateGiftPackagingOption">,
+      }),
+    },
+    deleteGift: { kind: "confirm", request: ({ id }: Gift) => ({ params: { id } }) },
     deleteCarrier: { kind: "custom", Component: DeleteCarrierDialog },
     secrets: { kind: "custom", Component: SecretsDialog },
   },

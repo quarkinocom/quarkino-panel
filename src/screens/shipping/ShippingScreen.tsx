@@ -12,7 +12,7 @@ export function ShippingScreen({
   editing,
   params,
 }: {
-  view: "hub" | "method" | "methodForm" | "zoneForm" | "carrier" | "carrierForm";
+  view: "hub" | "method" | "methodForm" | "giftForm" | "zoneForm" | "carrier" | "carrierForm";
   editing?: boolean;
   params?: PageParams;
 }) {

@@ -15801,6 +15801,66 @@
             }
           }
         },
+        "giftForm": {
+          "title": "New wrapping",
+          "subtitle": "Baskets in a priced currency see it at once.",
+          "side": {
+            "callout": {
+              "body": "On the order the wrapping is a line of its own: it has no weight and does not count towards free delivery. Saving replaces every earlier price with these rows, and placed orders keep their name and price."
+            }
+          },
+          "sections": {
+            "wrapping": {
+              "title": "Wrapping",
+              "fields": {
+                "name": {
+                  "label": "Name",
+                  "help": "Up to 160 characters."
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Latin letters, digits, _ and -; up to 64. Kept in lower case."
+                },
+                "nameKey": {
+                  "label": "Message key for the name (optional)",
+                  "help": "If given, the name is read from this message in the buyer’s language."
+                },
+                "pic": {
+                  "label": "Picture",
+                  "placeholder": "Choose from the media library"
+                },
+                "pos": {
+                  "label": "Position"
+                },
+                "on": {
+                  "label": "Switched on"
+                }
+              }
+            },
+            "price-per-currency": {
+              "title": "Price per currency",
+              "description": "One row per currency. A currency without a row does not see this wrapping. 0 means free.",
+              "fields": {
+                "prices": {
+                  "columns": {
+                    "currency": {
+                      "label": "Currency"
+                    },
+                    "price": {
+                      "label": "Price"
+                    }
+                  },
+                  "label": "Prices",
+                  "add": "Add a currency"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create wrapping",
+            "toast": "Wrapping created"
+          }
+        },
         "method": {
           "title": "Shipping method",
           "actions": {
@@ -15813,16 +15873,34 @@
               "label": "Switch on",
               "toast": "Method switched on"
             },
+            "refresh": {
+              "label": "Refresh"
+            },
             "switch-off": {
               "label": "Switch off"
             },
-            "delete-method": {
+            "delete-method-2": {
               "label": "Delete method"
             }
           },
           "tabs": {
             "overview": {
               "side": {
+                "what-hangs-on-this-method": {
+                  "title": "What hangs on this method",
+                  "note": "Deleting the method takes its rates and slots. While a delivery is still to come, deletion is refused.",
+                  "rows": {
+                    "rates": {
+                      "label": "Rates"
+                    },
+                    "slots": {
+                      "label": "Slots"
+                    },
+                    "deliveries-to-come": {
+                      "label": "Deliveries to come"
+                    }
+                  }
+                },
                 "the-order-of-rules-matters": {
                   "title": "The order of rules matters",
                   "body": "The handling fee, the fragile surcharge and free from an amount up work on the fee so far. Every other price rule sets the fee anew."
@@ -15903,7 +15981,7 @@
             "calendar-and-slots": {
               "side": {
                 "callout": {
-                  "body": "Slots know no weekday: each slot has the same seats on every bookable day."
+                  "body": "Each slot may have its own days; with none chosen it runs on every day the calendar is open. The calendar’s closed days come first."
                 },
                 "danger-zone": {
                   "title": "Danger zone",
@@ -15969,6 +16047,9 @@
                     "h": {
                       "label": "Hours"
                     },
+                    "d": {
+                      "label": "Days"
+                    },
                     "c": {
                       "label": "Seats a day"
                     },
@@ -15984,7 +16065,7 @@
                       "label": "Switch off",
                       "toast": "Slot switched off"
                     },
-                    "delete-slot": {
+                    "delete-2": {
                       "label": "Delete"
                     }
                   }
@@ -15994,6 +16075,17 @@
             "next-days": {
               "label": "Next days",
               "main": {
+                "all-deliveries-to-come": {
+                  "title": "All deliveries to come",
+                  "rows": {
+                    "with-this-method": {
+                      "label": "With this method"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "The table below does not hold them all: today past the cut-off, the days of notice, days closed since, and days beyond the window are not in it."
+                },
                 "seats-left-per-slot": {
                   "title": "Seats left per slot",
                   "note": "Bookable days only. A slot that is off is here too.",
@@ -16126,9 +16218,9 @@
                 }
               }
             },
-            "a-narrow-zone-hides-methods": {
-              "title": "A narrow zone hides methods",
-              "body": "An address falls in one zone only. A method with no rate in it, and no price rule, is not offered there."
+            "this-zone-s-rate-comes-first": {
+              "title": "This zone’s rate comes first",
+              "body": "The rate of the more exact zone comes first. A method with no rate here is priced by a larger zone the address is in too."
             }
           },
           "sections": {
@@ -16137,6 +16229,9 @@
               "fields": {
                 "name": {
                   "label": "Name"
+                },
+                "key": {
+                  "label": "Key"
                 },
                 "order": {
                   "label": "Order",
@@ -16241,7 +16336,7 @@
                 },
                 "provider": {
                   "label": "Connection",
-                  "help": "From the connections this instance knows."
+                  "help": "This connection names the settings and secrets below. The manual one asks for none."
                 },
                 "order": {
                   "label": "Order"
@@ -16278,8 +16373,18 @@
           "toast": "Method switched off"
         },
         "deleteMethod": {
+          "title": "“{name}” cannot be deleted yet",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Method switched off"
+        },
+        "deleteUnused": {
           "title": "Delete “{name}”?",
-          "body": "This cannot be undone. Its rates, calendar, slots and past bookings are deleted with it. A method booked for today or later is not deleted: switch it off instead.",
+          "body": "This cannot be undone. Its rates, calendar, slots and past bookings are deleted with it; orders keep the title and the date.",
+          "callout": {
+            "body": "If this is the shop’s only allowed method, deleting it offers every method that is on. Switch it off instead."
+          },
           "confirm": {
             "label": "Delete forever"
           },
@@ -16290,6 +16395,11 @@
             "name": {
               "label": "Name",
               "help": "Names need not be unique."
+            },
+            "key": {
+              "label": "Key (optional)",
+              "help": "Lower case, digits, _ and -; up to 64. It cannot change later.",
+              "placeholder": "Empty: made from the name"
             },
             "countries": {
               "label": "Countries",
@@ -16312,7 +16422,7 @@
         },
         "deleteZone": {
           "title": "Delete the “{name}” zone?",
-          "body": "This cannot be undone. Its rates are deleted with it, and its addresses fall to the next zone that covers them.",
+          "body": "This cannot be undone. Its rates are deleted with it, and its addresses are priced by the other zones that cover them.",
           "confirm": {
             "label": "Delete zone"
           },
@@ -16356,7 +16466,7 @@
         },
         "deleteRate": {
           "title": "Delete the rate of {name}?",
-          "body": "The method is no longer offered in this zone, unless it has a price rule.",
+          "body": "Addresses here are priced by a larger zone’s rate for this method; if no zone has one, the method is not offered there. Placed orders keep their fee.",
           "confirm": {
             "label": "Delete"
           },
@@ -16395,7 +16505,7 @@
                   "label": "Friday"
                 }
               },
-              "label": "Closed weekdays"
+              "label": "The calendar’s closed weekdays"
             },
             "hol": {
               "label": "Holidays",
@@ -16465,8 +16575,8 @@
                   "label": "Friday"
                 }
               },
-              "label": "Days offered",
-              "help": "None ticked means every day the method delivers."
+              "label": "Days this slot runs",
+              "help": "None chosen: every day the calendar is open."
             },
             "on": {
               "label": "On"
@@ -16518,8 +16628,8 @@
                   "label": "Friday"
                 }
               },
-              "label": "Days offered",
-              "help": "None ticked means every day the method delivers."
+              "label": "Days this slot runs",
+              "help": "None chosen: every day the calendar is open."
             },
             "on": {
               "label": "On"
@@ -16535,12 +16645,41 @@
           "toast": "Slot saved"
         },
         "deleteSlot": {
+          "title": "This slot cannot be deleted yet",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Slot off; existing bookings stay"
+        },
+        "deleteSlotFree": {
           "title": "Delete the “{name}” slot?",
-          "body": "This cannot be undone, and its past bookings are deleted with it. A slot booked for today or later is not deleted: switch it off instead.",
+          "body": "The slot and its past bookings are deleted, and this cannot be undone.",
+          "callout": {
+            "body": "The calendar does not show every booking. If an order is on this slot, deletion is refused; switch it off then."
+          },
           "confirm": {
             "label": "Delete slot"
           },
           "toast": "Slot deleted"
+        },
+        "giftOff": {
+          "title": "Switch off “{name}”?",
+          "body": "It is no longer offered and leaves the baskets that chose it; the buyer is told on the basket’s next read. Placed orders keep it.",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Wrapping switched off"
+        },
+        "deleteGift": {
+          "title": "Delete “{name}”?",
+          "body": "The wrapping and all its prices are deleted, and this cannot be undone. Baskets that chose it are left without a wrapping; no other option takes its place. Placed orders keep it.",
+          "callout": {
+            "body": "On a delete the buyer is not told. If they should be, switch it off instead."
+          },
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Wrapping deleted"
         },
         "deleteCarrier": {
           "title": "Delete “{name}”?",
@@ -16776,7 +16915,8 @@
           "no-tiers": "Add at least one band.",
           "tier-fee": "Every band needs a fee.",
           "open-tier": "Only the last band can be left open.",
-          "tier-order": "Each band must reach higher than the one before."
+          "tier-order": "Each band must reach higher than the one before.",
+          "raw": "This is not a valid JSON object."
         },
         "about": {
           "destination": "The method is offered only for these countries or provinces. Give both and an address must be in both.",
@@ -16902,7 +17042,79 @@
           "standard": "Standard rate",
           "zero": "Zero-rated",
           "exempt": "Exempt"
-        }
+        },
+        "state": {
+          "draft": "Draft",
+          "pending_payment": "Pending payment",
+          "paid": "Paid",
+          "handed_to_courier": "Handed to courier",
+          "shipped": "Shipped",
+          "out_for_delivery": "Out for delivery",
+          "delivered": "Delivered",
+          "cancelled": "Cancelled",
+          "refunded": "Refunded"
+        },
+        "payment": {
+          "PENDING": "Unpaid",
+          "PARTIALLY_PAID": "Partly paid",
+          "PAID": "Paid in full",
+          "FAILED": "Payment failed",
+          "REFUNDED": "Refunded"
+        },
+        "tab-gift": "Gift packaging",
+        "gift": "The shop’s wrappings",
+        "wrapping": "Wrapping",
+        "price-per-currency": "Price per currency",
+        "missing-currencies": "Missing currencies",
+        "position": "Position",
+        "no-price-in": "No {code}",
+        "no-gift": "There are no wrappings yet.",
+        "new-gift": "New wrapping",
+        "gift-note": "The buyer picks one wrapping for the whole basket. Each is offered only in a currency you gave it a price in. A price of 0 means free.",
+        "gift-switched-on": "Wrapping switched on",
+        "edit-gift": "Edit “{name}”",
+        "edit-gift-page": "Edit a wrapping",
+        "gift-saved": "Wrapping saved",
+        "price-from": "from {amount}",
+        "in-zones": "{count, plural, one {in # zone} other {in # zones}}",
+        "by-basket": "Depends on the basket",
+        "by-rules": "priced by rules",
+        "not-offered": {
+          "disabled": "It is off",
+          "shipping_inactive": "The shop does not ship",
+          "not_allowed": "Not among the allowed methods",
+          "unknown_rule": "Has an unknown rule",
+          "no_zone": "There is no zone",
+          "no_price": "No rate",
+          "other": "Not offered"
+        },
+        "zones-note": "Every zone an address is in is asked in turn: postcode, then division (deeper first), region, country, union; then order. A method with no rate in the more exact zone is priced by the larger one.",
+        "key": "Key",
+        "any-method": "Method",
+        "any-zone": "Zone",
+        "zone-name": {
+          "european_union": "European Union",
+          "home_country": "Home country"
+        },
+        "count-rates": "{count, number}",
+        "to-come": "{count, plural, one {# delivery} other {# deliveries}}",
+        "fee-after": "Fee after this rule: {amount}",
+        "undoes": "Undoes the rules above",
+        "sample": "The fees are for a sample parcel: {quantity, plural, one {# piece} other {# pieces}}, {weight, number} kg, worth {value}.",
+        "bookings-on": "Bookings on {day}, {slot}",
+        "see-bookings": "See the bookings on {day}, {slot}",
+        "no-bookings": "There is no booking on this day and slot.",
+        "order-number": "Order",
+        "order-state": "State",
+        "order-payment": "Payment",
+        "bookings-cut": "Only the day’s first {count, number} bookings were read.",
+        "rule-currency": "Currency of this rule’s amounts",
+        "rule-currency-help": "The amounts are converted to the order’s currency at the stored rate. With no rate, the method is not offered.",
+        "order-currency": "The order’s own currency",
+        "raw-config": "Settings (config)",
+        "raw-config-help": "This rule declares no fields. Write its settings as JSON, the way the module’s maker says.",
+        "switched-off-slot": "Slot off; existing bookings stay",
+        "only-manual": "This instance knows only the “manual” connection. A “carrier quote” rule prices nothing until a module that quotes is installed."
       }
     },
     "spec-forms": {

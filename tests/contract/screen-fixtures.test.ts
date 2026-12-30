@@ -1639,6 +1639,26 @@ const EXCHANGES: Exchange[] = [
     params: { id: "mth_post" },
     body: { enabled: false },
   },
+  { operation: operations.getShippingMethod, params: { id: "mth_courier" } },
+  { operation: operations.getShippingZone, params: { id: "zon_tehran" } },
+  { operation: operations.listGiftPackagingOptions },
+  { operation: operations.getGiftPackagingOption, params: { id: "gft_yalda" } },
+  {
+    operation: operations.createGiftPackagingOption,
+    body: { name: "Silk", key: "silk", prices: [{ currencyCode: "EUR", amountMinor: 250 }] },
+    status: 201,
+  },
+  {
+    operation: operations.createGiftPackagingOption,
+    body: { name: "Silk", key: "silk" },
+    status: 409,
+  },
+  {
+    operation: operations.updateGiftPackagingOption,
+    params: { id: "gft_plain" },
+    body: { isActive: true },
+  },
+  { operation: operations.deleteGiftPackagingOption, params: { id: "gft_plain" } },
   { operation: operations.listShippingZones },
   {
     operation: operations.createShippingZone,

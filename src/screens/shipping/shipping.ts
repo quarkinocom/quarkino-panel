@@ -7,14 +7,20 @@ import {
   deleteShippingMethod,
   deleteShippingRate,
   deleteShippingZone,
+  createGiftPackagingOption,
+  deleteGiftPackagingOption,
+  getShippingMethod,
   getShippingMethodWindow,
+  getShippingZone,
   listCurrencies,
+  listGiftPackagingOptions,
   listShippingCarriers,
   listShippingMethods,
   listShippingZones,
   updateShippingCarrier,
   updateShippingMethod,
   updateShippingRate,
+  updateGiftPackagingOption,
   updateShippingZone,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Row } from "@/lib/api/shapes";
@@ -28,26 +34,32 @@ import type {
   RowSource,
 } from "@/lib/pages/binding";
 import type { PageAction, PageCard, PageColumn } from "@/lib/pages/schema";
+import { shippedName } from "@/lib/pages/shipped";
 
 export type Method = Row<"listShippingMethods", "methods">;
 export type Zone = Row<"listShippingZones", "zones">;
 export type Rate = Row<"listShippingRates", "rates">;
 export type Carrier = Row<"listShippingCarriers", "carriers">;
+export type Gift = Answer<"listGiftPackagingOptions">["options"][number];
 export type Slot = Row<"listShippingMethodSlots", "slots">;
 export type Window = NonNullable<Answer<"getShippingMethodWindow">["window"]>;
 export type Availability = Answer<"getShippingMethodAvailability">;
 export type Over = NonNullable<Answer<"updateShippingSlot">["overSubscribed"]>;
 
-/** No operation answers one method or one zone, so the list is asked for its id. */
-export const oneMethod: RecordSource<Method> = {
-  operation: listShippingMethods,
-  query: ({ id }) => ({ ids: id! }),
-  pick: (answer: Answer<"listShippingMethods">) => answer.methods[0],
+/** One method, with what hangs on it and the fee after each of its rules. */
+export type MethodPage = Method & Pick<Answer<"getShippingMethod">, "uses" | "rulesPreview">;
+
+export const oneMethod: RecordSource<MethodPage> = {
+  operation: getShippingMethod,
+  pick: ({ method, uses, rulesPreview }: Answer<"getShippingMethod">) => ({
+    ...method,
+    uses,
+    rulesPreview,
+  }),
 };
 export const oneZone: RecordSource<Zone> = {
-  operation: listShippingZones,
-  query: ({ id }) => ({ ids: id! }),
-  pick: (answer: Answer<"listShippingZones">) => answer.zones[0],
+  operation: getShippingZone,
+  pick: ({ zone }: Answer<"getShippingZone">) => zone,
 };
 /** `null` where the method has no calendar. */
 export const itsWindow: RecordSource<Window | null> = {
@@ -106,7 +118,7 @@ const DELETE = { label: "words.delete", icon: "trash", tone: "danger" } as const
 
 /** One tab: a list, its search, and what adds to it. All words are keys of the screen. */
 export interface HubList<T> {
-  id: "methods" | "zones" | "rates" | "carriers";
+  id: "methods" | "zones" | "rates" | "carriers" | "gift";
   source: RowSource<T>;
   columns: readonly PageColumn[];
   card: PageCard;
@@ -117,6 +129,8 @@ export interface HubList<T> {
   add?: PageAction;
   empty: string;
   search?: string;
+  /** Said above the list. */
+  note?: string;
 }
 
 const needsOf = (method: Method, { words }: Reading): Chip[] =>
@@ -126,17 +140,51 @@ const needsOf = (method: Method, { words }: Reading): Chip[] =>
     method.requiresSlot && "slot",
   ].flatMap((need) => (need ? [{ label: words(need), tone: "neutral" as const }] : []));
 
+/** Why nobody is offered a method, by the server's own reason. One that is off says so in its switch. */
+const REASONS: readonly string[] = [
+  "shipping_inactive",
+  "not_allowed",
+  "unknown_rule",
+  "no_zone",
+  "no_price",
+];
+const notOffered = ({ enabled, notOfferedReason: why }: Method, { words }: Reading): Chip[] =>
+  !why || (why === "disabled" && !enabled)
+    ? []
+    : [
+        {
+          label: words(
+            `not-offered.${why === "disabled" || REASONS.includes(why) ? why : "other"}`,
+          ),
+          tone: "danger",
+        },
+      ];
+
 /** What the method names and the server no longer finds. */
-const warningsOf = (method: Method, { words }: Reading): Chip[] =>
+const missingOf = (method: Method, { words }: Reading): Chip[] =>
   [
     method.taxClassResolved === false && "tax-missing",
     method.formResolved === false && "form-missing",
     method.mediaAssetResolved === false && "picture-missing",
   ].flatMap((one) => (one ? [{ label: words(one), tone: "warning" as const }] : []));
 
-const pricedBy = ({ chargesRate, rules }: Method, { words }: Reading) => {
-  if (chargesRate === false) return words("no-charge");
-  return rules?.length ? words("rules", { count: rules.length }) : words("zone-rates");
+/** The lowest fee of each currency beside the others, never added or compared, and in how many zones. */
+const priceOf = (
+  { chargesRate, priceFrom, pricedBy, zoneCount }: Method,
+  { locale, money, words }: Reading,
+) => {
+  if (chargesRate === false) return { title: words("no-charge") };
+  if (pricedBy === "rules") return { title: words("by-basket"), subtitle: words("by-rules") };
+  if (!priceFrom?.length) return null;
+  return {
+    title: formatList(
+      priceFrom.map(({ amountMinor, currencyCode }) =>
+        words("price-from", { amount: money(amountMinor, currencyCode) }),
+      ),
+      { locale },
+    ),
+    subtitle: zoneCount === undefined ? undefined : words("in-zones", { count: zoneCount }),
+  };
 };
 
 export const METHODS: HubList<Method> = {
@@ -150,18 +198,20 @@ export const METHODS: HubList<Method> = {
   columns: [
     { id: "m", label: "words.method", kind: "title" },
     { id: "t", label: "words.kind", kind: "chip" },
-    { id: "p", label: "words.priced", kind: "text" },
+    { id: "p", label: "words.price", kind: "title" },
     { id: "n", label: "words.needs", kind: "chips" },
     { id: "w", label: "words.warning", kind: "chips" },
     { id: "e", label: "words.on", kind: "toggle" },
   ],
-  card: { title: "m", chips: ["t"], meta: ["p"], end: "e" },
+  card: { title: "m", chips: ["t", "w"], meta: ["p"], end: "e" },
   cells: {
     m: { value: ({ key, title }) => ({ title, subtitle: key }), sort: "title" },
     t: { value: kindOf },
-    p: { value: pricedBy },
+    p: { value: priceOf },
     n: { value: needsOf },
-    w: { value: warningsOf },
+    w: {
+      value: (method, reading) => [...notOffered(method, reading), ...missingOf(method, reading)],
+    },
     // Switched at once, either way, with an undo in its toast.
     e: { value: isOn, toggle: { on: "switch-on", off: "switch-off" } },
   },
@@ -181,7 +231,7 @@ export const METHODS: HubList<Method> = {
       operation: updateShippingMethod,
       toast: "words.switched-on",
     },
-    { id: "delete-method", ...DELETE, operation: deleteShippingMethod, to: "dialog:deleteMethod" },
+    { id: "delete-method", ...DELETE, operation: deleteShippingMethod, to: "dialog:deleteUnused" },
   ],
   open: "view:method",
   add: {
@@ -215,23 +265,31 @@ export const serves = ({ matchable }: Zone, { words }: Reading): Chip | null =>
       ? { label: words("serves-yes"), tone: "success" }
       : { label: words("serves-no"), tone: "warning" };
 
+/** The zones the shop recipe installs, by their fixed keys, with the names it gives them. */
+const SHIPPED_ZONES = { european_union: "European Union", home_country: "Home country" } as const;
+export const zoneName = ({ key, name }: Pick<Zone, "key" | "name">, { words }: Reading) =>
+  shippedName(words, "zone-name", SHIPPED_ZONES, key, name);
+
 export const ZONES: HubList<Zone> = {
   id: "zones",
+  note: "zones-note",
   source: {
     operation: listShippingZones,
     rowId: ({ id }) => id,
-    rowName: ({ name }) => name,
+    rowName: zoneName,
     rowParams: ({ id }) => ({ id }),
   },
   columns: [
     { id: "z", label: "words.zone", kind: "title" },
+    { id: "k", label: "words.key", kind: "code" },
     { id: "p", label: "words.places", kind: "text" },
     { id: "o", label: "words.order", kind: "num" },
     { id: "m", label: "words.serves", kind: "chip" },
   ],
   card: { title: "z", sub: "p", chips: ["m"] },
   cells: {
-    z: { value: ({ name }) => name, sort: "name" },
+    z: { value: zoneName, sort: "name" },
+    k: { value: ({ key }) => key },
     p: { value: placesOf },
     o: { value: ({ sortOrder }) => sortOrder, sort: "sortOrder" },
     m: { value: serves },
@@ -348,6 +406,72 @@ export const CARRIERS: HubList<Carrier> = {
   search: "search-carriers",
 };
 
+/** The wrappings a buyer picks from: a handful per shop, answered at once. */
+export const GIFTS: HubList<Gift> = {
+  id: "gift",
+  note: "gift-note",
+  source: {
+    operation: listGiftPackagingOptions,
+    pick: ({ options }: Answer<"listGiftPackagingOptions">) => options,
+    rowId: ({ id }) => id,
+    rowName: ({ name }) => name,
+    rowParams: ({ id }) => ({ id }),
+  },
+  columns: [
+    { id: "g", label: "words.wrapping", kind: "title" },
+    { id: "pr", label: "words.price-per-currency", kind: "text" },
+    { id: "ms", label: "words.missing-currencies", kind: "chips" },
+    { id: "o", label: "words.position", kind: "num" },
+    { id: "on", label: "words.on", kind: "chip" },
+  ],
+  card: { title: "g", chips: ["ms", "on"], end: "pr" },
+  cells: {
+    g: { value: ({ key, name }) => ({ title: name, subtitle: key }) },
+    // One beside the other: amounts of two currencies are never one amount.
+    pr: {
+      value: ({ prices }, { money }) =>
+        prices
+          .map(({ amountMinor, currencyCode }) => money(amountMinor, currencyCode))
+          .join(META_SEPARATOR) || null,
+    },
+    ms: {
+      value: ({ missingCurrencies }, { words }) =>
+        missingCurrencies.map((code) => ({
+          label: words("no-price-in", { code }),
+          tone: "warning" as const,
+        })),
+    },
+    o: { value: ({ position }) => position },
+    on: { value: ({ isActive }, reading) => state({ enabled: isActive }, reading) },
+  },
+  rowActions: [
+    { id: "edit-gift", ...EDIT, operation: updateGiftPackagingOption, to: "view:giftForm" },
+    {
+      id: "gift-off",
+      label: "words.switch-off",
+      icon: "pause",
+      operation: updateGiftPackagingOption,
+      to: "dialog:giftOff",
+    },
+    {
+      id: "gift-on",
+      label: "words.switch-on",
+      icon: "play",
+      operation: updateGiftPackagingOption,
+      toast: "words.gift-switched-on",
+    },
+    { id: "delete-gift", ...DELETE, operation: deleteGiftPackagingOption, to: "dialog:deleteGift" },
+  ],
+  add: {
+    id: "new-gift",
+    label: "words.new-gift",
+    icon: "plus",
+    operation: createGiftPackagingOption,
+    to: "view:giftForm",
+  },
+  empty: "no-gift",
+};
+
 /* ---- Fields two dialogs share ------------------------------------------- */
 
 const CLOCK = "^([01][0-9]|2[0-3]):[0-5][0-9]$";
@@ -422,7 +546,10 @@ export const newRateFields: FieldBindings = {
     name: "zoneId",
     choices: {
       operation: listShippingZones,
-      choice: ({ id, name }: Zone) => ({ value: id, label: name }),
+      choice: (one: Zone, _page: unknown, _about: unknown, reading: Reading) => ({
+        value: one.id,
+        label: zoneName(one, reading),
+      }),
     },
   },
   amount: { name: "amountMinor" },

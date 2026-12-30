@@ -253,6 +253,7 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
     "commerce/shipping/methods/[id]/edit",
     "commerce/shipping/zones/[id]/edit",
     "commerce/shipping/carriers/[id]",
+    "commerce/shipping/gift-packaging/[id]/edit",
     "commerce/shipping/carriers/[id]/edit",
     "commerce/payment-methods/[id]",
     "content/collections/[id]",

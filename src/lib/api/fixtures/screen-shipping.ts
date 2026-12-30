@@ -1,27 +1,34 @@
 import {
   addShippingMethodSlot,
+  createGiftPackagingOption,
   createShippingCarrier,
   createShippingMethod,
   createShippingRate,
   createShippingZone,
+  deleteGiftPackagingOption,
   deleteShippingCarrier,
   deleteShippingMethod,
   deleteShippingMethodWindow,
   deleteShippingRate,
   deleteShippingSlot,
   deleteShippingZone,
+  getGiftPackagingOption,
   getShippingCarrier,
   getShippingDescriptors,
+  getShippingMethod,
   getShippingMethodAvailability,
   getShippingMethodWindow,
+  getShippingZone,
   listCountries,
   listCountryProvinces,
+  listGiftPackagingOptions,
   listShippingCarriers,
   listShippingMethods,
   listShippingMethodSlots,
   listShippingRates,
   listShippingZones,
   setShippingMethodWindow,
+  updateGiftPackagingOption,
   updateShippingCarrier,
   updateShippingMethod,
   updateShippingRate,
@@ -37,6 +44,7 @@ type Zone = Row<"listShippingZones", "zones">;
 type Rate = Row<"listShippingRates", "rates">;
 type Carrier = Row<"listShippingCarriers", "carriers">;
 type Slot = Row<"listShippingMethodSlots", "slots">;
+type Gift = Answer<"listGiftPackagingOptions">["options"][number];
 type Window = NonNullable<Answer<"getShippingMethodWindow">["window"]>;
 
 const method = (
@@ -104,6 +112,106 @@ const seedMethods = (): Method[] => [
     taxClassResolved: false,
   }),
 ];
+
+/** The instance's active currencies, which a wrapping is priced in. */
+const CURRENCIES = ["IRT", "USD", "EUR"];
+const gift = (id: string, name: string, position: number, own: Partial<Gift> = {}): Gift => {
+  const prices = own.prices ?? [];
+  return {
+    id,
+    key: id.replace("gft_", ""),
+    name,
+    nameKey: null,
+    imageAssetId: null,
+    position,
+    isActive: true,
+    createdAt: "2026-10-01T08:00:00.000Z",
+    updatedAt: "2026-10-01T08:00:00.000Z",
+    ...own,
+    prices,
+    missingCurrencies: CURRENCIES.filter(
+      (code) => !prices.some(({ currencyCode }) => currencyCode === code),
+    ),
+  };
+};
+const seedGifts = (): Gift[] => [
+  gift("gft_yalda", "Yalda box", 0, {
+    prices: [
+      { currencyCode: "IRT", amountMinor: 85_000 },
+      { currencyCode: "EUR", amountMinor: 250 },
+    ],
+  }),
+  gift("gft_plain", "Plain paper", 10, {
+    isActive: false,
+    prices: [{ currencyCode: "IRT", amountMinor: 0 }],
+  }),
+];
+
+/** What a method costs somewhere, and why nobody is offered it, as the server works both out. */
+const standing = (one: Method, rates: readonly Rate[], zones: readonly Zone[]): Method => {
+  const own = rates.filter(({ methodId }) => methodId === one.id);
+  const lowest = new Map<string, number>();
+  for (const { amountMinor, currencyCode } of own)
+    lowest.set(currencyCode, Math.min(amountMinor, lowest.get(currencyCode) ?? Infinity));
+  const ruled = (one.rules ?? []).some(({ type }) =>
+    DESCRIPTORS.ruleTypes.some((known) => known.type === type && known.kind === "rate"),
+  );
+  const why = !one.enabled
+    ? "disabled"
+    : one.chargesRate === false || ruled
+      ? null
+      : zones.length === 0
+        ? "no_zone"
+        : own.length === 0
+          ? "no_price"
+          : null;
+  return {
+    ...one,
+    pricedBy: one.chargesRate === false ? null : ruled ? "rules" : own.length > 0 ? "rates" : null,
+    priceFrom: [...lowest].map(([currencyCode, amountMinor]) => ({ currencyCode, amountMinor })),
+    rateCount: own.length,
+    zoneCount: new Set(own.map(({ zoneId }) => zoneId)).size,
+    offerable: why === null,
+    notOfferedReason: why,
+  };
+};
+
+/** The fee after each rule. The samples need no more than a flat fee and the rest unpriced. */
+const preview = ({ rules = [] }: Method): Answer<"getShippingMethod">["rulesPreview"] => {
+  let rated = false;
+  return {
+    sample: { quantity: 1, weightGrams: 1000, subtotalMinor: 100 },
+    rules: rules.map(({ config, type }, index) => {
+      const known = DESCRIPTORS.ruleTypes.find((one) => one.type === type);
+      if (known?.kind !== "rate")
+        return {
+          index,
+          type,
+          kind: known?.kind ?? "unknown",
+          feeAfterMinor: null,
+          replacesRunningFee: false,
+        };
+      const {
+        amountMinor,
+        currency: own,
+        tiers: bands,
+      } = (config ?? {}) as {
+        amountMinor?: number;
+        currency?: string;
+        tiers?: { amountMinor: number }[];
+      };
+      const after = rated;
+      rated = true;
+      return {
+        index,
+        type,
+        kind: "rate" as const,
+        feeAfterMinor: own ? null : (amountMinor ?? bands?.[0]?.amountMinor ?? null),
+        replacesRunningFee: after,
+      };
+    }),
+  };
+};
 
 const zone = (id: string, name: string, sortOrder: number, own: Partial<Zone>): Zone => ({
   id,
@@ -206,7 +314,7 @@ const ruleField = (
   fields: null,
   ...own,
 });
-const minor = { unit: "minor", currency: "order" } as const;
+const minor = { unit: "minor", currency: "order", currencyKey: "currency" } as const;
 const grams = { unit: "grams" } as const;
 
 type RuleType = Answer<"getShippingDescriptors">["ruleTypes"][number];
@@ -230,7 +338,8 @@ const rateRule = (type: string, label: string, fields: RuleField[]) =>
   described("rate", type, label, fields);
 const fee = (type: string) => ruleField(type, "amountMinor", "Fee", { ...minor, required: true });
 /** A rate's own currency: absent, its amounts are in the order's. */
-const currency = (type: string) => ruleField(type, "currency", "Currency", { type: "string" });
+const currency = (type: string) =>
+  ruleField(type, "currency", "Currency", { type: "string", source: "currencies" });
 /** The bands of a tiered rate, each up to its bound, with its fee. */
 const tiers = (type: string, bound: RuleField): RuleField =>
   ruleField(type, "tiers", "Tiers", {
@@ -238,6 +347,9 @@ const tiers = (type: string, bound: RuleField): RuleField =>
     required: true,
     fields: [
       bound,
+      ...(bound.currencyKey
+        ? [ruleField(type, "tiers.upToCurrency", "Currency of the bound", { type: "string" })]
+        : []),
       ruleField(type, "tiers.amountMinor", "Fee", { ...minor, required: true }),
       ruleField(type, "tiers.currency", "Currency", { type: "string" }),
     ].map((one) => ({ ...one, key: one.key.replace("tiers.", ""), fields: null })),
@@ -283,6 +395,7 @@ export const DESCRIPTORS: Answer<"getShippingDescriptors"> = {
       [
         ruleField("order_value_range", "minMinor", "Minimum order value", minor),
         ruleField("order_value_range", "maxMinor", "Maximum order value", minor),
+        currency("order_value_range"),
       ],
       ["minMinor", "maxMinor"],
     ),
@@ -316,7 +429,14 @@ export const DESCRIPTORS: Answer<"getShippingDescriptors"> = {
     ]),
     rateRule("flat", "Flat fee", [fee("flat"), currency("flat")]),
     rateRule("tiered_by_price", "Tiers by order value", [
-      tiers("tiered_by_price", ruleField("tiered_by_price", "tiers.upToMinor", "Up to", minor)),
+      tiers(
+        "tiered_by_price",
+        ruleField("tiered_by_price", "tiers.upToMinor", "Up to", {
+          ...minor,
+          currencyKey: "upToCurrency",
+          bound: "up_to",
+        }),
+      ),
     ]),
     rateRule("tiered_by_weight", "Tiers by weight", [
       tiers("tiered_by_weight", ruleField("tiered_by_weight", "tiers.upToGrams", "Up to", grams)),
@@ -325,6 +445,7 @@ export const DESCRIPTORS: Answer<"getShippingDescriptors"> = {
     rateRule("per_kg", "Per kilogram", [fee("per_kg"), currency("per_kg")]),
     rateRule("free_over_threshold", "Free over an amount", [
       ruleField("free_over_threshold", "thresholdMinor", "Threshold", { ...minor, required: true }),
+      currency("free_over_threshold"),
     ]),
     rateRule("handling_fee", "Handling fee", [fee("handling_fee"), currency("handling_fee")]),
     rateRule("percent_of_subtotal", "Share of the order value", [
@@ -340,6 +461,7 @@ export const DESCRIPTORS: Answer<"getShippingDescriptors"> = {
       ruleField("volumetric_weight", "amountMinorPerKg", "Fee per kilogram", {
         unit: "minor_per_kg",
         currency: "order",
+        currencyKey: "currency",
         required: true,
       }),
       ruleField("volumetric_weight", "divisor", "Divisor", { required: true, minimum: 1 }),
@@ -351,7 +473,11 @@ export const DESCRIPTORS: Answer<"getShippingDescriptors"> = {
     ]),
     // A module's own: drawn from what it declares, words and all.
     rateRule("pallet_surcharge", "Pallet surcharge", [
-      ruleField("pallet_surcharge", "amountMinor", "Fee per pallet", { ...minor, required: true }),
+      ruleField("pallet_surcharge", "amountMinor", "Fee per pallet", {
+        ...minor,
+        currencyKey: null,
+        required: true,
+      }),
       ruleField("pallet_surcharge", "pallets", "Pallets", { unit: "items", maximum: 40 }),
       ruleField("pallet_surcharge", "lift", "Tail lift", { type: "boolean" }),
     ]),
@@ -494,6 +620,7 @@ export function shippingAnswers(): FixtureAnswer[] {
   let zones = seedZones();
   let rates = seedRates();
   let carriers = seedCarriers();
+  let gifts = seedGifts();
   let slots = [
     { ...slot("slt_morning", "Morning", "09:00", "12:00", 10), weekdays: [6, 7, 1, 2, 3] },
     slot("slt_afternoon", "Afternoon", "16:00", "20:00", 8),
@@ -549,7 +676,86 @@ export function shippingAnswers(): FixtureAnswer[] {
       : null;
 
   return [
-    [listShippingMethods, (request) => page("methods", methods, bySortOrder(request))],
+    [
+      listShippingMethods,
+      (request) =>
+        page(
+          "methods",
+          methods.map((one) => standing(one, rates, zones)),
+          bySortOrder(request),
+        ),
+    ],
+    [
+      getShippingMethod,
+      ({ params }) => {
+        const found = methods.find(({ id }) => id === params.id);
+        if (!found) return missing();
+        const own = slots.filter(({ methodId }) => methodId === found.id);
+        return ok({
+          method: standing(found, rates, zones),
+          rulesPreview: preview(found),
+          uses: {
+            rates: rates.filter(({ methodId }) => methodId === found.id).length,
+            slots: own.length,
+            upcomingBookings: Object.values(BOOKED).reduce(
+              (sum, taken) => own.reduce((all, { id }) => all + (taken[id] ?? 0), sum),
+              0,
+            ),
+          },
+        } satisfies Answer<"getShippingMethod">);
+      },
+    ],
+    [
+      getShippingZone,
+      ({ params }) => {
+        const found = zones.find(({ id }) => id === params.id);
+        return found
+          ? ok({
+              zone: found,
+              uses: { rates: rates.filter(({ zoneId }) => zoneId === found.id).length },
+            } satisfies Answer<"getShippingZone">)
+          : missing();
+      },
+    ],
+    [listGiftPackagingOptions, () => ok({ options: gifts })],
+    [
+      getGiftPackagingOption,
+      ({ params }) => {
+        const option = gifts.find(({ id }) => id === params.id);
+        return option ? ok({ option }) : missing();
+      },
+    ],
+    [
+      createGiftPackagingOption,
+      ({ body }) => {
+        const { name, key, position, ...own } = body as Partial<Gift> & Pick<Gift, "name" | "key">;
+        if (gifts.some((one) => one.key === key))
+          return conflict("gift_packaging.key_taken", "Another wrapping has this key.");
+        const option = gift(`gft_new_${++made}`, name, position ?? 0, { key, ...own });
+        gifts = [...gifts, option];
+        return ok({ option }, 201);
+      },
+    ],
+    [
+      updateGiftPackagingOption,
+      ({ params, body }) => {
+        const found = gifts.find(({ id }) => id === params.id);
+        if (!found) return missing();
+        const next = { ...found, ...(body as Partial<Gift>) };
+        const option = gift(next.id, next.name, next.position, next);
+        gifts = gifts.map((one) => (one === found ? option : one));
+        return ok({ option });
+      },
+    ],
+    [
+      deleteGiftPackagingOption,
+      ({ params }) => {
+        const option = gifts.find(({ id }) => id === params.id);
+        if (!option) return missing();
+        gifts = gifts.filter((one) => one !== option);
+        return ok({ option });
+      },
+    ],
     [getShippingDescriptors, () => ok(DESCRIPTORS)],
     [
       createShippingMethod,
@@ -588,6 +794,8 @@ export function shippingAnswers(): FixtureAnswer[] {
       createShippingZone,
       ({ body }) => {
         const own = body as Partial<Zone> & Pick<Zone, "name">;
+        if (own.key && zones.some(({ key }) => key === own.key))
+          return conflict("shipping.zone_key_exists", "Another zone has this key.");
         const next = zone(`zon_new_${++made}`, own.name, own.sortOrder ?? 0, own);
         const refused = noPlace(next);
         if (refused) return refused;
@@ -620,13 +828,21 @@ export function shippingAnswers(): FixtureAnswer[] {
     [
       listShippingRates,
       (request) =>
-        page("rates", rates, {
-          ...request,
-          query: {
-            ...request.query,
-            sort: request.query.sort?.replace("amount", "amountMinor") ?? "id",
+        page(
+          "rates",
+          rates.filter(
+            ({ methodId, zoneId }) =>
+              (!request.query.methodId || request.query.methodId === methodId) &&
+              (!request.query.zoneId || request.query.zoneId === zoneId),
+          ),
+          {
+            ...request,
+            query: {
+              ...request.query,
+              sort: request.query.sort?.replace("amount", "amountMinor") ?? "id",
+            },
           },
-        }),
+        ),
     ],
     [
       createShippingRate,

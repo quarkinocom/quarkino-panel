@@ -18,16 +18,18 @@ import { ReadFailure } from "@/lib/pages/blocks";
 import { Cell } from "@/lib/pages/cells";
 import { NO_SUBJECT, usePage } from "@/lib/pages/PageProvider";
 
-import { quotable, RATE_ACTIONS, rateName, type Method } from "./shipping";
-import { useEveryRate, useNames } from "./use-rates";
+import { quotable, RATE_ACTIONS, rateName, type Method, type Rate } from "./shipping";
+import { useNames, useRatesOf } from "./use-rates";
+
+const NONE: readonly Rate[] = [];
 
 /** What this method costs in each zone that has a rate for it. */
 export function MethodRates({ record: { id } }: { record: Method }) {
   const { reading, t } = usePage();
   const { money, words } = reading;
   const tPages = useTranslations("pages");
-  const { data, error, refetch } = useEveryRate();
-  const rates = (data?.rates ?? []).filter(({ methodId }) => methodId === id);
+  const { data, error, refetch } = useRatesOf(id);
+  const rates = data?.rates ?? NONE;
   const names = useNames(rates);
   if (!data) {
     return error ? (

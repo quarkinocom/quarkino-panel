@@ -9,6 +9,7 @@ import { formatNumber } from "@/lib/format";
 import { Chips } from "@/lib/pages/cells";
 import { usePage } from "@/lib/pages/PageProvider";
 
+import { useProvider } from "./lists";
 import type { Carrier } from "./shipping";
 
 /** What the connection was told in the clear, in its own words. */
@@ -47,6 +48,7 @@ export function CarrierSettings({ record: { settings = {} } }: { record: Carrier
 /** The names of the secrets that are set. Their values never come back. */
 export function CarrierSecrets({ record: { credentialFields, providerKey } }: { record: Carrier }) {
   const { words } = usePage().reading;
+  const { provider } = useProvider(providerKey);
   if (credentialFields.length === 0) {
     // The one connection the server comes with. What another takes, its module knows.
     const none = providerKey === "manual" ? "manual-secrets" : "no-secrets";
@@ -58,7 +60,9 @@ export function CarrierSecrets({ record: { credentialFields, providerKey } }: { 
         <Item key={name}>
           <ItemContent>
             <ItemTitle>
-              <bdi>{name}</bdi>
+              <bdi>
+                {provider?.credentialFields?.find(({ key }) => key === name)?.label ?? name}
+              </bdi>
             </ItemTitle>
           </ItemContent>
           <ItemActions>

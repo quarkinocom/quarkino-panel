@@ -14,7 +14,7 @@ import { queryKeys } from "@/lib/api/query-keys";
 import { useApi, useDetail } from "@/lib/api/react/hooks";
 import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
 import type { Answer } from "@/lib/api/shapes";
-import { minorUnitDigits, regionName } from "@/lib/format";
+import { currencyName, minorUnitDigits, regionName } from "@/lib/format";
 import type { FieldChoice } from "@/lib/pages/binding";
 import { resourceOf, usePage } from "@/lib/pages/PageProvider";
 import { fillPath } from "@/lib/pages/schema";
@@ -60,6 +60,20 @@ export function useShopCurrency(): { code: string | null; loading: boolean } {
     code: shop && minorUnitDigits(shop.code) === shop.minorUnit ? shop.code : null,
     loading: read.isPending && !read.isError,
   };
+}
+
+/** The currencies an amount may be written in: active, and counted here as the server counts them. */
+export function useCurrencies(): Picked {
+  const { reading } = usePage();
+  const read = useRead<Answer<"listCurrencies">>(listCurrencies, PAGE);
+  return picked(
+    read.data?.currencies.flatMap(({ code, isActive, minorUnit, name }) =>
+      isActive !== false && minorUnitDigits(code) === minorUnit
+        ? [{ value: code, label: `${currencyName(code, name, reading)} (${code})` }]
+        : [],
+    ),
+    read,
+  );
 }
 
 export function useCountries(enabled = true): Picked {
@@ -132,6 +146,12 @@ export function useDescriptors(enabled = true) {
   return { data: read.data, loading: read.isPending && !read.isError, failed: read.isError };
 }
 
+/** Whether any connection can price a parcel. By hand alone, none does. */
+export function useCarrierQuotes(): boolean {
+  const { data } = useDescriptors();
+  return data?.carrierProviders.some(({ key }) => key !== "manual") ?? true;
+}
+
 /** The product kinds a rule may name, a module's included, with the server's own words for them. */
 export function useProductKinds(): Picked {
   const descriptors = useDescriptors();
@@ -148,6 +168,12 @@ export function useTimeZones(): Picked {
     descriptors.data?.lists.timeZones.map((zone) => ({ value: zone, label: zone })),
     { isPending: descriptors.loading, isError: descriptors.failed },
   );
+}
+
+/** The provider a carrier is connected by, as the server describes it. */
+export function useProvider(key: string | undefined) {
+  const { data, loading, failed } = useDescriptors(Boolean(key));
+  return { provider: data?.carrierProviders.find((one) => one.key === key), loading, failed };
 }
 
 /** What a carrier provider declares of its settings; `null` where it declares nothing. */

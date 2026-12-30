@@ -13,6 +13,7 @@ import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
 import { PageForm } from "@/lib/pages/lazy-page-form";
 import { usePage } from "@/lib/pages/PageProvider";
 
+import { Bookings } from "./Bookings";
 import { number, slotFields, slotName, text, weekdaysOf, type Over, type Slot } from "./shipping";
 
 /**
@@ -45,6 +46,14 @@ export function SlotDialog({ record, onClose }: CustomDialogProps) {
             }))}
           />
           <Note tone="warning">{words("over-body")}</Note>
+          <Bookings
+            seat={{
+              day: over[0]!.date,
+              methodId: slot.methodId,
+              slotId: slot.id,
+              slot: slotName(slot),
+            }}
+          />
         </ModalBody>
         <ModalFooter>
           <Button type="button" onClick={onClose}>
