@@ -59,7 +59,15 @@ const REPORTS: Report[] = [
     filterSchema: {
       type: "object",
       additionalProperties: false,
-      properties: { currency: { type: "string", description: "Narrow to one currency." } },
+      properties: {
+        currency: {
+          type: "string",
+          label: "Currency",
+          labelKey: "report.filter.currency",
+          description: "Narrow to one currency.",
+          descriptionKey: "report.filter.currency.description",
+        },
+      },
     },
     columns: [
       plain("period", "Period"),
@@ -69,6 +77,10 @@ const REPORTS: Report[] = [
     ],
     series: [{ key: "net", label: "Net", axis: "time", unit: "money", minorUnits: true }],
     alertMetrics: ["windowNetMinor", "windowOrders"],
+    alertMetricLabels: [
+      { key: "windowNetMinor", label: "Net revenue", labelKey: "report.metric.windowNetMinor" },
+      { key: "windowOrders", label: "Orders", labelKey: "report.metric.windowOrders" },
+    ],
     drillThrough: null,
     heavy: false,
     scoped: true,
@@ -110,8 +122,25 @@ const REPORTS: Report[] = [
       type: "object",
       additionalProperties: false,
       properties: {
-        measure: { type: "string", enum: ["units", "revenue"], default: "units" },
-        limit: { type: "integer", minimum: 1, maximum: 200, default: 20 },
+        measure: {
+          type: "string",
+          label: "Ranked by",
+          labelKey: "report.filter.measure",
+          enum: ["units", "revenue"],
+          options: [
+            { value: "units", label: "Units sold", labelKey: "report.option.units" },
+            { value: "revenue", label: "Revenue", labelKey: "report.option.revenue" },
+          ],
+          default: "units",
+        },
+        limit: {
+          type: "integer",
+          label: "Rows",
+          labelKey: "report.filter.limit",
+          minimum: 1,
+          maximum: 200,
+          default: 20,
+        },
       },
     },
     columns: [

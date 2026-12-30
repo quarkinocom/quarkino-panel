@@ -144,18 +144,19 @@ test("the new export offers the chosen list's own columns and filters, and sends
   assert.ok(screen.getByRole("checkbox", { name: "Email · personal" }));
   // Another list's columns are not offered.
   assert.equal(screen.queryByRole("checkbox", { name: "Order number" }), null);
-  // The list has a column called Status too: the filter is the box that takes words.
+  // The list has a column called Status too: the filter is the one with choices.
   const status = (await screen.findAllByLabelText("Status")).find(
-    (one) => one.tagName === "INPUT" && one.getAttribute("type") !== "checkbox",
+    (one) => one.tagName === "SELECT",
   )!;
-  fireEvent.change(status, { target: { value: "active" } });
+  assert.ok(within(status).getByRole("option", { name: "Suspended" }));
+  fireEvent.change(status, { target: { value: "ACTIVE" } });
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.equal(pushed.length, 1));
   assert.deepEqual(writes(sent)[0]!.body, {
     definitionKey: "people.customers",
     format: "csv",
     columns: ["name"],
-    filters: { status: "active" },
+    filters: { status: "ACTIVE" },
   });
 });
 

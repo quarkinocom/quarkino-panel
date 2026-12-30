@@ -55,6 +55,10 @@ const KNOWN_KEYWORDS = new Set([
   "maximum",
   "description",
   "title",
+  "label",
+  "labelKey",
+  "descriptionKey",
+  "options",
 ]);
 
 export interface ConfigField {
@@ -64,6 +68,8 @@ export interface ConfigField {
   description?: string;
   /** Present only for `string` and `number`/`integer`; a closed set of choices. */
   enum?: (string | number)[];
+  /** What each choice is called, by its value, where the server says. */
+  optionLabels?: Readonly<Record<string, string>>;
   default?: string | number | boolean;
   minimum?: number;
   maximum?: number;
@@ -129,7 +135,15 @@ export function parseConfigSchema(schema: unknown): ConfigSchemaResult {
     }
 
     const field: ConfigField = { name, type: type as ConfigFieldType };
-    if (typeof raw.title === "string") field.title = raw.title;
+    const title = raw.label ?? raw.title;
+    if (typeof title === "string") field.title = title;
+    if (Array.isArray(raw.options)) {
+      field.optionLabels = Object.fromEntries(
+        raw.options.flatMap((option: { value?: unknown; label?: unknown } | null) =>
+          option && typeof option.label === "string" ? [[String(option.value), option.label]] : [],
+        ),
+      );
+    }
     if (typeof raw.description === "string") field.description = raw.description;
     if (typeof raw.minimum === "number") field.minimum = raw.minimum;
     if (typeof raw.maximum === "number") field.maximum = raw.maximum;

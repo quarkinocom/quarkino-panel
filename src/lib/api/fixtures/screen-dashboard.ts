@@ -52,6 +52,13 @@ const ENTRIES: Entry[] = [
       properties: {
         role: {
           type: "string",
+          label: "Accounts",
+          labelKey: "dashboard.config.role",
+          options: [
+            { value: "ADMIN", label: "Admins", labelKey: "dashboard.config.role.admin" },
+            { value: "CUSTOMER", label: "Customers", labelKey: "dashboard.config.role.customer" },
+            { value: "all", label: "Everyone", labelKey: "dashboard.config.role.all" },
+          ],
           enum: ["ADMIN", "CUSTOMER", "all"],
           default: "all",
           description: "Which accounts to count.",

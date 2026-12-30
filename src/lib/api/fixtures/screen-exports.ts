@@ -226,7 +226,22 @@ const EXPORTERS: Exporter[] = [
     mayIncludePersonal: true,
     filterSchema: {
       type: "object",
-      properties: { status: { type: "string" }, createdFrom: { type: "string" } },
+      properties: {
+        status: {
+          type: "string",
+          label: "Status",
+          labelKey: "transfer.filter.status",
+          options: [
+            { value: "ACTIVE", label: "Active", labelKey: "transfer.option.active" },
+            { value: "SUSPENDED", label: "Suspended", labelKey: "transfer.option.suspended" },
+          ],
+        },
+        createdFrom: {
+          type: "string",
+          label: "Created from",
+          labelKey: "transfer.filter.createdFrom",
+        },
+      },
     },
     columns: [
       { key: "name", label: "Name", type: "text" },
@@ -252,7 +267,10 @@ const EXPORTERS: Exporter[] = [
     description: "Who dealt with this organisation, and how.",
     formats: ["csv", "xlsx"],
     mayIncludePersonal: true,
-    filterSchema: { type: "object", properties: { q: { type: "string" } } },
+    filterSchema: {
+      type: "object",
+      properties: { q: { type: "string", label: "Search", labelKey: "transfer.filter.q" } },
+    },
     columns: [
       { key: "firstRelationAt", label: "Customer since", type: "date" },
       { key: "orders", label: "Orders", type: "integer" },

@@ -56,6 +56,19 @@ registerImageField();
 
 /** Works only where the instance and the organisation both turn it on. */
 const PUSH_PREVIEW = "helpdesk_push_preview";
+/** What stands before an order's number counts only while the numbers are a sequence. */
+const NUMBER_FORMAT = "order_number_format";
+const NUMBER_PREFIX = "order_number_prefix";
+const SEQUENCE = "sequence";
+
+/** The prefix under the choice it belongs to, and only where that choice has one. */
+function numbered(settings: readonly Setting[], format: unknown): readonly Setting[] {
+  const prefix = settings.find(({ key }) => key === NUMBER_PREFIX);
+  if (!prefix || !settings.some(({ key }) => key === NUMBER_FORMAT)) return settings;
+  return settings.flatMap((one) =>
+    one === prefix ? [] : one.key === NUMBER_FORMAT && format === SEQUENCE ? [one, prefix] : [one],
+  );
+}
 
 /** One group of settings at a time, each of its fields a value of its own. */
 export function SettingsPage() {
@@ -207,7 +220,8 @@ function GroupForm({
   );
   const view = config.views.page!;
   const submit = view.kind === "custom" ? view.submit : undefined;
-  const fields = settings.flatMap((setting) => fieldsOf(setting, reading));
+  const [format, setFormat] = React.useState<unknown>(() => held.get(NUMBER_FORMAT));
+  const fields = numbered(settings, format).flatMap((setting) => fieldsOf(setting, reading));
   const push = settings.find(({ key }) => key === PUSH_PREVIEW);
 
   const readAgain = (key: string) =>
@@ -310,7 +324,10 @@ function GroupForm({
         <SchemaForm
           fields={fields}
           defaultValues={Object.fromEntries(held)}
-          onChange={() => onDirty(true)}
+          onChange={(values) => {
+            onDirty(true);
+            setFormat(values[NUMBER_FORMAT]);
+          }}
           disabled={!offered(updateSetting)}
           submitLabel={t(submit!.label)}
           successMessage={t(submit!.toast!)}

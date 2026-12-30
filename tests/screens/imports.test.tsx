@@ -77,7 +77,7 @@ test("a file goes up as a form and the page goes on to the job", async () => {
 
 test("the values an import asks for are required, and go before the file", async () => {
   const { sent } = renderScreen(upload("content.entries"), as);
-  const field = await screen.findByLabelText(/typeKey/);
+  const field = await screen.findByLabelText(/Content type/);
   choose("entries.csv");
   const send = screen.getByRole("button", { name: "Upload and check" });
   assert.equal((send as HTMLButtonElement).disabled, true);

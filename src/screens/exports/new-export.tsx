@@ -64,37 +64,12 @@ export const columnsOfChosen = {
       : null,
 };
 
-/** The filters the chosen list declares in its schema, by their key. */
-const NAMED_FILTERS: ReadonlySet<string> = new Set([
-  "action",
-  "targetType",
-  "actorId",
-  "createdFrom",
-  "createdTo",
-  "typeKey",
-  "locale",
-  "status",
-  "updatedFrom",
-  "updatedTo",
-  "enabled",
-  "provenance",
-  "matchKind",
-  "priceList",
-  "currency",
-  "paidFrom",
-  "paidTo",
-  "kind",
-  "location",
-  "productUnit",
-  "retired",
-  "formId",
-]);
-
-const filterName = (key: string, words: Reading["words"]) =>
-  NAMED_FILTERS.has(key) ? words(`row-filter-${key}`) : key;
-
 interface Declared {
   key: string;
+  /** What it is called, in the reader's language; its key where nobody named it. */
+  label: string;
+  help?: string;
+  options?: readonly FieldChoice[];
   type: string;
   required: boolean;
 }
@@ -105,6 +80,9 @@ export function declaredFilters(exporter: Exporter | undefined): Declared[] {
   const required = new Set(schema?.required ?? []);
   return Object.entries(schema?.properties ?? {}).map(([key, property]) => ({
     key,
+    label: property.label ?? key,
+    help: property.description,
+    options: property.options?.map(({ value, label }) => ({ value, label })),
     type:
       property &&
       typeof property === "object" &&
@@ -127,11 +105,11 @@ export const filtersOfChosen = {
     filter: Declared & { exporterKey?: string },
     _page: PageParams,
     _about: never,
-    { words }: Reading,
+    _reading: Reading,
     values: FormValues,
   ): FieldChoice | null =>
     filter.exporterKey && filter.exporterKey === chosenList(values)
-      ? { value: filter.key, label: filterName(filter.key, words) }
+      ? { value: filter.key, label: filter.label }
       : null,
 };
 
@@ -257,6 +235,19 @@ function FiltersField({ field, value, onChange, disabled }: FieldControlProps<Fi
                 <option value="true">{words("yes")}</option>
                 <option value="false">{words("no")}</option>
               </NativeSelect>
+            ) : one?.options ? (
+              <NativeSelect
+                value={current}
+                disabled={disabled}
+                onChange={(event) => set(key, event.target.value)}
+              >
+                <option value="">{words("any")}</option>
+                {one.options.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </NativeSelect>
             ) : /(From|To)$/.test(key) ? (
               <DatePicker
                 value={current || null}
@@ -272,7 +263,7 @@ function FiltersField({ field, value, onChange, disabled }: FieldControlProps<Fi
               />
             );
           return (
-            <FormField key={key} label={label} required={one?.required}>
+            <FormField key={key} label={label} description={one?.help} required={one?.required}>
               {control}
             </FormField>
           );

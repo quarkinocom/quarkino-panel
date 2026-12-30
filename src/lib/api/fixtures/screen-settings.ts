@@ -37,6 +37,28 @@ const ROWS: Seed[] = [
   ["logo", "Logo", "branding", "IMAGE", "ast_logo", { isPublic: true, overridable: true }],
   ["contact_email", "Contact email", "contact", "EMAIL", "hello@example.test", { isPublic: true }],
   ["contact_phone", "Contact phone", "contact", "PHONE", "+982112345678", { isPublic: true }],
+  [
+    "order_number_prefix",
+    "What stands before an order’s number, while numbers are a sequence",
+    "commerce",
+    "TEXT",
+    "ORD-",
+  ],
+  [
+    "order_number_format",
+    "How new orders are numbered",
+    "commerce",
+    "SELECT",
+    "digits",
+    {
+      config: {
+        options: [
+          { value: "digits", label: "Eight random digits, easy to read out and to type" },
+          { value: "sequence", label: "In sequence, with a prefix and the year" },
+        ],
+      },
+    },
+  ],
   ["commerce_low_stock_threshold", "Low stock from", "commerce", "NUMBER", 5],
   [
     "best_selling_window_days",

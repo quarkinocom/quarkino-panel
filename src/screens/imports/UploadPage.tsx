@@ -165,7 +165,7 @@ export function UploadPage() {
                 {asked.map((one) => (
                   <FormField
                     key={one.key}
-                    label={one.key ?? ""}
+                    label={one.label ?? one.key ?? ""}
                     required={one.required === true}
                     description={words("params")}
                   >

@@ -139,7 +139,8 @@ const list: ListBinding<ListedOrder> = {
     created: { key: "created", range: true },
   },
   columns: {
-    no: { value: ({ orderNumber }) => orderNumber, sort: "number" },
+    // Not sorted by: a number is random digits, and says nothing of when it was placed.
+    no: { value: ({ orderNumber }) => orderNumber },
     who: {
       value: (order) => {
         const title = customerName(order);

@@ -8,7 +8,7 @@ import {
 import type { Answer, Body, Row } from "@/lib/api/shapes";
 import type { FormValues } from "@/lib/forms/types";
 import { formatDay, minorUnitsToMajor, monthName, toLocaleDigits } from "@/lib/format";
-import type { CellValue, Chip, Reading } from "@/lib/pages/binding";
+import type { CellValue, Chip, FieldChoice, Reading } from "@/lib/pages/binding";
 
 export type Report = Row<"listReports", "reports">;
 export type Result = Extract<Answer<"runReport">, { columns: unknown }>;
@@ -114,8 +114,9 @@ export const queryOf = (ask: Ask): Record<string, string> => ({
 export interface ReportFilter {
   key: string;
   kind: "text" | "number" | "flag" | "choice";
-  options: readonly string[];
-  /** The server's own sentence, in English. */
+  /** What it is called, in the reader's language; its key where nobody named it. */
+  label: string;
+  options: readonly FieldChoice[];
   help?: string;
   placeholder?: string;
   required: boolean;
@@ -125,10 +126,15 @@ export interface ReportFilter {
 export function filtersOf({ filterSchema }: Report): ReportFilter[] {
   return Object.entries(filterSchema?.properties ?? {}).flatMap(([key, raw]) => {
     if (!raw || typeof raw !== "object") return [];
-    const own = raw as Record<string, unknown>;
-    const options = Array.isArray(own.enum) ? own.enum.map(String) : [];
+    const own: Record<string, unknown> = raw;
+    const options =
+      raw.options ??
+      (Array.isArray(own.enum)
+        ? own.enum.map(String).map((value) => ({ value, label: value }))
+        : []);
     return {
       key,
+      label: raw.label ?? key,
       kind:
         options.length > 0
           ? ("choice" as const)
@@ -137,8 +143,8 @@ export function filtersOf({ filterSchema }: Report): ReportFilter[] {
             : own.type === "integer" || own.type === "number"
               ? ("number" as const)
               : ("text" as const),
-      options,
-      help: typeof own.description === "string" ? own.description : undefined,
+      options: options.map(({ value, label }) => ({ value, label })),
+      help: raw.description,
       placeholder: own.default === undefined ? undefined : String(own.default),
       required: filterSchema?.required?.includes(key) ?? false,
     };
@@ -551,55 +557,9 @@ export function scheduleValues(schedule: Schedule | undefined): FormValues {
   };
 }
 
-/** The filters the panel names in both languages, by the key a report declares them under. */
-const NAMED_FILTERS = new Set([
-  "measure",
-  "categoryTermId",
-  "brandTermId",
-  "minUnitPriceMinor",
-  "maxUnitPriceMinor",
-  "customerGroupKey",
-  "limit",
-  "currency",
-  "reasonKey",
-  "productUnitId",
-  "unusedOnly",
-  "minDaysInStock",
-  "maxDaysInStock",
-  "entryId",
-  "currencyCode",
-  "minTotalMinor",
-  "maxTotalMinor",
-  "maxPeriods",
-  "planKey",
-  "channelKind",
-  "provider",
-  "eventKey",
-  "locale",
-  "key",
-  "campaign",
-]);
-
-/** The choices a filter offers, where the panel has words for them. */
-const NAMED_OPTIONS: Readonly<Record<string, readonly string[]>> = {
-  measure: ["revenue", "units"],
-};
-
-/**
- * A filter's name and help as the operator reads them. One the panel does not
- * know keeps the server's description, and is called by its key, which is all
- * there is.
- */
-export function filterWords({ key, help }: ReportFilter, { words }: Pick<Reading, "words">) {
-  if (!NAMED_FILTERS.has(key)) return { label: key, help, known: false };
-  return {
-    label: words(`filter.${key}.label`),
-    help: words(`filter.${key}.help`),
-    known: true,
-  };
-}
-
-/** A filter's choice as the operator reads it. */
-export function filterOption(key: string, option: string, { words }: Pick<Reading, "words">) {
-  return NAMED_OPTIONS[key]?.includes(option) ? words(`filter.${key}.option.${option}`) : option;
-}
+/** What a report calls each figure it can watch. */
+export const metricsOf = ({ alertMetrics, alertMetricLabels }: Report) =>
+  (alertMetrics ?? []).map((metric) => ({
+    metric,
+    named: alertMetricLabels?.find(({ key }) => key === metric)?.label ?? metric,
+  }));

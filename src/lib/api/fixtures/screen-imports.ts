@@ -48,7 +48,14 @@ const IMPORTERS: Importer[] = [
       { key: "slug", label: "Slug", type: "text" },
       { key: "title", label: "Title", type: "text" },
     ],
-    columnParams: [{ key: "typeKey", required: true }],
+    columnParams: [
+      {
+        key: "typeKey",
+        label: "Content type",
+        labelKey: "transfer.filter.typeKey",
+        required: true,
+      },
+    ],
   },
 ];
 
