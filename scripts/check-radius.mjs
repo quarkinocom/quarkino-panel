@@ -85,6 +85,7 @@ const PILLS = {
   "src/components/common/RouteProgress.tsx":
     "the sweep's leading end, which is a rail — and the one this rule found by\n     itself, because a grep for `rounded-full` never sees `rounded-e-full`",
   "src/components/ui/sheet.tsx": "the grab handle, which is a bar",
+  "src/lib/pages/counts.tsx": "the dot that carries a figure's tone, beside its words",
   "src/components/ui/select.tsx": "the tone dot beside an option",
   "src/components/ui/breadcrumb.tsx": "the separator dot",
   "src/components/ui/save-bar.tsx": "the dot beside the words that say a change is not saved",
