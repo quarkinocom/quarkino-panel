@@ -19,7 +19,7 @@ import type { Body } from "@/lib/api/shapes";
 import type { FormValues } from "@/lib/forms/types";
 import { isoDayIn } from "@/lib/format";
 import type { CustomDialogProps, PageParams } from "@/lib/pages/binding";
-import { instantOf } from "@/lib/pages/instant";
+import { instantOf } from "@/lib/instant";
 import { usePage } from "@/lib/pages/PageProvider";
 
 import { addressBindings, addressFields, heldAddress, sentAddress } from "./address";

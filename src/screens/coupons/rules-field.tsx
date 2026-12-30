@@ -32,7 +32,7 @@ import {
 } from "@/lib/format";
 import type { FieldControlProps } from "@/lib/forms/registry";
 import { ReadFailure } from "@/lib/pages/blocks";
-import { instantOf } from "@/lib/pages/instant";
+import { instantOf } from "@/lib/instant";
 import { Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 

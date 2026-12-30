@@ -1,29 +1,38 @@
 import {
   getWallet,
+  listCurrencies,
+  listUsers,
   listWalletEntries,
   listWallets,
-  summariseWalletEntries,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
+import { currencyName } from "@/lib/format";
 import type {
   Chip,
+  FormBinding,
+  FormDialogBinding,
   ListBinding,
   PageBinding,
   Reading,
   RecordBinding,
   TableBlockBinding,
 } from "@/lib/pages/binding";
-import { perAnswer } from "@/lib/pages/per-answer";
 
+import { nameOf } from "../users/users";
 import { AdjustDialog } from "./AdjustDialog";
+import { UnfreezeDialog } from "./UnfreezeDialog";
+import { depositHref, frozen, kindName, kindsHere, type Wallet } from "./wallet";
 import { WalletOwner } from "./WalletOwner";
+import { WalletStanding } from "./WalletStanding";
+import { WalletSummary } from "./WalletSummary";
 
 type Listed = Row<"listWallets", "wallets">;
-type Wallet = Answer<"getWallet">["wallet"];
 type Entry = Row<"listWalletEntries", "items">;
-type Summary = Answer<"summariseWalletEntries">;
-type Kind = Summary["kinds"][number] & { currencyCode: string };
-type Status = Body<"setWalletStatus">["status"];
+type Currency = Row<"listCurrencies", "currencies">;
+
+/** Whose wallet it is: the account's own name, which the server never leaves empty. */
+const ownerOf = ({ user }: Pick<Wallet, "user">, { words }: Pick<Reading, "words">) =>
+  user?.displayName ?? words("no-owner");
 
 /** An amount the server may leave out is left out, not made up. */
 const amount = (minor: number | undefined, currency: string, { money }: Reading) =>
@@ -43,13 +52,12 @@ const standing = (
 const list: ListBinding<Listed> = {
   kind: "list",
   operation: listWallets,
-  needsSearch: "search-first",
-  waitsFor: "userId",
   Above: WalletOwner,
   rowId: ({ id }) => id,
   rowName: ({ title }) => title,
   rowParams: ({ id }) => ({ id }),
   columns: {
+    who: { value: ownerOf },
     title: { value: ({ title, code }) => ({ title, subtitle: code }) },
     cur: { value: ({ currencyCode }) => currencyCode },
     bal: { value: (wallet, reading) => amount(wallet.balanceMinor, wallet.currencyCode, reading) },
@@ -68,9 +76,16 @@ const entries: TableBlockBinding<Entry> = {
   rowId: ({ id }) => id,
   rowName: ({ code, kind }) => (code === null ? kind : String(code)),
   empty: "no-entries",
+  narrowedBy: { key: "kind", label: "kind", all: "every-kind", choices: kindsHere },
   columns: {
     code: { value: ({ code }) => code },
-    kind: { value: ({ kind }) => kind },
+    // The order by the number the customer knows it by, or why it was made by hand.
+    kind: {
+      value: ({ kind, reason, reference }, reading) => ({
+        title: kindName(kind, reading),
+        subtitle: reference?.label ?? reason,
+      }),
+    },
     amt: {
       value: (entry, reading) =>
         reading.words(entry.direction === "CREDIT" ? "credit-amount" : "debit-amount", {
@@ -85,41 +100,19 @@ const entries: TableBlockBinding<Entry> = {
   },
 };
 
-/** Each kind's total is in the summary's own currency. */
-const kindsOf = perAnswer((answer: Summary): Kind[] =>
-  answer.kinds.map((kind) => ({ ...kind, currencyCode: answer.currencyCode })),
-);
-
-const byKind: TableBlockBinding<Kind> = {
-  kind: "table",
-  operation: summariseWalletEntries,
-  pick: kindsOf,
-  rowId: ({ kind, direction }) => `${kind}:${direction}`,
-  rowName: ({ kind }) => kind,
-  empty: "no-entries",
-  columns: {
-    k: { value: ({ kind }) => kind },
-    d: {
-      value: ({ direction }, { words }): Chip =>
-        direction === "CREDIT"
-          ? { label: words("credit"), tone: "success" }
-          : { label: words("debit"), tone: "warning" },
-    },
-    n: { value: ({ count }) => count },
-    t: {
-      value: ({ totalMinor, currencyCode }, reading) => reading.money(totalMinor, currencyCode),
-    },
-  },
-};
-
 const detail: RecordBinding<Wallet> = {
   kind: "record",
   source: { operation: getWallet, pick: (answer: Answer<"getWallet">) => answer.wallet },
   title: ({ title }) => title,
-  subtitle: ({ code, currencyCode }, { words }) =>
-    words("detail-sub", { code, currency: currencyCode }),
+  subtitle: (wallet, { words }) =>
+    words("detail-sub", {
+      owner: ownerOf(wallet, { words }),
+      code: wallet.code,
+      currency: wallet.currencyCode,
+    }),
   chips: standing,
   blocks: {
+    callout: { kind: "custom", Component: WalletStanding },
     "entries.stats": {
       kind: "stats",
       items: {
@@ -139,39 +132,92 @@ const detail: RecordBinding<Wallet> = {
         default: { value: ({ isDefault }: Wallet) => isDefault },
       },
     },
-    "summary.stats": {
-      kind: "stats",
-      source: { operation: summariseWalletEntries },
-      items: {
-        opening: { value: (s: Summary, r) => r.money(s.openingMinor, s.currencyCode) },
-        closing: { value: (s: Summary, r) => r.money(s.closingMinor, s.currencyCode) },
-      },
-    },
-    "summary.by-kind": byKind,
+    "summary.range": { kind: "custom", Component: WalletSummary },
   },
 };
 
-const frozen = ({ status }: Pick<Wallet, "status">) => status === "FROZEN";
+const moves = ({ drifted }: Pick<Wallet, "drifted">) => !drifted;
 
-const setStatus = (next: Status) => ({
-  kind: "confirm" as const,
-  request: ({ id }: Pick<Wallet, "id">) => ({
-    params: { id },
-    body: { status: next } satisfies Body<"setWalletStatus">,
+const freeze: FormDialogBinding<Wallet> = {
+  kind: "form",
+  fields: { reason: { name: "reason", required: false, rules: { maxLength: 500 } } },
+  request: ({ reason }, _page, { id }) => {
+    const why = typeof reason === "string" ? reason.trim() : "";
+    return {
+      params: { id },
+      body: { status: "FROZEN", ...(why && { reason: why }) } satisfies Body<"setWalletStatus">,
+    };
+  },
+};
+
+const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+
+const newWallet: FormBinding<Wallet> = {
+  kind: "form",
+  fields: {
+    owner: {
+      name: "ownerUserId",
+      choices: {
+        operation: listUsers,
+        choice: (user: Row<"listUsers", "users">) => ({
+          value: user.id,
+          label: nameOf(user) || user.id,
+        }),
+        search: { first: { operation: listUsers } },
+      },
+    },
+    title: { name: "title", rules: { maxLength: 120 } },
+    code: { name: "code", rules: { maxLength: 64 } },
+    cur: {
+      name: "currencyCode",
+      choices: {
+        operation: listCurrencies,
+        choice: ({ code, name, isActive }: Currency, _page, _about, reading) =>
+          isActive ? { value: code, label: currencyName(code, name, reading) } : null,
+      },
+    },
+    purpose: { name: "purpose", rules: { maxLength: 200 } },
+    def: { name: "isDefault" },
+  },
+  initial: { isDefault: false },
+  request: (values) => ({
+    body: {
+      ownerUserId: text(values.ownerUserId),
+      title: text(values.title),
+      currencyCode: text(values.currencyCode),
+      isDefault: values.isDefault === true,
+      ...(text(values.code) && { code: text(values.code) }),
+      ...(text(values.purpose) && { purpose: text(values.purpose) }),
+    } satisfies Body<"createWallet">,
   }),
-});
+  // A code this customer already has is answered with the wallet they have.
+  after: ({ wallet }: Answer<"createWallet">, tools) => tools.go("wallet", { id: wallet.id }),
+};
 
 export const binding: PageBinding = {
   recordName: ({ title }: Pick<Wallet, "title">) => title,
-  views: { list, wallet: detail },
+  views: { list, wallet: detail, newWallet },
   actions: {
+    "credit-or-debit": { when: moves },
     freeze: { when: (wallet: Wallet) => !frozen(wallet) },
     unfreeze: { when: frozen },
+    "open-the-order": {
+      href: ({ reference }: Entry) =>
+        reference?.type === "order" ? `/commerce/orders/${reference.id}` : null,
+    },
+    "open-the-deposit": {
+      href: ({ reference }: Entry) =>
+        reference?.type === "wallet_deposit" ? depositHref(reference.id) : null,
+    },
   },
   dialogs: {
     adjust: { kind: "custom", Component: AdjustDialog },
-    freeze: setStatus("FROZEN"),
-    unfreeze: setStatus("ACTIVE"),
-    backfill: { kind: "confirm", request: () => ({}) },
+    freeze,
+    unfreeze: { kind: "custom", Component: UnfreezeDialog },
+    backfill: {
+      kind: "confirm",
+      request: () => ({}),
+      answered: ({ usersProcessed }: Answer<"backfillWallets">) => ({ count: usersProcessed }),
+    },
   },
 };

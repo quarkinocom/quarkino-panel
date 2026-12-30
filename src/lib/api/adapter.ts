@@ -7,6 +7,7 @@
  * `ListResult`. Adding another backend is one more implementation of this
  * interface, not a change to a single screen.
  */
+import { instantsOf } from "../instant.ts";
 import type { AppError } from "./app-error.ts";
 import type { ListEndpoint, ListQuery, ListResult } from "./list-query.ts";
 
@@ -211,13 +212,14 @@ export function rangeParams(
   query: ListQuery,
   endpoint: ListEndpoint,
 ): Record<string, string> {
-  const { from, to } = query.range ?? {};
-  if (!from && !to) return {};
+  const days = query.range ?? {};
+  if (!days.from && !days.to) return {};
   if (!endpoint.range) {
     // Dropped in silence, it is a list that says "last week" over every row.
     unsupported(backend, "this endpoint takes no date range, but one was given");
     return {};
   }
+  const { from, to } = endpoint.range.instants ? instantsOf(days) : days;
   return {
     ...(from ? { [endpoint.range.from]: from } : {}),
     ...(to ? { [endpoint.range.to]: to } : {}),

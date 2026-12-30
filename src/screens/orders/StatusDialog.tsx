@@ -16,7 +16,7 @@ import type { Answer, Body } from "@/lib/api/shapes";
 import type { FormValues } from "@/lib/forms/types";
 import type { CustomDialogProps, RecordSource } from "@/lib/pages/binding";
 import { ReadFailure } from "@/lib/pages/blocks";
-import { instantOf } from "@/lib/pages/instant";
+import { instantOf } from "@/lib/instant";
 import { Note } from "@/lib/pages/PageDialogs";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import { shippedName } from "@/lib/pages/shipped";

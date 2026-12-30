@@ -550,6 +550,8 @@ export interface TableBlockBinding<Row> extends RowSource<Row> {
   columns: ColumnBindings<Row>;
   /** Said where there are no rows, as a key under `words`. */
   empty: string;
+  /** One choice over the rows, sent as a filter: its words are keys under `words`. */
+  narrowedBy?: { key: string; label: string; all: string; choices: ChoiceSource };
 }
 export interface TimelineEntry {
   title: string;

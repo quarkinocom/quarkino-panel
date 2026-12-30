@@ -5,7 +5,7 @@ import { isUnanswered } from "@/lib/api/app-error";
 import { recordOrderPaymentReturn } from "@/lib/api/generated/quarkino-operations";
 import type { Body } from "@/lib/api/shapes";
 import type { CustomDialogProps } from "@/lib/pages/binding";
-import { instantOf } from "@/lib/pages/instant";
+import { instantOf } from "@/lib/instant";
 import { Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 

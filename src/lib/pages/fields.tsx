@@ -14,7 +14,7 @@ import { registerField, type FieldControlProps } from "@/lib/forms/registry";
 import type { FieldMetadata, FormValues } from "@/lib/forms/types";
 
 import type { FieldBinding, FieldChoice, Reading } from "./binding";
-import { instantOf } from "./instant";
+import { instantOf } from "@/lib/instant";
 import { FIELD_TYPES } from "./field-types";
 import type { PageText } from "./PageProvider";
 import {

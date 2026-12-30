@@ -235,7 +235,10 @@ function listOf(path, operation, deref) {
 
   // `name` and `-name` are one field in two directions.
   const sortable = [...new Set((query.get("sort")?.enum ?? []).map((v) => v.replace(/^-/, "")))];
-  const range = rangeOf([...query.keys()]);
+  const days = rangeOf([...query.keys()]);
+  // A range of instants, not of days: a bare day is refused.
+  const range =
+    days && query.get(days.from)?.format === "date-time" ? { ...days, instants: true } : days;
   return {
     pagination,
     itemsKey,

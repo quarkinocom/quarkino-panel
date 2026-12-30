@@ -95,6 +95,27 @@ const seed = (): Deposit[] => [
     paidAt: null,
     createdAt: "2026-12-16T09:30:00.000Z",
   },
+  {
+    depositId: "dep_5",
+    walletId: "wal_hossein",
+    userId: "usr_hossein",
+    user: person("usr_hossein", "Hossein Moradi"),
+    status: "PAID",
+    amountMinor: 550000,
+    currencyCode: "IRT",
+    priceMinor: 500000,
+    priceCurrencyCode: "IRT",
+    product: { key: "credit-500", title: "500,000 + bonus" },
+    paidBy: { kind: "provider", key: "cafebazaar", label: "Cafe Bazaar" },
+    payment: null,
+    rejectReason: null,
+    reversedMinor: 0,
+    // The money went back after the credit was spent, so nothing was taken again.
+    refundReportedAt: "2026-12-18T14:50:00.000Z",
+    entryId: "ent_5",
+    paidAt: "2026-12-16T07:01:00.000Z",
+    createdAt: "2026-12-16T07:00:00.000Z",
+  },
 ];
 
 export function walletDepositAnswers(): FixtureAnswer[] {

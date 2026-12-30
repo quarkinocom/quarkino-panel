@@ -9,7 +9,7 @@ import { TimePicker } from "@/components/ui/time-picker";
 import { clockIn, formatDateTime, isoDayIn } from "@/lib/format";
 import type { FieldControlProps } from "@/lib/forms/registry";
 
-import { instantOf } from "./instant";
+import { instantOf } from "@/lib/instant";
 
 /**
  * A page form's time and date-and-time controls. The time picker is drawn by

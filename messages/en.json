@@ -24601,11 +24601,14 @@
       "title": "Wallets",
       "views": {
         "list": {
-          "title": "A customer’s wallets",
-          "subtitle": "Wallets are seen one customer at a time; there is no list of every wallet.",
+          "title": "Wallets",
+          "subtitle": "Every customer’s wallets. To see one person’s, search for them.",
           "actions": {
             "wallets-for-everybody": {
               "label": "Wallets for everybody"
+            },
+            "new-wallet": {
+              "label": "New wallet"
             }
           },
           "filters": {
@@ -24615,6 +24618,9 @@
           },
           "search": "Find the customer by name, email or phone",
           "columns": {
+            "who": {
+              "label": "Customer"
+            },
             "title": {
               "label": "Wallet"
             },
@@ -24649,22 +24655,23 @@
             }
           },
           "empty": {
-            "title": "Type a customer’s id",
-            "body": "Their wallets show here. If they have none yet and auto-provisioning is on, this very read creates them."
+            "title": "No wallet yet",
+            "body": "A wallet is made with “New wallet”, or when the customer opens their own. Looking here makes nothing.",
+            "action": {
+              "label": "New wallet"
+            }
           }
         },
         "wallet": {
           "actions": {
+            "unfreeze": {
+              "label": "Unfreeze"
+            },
             "freeze": {
               "label": "Freeze"
             },
             "credit-or-debit": {
               "label": "Credit or debit"
-            }
-          },
-          "more": {
-            "unfreeze": {
-              "label": "Unfreeze"
             }
           },
           "tabs": {
@@ -24712,6 +24719,12 @@
                 "entries-newest-first": {
                   "title": "Entries, newest first",
                   "note": "The next page loads with “More” (cursor).",
+                  "actions": {
+                    "more-rows": {
+                      "label": "More rows",
+                      "toast": "The next rows came"
+                    }
+                  },
                   "columns": {
                     "code": {
                       "label": "No."
@@ -24728,6 +24741,14 @@
                     "when": {
                       "label": "When"
                     }
+                  },
+                  "rowActions": {
+                    "open-the-order": {
+                      "label": "Open the order"
+                    },
+                    "open-the-deposit": {
+                      "label": "Open the deposit"
+                    }
                   }
                 }
               }
@@ -24735,35 +24756,57 @@
             "summary": {
               "label": "Summary",
               "main": {
-                "stats": {
-                  "items": {
-                    "opening": {
-                      "label": "Opening balance"
-                    },
-                    "closing": {
-                      "label": "Closing balance"
-                    }
-                  }
-                },
-                "by-kind": {
-                  "title": "By kind",
-                  "columns": {
-                    "k": {
-                      "label": "Kind"
-                    },
-                    "d": {
-                      "label": "Direction"
-                    },
-                    "n": {
-                      "label": "Count"
-                    },
-                    "t": {
-                      "label": "Total"
+                "range": {
+                  "title": "Range",
+                  "fields": {
+                    "r": {
+                      "label": "From / to"
                     }
                   }
                 }
               }
             }
+          }
+        },
+        "newWallet": {
+          "title": "New wallet",
+          "side": {
+            "callout": {
+              "body": "Wallets are never closed, only frozen. The customer is not told."
+            }
+          },
+          "sections": {
+            "wallet": {
+              "title": "Wallet",
+              "fields": {
+                "owner": {
+                  "label": "Customer",
+                  "help": "Find them by name, email or phone."
+                },
+                "title": {
+                  "label": "Title"
+                },
+                "code": {
+                  "label": "Code",
+                  "help": "If the customer already has a wallet with this code, that one opens and nothing is made. If it is in another currency, use another code."
+                },
+                "cur": {
+                  "label": "Currency"
+                },
+                "purpose": {
+                  "label": "Purpose",
+                  "placeholder": "Optional, up to 200 characters"
+                },
+                "def": {
+                  "label": "Default in this currency",
+                  "help": "Switched on, it takes the place of this customer’s present default in that currency. Checkout, refunds and cashback use the default."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create wallet",
+            "toast": "The wallet is ready"
           }
         }
       },
@@ -24778,7 +24821,7 @@
                 },
                 "debit": {
                   "label": "Debit",
-                  "description": "Up to what is available"
+                  "description": "Up to what is available: {available}"
                 }
               },
               "label": "Direction"
@@ -24801,8 +24844,15 @@
           "toast": "Adjustment recorded"
         },
         "freeze": {
+          "fields": {
+            "reason": {
+              "label": "Reason (optional)",
+              "help": "Up to 500 characters. Only colleagues see it, not the customer.",
+              "placeholder": "For example: a suspicious sign-in"
+            }
+          },
           "title": "Freeze “{name}”?",
-          "body": "The customer cannot spend, transfer or top it up, and checkout skips it. Credits such as refunds still land. No reason is recorded and the customer is not told.",
+          "body": "The customer cannot spend, transfer or top it up; checkout skips it. Credits such as refunds still land and held payments are captured as usual. The customer is not told.",
           "confirm": {
             "label": "Freeze"
           },
@@ -24810,7 +24860,18 @@
         },
         "unfreeze": {
           "title": "Unfreeze “{name}”?",
-          "body": "If the system froze it after a store refund of spent credit, unfreezing forgives that debt. Check Deposits first.",
+          "body": "The customer can spend, transfer and top it up again. They are not told.",
+          "confirm": {
+            "label": "Unfreeze"
+          },
+          "toast": "Wallet active again"
+        },
+        "unfreezeOwed": {
+          "title": "Unfreeze with {owed} still owed?",
+          "body": "A top-up was refunded after its credit had been spent. Unfreezing does not collect what is owed: the customer can spend from the wallet again.",
+          "callout": {
+            "body": "Look at the deposit first and settle what is owed."
+          },
           "confirm": {
             "label": "Unfreeze"
           },
@@ -24818,19 +24879,18 @@
         },
         "backfill": {
           "title": "Make wallets for every existing user?",
-          "body": "Users without their automatic wallets get them. It is a one-off and safe to repeat. The page waits until it ends, and on a large shop it may be cut off half way; press again then.",
+          "body": "Users without their automatic wallets get them. It is a one-off and safe to repeat. The page waits until it ends. If the connection drops, press again; no wallet is made twice.",
           "confirm": {
             "label": "Start"
           },
-          "toast": "Wallets made"
+          "toast": "{count, plural, one {# user processed} other {# users processed}}"
         }
       },
       "words": {
         "active": "Active",
         "frozen": "Frozen",
         "default": "Default",
-        "detail-sub": "{code} · {currency}",
-        "search-first": "Find the customer by name or email",
+        "detail-sub": "{owner} · {code} · {currency}",
         "no-entries": "No entries yet",
         "credit": "Credit",
         "debit": "Debit",
@@ -24838,10 +24898,46 @@
         "debit-amount": "−{amount}",
         "adjust-credit": "Credit {amount} to “{name}”?",
         "adjust-debit": "Debit {amount} from “{name}”?",
-        "adjust-recorded": "It is recorded and cannot be removed; to undo, record the opposite.",
+        "adjust-recorded": "It is recorded and cannot be removed; to undo, record the opposite. The customer reads the reason in an email. You cannot adjust your own wallet.",
         "drifted": "Ledger drift",
         "owner": "Customer",
-        "owner-help": "The wallets of this one person are shown."
+        "owner-help": "Left empty, everybody’s wallets are shown.",
+        "no-owner": "No customer",
+        "kind": "Kind",
+        "every-kind": "All",
+        "kinds": {
+          "ORDER_PAYMENT": "Order payment",
+          "ORDER_REFUND": "Order refund",
+          "CASHBACK": "Cashback",
+          "DEPOSIT": "Deposit (top-up)",
+          "DEPOSIT_REVERSAL": "Top-up reversed",
+          "ADMIN_ADJUST": "Admin adjustment",
+          "TRANSFER": "Transfer",
+          "ACCOUNT_MERGE_OUT": "Moved to the merged account",
+          "ACCOUNT_MERGE_IN": "Moved from a merged account"
+        },
+        "range": "From / to",
+        "range-help": "Empty: every entry.",
+        "opening": "Opening",
+        "closing": "Closing",
+        "direction": "Direction",
+        "count": "Count",
+        "total": "Total",
+        "by-kind": "By kind",
+        "drift-title": "This wallet needs a technical check",
+        "drift-body": "The balance does not match the ledger, so credits and debits are closed. It cannot be repaired here; tell your technical contact: this command on the server lists and repairs it:",
+        "froze": "{name} froze this wallet",
+        "froze-system": "The system froze this wallet",
+        "froze-unknown": "This wallet is frozen",
+        "froze-kept-nothing": "No reason was kept for this freeze.",
+        "froze-reason": "Reason: {reason}",
+        "owed": "A top-up was refunded after its credit had been spent. {owed} is owed.",
+        "owed-unread": "A top-up was refunded after its credit had been spent. What is owed is on the deposit’s page.",
+        "open-deposit": "Open the deposit",
+        "frozen-by": "Frozen by",
+        "frozen-at": "When",
+        "frozen-why": "Reason",
+        "system": "The system"
       }
     },
     "transactions": {
