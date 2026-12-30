@@ -206,6 +206,19 @@ export function runJob({ jobs, next }: JobStore, id: string, became: Partial<Det
 
 const EXPORTERS: Exporter[] = [
   {
+    key: "geo.divisions",
+    label: "Places",
+    description: "The places an operator loaded from a spreadsheet.",
+    formats: ["csv", "xlsx"],
+    mayIncludePersonal: false,
+    filterSchema: { type: "object", additionalProperties: false, properties: {} },
+    columns: [
+      { key: "key", label: "Key", type: "text" },
+      { key: "name_en", label: "Name (English)", type: "text" },
+      { key: "level", label: "Level", type: "text" },
+    ],
+  },
+  {
     key: "people.customers",
     label: "Customers",
     description: "Everyone with an account.",

@@ -83,6 +83,24 @@ const ROWS: Seed[] = [
     { ...STORED, clearable: false },
   ],
   ["loyalty_season", "Season", "loyalty", "TEXT", "winter"],
+  [
+    "address_division_depth",
+    "Address depth",
+    "general",
+    "SELECT",
+    "CITY",
+    {
+      isPublic: true,
+      config: {
+        options: [
+          { value: "PROVINCE", label: "Province" },
+          { value: "CITY", label: "City" },
+          { value: "NEIGHBOURHOOD", label: "Neighbourhood" },
+        ],
+      },
+    },
+  ],
+  ["address_division_required", "Place required", "general", "BOOLEAN", false, { isPublic: true }],
 ];
 
 const seed = (): Setting[] =>

@@ -2796,10 +2796,13 @@
         },
         "search": {
           "title": "Find a place",
-          "subtitle": "A name in any language; each result with its ancestors.",
+          "subtitle": "Any part of a name, in any language; accents, spaces and letter forms make no difference. Each result with its ancestors.",
           "filters": {
             "level": {
               "label": "Level"
+            },
+            "retired": {
+              "label": "Retired"
             }
           },
           "search": "Place name, in any language",
@@ -2808,7 +2811,7 @@
               "label": "Place"
             },
             "lv": {
-              "label": "Level"
+              "label": "Level and state"
             },
             "iso": {
               "label": "Code"
@@ -2823,6 +2826,13 @@
             },
             "move": {
               "label": "Move"
+            },
+            "retire": {
+              "label": "Retire"
+            },
+            "restore": {
+              "label": "Restore",
+              "toast": "The place can be chosen again"
             }
           },
           "empty": {
@@ -2846,8 +2856,15 @@
             "name-in-another-language": {
               "label": "Name in another language"
             },
+            "retire": {
+              "label": "Retire"
+            },
             "delete": {
               "label": "Delete"
+            },
+            "restore": {
+              "label": "Restore",
+              "toast": "The place can be chosen again"
             }
           },
           "tabs": {
@@ -2864,9 +2881,13 @@
               "main": {
                 "details": {
                   "title": "Details",
+                  "note": "A place from your own file says “From a spreadsheet” here, with a custom:… key.",
                   "rows": {
                     "name": {
                       "label": "Name"
+                    },
+                    "base-name": {
+                      "label": "Base name"
                     },
                     "level": {
                       "label": "Level"
@@ -2882,6 +2903,15 @@
                     },
                     "longitude": {
                       "label": "Longitude"
+                    },
+                    "where-it-came-from": {
+                      "label": "Where it came from"
+                    },
+                    "pack": {
+                      "label": "Pack"
+                    },
+                    "source-key": {
+                      "label": "Source key"
                     }
                   }
                 },
@@ -2919,6 +2949,9 @@
                   }
                 }
               }
+            },
+            "history": {
+              "label": "History"
             }
           }
         },
@@ -3036,7 +3069,7 @@
         },
         "reorder": {
           "title": "Order of the places",
-          "body": "Every place at this level is sent together.",
+          "body": "The ones you place come first, and the rest follow in their own order. Up to 500 at a time.",
           "confirm": {
             "label": "Save order"
           },
@@ -3044,14 +3077,72 @@
         },
         "delete": {
           "title": "Delete “{name}”?",
-          "body": "Only a place with nothing inside can be deleted. Refused while a promotion names it. This cannot be undone.",
+          "body": "Only a place with nothing inside can be deleted. Refused while a published promotion is limited to it, and the promotions are named. This cannot be undone.",
           "callout": {
-            "body": "Shipping zones that include this place are not checked; review them before deleting."
+            "body": "If a shipping zone lists this place, deletion is refused and the zones are named. In that case retire the place instead."
           },
           "confirm": {
             "label": "Delete"
           },
           "toast": "Place deleted"
+        },
+        "deleteRefused": {
+          "title": "“{name}” was not deleted",
+          "body": "Or retire the place itself instead: no new address can choose it, and whatever names it keeps it.",
+          "confirm": {
+            "label": "Retire"
+          },
+          "toast": "Place retired"
+        },
+        "retire": {
+          "title": "Retire “{name}”?",
+          "body": "It leaves the address form, and a new address cannot name it. Addresses, orders, shipping zones and promotions that name it keep it. The places inside it are not retired. You can restore it at any time.",
+          "confirm": {
+            "label": "Retire"
+          },
+          "toast": "Place retired"
+        },
+        "pack": {
+          "title": "{name}",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "installPack": {
+          "title": "Install “{name}”?",
+          "body": "{count, plural, one {# place is} other {# places are}} added to the tree. It runs in the background and the card shows its status. If places from your file have the same names, nothing is written and they are listed.",
+          "confirm": {
+            "label": "Install"
+          },
+          "toast": "The install is queued"
+        },
+        "updatePack": {
+          "title": "Update “{name}”?",
+          "callout": {
+            "body": "It does not go back to the older version."
+          },
+          "confirm": {
+            "label": "Update"
+          },
+          "toast": "The update is queued"
+        },
+        "adoptPack": {
+          "title": "{count, plural, one {# place is} other {# places are}} already there",
+          "body": "These places came from your own file. Taken over by the pack, they keep your names, and later versions leave them as they are. Or rename or delete them, and install again.",
+          "confirm": {
+            "label": "Take them over"
+          },
+          "toast": "The install is queued"
+        },
+        "uninstallPack": {
+          "title": "Uninstall “{name}”?",
+          "callout": {
+            "body": "You can install the pack again, but places it retired stay retired until you restore them in the tree."
+          },
+          "confirm": {
+            "label": "Uninstall"
+          },
+          "toast": "The uninstall is queued"
         },
         "translation": {
           "fields": {
@@ -3067,6 +3158,35 @@
             "label": "Save"
           },
           "toast": "Name saved"
+        },
+        "export": {
+          "fields": {
+            "fmt": {
+              "options": {
+                "csv": {
+                  "label": "CSV"
+                },
+                "xlsx": {
+                  "label": "XLSX"
+                }
+              },
+              "label": "Format"
+            },
+            "cols": {
+              "options": {
+                "all": {
+                  "label": "All"
+                }
+              },
+              "label": "Columns"
+            }
+          },
+          "title": "Export places",
+          "body": "Only the places that came from your own file, one row each. The file can be edited and imported again.",
+          "confirm": {
+            "label": "Build the file"
+          },
+          "toast": "Queued; it will be ready under Exports"
         }
       },
       "words": {
@@ -3095,7 +3215,6 @@
         "search-first": "Type the name of a place",
         "nothing-inside": "Nothing is inside this place",
         "top": "This is the top level",
-        "too-many": "There are more than {max, number} places here, and the server cannot take the order of so many.",
         "nothing-to-order": "There are fewer than two places here",
         "continent": {
           "africa": "Africa",
@@ -3115,7 +3234,92 @@
         "counts": "Places at each level",
         "reload-roots": "Reload roots",
         "children": "Children",
-        "inside-count": "{count, number} inside"
+        "inside-count": "{count, number} inside",
+        "retired": "Retired",
+        "show-retired": "Show retired",
+        "only-retired": "Retired only",
+        "only-active": "Without the retired",
+        "first-of-many": "The first {max, number} are here; the rest follow in their own order.",
+        "tab-places": "Places",
+        "tab-packs": "Packs",
+        "address-title": "How far a customer’s address goes",
+        "address-depth": "Address depth",
+        "address-required": "Place required",
+        "address-change": "Change in Settings",
+        "on": "On",
+        "off": "Off",
+        "address-note": "Off: an address with only text is saved too. On: an address must name its place down to this depth, and a site or app that sends only text is refused. A country whose tree stops above this depth is never asked.",
+        "from-pack": "From a pack",
+        "from-file": "From a spreadsheet",
+        "from-hand": "By hand, or from the installation",
+        "open-promotions": "Open them",
+        "open-of": "Open {name}",
+        "packs-note": "A pack is a ready list of a country’s places. It installs in the background, and what you changed is left alone.",
+        "no-packs": "This version carries no pack",
+        "status": "Status",
+        "status-NONE": "Not installed",
+        "status-INSTALLING": "Installing…",
+        "status-INSTALLED": "Installed",
+        "status-FAILED": "Failed",
+        "status-UNINSTALLING": "Uninstalling…",
+        "why": "Why",
+        "version": "Version",
+        "version-ready": "{installed}; {ready} is ready",
+        "levels": "Levels",
+        "pack-places": "Places",
+        "place-count": "{count, plural, one {# place} other {# places}}",
+        "requires": "Requires",
+        "requires-met": "{name} (installed)",
+        "requires-unmet": "{name} (install it first)",
+        "sources": "Source",
+        "read-on": "read on {date}",
+        "licence": "Licence",
+        "attribution": "Attribution",
+        "details": "Details",
+        "install": "Install",
+        "install-again": "Install again",
+        "update": "Update",
+        "uninstall": "Uninstall",
+        "see-conflicts": "See the conflicts",
+        "act-on": "{act}: {name}",
+        "job-note": "The status refreshes by itself. Until this ends, no other install or uninstall starts for this pack.",
+        "check-again": "Check again",
+        "job-lost": "The status could not be read",
+        "pack-key": "Key",
+        "country": "Country",
+        "in-tree": "In the tree now",
+        "in-tree-retired": "Retired",
+        "installed-version": "Installed version",
+        "ready-version": "Version ready",
+        "update-new": "New places are added.",
+        "update-untouched": "A place nobody touched follows the new data.",
+        "update-kept": "What you renamed, moved or deleted stays as you left it.",
+        "update-gone": "A place missing from the new version stays.",
+        "conflict-place": "Place",
+        "conflict-row": "Row of the pack",
+        "held-by": "Held by",
+        "held-by-pack": "Another pack: {key}",
+        "adopt-not": "Some of these did not come from your file, and the pack does not take those over. Rename or delete them, and install again.",
+        "what-happens": "What happens",
+        "gone": "{count, plural, one {# place is} other {# places are}} deleted",
+        "kept-retired": "{count, plural, one {# place is} other {# places are}} retired, because something still needs them",
+        "because-address": "{count, number} named by an address",
+        "because-shippingZone": "{count, number} listed by a shipping zone",
+        "because-promotion": "{count, number} named by a promotion",
+        "because-placeBelow": "{count, number} of your own places are inside them",
+        "names-kept": "{count, plural, one {# province stays} other {# provinces stay}}, with the names this pack gave",
+        "own-places": "Your own places",
+        "own-import": "Import from a spreadsheet",
+        "own-import-body": "For a country with no pack, or a list of your own.",
+        "own-export": "Export places",
+        "own-export-body": "The places that came from your file, to edit and import again.",
+        "import": "Import",
+        "export": "Export",
+        "export-none": "This export is not open to you.",
+        "history-by": "{name}: {what}",
+        "history-system": "The system",
+        "history-none": "Nothing recorded yet",
+        "history-hidden": "Your role may not read the audit log"
       }
     },
     "settings": {

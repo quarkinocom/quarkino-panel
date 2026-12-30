@@ -7,6 +7,7 @@ import { localeNames, locales } from "@/i18n/config";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
 import type { FormValues } from "@/lib/forms/types";
 import type {
+  Chip,
   FieldBinding,
   FieldBindings,
   FormBinding,
@@ -19,21 +20,39 @@ import type {
 } from "@/lib/pages/binding";
 
 import { Ancestors } from "./Ancestors";
-import { DivisionTree } from "./DivisionTree";
+import { DeleteRefusedDialog } from "./DeleteRefusedDialog";
+import { DivisionsPage } from "./DivisionsPage";
+import { ExportPlacesDialog } from "./ExportPlacesDialog";
+import {
+  AdoptPackDialog,
+  InstallPackDialog,
+  PackDialog,
+  UninstallPackDialog,
+  UpdatePackDialog,
+} from "./pack-dialogs";
+import { PlaceHistory } from "./PlaceHistory";
 import {
   depthOf,
   divisionAt,
+  isImported,
   isLevel,
+  isRetired,
   LEVELS,
   levelName,
   pathOf,
   placeName,
+  retiredChip,
   thisDivision,
 } from "./places";
 import type { Division, Level, Place } from "./places";
 import { ReorderDialog } from "./ReorderDialog";
 
 type Found = Row<"searchDivisions", "divisions">;
+
+const levelAndState = (place: Place, reading: Reading): Chip[] => [
+  { label: levelName(place.level, reading), tone: "info" },
+  ...(isRetired(place) ? [retiredChip(reading)] : []),
+];
 
 const search: ListBinding<Found> = {
   kind: "list",
@@ -48,6 +67,13 @@ const search: ListBinding<Found> = {
       options: (reading) =>
         LEVELS.map((level) => ({ value: level, label: levelName(level, reading) })),
     },
+    retired: {
+      key: "isActive",
+      options: ({ words }) => [
+        { value: "false", label: words("only-retired") },
+        { value: "true", label: words("only-active") },
+      ],
+    },
   },
   columns: {
     name: {
@@ -56,7 +82,7 @@ const search: ListBinding<Found> = {
         subtitle: pathOf(place.ancestors, words),
       }),
     },
-    lv: { value: (place, reading) => ({ label: levelName(place.level, reading), tone: "info" }) },
+    lv: { value: levelAndState },
     iso: { value: (place) => place.isoCode },
     cc: { value: (place) => place.countryCode },
   },
@@ -73,7 +99,13 @@ const inside: TableBlockBinding<Place> = {
   columns: {
     // The server counts from nought, and a person from one.
     o: { value: (place) => place.sortOrder + 1, sort: "sortOrder" },
-    n: { value: (place, { words }) => placeName(place, words), sort: "name" },
+    n: {
+      value: (place, { words }) => ({
+        title: placeName(place, words),
+        subtitle: isRetired(place) ? words("retired") : null,
+      }),
+      sort: "name",
+    },
     lv: {
       value: (place, reading) => ({ label: levelName(place.level, reading), tone: "neutral" }),
     },
@@ -91,12 +123,23 @@ const detail: RecordBinding<Division> = {
   source: thisDivision,
   title: (division, { words }) => placeName(division, words),
   subtitle: (division, { words }) => pathOf(division.ancestors, words),
-  chips: (division, reading) => [{ label: levelName(division.level, reading), tone: "info" }],
+  chips: (division, reading) => [
+    ...levelAndState(division, reading),
+    ...(division.childCount
+      ? [
+          {
+            label: reading.words("inside-count", { count: division.childCount }),
+            tone: "neutral" as const,
+          },
+        ]
+      : []),
+  ],
   blocks: {
     "overview.details": {
       kind: "fields",
       rows: {
-        name: { value: (division: Division) => division.name },
+        name: { value: (division: Division, { words }) => placeName(division, words) },
+        "base-name": { value: (division: Division) => division.name },
         level: { value: (division: Division, reading) => levelName(division.level, reading) },
         "country-code": { value: (division: Division) => division.countryCode },
         "iso-code": { value: (division: Division) => division.isoCode },
@@ -106,10 +149,17 @@ const detail: RecordBinding<Division> = {
         longitude: {
           value: (division: Division, reading) => coordinate(division.longitude, reading),
         },
+        "where-it-came-from": {
+          value: ({ packKey, sourceKey }: Division, { words }) =>
+            words(packKey ? "from-pack" : isImported(sourceKey) ? "from-file" : "from-hand"),
+        },
+        pack: { value: (division: Division) => division.packKey },
+        "source-key": { value: (division: Division) => division.sourceKey },
       },
     },
     "overview.inside": inside,
     "overview.ancestors": { kind: "custom", Component: Ancestors, framed: true },
+    "history.timeline": { kind: "custom", Component: PlaceHistory },
   },
 };
 
@@ -280,20 +330,46 @@ const translation: FormDialogBinding<Division> = {
 };
 
 export const binding: PageBinding = {
-  recordName: (division: Division) => division.name,
-  views: { tree: { kind: "custom", Component: DivisionTree }, search, detail, form, edit },
+  recordName: (division: Division) => division.displayName ?? division.name,
+  views: { tree: { kind: "custom", Component: DivisionsPage }, search, detail, form, edit },
   actions: {
     "add-inside": {
       when: ({ level }: Division) => level !== "NEIGHBOURHOOD",
       query: ({ id }: Division) => ({ parent: id }),
+    },
+    retire: { when: (place: Place) => !isRetired(place) },
+    restore: {
+      when: isRetired,
+      request: ({ id }: Place) => ({
+        params: { id },
+        body: { isActive: true } satisfies Body<"updateDivision">,
+      }),
     },
   },
   dialogs: {
     move,
     translation,
     reorder: { kind: "custom", Component: ReorderDialog },
+    retire: {
+      kind: "confirm",
+      request: ({ id }: Place) => ({
+        params: { id },
+        body: { isActive: false } satisfies Body<"updateDivision">,
+      }),
+    },
+    deleteRefused: { kind: "custom", Component: DeleteRefusedDialog },
+    pack: { kind: "custom", Component: PackDialog },
+    installPack: { kind: "custom", Component: InstallPackDialog },
+    updatePack: { kind: "custom", Component: UpdatePackDialog },
+    adoptPack: { kind: "custom", Component: AdoptPackDialog },
+    uninstallPack: { kind: "custom", Component: UninstallPackDialog },
+    export: { kind: "custom", Component: ExportPlacesDialog },
     delete: {
       kind: "confirm",
+      refusals: {
+        "geo.named_by_promotion": "deleteRefused",
+        "geo.named_by_shipping_zone": "deleteRefused",
+      },
       request: ({ id }: Place) => ({ params: { id } }),
       // From its own page there is no page left; from its parent's there is.
       after: (_answer, tools, { id }: Place, page) => {

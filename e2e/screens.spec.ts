@@ -55,6 +55,13 @@ test("a place is found in the tree, opened and edited", async ({ page, consoleEr
   await page.getByRole("link", { name: "Edit", exact: true }).click();
   await expect(page.getByLabel("Base name")).toHaveValue("Asia");
   await passesAxe(page);
+
+  await page.goto("/system/divisions?tab=packs");
+  await page
+    .getByRole("button", { name: "See the conflicts: Iran: Tehran neighbourhoods" })
+    .click();
+  await expect(page.getByText("2 places are already there")).toBeVisible();
+  await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
 

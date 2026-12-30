@@ -465,6 +465,7 @@ function fixtureAccess(requested: string | null): Response {
           "currencies.*",
           "features.*",
           "divisions.*",
+          "division_packs.*",
           "settings.*",
           "media.*",
           "private_links.create",
