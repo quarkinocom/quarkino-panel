@@ -32,7 +32,7 @@ import { nameOf } from "../users/users";
 import { ComponentsBlock } from "./ComponentsBlock";
 import { ClassInUseDialog } from "./ClassInUseDialog";
 import { percent } from "./percent";
-import { AllGaps, OwnGap, Periods } from "./RateGaps";
+import { AllGaps, OwnGap, Periods } from "./rate-gaps";
 import { className, zoneName, type Rate } from "./rates";
 import { period, standing } from "./standing";
 import { TaxCheck } from "./TaxCheck";

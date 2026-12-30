@@ -25,10 +25,10 @@ export const SecretsDialog = dynamic(() =>
   import("./SecretsDialog").then((module) => module.SecretsDialog),
 );
 export const MethodBookedDialog = dynamic(() =>
-  import("./BookedDialogs").then((module) => module.MethodBookedDialog),
+  import("./booked-dialogs").then((module) => module.MethodBookedDialog),
 );
 export const SlotBookedDialog = dynamic(() =>
-  import("./BookedDialogs").then((module) => module.SlotBookedDialog),
+  import("./booked-dialogs").then((module) => module.SlotBookedDialog),
 );
 export const DeleteZoneDialog = dynamic(() =>
   import("./delete-dialogs").then((module) => module.DeleteZoneDialog),

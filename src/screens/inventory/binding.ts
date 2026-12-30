@@ -42,7 +42,7 @@ import {
   LocationCountedDialog,
   LocationHoldsStockDialog,
   StocktakeOverlapDialog,
-} from "./RefusedDialogs";
+} from "./refused-dialogs";
 import { RetiredUnits } from "./RetiredUnits";
 import { RetireDialog } from "./RetireDialog";
 import {

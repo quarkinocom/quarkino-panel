@@ -10,7 +10,7 @@ import { perAnswer } from "@/lib/pages/per-answer";
 
 import { EffectList, PathGraph } from "./PathGraph";
 import { MoveForm, StateForm } from "./workflow-forms";
-import { ChangedDialog, DraftMoveDialog, RetireRefusedDialog } from "./RefusedDialogs";
+import { ChangedDialog, DraftMoveDialog, RetireRefusedDialog } from "./refused-dialogs";
 import {
   canGo,
   categoryChip,

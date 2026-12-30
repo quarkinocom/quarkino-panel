@@ -24,7 +24,7 @@ import type { FormGroup } from "@/lib/pages/PageForm";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import { config } from "./config";
-import type { Changed } from "./RefusedDialogs";
+import type { Changed } from "./refused-dialogs";
 import { MOVE_GROUPS, moveBindings, STATE_GROUPS, stateBindings } from "./form-fields";
 import {
   ISSUES_INVOICE,
