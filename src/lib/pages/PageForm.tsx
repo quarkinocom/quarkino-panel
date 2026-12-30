@@ -98,6 +98,7 @@ export function PageForm({
   successMessage,
   cancel,
   saveBar,
+  says,
   onSubmit,
 }: {
   groups: readonly FormGroup[];
@@ -111,6 +112,8 @@ export function PageForm({
   cancel?: React.ReactNode;
   /** For a form that is the page: its buttons stay in view at the foot. */
   saveBar?: SchemaFormProps["saveBar"];
+  /** What it says of what it holds now, above its fields: where a date typed so far leads, say. */
+  says?: (values: FormValues) => React.ReactNode;
   /** The values flat, by request property, whatever the sections were. */
   onSubmit: (values: FormValues) => Promise<void>;
 }) {
@@ -130,7 +133,9 @@ export function PageForm({
   // The form holds its values itself. They are followed here only where a field
   // comes and goes with them, its control reads them, or it offers what
   // another field's pick has.
-  const follows = Object.values(bindings).some((binding) => binding.when || binding.follows);
+  const follows =
+    says !== undefined ||
+    Object.values(bindings).some((binding) => binding.when || binding.follows);
   const [typed, setTyped] = React.useState<FormValues | null>(null);
   const now = typed ? flattened(typed) : (initial ?? {});
   const { byId, failed } = useChoices(asked, about, now);
@@ -190,6 +195,7 @@ export function PageForm({
           message={tPages("choices-failed-body")}
         />
       )}
+      {says?.(now)}
       <FieldServicesProvider services={services}>
         <SchemaForm
           fields={fields}

@@ -656,6 +656,14 @@ export interface FormDialogBinding<T> extends Named<T> {
   fields: FieldBindings;
   initial?(record: T): FormValues;
   request(values: FormValues, page: PageParams, record: T): RequestParts;
+  /** A sentence about what the form holds now, above its fields. */
+  says?(values: FormValues, record: T, reading: Reading): string | null;
+  /**
+   * The `error.key`s after which there is nothing to send again: somebody was
+   * faster, or it is too soon. The server's sentence takes the form's place, and
+   * the page is read again.
+   */
+  overtaken?: readonly string[];
   /** `values` are what was sent, for a dialog that leads to another about the same thing. */
   after?(answer: never, tools: PageTools, values: FormValues): void;
 }

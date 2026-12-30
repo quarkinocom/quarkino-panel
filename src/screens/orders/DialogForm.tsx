@@ -20,6 +20,7 @@ export function DialogForm({
   bindings,
   initial,
   about,
+  says,
   onSubmit,
   onClose,
   formKey,
@@ -35,6 +36,8 @@ export function DialogForm({
   bindings: FieldBindings;
   initial?: FormValues;
   about?: unknown;
+  /** What it says of what it holds now, above its fields. */
+  says?: React.ComponentProps<typeof PageForm>["says"];
   onSubmit: (values: FormValues) => Promise<void>;
   onClose: () => void;
   /** Another one starts the form over, inside the same dialog. */
@@ -73,6 +76,7 @@ export function DialogForm({
               bindings={bindings}
               initial={initial}
               about={about}
+              says={says}
               submitLabel={t(dialog.confirm.label)}
               successMessage={t(dialog.toast ?? dialog.confirm.label, values)}
               cancel={cancel}

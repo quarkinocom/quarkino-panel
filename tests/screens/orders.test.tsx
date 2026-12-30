@@ -733,7 +733,7 @@ test("a refund nobody answered stops every other, and leads to where it is decid
   assert.equal(screen.queryByRole("button", { name: "Refund" }), null);
   assert.equal(
     screen.getByRole("link", { name: "Settle it" }).getAttribute("href"),
-    "/commerce/refund-attempts",
+    "/commerce/refund-attempts?f.ids=rfd_3",
   );
   await tab("Payments");
   const refused = await screen.findByRole("row", { name: /The card has expired/ });
