@@ -72,7 +72,7 @@ export function transactionAnswers(): FixtureAnswer[] {
       "EUR",
       ["usr_ali", "Ali Nouri"],
       "2026-12-19T09:00:00.000Z",
-      { opsFlag: "amount_mismatch", relatedId: "ord_2" },
+      { opsFlag: "payments.amount_mismatch", relatedId: "ord_2" },
     ),
     payment(
       "pay_3",
@@ -94,6 +94,43 @@ export function transactionAnswers(): FixtureAnswer[] {
       "2026-12-16T09:00:00.000Z",
       { relatedType: "wallet_deposit", relatedId: "dep_1" },
     ),
+    payment(
+      "pay_5",
+      "PAY-2026-000098",
+      "FAILED",
+      720000,
+      "IRT",
+      ["usr_negar", "Negar Rezaei"],
+      "2026-12-15T09:00:00.000Z",
+      {
+        providerKey: "zarinpal",
+        methodKey: "zarinpal",
+        opsFlag: "payments.recheck_unresolved",
+        reason: "The bank could not be reached to confirm this payment, so it was closed.",
+        bankRef: null,
+        providerRef: "GW-98",
+      },
+    ),
+    payment(
+      "pay_6",
+      "PAY-2026-000095",
+      "CONFIRMED",
+      890000,
+      "IRT",
+      ["usr_ali", "Ali Nouri"],
+      "2026-12-14T09:00:00.000Z",
+      { providerKey: "stripe", methodKey: "stripe", opsFlag: "payments.disputed" },
+    ),
+    payment(
+      "pay_7",
+      "PAY-2026-000090",
+      "PENDING",
+      910000,
+      "IRT",
+      ["usr_sara", "Sara Mohammadi"],
+      "2026-12-13T09:00:00.000Z",
+      { providerKey: "zarinpal", methodKey: "zarinpal", bankRef: null },
+    ),
   ];
 
   const missing = () => refuse(404, "NOT_FOUND", "payment.not_found", "There is no such payment.");
@@ -101,6 +138,13 @@ export function transactionAnswers(): FixtureAnswer[] {
   const decide = (id: string, next: "CONFIRMED" | "FAILED", reason?: string) => {
     const found = payments.find((one) => one.id === id);
     if (!found) return missing();
+    // Asked again, the invented gateway says it was paid; put aside, only the mark comes off.
+    if (found.opsFlag === "payments.recheck_unresolved") {
+      payments = payments.map((one) =>
+        one.id === id ? { ...one, status: next, opsFlag: null } : one,
+      );
+      return ok({ transaction: { id, status: next } });
+    }
     if (found.status === next) return ok({ transaction: { id, status: next } });
     if (found.status !== "CLAIMED" && found.status !== "PENDING") {
       return refuse(409, "CONFLICT", "payment.already_decided", "This payment is already decided.");
@@ -115,12 +159,16 @@ export function transactionAnswers(): FixtureAnswer[] {
     [
       listPaymentTransactions,
       (request) => {
-        const { status: wanted, orderId } = request.query;
+        const { status: wanted, orderId, kind, opsFlag, providerKey, attention } = request.query;
         return paged(
           "transactions",
           payments.filter(
             (one) =>
               (!wanted || one.status === wanted) &&
+              (!kind || one.relatedType === kind) &&
+              (!opsFlag || one.opsFlag === opsFlag) &&
+              (!providerKey || one.providerKey === providerKey) &&
+              (attention !== "flagged" || Boolean(one.opsFlag)) &&
               (!orderId || (one.relatedType === "order" && one.relatedId === orderId)),
           ),
           request,

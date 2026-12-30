@@ -24857,6 +24857,15 @@
             "status": {
               "label": "Status"
             },
+            "provider": {
+              "label": "Provider"
+            },
+            "kind": {
+              "label": "Kind"
+            },
+            "flag": {
+              "label": "Flag"
+            },
             "date": {
               "label": "Date"
             }
@@ -24884,6 +24893,9 @@
             "flag": {
               "label": "Flag"
             },
+            "org": {
+              "label": "Organisation"
+            },
             "when": {
               "label": "When"
             }
@@ -24901,6 +24913,12 @@
             },
             "reject": {
               "label": "Reject"
+            },
+            "confirm-ask-the-gateway-again": {
+              "label": "Confirm: ask the gateway again"
+            },
+            "reject-take-the-flag-off": {
+              "label": "Reject: take the flag off"
             }
           },
           "empty": {
@@ -24916,9 +24934,62 @@
             "label": "Close"
           }
         },
+        "askAgain": {
+          "title": "Ask the gateway again?",
+          "body": "If the gateway says {amount} was paid, this payment is confirmed and that is final. If it says no, its flag comes off.",
+          "confirm": {
+            "label": "Ask"
+          },
+          "toast": "The gateway confirmed it; the payment is settled"
+        },
+        "saidNo": {
+          "title": "The gateway did not confirm it",
+          "body": "The payment provider has not confirmed this payment, so it cannot be confirmed here. Look it up at the provider.",
+          "confirm": {
+            "label": "Read the list again"
+          }
+        },
+        "stillSilent": {
+          "title": "Still no answer from the gateway",
+          "body": "The payment gateway isn’t available right now. Please try again shortly.",
+          "callout": {
+            "body": "Nothing changed and the payment stays in this list. You can also look it up in the gateway’s own panel."
+          },
+          "confirm": {
+            "label": "Ask again"
+          },
+          "toast": "The gateway confirmed it; the order is paid"
+        },
+        "cannotAsk": {
+          "title": "It cannot be asked from here",
+          "body": "This payment can no longer be confirmed.",
+          "callout": {
+            "body": "Find it in the gateway’s own panel. If money came, give it back there; then take the flag off."
+          },
+          "confirm": {
+            "label": "Take the flag off"
+          }
+        },
+        "unflag": {
+          "fields": {
+            "reason": {
+              "label": "Reason",
+              "help": "Up to 300 characters; kept in the audit log."
+            }
+          },
+          "title": "Take the flag off this payment?",
+          "body": "Look it up in the gateway’s panel first. The payment stays failed, leaves the flagged list and cannot be asked about again. The payer is not told.",
+          "confirm": {
+            "label": "Take it off"
+          },
+          "toast": "Flag taken off"
+        },
         "confirm": {
           "title": "Confirm {amount} from {payer} arrived?",
-          "body": "What the payment is for is settled in the same step: an order moves to paid, a top-up is credited. Confirming twice settles once, and it cannot be undone.",
+          "body": "What the payment is for is settled in the same step: an order becomes paid, or a top-up is credited, and the payer is told. Confirming is final.",
+          "callout": {
+            "body": "If nothing is left to pay, the money is confirmed and flagged “not applied”. Give it back in the gateway’s own panel; this row’s flag stays."
+          },
           "confirm": {
             "label": "Confirm"
           },
@@ -24928,11 +24999,11 @@
           "fields": {
             "reason": {
               "label": "Reason",
-              "help": "Up to 300 characters. The payer is told it."
+              "help": "Up to 300 characters. The bank reference the payer gave is kept."
             }
           },
           "title": "Reject the receipt of {payer}?",
-          "body": "The payer is told the reason. What the payment was for goes back to awaiting money.",
+          "body": "The payer reads the reason on their page and by email, in the language you write it in. What the payment was for is payable again, and they can send a new receipt.",
           "confirm": {
             "label": "Reject"
           },
@@ -24953,10 +25024,10 @@
         "bank-ref": "Bank reference",
         "claimed-at": "Claimed",
         "flag": "Flag",
-        "reason": "Reject reason",
+        "reason": "Reason",
         "receipt": "Receipt",
         "download": "Download the receipt",
-        "receipt-note": "It is downloaded, never opened in the panel.",
+        "receipt-note": "It is downloaded, never opened in the panel. Every download is in the audit log.",
         "close": "Close",
         "confirm": "Confirm",
         "reject": "Reject",
@@ -24964,7 +25035,36 @@
         "count-total": "{count, plural, one {# payment} other {# payments}}",
         "figure-flagged": "Flagged",
         "figure-claimed": "Claimed",
-        "figure-pending": "Pending"
+        "figure-pending": "Pending",
+        "order": "Order",
+        "wallet_deposit": "Wallet top-up",
+        "open-order": "Open the order",
+        "open-deposit": "Open the deposit",
+        "open-payer": "The payer’s page",
+        "order-number": "Order {number}",
+        "provider-ref": "Gateway reference",
+        "instance": "The instance",
+        "no-receipt": "No receipt was sent.",
+        "compare": "Compare the receipt with the bank statement. Confirming always takes this row’s amount; part of it cannot be confirmed.",
+        "ask-note": "Ask the gateway once more; if it says paid, the payment is confirmed. If the gateway’s panel shows no money came, take the flag off: the payment stays failed.",
+        "ask": "Ask the gateway again",
+        "take-off": "Take the flag off",
+        "disputed-title": "The payer disputes this with their bank",
+        "disputed": "Answer the dispute in the gateway’s own panel; there is nothing to do for it here. The gateway holds the money until the bank decides.",
+        "lost-title": "The bank gave the money back to the payer",
+        "lost": "The order still reads paid and does not change by itself. Open it and decide about the goods.",
+        "flags": {
+          "not_applied": "Not applied",
+          "second_charge": "Charged twice",
+          "amount_mismatch": "Amount mismatch",
+          "charge_reused": "Reused gateway receipt",
+          "apply_refused": "Applying refused",
+          "follow_up_failed": "Follow-up failed",
+          "recheck_unresolved": "No answer",
+          "kind_undeclared": "Unknown purpose",
+          "disputed": "Disputed",
+          "dispute_lost": "Dispute lost"
+        }
       }
     },
     "refund-attempts": {

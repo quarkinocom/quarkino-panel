@@ -41,6 +41,18 @@ export const config: PageConfig = {
           label: "views.list.filters.status.label",
         },
         {
+          id: "provider",
+          label: "views.list.filters.provider.label",
+        },
+        {
+          id: "kind",
+          label: "views.list.filters.kind.label",
+        },
+        {
+          id: "flag",
+          label: "views.list.filters.flag.label",
+        },
+        {
           id: "date",
           label: "views.list.filters.date.label",
         },
@@ -80,6 +92,11 @@ export const config: PageConfig = {
           id: "flag",
           label: "views.list.columns.flag.label",
           kind: "chip",
+        },
+        {
+          id: "org",
+          label: "views.list.columns.org.label",
+          kind: "text",
         },
         {
           id: "when",
@@ -124,6 +141,21 @@ export const config: PageConfig = {
           operation: rejectPaymentTransaction,
           to: "dialog:reject",
         },
+        {
+          id: "confirm-ask-the-gateway-again",
+          label: "views.list.rowActions.confirm-ask-the-gateway-again.label",
+          icon: "check",
+          operation: confirmPaymentTransaction,
+          to: "dialog:askAgain",
+        },
+        {
+          id: "reject-take-the-flag-off",
+          label: "views.list.rowActions.reject-take-the-flag-off.label",
+          icon: "x",
+          tone: "danger",
+          operation: rejectPaymentTransaction,
+          to: "dialog:unflag",
+        },
       ],
       open: "dialog:review",
       empty: {
@@ -144,11 +176,92 @@ export const config: PageConfig = {
         label: "dialogs.review.confirm.label",
       },
     },
+    askAgain: {
+      kind: "confirm",
+      icon: "check",
+      title: "dialogs.askAgain.title",
+      body: "dialogs.askAgain.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.askAgain.confirm.label",
+        operation: confirmPaymentTransaction,
+      },
+      toast: "dialogs.askAgain.toast",
+    },
+    saidNo: {
+      kind: "confirm",
+      icon: "x",
+      title: "dialogs.saidNo.title",
+      body: "dialogs.saidNo.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.saidNo.confirm.label",
+        operation: listPaymentTransactions,
+        to: "view:list",
+      },
+    },
+    stillSilent: {
+      kind: "confirm",
+      icon: "clock",
+      title: "dialogs.stillSilent.title",
+      body: "dialogs.stillSilent.body",
+      callout: {
+        tone: "info",
+        body: "dialogs.stillSilent.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.stillSilent.confirm.label",
+        operation: confirmPaymentTransaction,
+      },
+      toast: "dialogs.stillSilent.toast",
+    },
+    cannotAsk: {
+      kind: "confirm",
+      icon: "alert",
+      title: "dialogs.cannotAsk.title",
+      body: "dialogs.cannotAsk.body",
+      callout: {
+        tone: "info",
+        body: "dialogs.cannotAsk.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.cannotAsk.confirm.label",
+        to: "dialog:unflag",
+      },
+    },
+    unflag: {
+      kind: "form",
+      tone: "danger",
+      icon: "x",
+      title: "dialogs.unflag.title",
+      body: "dialogs.unflag.body",
+      fields: [
+        {
+          id: "reason",
+          label: "dialogs.unflag.fields.reason.label",
+          kind: "textarea",
+          required: true,
+          help: "dialogs.unflag.fields.reason.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.unflag.confirm.label",
+        operation: rejectPaymentTransaction,
+      },
+      toast: "dialogs.unflag.toast",
+    },
     confirm: {
       kind: "confirm",
       icon: "check",
       title: "dialogs.confirm.title",
       body: "dialogs.confirm.body",
+      callout: {
+        tone: "warning",
+        body: "dialogs.confirm.callout.body",
+      },
       confirm: {
         id: "confirm",
         label: "dialogs.confirm.confirm.label",

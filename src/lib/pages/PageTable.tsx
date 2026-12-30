@@ -225,6 +225,7 @@ export function PageTable({
     const made: DataColumn<unknown>[] = columns.flatMap((column) => {
       const binding = bindings[column.id];
       if (!binding) return [];
+      if (binding.tellsApart && (names[column.id]?.length ?? 0) < 2) return [];
       return {
         id: column.id,
         header: t(column.label),
