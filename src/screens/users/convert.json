@@ -125,6 +125,10 @@
     {
       "at": "dialogs.absorb.dry",
       "why": "A sample. What would move is the server's own answer to the dry run."
+    },
+    {
+      "at": "dialogs.export.blocks",
+      "why": "The dialog's own sentence lists the columns."
     }
   ],
   "text": {
@@ -191,7 +195,11 @@
     "views.edit.submit.toast": [
       "ذخیره شد. شماره‌ی تازه، اگر داده باشید، منتظر کدی است که خود شخص وارد می‌کند",
       "Saved. A new number, if you gave one, waits for the code the person enters"
-    ]
+    ],
+    "dialogs.demote.confirm.label": ["برداشتن مدیریت", "Remove"],
+    "dialogs.absorb.confirm.label": ["ادغام", "Merge"],
+    "dialogs.phoneOverride.confirm.label": ["جایگزینی", "Replace it"],
+    "dialogs.secondFactor.confirm.label": ["برداشتن", "Remove"]
   },
   "words": {
     "active": ["فعال", "Active"],
@@ -337,7 +345,7 @@
       "{count, plural, one {# coupon use} other {# coupon uses}}"
     ],
     "moved.StockWaitlistEntry": [
-      "{count, plural, other {# خبرم کن موجودی}}",
+      "{count, plural, other {# درخواست خبر از موجودی}}",
       "{count, plural, one {# stock waitlist entry} other {# stock waitlist entries}}"
     ],
     "moved.WarrantyRegistration": [

@@ -548,6 +548,8 @@ export const binding: PageBinding = {
     demote: { kind: "custom", Component: DemoteDialog },
     deactivate: { kind: "custom", Component: DeactivateDialog },
     absorbPick: { kind: "custom", Component: AbsorbDialog },
+    // Its second step, which it draws itself.
+    absorb: { kind: "custom", Component: AbsorbDialog },
     phoneOverride,
     secondFactor,
     revokeAll: onUser,

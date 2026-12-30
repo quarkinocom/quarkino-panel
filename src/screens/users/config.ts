@@ -957,7 +957,7 @@ export const config: PageConfig = {
       toast: "dialogs.revokeAll.toast",
     },
     export: {
-      kind: "form",
+      kind: "confirm",
       icon: "download",
       title: "dialogs.export.title",
       body: "dialogs.export.body",
@@ -965,7 +965,6 @@ export const config: PageConfig = {
         tone: "info",
         body: "dialogs.export.callout.body",
       },
-      design: ["fields"],
       confirm: {
         id: "confirm",
         label: "dialogs.export.confirm.label",
