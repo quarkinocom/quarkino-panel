@@ -496,6 +496,7 @@ function fixtureAccess(requested: string | null): Response {
           "broadcasts.*",
           "helpdesk_conversations.*",
           "helpdesk_moderation.*",
+          "departments.*",
           "helpdesk_settings.*",
           "helpdesk_assignments.*",
           "ugc.*",
