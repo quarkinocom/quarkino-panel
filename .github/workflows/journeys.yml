@@ -72,6 +72,7 @@ jobs:
             echo CORS_ORIGIN=http://localhost:4311
             echo EMAIL_FROM=no-reply@example.com
             echo ADMIN_EMAIL=owner@example.test
+            echo MEDIA_STORAGE_MODE=in_process
             echo MEDIA_LOCAL_ROOT="$RUNNER_TEMP/media"
             echo TRUST_PROXY=loopback
             for name in JWT_SECRET COOKIE_SECRET OTP_PEPPER; do echo "$name=$(openssl rand -hex 32)"; done
@@ -80,6 +81,7 @@ jobs:
           npx prisma generate
           npx prisma migrate deploy
           ALLOW_DEMO_SEED=1 npm run --silent demo > "$RUNNER_TEMP/demo.txt" 2>&1 || { tail -40 "$RUNNER_TEMP/demo.txt"; exit 1; }
+          grep -q 'Sign in at' "$RUNNER_TEMP/demo.txt" || { tail -40 "$RUNNER_TEMP/demo.txt"; exit 1; }
           email=$(grep -m1 -A2 'Sign in at' "$RUNNER_TEMP/demo.txt" | sed -n 2p | xargs)
           password=$(grep -m1 -A2 'Sign in at' "$RUNNER_TEMP/demo.txt" | sed -n 3p | xargs)
           echo "::add-mask::$password"
