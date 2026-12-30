@@ -208,6 +208,12 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
       let id = recipe.ids?.[wanted] ?? base;
       if (recipe.ids?.[wanted]) usedIds.add(wanted);
       for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
+      // The second of two alike is named by its number, and may be renamed by it.
+      const numbered = `${at}.${id}`;
+      if (id !== base && recipe.ids?.[numbered]) {
+        usedIds.add(numbered);
+        id = recipe.ids[numbered];
+      }
       taken.add(id);
       const here = `${at}.${id}`;
       return omitted(here) ? [] : [{ id, ...convert(entry, here) }];

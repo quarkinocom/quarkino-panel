@@ -223,6 +223,16 @@ export const experimentalOperations: readonly string[] = [
   // no other page: the accounts are the instance's.
   "listPeople",
   "getPerson",
+  // An organisation's teams, which the helpdesk's queues are kept by.
+  "listDepartments",
+  "getDepartment",
+  "createDepartment",
+  "updateDepartment",
+  "deleteDepartment",
+  "listDepartmentMembers",
+  "addDepartmentMember",
+  "updateDepartmentMember",
+  "removeDepartmentMember",
   // The labels on one record, and renaming a label: nothing promised reads the
   // first or does the second.
   "listLabelsOnRecord",

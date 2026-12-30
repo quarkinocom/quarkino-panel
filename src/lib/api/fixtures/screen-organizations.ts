@@ -1,17 +1,28 @@
 import {
+  addDepartmentMember,
+  createDepartment,
   createOrganization,
   createOrganizationInvitation,
+  deleteDepartment,
   deleteOrganization,
+  getCurrentAdmin,
+  getDepartment,
   getOrganization,
   issueStorefrontKey,
+  listAssignableRoles,
+  listDepartmentMembers,
+  listDepartments,
   listOrganizationInvitations,
   listOrganizationMembers,
   listMyOrganizations,
   listOrganizations,
   listStorefrontKeys,
+  removeDepartmentMember,
   removeOrganizationMember,
   revokeOrganizationInvitation,
   revokeStorefrontKey,
+  updateDepartment,
+  updateDepartmentMember,
   updateOrganization,
   updateOrganizationMember,
 } from "../generated/quarkino-operations.ts";
@@ -23,6 +34,10 @@ type Org = NonNullable<Answer<"getOrganization">["organization"]>;
 type Member = Row<"listOrganizationMembers", "members">;
 type Invitation = Row<"listOrganizationInvitations", "invitations">;
 type StorefrontKey = Row<"listStorefrontKeys", "storefrontKeys">;
+
+type Team = Row<"listDepartments", "departments">;
+type TeamMember = Row<"listDepartmentMembers", "members">;
+type Role = Row<"listAssignableRoles", "roles">;
 
 const org = (id: string, key: string, name: string, more: Partial<Org> = {}): Org => ({
   id,
@@ -129,12 +144,65 @@ const seedKeys = (): Record<string, StorefrontKey[]> => ({
   ],
 });
 
+const team = (key: string, fa: string, en: string, more: Partial<Team> = {}): Team => ({
+  id: `dep_${key}`,
+  key,
+  name: { fa, en },
+  description: null,
+  isActive: true,
+  memberCount: 0,
+  sortOrder: 0,
+  createdAt: "2026-10-01T08:00:00.000Z",
+  updatedAt: "2026-10-01T08:00:00.000Z",
+  ...more,
+});
+
+const onTeam = (userId: string, name: string, more: Partial<TeamMember> = {}): TeamMember => ({
+  userId,
+  firstName: name.split(" ")[0]!,
+  lastName: name.split(" ")[1] ?? null,
+  email: `${userId}@example.test`,
+  isLead: false,
+  inForce: true,
+  membershipStatus: "ACTIVE",
+  createdAt: "2026-10-02T08:00:00.000Z",
+  updatedAt: "2026-10-02T08:00:00.000Z",
+  ...more,
+});
+
+/** The one team that holds work: it is neither switched off nor deleted without an answer. */
+const BUSY = "dep_support";
+
+const ROLES: Role[] = [
+  { key: "content_editor", name: "Editor", level: 40 },
+  { key: "support", name: "Support", level: 40 },
+].map((role) => ({ id: `role_${role.key}`, description: null, isSystem: true, ...role }));
+
 export function organizationAnswers(): FixtureAnswer[] {
   let orgs = seedOrgs();
   const members = seedMembers();
   const invitations = seedInvitations();
   const keys = seedKeys();
   let made = 0;
+  let teams = [
+    team("support", "پشتیبانی", "Support", {
+      sortOrder: 10,
+      description: { en: "Answers customers’ questions" },
+    }),
+    team("accounts", "حسابداری", "Accounts", { sortOrder: 30 }),
+    team("autumn_fair", "نمایشگاه پاییز", "Autumn fair", { sortOrder: 40, isActive: false }),
+  ];
+  const teamMembers: Record<string, TeamMember[]> = {
+    [BUSY]: [
+      onTeam("user_amir", "Amir Kazemi", { isLead: true }),
+      onTeam("user_ali", "Ali Nouri", { inForce: false, membershipStatus: "SUSPENDED" }),
+    ],
+  };
+  const noTeam = () => refuse(404, "NOT_FOUND", "department.not_found", "Department not found.");
+  const teamOf = (id: string | undefined) => {
+    const found = teams.find((one) => one.id === id);
+    return found && { ...found, memberCount: teamMembers[found.id]?.length ?? 0 };
+  };
 
   const missing = () =>
     refuse(404, "NOT_FOUND", "organizations.not_found", "There is no such organisation.");
@@ -172,6 +240,122 @@ export function organizationAnswers(): FixtureAnswer[] {
           })),
         }),
     ],
+    [
+      getCurrentAdmin,
+      () =>
+        ok({
+          id: "usr_fixture",
+          role: "SUPER_ADMIN",
+          level: 100,
+          organization: { id: "org_north", key: "north", name: "North branch", isRoot: true },
+        }),
+    ],
+    [listAssignableRoles, (request) => paged("roles", ROLES, request)],
+    [
+      listDepartments,
+      (request) =>
+        paged(
+          "departments",
+          teams.map((one) => teamOf(one.id)!),
+          request,
+        ),
+    ],
+    [
+      createDepartment,
+      ({ body }) => {
+        if (teams.some(({ key }) => key === body.key)) {
+          return refuse(
+            409,
+            "CONFLICT",
+            "department.key_taken",
+            `This organization already has a department with the key “${String(body.key)}”.`,
+          );
+        }
+        const created = team(String(body.key), "", "", body as Partial<Team>);
+        teams = [...teams, created];
+        return ok({ department: created }, 201);
+      },
+    ],
+    [
+      getDepartment,
+      ({ params }) => {
+        const department = teamOf(params.id);
+        return department ? ok({ department }) : noTeam();
+      },
+    ],
+    [
+      updateDepartment,
+      ({ params, body }) => {
+        const found = teamOf(params.id);
+        if (!found) return noTeam();
+        const { reassignTo, ...rest } = body;
+        if (found.id === BUSY && rest.isActive === false && !reassignTo) {
+          return refuse(
+            409,
+            "CONFLICT",
+            "department.has_open_work",
+            "This department still holds 12 open item(s). Name another active department to move them to, or close them first.",
+          );
+        }
+        const department: Team = { ...found, ...(rest as Partial<Team>) };
+        teams = teams.map((one) => (one.id === found.id ? department : one));
+        return ok({ department });
+      },
+    ],
+    [
+      deleteDepartment,
+      ({ params }) => {
+        if (!teamOf(params.id)) return noTeam();
+        if (params.id === BUSY) {
+          return refuse(
+            409,
+            "CONFLICT",
+            "department.in_use",
+            "This department is still used by 42 record(s). Move them to another department, or deactivate this one instead.",
+          );
+        }
+        teams = teams.filter(({ id }) => id !== params.id);
+        return ok(null, 204);
+      },
+    ],
+    [
+      listDepartmentMembers,
+      (request) => paged("members", teamMembers[request.params.id!] ?? [], request),
+    ],
+    [
+      addDepartmentMember,
+      ({ params, body }) => {
+        const own = teamMembers[params.id!] ?? [];
+        const known = Object.values(members)
+          .flat()
+          .find(({ userId }) => userId === body.userId);
+        const added = onTeam(String(body.userId), known?.user?.displayName ?? "", {
+          isLead: body.isLead === true,
+        });
+        teamMembers[params.id!] = [...own, added];
+        return ok({ member: added }, 201);
+      },
+    ],
+    [
+      updateDepartmentMember,
+      ({ params, body }) => {
+        const own = teamMembers[params.id!] ?? [];
+        const found = own.find(({ userId }) => userId === params.userId);
+        if (!found) return noTeam();
+        const changed = { ...found, isLead: body.isLead === true };
+        teamMembers[params.id!] = own.map((one) => (one === found ? changed : one));
+        return ok({ member: changed });
+      },
+    ],
+    [
+      removeDepartmentMember,
+      ({ params }) => {
+        teamMembers[params.id!] = (teamMembers[params.id!] ?? []).filter(
+          ({ userId }) => userId !== params.userId,
+        );
+        return ok(null, 204);
+      },
+    ],
     [listOrganizations, (request) => paged("organizations", orgs, request)],
     [
       getOrganization,
@@ -207,8 +391,13 @@ export function organizationAnswers(): FixtureAnswer[] {
       ({ params }) => {
         const found = find(params.id);
         if (!found) return missing();
-        if (found.status !== "SUSPENDED") {
-          return refuse(409, "CONFLICT", "organizations.not_suspended", "Suspend it first.");
+        if (found.status === "ACTIVE") {
+          return refuse(
+            409,
+            "CONFLICT",
+            "organization.suspend_before_deleting",
+            "Suspend this organization before deleting it.",
+          );
         }
         orgs = orgs.filter((one) => one.id !== found.id);
         return ok({ deleted: true });
@@ -252,7 +441,7 @@ export function organizationAnswers(): FixtureAnswer[] {
       ({ params, body }) => {
         if (!find(params.id)) return missing();
         const own = invitations[params.id!] ?? [];
-        if (own.some((one) => one.email === body.email && one.status !== "REVOKED")) {
+        if (own.some((one) => one.email === body.email && one.status === "PENDING")) {
           return refuse(
             409,
             "CONFLICT",

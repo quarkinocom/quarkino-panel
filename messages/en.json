@@ -6278,8 +6278,11 @@
             "suspend": {
               "label": "Suspend"
             },
+            "reactivate": {
+              "label": "Reactivate"
+            },
             "delete": {
-              "label": "Delete (suspended only)"
+              "label": "Delete"
             }
           },
           "empty": {
@@ -6309,8 +6312,11 @@
             "archive": {
               "label": "Archive"
             },
-            "delete-organisation": {
-              "label": "Delete organisation"
+            "reactivate": {
+              "label": "Reactivate"
+            },
+            "delete": {
+              "label": "Delete"
             }
           },
           "tabs": {
@@ -6356,7 +6362,7 @@
                 },
                 "danger-zone": {
                   "title": "Danger zone",
-                  "body": "Deleting an organisation removes all of it: members, orders, entries, carts, coupons, invitations and keys. It must be suspended first. Its key is retired for good.",
+                  "body": "Deleting an organisation removes all of it: members, orders, entries, carts, coupons, invitations and keys. It must be suspended or archived first. Its key is retired for good.",
                   "action": {
                     "label": "Suspend"
                   }
@@ -6395,6 +6401,10 @@
                     }
                   },
                   "rowActions": {
+                    "this-person-s-page": {
+                      "label": "This person’s page",
+                      "toast": "Opening the person"
+                    },
                     "change-role": {
                       "label": "Change role"
                     },
@@ -6452,9 +6462,12 @@
                     }
                   }
                 },
-                "an-expired-invitation-blocks-a-new-one": {
-                  "title": "An expired invitation blocks a new one",
-                  "body": "Until an expired invitation to an address is revoked, a new one to the same address is refused."
+                "an-expired-invitation-does-not-block-a-new-one": {
+                  "title": "An expired invitation does not block a new one",
+                  "body": "You can invite the same address again; the expired one is closed at once. Only an invitation still pending must be revoked first.",
+                  "action": {
+                    "label": "New invitation"
+                  }
                 }
               }
             },
@@ -6493,8 +6506,153 @@
                     }
                   },
                   "rowActions": {
+                    "copy-key": {
+                      "label": "Copy key",
+                      "toast": "Key copied"
+                    },
                     "revoke": {
                       "label": "Revoke"
+                    }
+                  }
+                }
+              }
+            },
+            "teams": {
+              "label": "Teams",
+              "main": {
+                "switch-to-this-organisation-to-see-its-teams": {
+                  "title": "Switch to this organisation to see its teams",
+                  "body": "Teams are listed only for the organisation you are acting in now. If you belong to this one, switch to it here."
+                },
+                "teams": {
+                  "title": "Teams",
+                  "actions": {
+                    "new-team": {
+                      "label": "New team"
+                    },
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "columns": {
+                    "name": {
+                      "label": "Team"
+                    },
+                    "order": {
+                      "label": "Order"
+                    },
+                    "members": {
+                      "label": "Members"
+                    },
+                    "status": {
+                      "label": "Status"
+                    }
+                  },
+                  "rowActions": {
+                    "team-open": {
+                      "label": "Open"
+                    },
+                    "team-edit": {
+                      "label": "Edit"
+                    },
+                    "team-off": {
+                      "label": "Deactivate"
+                    },
+                    "team-on": {
+                      "label": "Reactivate",
+                      "toast": "Team reactivated"
+                    },
+                    "team-delete": {
+                      "label": "Delete"
+                    }
+                  }
+                },
+                "a-team-says-where-a-role-says-what": {
+                  "title": "A team says where, a role says what",
+                  "body": "A team grants no access. Helpdesk tickets and chats wait in a team’s queue. This list belongs to the organisation you are acting in now."
+                }
+              }
+            }
+          }
+        },
+        "team": {
+          "title": "Team",
+          "actions": {
+            "team-edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "team-off": {
+              "label": "Deactivate"
+            },
+            "team-on": {
+              "label": "Reactivate the team",
+              "toast": "Team reactivated"
+            },
+            "team-delete": {
+              "label": "Delete team"
+            }
+          },
+          "tabs": {
+            "members": {
+              "side": {
+                "about-the-team": {
+                  "title": "About the team",
+                  "rows": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "persian-name": {
+                      "label": "Persian name"
+                    },
+                    "english-name": {
+                      "label": "English name"
+                    },
+                    "order": {
+                      "label": "Order"
+                    }
+                  }
+                },
+                "what-not-in-force-means": {
+                  "title": "What “not in force” means",
+                  "body": "This person’s membership of the organisation is suspended or over. The place on the team stays, but no work reaches them until that is put right."
+                }
+              },
+              "label": "Members",
+              "main": {
+                "members-leads-first": {
+                  "title": "Members, leads first",
+                  "actions": {
+                    "add-a-member": {
+                      "label": "Add a member"
+                    },
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "columns": {
+                    "who": {
+                      "label": "Person"
+                    },
+                    "marks": {
+                      "label": "On the team"
+                    },
+                    "state": {
+                      "label": "Membership here"
+                    }
+                  },
+                  "rowActions": {
+                    "make-lead": {
+                      "label": "Make lead",
+                      "toast": "Now a lead of the team"
+                    },
+                    "no-longer-lead": {
+                      "label": "No longer lead",
+                      "toast": "No longer a lead; still on the team"
+                    },
+                    "take-off-the-team": {
+                      "label": "Take off the team"
                     }
                   }
                 }
@@ -6502,12 +6660,72 @@
             }
           }
         },
+        "teamForm": {
+          "title": "New team",
+          "subtitle": "The team exists in this organisation only and starts with no members.",
+          "sections": {
+            "team": {
+              "title": "Team",
+              "fields": {
+                "name": {
+                  "label": "Name",
+                  "help": "In at least one language."
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Lower-case letters, digits and _; starts with a letter; up to 64."
+                },
+                "order": {
+                  "label": "Order"
+                },
+                "desc": {
+                  "label": "Description (optional)",
+                  "help": "Up to 2000 characters for each language."
+                },
+                "active": {
+                  "label": "Active"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create team",
+            "toast": "Team created; now add its members"
+          }
+        },
+        "teamEdit": {
+          "title": "Edit the team",
+          "sections": {
+            "team": {
+              "title": "Team",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Anything that stored the old key must follow it."
+                },
+                "order": {
+                  "label": "Order"
+                },
+                "desc": {
+                  "label": "Description (optional)"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Team saved"
+          }
+        },
         "form": {
           "title": "New organisation",
-          "subtitle": "It starts empty; you do not become a member.",
+          "subtitle": "It starts with one default stock location and nothing else; you do not become a member.",
           "sections": {
-            "name-and-address": {
-              "title": "Name and address",
+            "name-and-key": {
+              "title": "Name and key",
               "fields": {
                 "name": {
                   "label": "Name",
@@ -6573,9 +6791,20 @@
         "edit": {
           "title": "Edit organisation",
           "side": {
-            "if-you-administer-this-organisation": {
-              "title": "If you administer this organisation",
-              "body": "Suspending it locks you and every member out; only someone at the root can bring it back."
+            "key-and-status": {
+              "title": "Key and status",
+              "rows": {
+                "key": {
+                  "label": "Key"
+                },
+                "status": {
+                  "label": "Status"
+                }
+              }
+            },
+            "key-and-status-belong-to-the-platform-administrator": {
+              "title": "Key and status belong to the platform administrator",
+              "body": "The organisation’s own administrator changes its name and particulars, not these two."
             }
           },
           "sections": {
@@ -6594,7 +6823,7 @@
                     },
                     "archived": {
                       "label": "Archived",
-                      "description": "Like suspended; to delete, suspend it first."
+                      "description": "Like suspended; it can be deleted from here too."
                     }
                   },
                   "label": "Status"
@@ -6649,25 +6878,28 @@
           },
           "toast": "Organisation suspended; reactivate it any time"
         },
+        "reactivate": {
+          "title": "Reactivate “{name}”?",
+          "body": "Its shop and invitations work again. Members whose role allows something get back into this organisation’s back office, unless that is turned off in Settings, security.",
+          "confirm": {
+            "label": "Reactivate"
+          },
+          "toast": "Organisation reactivated"
+        },
         "archive": {
           "title": "Archive “{name}”?",
-          "body": "Everyone is refused as when suspended. To delete it later, it must be suspended first.",
+          "body": "Everyone is refused as when suspended. It can be deleted from this state too.",
           "confirm": {
             "label": "Archive"
           },
           "toast": "Organisation archived"
         },
-        "deleteActive": {
-          "title": "Suspend it first",
-          "body": "An organisation that is active or archived cannot be deleted; suspend it first. Deleting it removes all of its data.",
-          "confirm": {
-            "label": "Suspend now"
-          },
-          "toast": "Suspended; you can delete it now"
-        },
         "delete": {
           "title": "Delete “{name}” for good?",
-          "body": "The organisation and all its data go in one transaction and its key is never given out again. Members’ accounts stay, with one membership less. Its audit rows move to the root. Only a backup brings it back.",
+          "body": "The organisation and all its data go at once and its key is never given out again. Members’ accounts stay, with one membership less. Its audit rows move to the root. Only a backup brings it back.",
+          "callout": {
+            "body": "Take your exports and tell the members yourself; the system does neither."
+          },
           "confirm": {
             "label": "Delete for good"
           },
@@ -6685,12 +6917,27 @@
                 }
               },
               "label": "Role in this organisation",
-              "help": "Only roles below your own level."
+              "help": "Only the roles you may give in this organisation."
             }
           },
           "title": "Invite to “{name}”",
           "callout": {
-            "body": "A link that expires goes to this address and is accepted only by an account with the same email. Membership does not make an operator: a customer must also be made an admin."
+            "body": "A link that expires goes to this address and is accepted only by an account with the same email. A role that allows something also opens this organisation’s back office, unless that is turned off in Settings, security."
+          },
+          "confirm": {
+            "label": "Send invitation"
+          },
+          "toast": "Invitation sent"
+        },
+        "inviteNoRole": {
+          "fields": {
+            "email": {
+              "label": "Email"
+            }
+          },
+          "title": "Invite to “{name}”",
+          "callout": {
+            "body": "There is no role you may give. Once the invitation is accepted, an administrator with more access gives the role. Until then they are a member, but the back office stays closed to them."
           },
           "confirm": {
             "label": "Send invitation"
@@ -6714,11 +6961,12 @@
                   "description": "Stays a member, with no access"
                 }
               },
-              "label": "Role"
+              "label": "Role",
+              "help": "Only the roles you may give in this organisation."
             }
           },
           "title": "{name}’s role",
-          "body": "Applies from their next request, and they get a letter.",
+          "body": "Applies from the next request, and a letter goes out. A role that allows something also opens this organisation’s back office; “No role” closes it.",
           "confirm": {
             "label": "Save role"
           },
@@ -6732,7 +6980,10 @@
             }
           },
           "title": "When {name}’s membership ends",
-          "body": "Once it ends, access stops at once and the row is swept a little later; until then you can extend it.",
+          "body": "Once it ends, access and the back office close at once, and the row is swept a little later with the places on teams; until then you can extend it.",
+          "callout": {
+            "body": "An admin with an end date does not count. If this is the last one without a date, the date is refused; make another undated admin first."
+          },
           "confirm": {
             "label": "Save"
           },
@@ -6740,7 +6991,7 @@
         },
         "memberSuspend": {
           "title": "Suspend {name} here?",
-          "body": "Their role and date are kept and return on reactivation. Refused if they are the organisation’s last admin.",
+          "body": "The role and date are kept and return on reactivation. The back office closes too when nothing else opens it. The organisation’s last admin without an end date cannot be suspended.",
           "confirm": {
             "label": "Suspend"
           },
@@ -6748,11 +6999,72 @@
         },
         "memberRemove": {
           "title": "Remove {name} from the organisation?",
-          "body": "Their membership, role and date are removed, and they get a letter. Their work stays under their name. The former role is not kept; invite them again to bring them back. Nobody leaves the root; suspend there instead.",
+          "body": "The membership, role, date and places on this organisation’s teams are removed, and a letter goes out. The back office closes too when nothing else opens it. Their work stays under their name. The former role is not kept; invite them again to bring them back. Nobody leaves the root; suspend there instead.",
           "confirm": {
             "label": "Remove"
           },
           "toast": "Removed from the organisation"
+        },
+        "teamAdd": {
+          "fields": {
+            "who": {
+              "label": "Person",
+              "help": "Only this organisation’s active members. Invite anyone else to the organisation first."
+            },
+            "lead": {
+              "label": "Make them a lead",
+              "help": "A team may have several leads."
+            }
+          },
+          "title": "Add a member to “{name}”",
+          "body": "The person is not told.",
+          "confirm": {
+            "label": "Add"
+          },
+          "toast": "Added to the team"
+        },
+        "teamRemove": {
+          "title": "Take {name} off this team?",
+          "body": "They stay a member of the organisation, with the same role. Helpdesk work they may no longer do goes back to the team’s queue.",
+          "confirm": {
+            "label": "Take off"
+          },
+          "toast": "Taken off the team"
+        },
+        "teamHandover": {
+          "fields": {
+            "to": {
+              "label": "Move the conversations to",
+              "help": "Only this organisation’s active teams. The move and the deactivation happen together."
+            }
+          },
+          "title": "“{name}” has open conversations",
+          "confirm": {
+            "label": "Move and deactivate"
+          },
+          "toast": "The conversations moved; the team is inactive"
+        },
+        "teamOff": {
+          "title": "Deactivate “{name}”?",
+          "body": "Its members stay, and you can reactivate it any time. If it has open conversations, you are asked which team takes them.",
+          "confirm": {
+            "label": "Deactivate"
+          },
+          "toast": "Team deactivated"
+        },
+        "teamInUse": {
+          "title": "“{name}” cannot be deleted",
+          "confirm": {
+            "label": "Deactivate instead"
+          }
+        },
+        "teamDelete": {
+          "title": "Delete the team “{name}”?",
+          "body": "The team and its member list go; their membership of the organisation stays. This cannot be undone. Deactivating can.",
+          "confirm": {
+            "label": "Delete team"
+          },
+          "toast": "Team deleted"
         },
         "issueKey": {
           "fields": {
@@ -6796,7 +7108,6 @@
         "edit-title": "Edit “{name}”",
         "edit-submit": "Save",
         "edit-toast": "Changes saved",
-        "erased": "{count, plural, =0 {No memberships} one {# membership} other {# memberships}} will be erased, with its orders, entries, carts, cases, coupons, invitations and storefront keys.",
         "system-roles": {
           "developer": {
             "name": "Developer"
@@ -6814,7 +7125,23 @@
             "name": "Support"
           }
         },
-        "count-total": "{count, plural, one {# organisation} other {# organisations}}"
+        "count-total": "{count, plural, one {# organisation} other {# organisations}}",
+        "opens-panel": "Opens the panel",
+        "level": "Level {level, number}",
+        "no-role-help": "Stays a member, with no access",
+        "team-sub": "{count, plural, one {# member} other {# members}}",
+        "inactive": "Inactive",
+        "lead": "Lead",
+        "on-team": "Member",
+        "not-in-force": "Not in force",
+        "no-teams": "No teams yet",
+        "no-team-members": "Nobody is on this team yet",
+        "switch": "Switch to this organisation",
+        "edit-team-title": "Edit the team “{name}”",
+        "team-saved": "Team saved",
+        "key-help": "Lower-case letters, digits and _, starting with a letter.",
+        "one-name": "Write the name in at least one language.",
+        "erased": "{count, plural, =0 {No memberships} one {# membership} other {# memberships}} will be erased, with every order, entry, cart, case, coupon, invitation and storefront key. Take your exports and tell the members first; the system does neither."
       }
     },
     "roles": {
