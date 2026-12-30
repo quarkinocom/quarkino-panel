@@ -7761,12 +7761,25 @@
             "switch-the-menu-off": {
               "label": "Switch the menu off"
             },
+            "copy-slug": {
+              "label": "Copy slug",
+              "toast": "Slug copied"
+            },
             "delete-menu": {
               "label": "Delete menu"
             }
           },
           "tabs": {
             "items": {
+              "side": {
+                "old-page-has-no-valid-address": {
+                  "title": "“Old page” has no valid address",
+                  "body": "Its stored address is no longer accepted, and the item has no link on the site.",
+                  "action": {
+                    "label": "Correct the address"
+                  }
+                }
+              },
               "label": "Items",
               "main": {
                 "menu-tree": {
@@ -7804,7 +7817,7 @@
               "fields": {
                 "location": {
                   "label": "Location",
-                  "help": "Free text, up to 60 characters. It must match a place the storefront knows."
+                  "help": "Suggested from the other menus: header, footer, sidebar. The name must match the one the storefront knows; up to 60 characters."
                 },
                 "locale": {
                   "options": {
@@ -7864,7 +7877,8 @@
                   "help": "The slug never changes. For a new one, make another menu."
                 },
                 "location": {
-                  "label": "Location"
+                  "label": "Location",
+                  "help": "It must match the name the storefront knows."
                 },
                 "locale": {
                   "label": "Language"
@@ -7939,6 +7953,15 @@
               "label": "Link relation (rel)",
               "placeholder": "noopener"
             },
+            "icon": {
+              "label": "Icon name (optional)",
+              "help": "One of the two: a name or a file.",
+              "placeholder": "percent"
+            },
+            "iconFile": {
+              "label": "Or an icon file",
+              "help": "Instead of a name; a file from the root organisation’s library."
+            },
             "config": {
               "label": "Layout settings (optional)"
             },
@@ -7981,12 +8004,37 @@
             "iconSlug": {
               "label": "Icon name"
             },
+            "iconFile": {
+              "label": "Or an icon file",
+              "help": "Instead of a name; a file from the root organisation’s library."
+            },
+            "rel": {
+              "label": "Link relation (rel)"
+            },
             "isActive": {
               "label": "Active",
               "help": "Off: this item and everything below it vanish. The reversible way instead of deleting."
             }
           },
           "title": "Edit “{name}”",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Item saved"
+        },
+        "fixItem": {
+          "fields": {
+            "label": {
+              "label": "Label"
+            },
+            "href": {
+              "label": "Address"
+            }
+          },
+          "title": "Edit “{name}”",
+          "callout": {
+            "body": "The stored address is no longer accepted. Until you correct it the item has no link on the site. The label can be changed on its own."
+          },
           "confirm": {
             "label": "Save"
           },
@@ -8058,7 +8106,14 @@
         "pick-item": "Pick an item to see its actions. Move it with Alt and the arrow keys.",
         "branch-size": "{count, plural, =0 {It has nothing below it.} one {# item below it goes too.} other {# items below it go too.}}",
         "menu-items": "{count, plural, =0 {No items go with it.} one {# item goes with it.} other {# items go with it.}}",
-        "count-total": "{count, plural, one {# menu} other {# menus}}"
+        "count-total": "{count, plural, one {# menu} other {# menus}}",
+        "tab-active": "Active",
+        "tab-off": "Off",
+        "no-link-mark": "(no link)",
+        "no-link": "No link",
+        "no-link-body": "This item’s address is no longer accepted, and it has no link on the site.",
+        "moved-last": "The item moved, but not to its exact place",
+        "moved-last-body": "It is the last one of the new level now. Move it again within that level."
       }
     },
     "submissions": {

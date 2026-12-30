@@ -15,7 +15,7 @@ import { Chips } from "@/lib/pages/cells";
 import { usePage } from "@/lib/pages/PageProvider";
 import type { TreeMove } from "@/lib/tree/model";
 
-import { below, findItem, nodesOf, parentOf, type Menu } from "./menus";
+import { below, findItem, isBroken, nodesOf, parentOf, type Menu } from "./menus";
 
 /**
  * The menu's items as a tree that can be walked and rearranged from the keyboard.
@@ -28,7 +28,12 @@ export function MenuTree({ record: menu }: { record: Menu }) {
   const [selectedId, setSelectedId] = React.useState<string>();
 
   const nodes = React.useMemo(
-    () => nodesOf(menu.items, (item) => (item.isActive ? "" : words("inactive-mark"))),
+    () =>
+      nodesOf(menu.items, (item) =>
+        [isBroken(item) && words("no-link-mark"), !item.isActive && words("inactive-mark")]
+          .filter(Boolean)
+          .join(" "),
+      ),
     [menu.items, words],
   );
   const selected = findItem(menu.items, selectedId);
@@ -43,12 +48,14 @@ export function MenuTree({ record: menu }: { record: Menu }) {
   };
 
   const move = async (id: string, to: TreeMove) => {
+    let moved = false;
     try {
       if (parentOf(menu.items, id) !== to.parentId) {
         await perform(updateMenuItem, {
           params: { id: menu.id, itemId: id },
           body: { parentId: to.parentId } satisfies Body<"updateMenuItem">,
         });
+        moved = true;
       }
       await perform(reorderMenuItems, {
         params: { id: menu.id },
@@ -58,7 +65,13 @@ export function MenuTree({ record: menu }: { record: Menu }) {
         } satisfies Body<"reorderMenuItems">,
       });
     } catch (error) {
-      fail(error, words("move-failed"));
+      if (!moved) return fail(error, words("move-failed"));
+      toast({
+        variant: "warning",
+        title: words("moved-last"),
+        description: words("moved-last-body"),
+      });
+      tools.refresh();
     }
   };
 
@@ -99,6 +112,9 @@ export function MenuTree({ record: menu }: { record: Menu }) {
                 selected.isActive
                   ? { label: words("active"), tone: "success" }
                   : { label: words("inactive"), tone: "neutral" },
+                ...(isBroken(selected)
+                  ? [{ label: words("no-link"), tone: "danger" as const }]
+                  : []),
               ]}
             />
           </div>
@@ -108,6 +124,9 @@ export function MenuTree({ record: menu }: { record: Menu }) {
               count: below(selected),
             })}
           </p>
+          {isBroken(selected) && (
+            <p className="text-theme-sm text-foreground">{words("no-link-body")}</p>
+          )}
           <div className="flex flex-wrap gap-2">
             {offered(updateMenuItem) && (
               <>
@@ -116,7 +135,13 @@ export function MenuTree({ record: menu }: { record: Menu }) {
                   size="sm"
                   variant="outline"
                   aria-label={words("edit-item", { name: selected.label })}
-                  onClick={() => tools.open("editItem", selected, selected.label)}
+                  onClick={() =>
+                    tools.open(
+                      isBroken(selected) ? "fixItem" : "editItem",
+                      selected,
+                      selected.label,
+                    )
+                  }
                 >
                   {words("edit")}
                 </Button>

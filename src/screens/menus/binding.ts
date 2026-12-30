@@ -1,5 +1,6 @@
 import { getMenu, listMenus, updateMenu } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
+import type { FormValues } from "@/lib/forms/types";
 import type {
   Chip,
   FieldBindings,
@@ -80,6 +81,17 @@ const listing: ListBinding<Listed> = {
     locale: { value: (menu) => menu.locale },
     updated: { value: (menu) => menu.updatedAt },
   },
+  // The board's tabs. The server keeps no saved views of menus.
+  savedViews: {
+    resource: "menus",
+    presets: {
+      operation: listMenus,
+      items: [
+        { id: "active", label: "tab-active", filters: () => ({ isActive: "true" }) },
+        { id: "off", label: "tab-off", filters: () => ({ isActive: "false" }) },
+      ],
+    },
+  },
   // The server's range over when a menu was made, as the board's one filter.
   filters: { created: { key: "created", range: true } },
 };
@@ -105,7 +117,18 @@ const detail: RecordBinding<Menu> = {
 
 const settings: FieldBindings = {
   name: { name: "name", rules: { maxLength: 160 } },
-  location: { name: "location", rules: { maxLength: 60 }, autocomplete: "off" },
+  location: {
+    name: "location",
+    rules: { maxLength: 60 },
+    control: "MENU_PLACE",
+    choices: {
+      operation: listMenus,
+      // Each place once, however many menus are in it.
+      pick: ({ menus }: Answer<"listMenus">) =>
+        [...new Set(menus.flatMap(({ location }) => location ?? []))].sort(),
+      choice: (place: string) => ({ value: place, label: place }),
+    },
+  },
   locale: { name: "locale", options: languages },
   isActive: { name: "isActive" },
 };
@@ -174,7 +197,19 @@ const itemFields: FieldBindings = {
   label: { name: "label", rules: { maxLength: 160 } },
   linkType: { name: "linkType", values: LINKS },
   // A heading has no address.
-  href: { name: "href", rules: { maxLength: 2048 }, autocomplete: "off", required: false },
+  href: {
+    name: "href",
+    rules: { maxLength: 2048 },
+    autocomplete: "off",
+    required: false,
+    errors: ["menu.link_requires_href", "menu.a_none_heading_item_must_not"],
+  },
+  iconFile: {
+    name: "iconAssetId",
+    control: "SETTING_IMAGE",
+    errors: ["menu.iconassetid_does_not_reference_a_known"],
+  },
+  rel: { name: "rel", rules: { maxLength: 120 } },
   target: { name: "target", options: targets },
   isActive: { name: "isActive" },
 };
@@ -183,12 +218,18 @@ const itemFields: FieldBindings = {
 const addressOf = (values: Record<string, unknown>) =>
   text(values.linkType) === "NONE" ? null : optional(values.href);
 
+const iconName = {
+  name: "iconSlug",
+  rules: { maxLength: 120 },
+  errors: ["menu.provide_either_iconslug_or_iconassetid_not"],
+};
+
 /** The page's own menu means the top level; an item means under it. */
 const addItem: FormDialogBinding<Menu | MenuItem> = {
   kind: "form",
   fields: {
     ...itemFields,
-    rel: { name: "rel", rules: { maxLength: 120 } },
+    icon: iconName,
     config: { name: "config" },
   },
   initial: () => ({ linkType: "INTERNAL", target: SAME_TAB, isActive: true }),
@@ -200,6 +241,8 @@ const addItem: FormDialogBinding<Menu | MenuItem> = {
       href: addressOf(values),
       target: target(values.target),
       rel: optional(values.rel),
+      ...(text(values.iconSlug) ? { iconSlug: text(values.iconSlug) } : {}),
+      ...(text(values.iconAssetId) ? { iconAssetId: text(values.iconAssetId) } : {}),
       ...(pairs(values.config).length > 0 ? { config: fromPairs(pairs(values.config)) } : {}),
       isActive: values.isActive !== false,
       ...(isItem(under) ? { parentId: under.id } : {}),
@@ -207,27 +250,60 @@ const addItem: FormDialogBinding<Menu | MenuItem> = {
   }),
 };
 
+const itemValues = (item: MenuItem): FormValues => ({
+  label: item.label,
+  linkType: item.linkType,
+  href: item.href ?? "",
+  target: item.target ?? SAME_TAB,
+  rel: item.rel ?? "",
+  iconSlug: item.iconSlug ?? "",
+  iconAssetId: item.iconAssetId ?? "",
+  isActive: item.isActive,
+});
+
+const itemBody = (values: FormValues) =>
+  ({
+    label: text(values.label),
+    linkType: (text(values.linkType) || "INTERNAL") as Link,
+    href: addressOf(values),
+    target: target(values.target),
+    rel: optional(values.rel),
+    iconSlug: optional(values.iconSlug),
+    iconAssetId: optional(values.iconAssetId),
+    isActive: values.isActive !== false,
+  }) satisfies Body<"updateMenuItem">;
+
+/**
+ * Only what was changed: an address is judged again whenever it is sent, and an
+ * old one the server no longer takes would refuse a new label with it.
+ */
+function itemChanges(values: FormValues, item: MenuItem): Body<"updateMenuItem"> {
+  const before: Record<string, unknown> = itemBody(itemValues(item));
+  const now = itemBody(values);
+  const changed = Object.entries(now).filter(([name, value]) => value !== before[name]);
+  return changed.length > 0
+    ? (Object.fromEntries(changed) as Body<"updateMenuItem">)
+    : { label: now.label };
+}
+
 const editItem: FormDialogBinding<MenuItem> = {
   kind: "form",
-  fields: { ...itemFields, iconSlug: { name: "iconSlug", rules: { maxLength: 120 } } },
-  initial: (item) => ({
-    label: item.label,
-    linkType: item.linkType,
-    href: item.href,
-    target: item.target ?? SAME_TAB,
-    iconSlug: item.iconSlug,
-    isActive: item.isActive,
-  }),
+  fields: { ...itemFields, iconSlug: iconName },
+  initial: itemValues,
   request: (values, params, item) => ({
     params: { id: params.id ?? "", itemId: item.id },
-    body: {
-      label: text(values.label),
-      linkType: (text(values.linkType) || item.linkType) as Link,
-      href: addressOf(values),
-      target: target(values.target),
-      iconSlug: optional(values.iconSlug),
-      isActive: values.isActive !== false,
-    } satisfies Body<"updateMenuItem">,
+    body: itemChanges(values, item),
+  }),
+};
+
+/** An item whose stored address is refused now: its label is still its own to change. */
+const fixItem: FormDialogBinding<MenuItem> = {
+  kind: "form",
+  fields: { label: itemFields.label!, href: itemFields.href! },
+  initial: itemValues,
+  request: (values, params, item) => ({
+    params: { id: params.id ?? "", itemId: item.id },
+    body: itemChanges({ ...itemValues(item), ...values }, item),
   }),
 };
 
@@ -235,12 +311,14 @@ export const binding: PageBinding = {
   recordName: (menu: Menu) => menu.name,
   views: { list: listing, detail, form: create, edit },
   actions: {
+    "copy-slug": { copies: ({ slug }: Menu) => slug },
     "switch-off": { when: (menu: Listed) => menu.isActive },
     "switch-the-menu-off": { when: (menu: Menu) => menu.isActive },
   },
   dialogs: {
     item: addItem as FormDialogBinding<unknown>,
     editItem: editItem as FormDialogBinding<unknown>,
+    fixItem: fixItem as FormDialogBinding<unknown>,
     deleteItem: { kind: "custom", Component: DeleteMenuItemDialog },
     off: {
       kind: "confirm",

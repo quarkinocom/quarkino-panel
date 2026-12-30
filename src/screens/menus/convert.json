@@ -11,7 +11,7 @@
   "omit": [
     {
       "at": "views.list.views",
-      "why": "The only saved views are filters on the active state, which the list does not offer."
+      "why": "The tabs are the binding's: the ones that are on and the ones that are off, each counted by the server."
     },
     {
       "at": "views.list.columns.active",
@@ -20,10 +20,6 @@
     {
       "at": "views.detail.callout",
       "why": "The claim that changes are live at once and shared by every organisation is not in the contract."
-    },
-    {
-      "at": "views.detail.more.copy-slug",
-      "why": "Nothing on the page copies a value yet."
     },
     {
       "at": "views.detail.tabs.items.main.menu-tree.actions.order-this-level",
@@ -62,10 +58,6 @@
       "why": "An item is added under the selected item, or at the top level from the page's own button."
     },
     {
-      "at": "dialogs.item.fields.icon",
-      "why": "Nothing draws a media chooser yet."
-    },
-    {
       "at": "dialogs.delete.typed",
       "why": "The dialog is the screen's own and asks for the menu's real slug."
     }
@@ -84,7 +76,9 @@
     "dialogs.off.confirm.label": ["خاموش کردن", "Switch off"],
     "dialogs.delete.title": ["«{name}» و آیتم‌هایش حذف شود؟", "Delete “{name}” and its items?"],
     "dialogs.item.confirm.label": ["افزودن آیتم", "Add item"],
-    "dialogs.item.fields.rel.label": ["رابطهٔ پیوند (rel)", "Link relation (rel)"]
+    "dialogs.item.fields.rel.label": ["رابطهٔ پیوند (rel)", "Link relation (rel)"],
+    "dialogs.item.fields.icon.help": ["فقط یکی: نام یا فایل.", "One of the two: a name or a file."],
+    "dialogs.fixItem.title": ["ویرایش «{name}»", "Edit “{name}”"]
   },
   "words": {
     "active": ["فعال", "Active"],
@@ -145,6 +139,73 @@
     "count-total": [
       "{count, plural, other {# منو}}",
       "{count, plural, one {# menu} other {# menus}}"
+    ],
+    "tab-active": ["فعال", "Active"],
+    "tab-off": ["خاموش", "Off"],
+    "no-link-mark": ["(بدون پیوند)", "(no link)"],
+    "no-link": ["بدون پیوند", "No link"],
+    "no-link-body": [
+      "نشانی این آیتم دیگر پذیرفته نمی‌شود و در سایت پیوند ندارد.",
+      "This item’s address is no longer accepted, and it has no link on the site."
+    ],
+    "moved-last": [
+      "آیتم به سطح تازه رفت، ولی جای دقیقش ذخیره نشد",
+      "The item moved, but not to its exact place"
+    ],
+    "moved-last-body": [
+      "اکنون آخرین آیتم آن سطح است. دوباره در همان سطح جابه‌جایش کنید.",
+      "It is the last one of the new level now. Move it again within that level."
     ]
-  }
+  },
+  "add": [
+    {
+      "to": "dialogs.item.fields",
+      "index": 7,
+      "entry": {
+        "k": "iconFile",
+        "label": ["یا فایل آیکن", "Or an icon file"],
+        "type": "text",
+        "help": [
+          "به جای نام؛ فایلی از کتابخانه‌ی سازمان اصلی.",
+          "Instead of a name; a file from the root organisation’s library."
+        ]
+      },
+      "why": "The contract takes a file of the library in place of a name, and the design says so without a box for it."
+    },
+    {
+      "to": "dialogs.editItem.fields",
+      "index": 5,
+      "entry": {
+        "k": "iconFile",
+        "label": ["یا فایل آیکن", "Or an icon file"],
+        "type": "text",
+        "help": [
+          "به جای نام؛ فایلی از کتابخانه‌ی سازمان اصلی.",
+          "Instead of a name; a file from the root organisation’s library."
+        ]
+      },
+      "why": "The contract takes a file of the library in place of a name, and the design says so without a box for it."
+    },
+    {
+      "to": "dialogs.editItem.fields",
+      "index": 6,
+      "entry": {
+        "k": "rel",
+        "label": ["رابطهٔ پیوند (rel)", "Link relation (rel)"],
+        "type": "text",
+        "ltr": true
+      },
+      "why": "What is set when an item is made can be changed afterwards."
+    },
+    {
+      "to": "ops",
+      "entry": "listMedia",
+      "why": "An icon file is chosen from the library."
+    },
+    {
+      "to": "ops",
+      "entry": "getMedia",
+      "why": "The icon file an item has is shown by its name."
+    }
+  ]
 }

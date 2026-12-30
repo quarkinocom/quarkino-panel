@@ -21,6 +21,7 @@ const item = (id: string, label: string, href: string | null, more: Partial<Item
   label,
   href,
   linkType: href ? "INTERNAL" : "NONE",
+  hrefNavigable: href !== null,
   isActive: true,
   sortOrder: 0,
   children: [],
@@ -58,6 +59,7 @@ const seed = (): Menu[] => [
         ],
       }),
       item("mi_blog", "Blog", "/blog", { sortOrder: 2 }),
+      item("mi_old", "Old page", "//old-page", { sortOrder: 3, hrefNavigable: false }),
     ],
   }),
   menu("menu_footer", "footer", "Footer", { location: "footer", isActive: false }),
@@ -84,7 +86,20 @@ export function menuAnswers(): FixtureAnswer[] {
   };
 
   return [
-    [listMenus, (request) => paged("menus", all.map(bare), request)],
+    [
+      listMenus,
+      (request) =>
+        paged(
+          "menus",
+          all
+            .filter(
+              ({ isActive }) =>
+                !request.query.isActive || String(isActive) === request.query.isActive,
+            )
+            .map(bare),
+          request,
+        ),
+    ],
     [
       getMenu,
       ({ params }) => {

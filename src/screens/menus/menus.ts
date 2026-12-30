@@ -24,6 +24,10 @@ export function parentOf(items: readonly MenuItem[], id: string): string | null 
   return undefined;
 }
 
+/** Its address is one the site no longer turns into a link. */
+export const isBroken = ({ hrefNavigable, linkType }: MenuItem) =>
+  hrefNavigable === false && linkType !== "NONE";
+
 /** How many items are below this one, at every depth. */
 export const below = (item: MenuItem): number =>
   item.children.reduce((sum, child) => sum + 1 + below(child), 0);
