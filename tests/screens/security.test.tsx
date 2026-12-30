@@ -285,9 +285,11 @@ test("an IPv6 address is sent as its network unless only it was meant", () => {
 
 test("a very wide range is asked about again, and the same request is sent with the answer", async () => {
   const { sent, dialog } = await openBlock("192.0.0.0/8");
-  fireEvent.click(within(dialog).getByRole("button", { name: /^Until/ }));
-  const days = [...document.querySelectorAll<HTMLElement>("table button[aria-label]")];
-  fireEvent.click(days.at(-1)!);
+  // The control comes later than the form, and takes midnight until a time is chosen.
+  fireEvent.click(await within(dialog).findByRole("button", { name: /^Until/ }));
+  await screen.findByRole("button", { name: "Today" });
+  const days = [...document.querySelectorAll<HTMLButtonElement>("table button[aria-label]")];
+  fireEvent.click(days.filter((day) => /\d{4}$/.test(day.getAttribute("aria-label")!)).at(-1)!);
   fireEvent.submit(dialog.querySelector("form")!);
   const ask = await screen.findByRole("alertdialog");
   assert.ok(within(ask).getByText("Block 192.0.0.0/8?"));
