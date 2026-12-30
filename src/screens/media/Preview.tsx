@@ -5,18 +5,24 @@ import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
 import { CopyButton } from "@/components/ui/copy-button";
 import { setMediaPoster } from "@/lib/api/generated/quarkino-operations";
+import { isServed } from "@/lib/media/policy";
+import { PageIcon } from "@/lib/pages/icons";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import { BlockCard } from "@/lib/pages/block-card";
 
-import { thisAsset, type Asset } from "./media";
-import { OpenPrivately } from "./OpenPrivately";
+import { addressOf, signOf, thisAsset, type Asset } from "./media";
 
 /** The file itself, as large as the column. An SVG too goes through `<img>`, never inline. */
 function Picture({ asset }: { asset: Asset }) {
   const { reading } = usePage();
   const frame = "bg-surface-sunken rounded-item max-h-96 w-full object-contain";
-  if (!asset.url) {
-    return <p className="text-theme-sm text-foreground-muted">{reading.words("is-private")}</p>;
+  if (asset.isPrivate || !asset.url || !isServed(asset)) {
+    return (
+      <p className="text-theme-sm text-foreground-muted flex items-center gap-3">
+        <PageIcon name={signOf(asset.kind)} className="size-6 shrink-0" />
+        {reading.words(isServed(asset) ? "is-private" : "not-served")}
+      </p>
+    );
   }
   if (asset.kind === "VIDEO") {
     return (
@@ -61,6 +67,7 @@ export function Preview({ record }: { record: Asset }) {
   const { offered, reading, tools } = usePage();
   const { words } = reading;
   const isVideo = record.kind === "VIDEO";
+  const address = addressOf(record);
   return (
     <BlockCard>
       <CardContent className="flex flex-col gap-4">
@@ -68,7 +75,7 @@ export function Preview({ record }: { record: Asset }) {
         {isVideo && !record.poster && (
           <p className="text-theme-sm text-foreground-muted">{words("no-poster")}</p>
         )}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 empty:hidden">
           {isVideo && offered(setMediaPoster) && (
             <Button
               type="button"
@@ -78,28 +85,19 @@ export function Preview({ record }: { record: Asset }) {
               {words(record.poster ? "poster-change" : "poster-choose")}
             </Button>
           )}
-          {record.url && (
+          {address && (
             <>
-              <CopyButton
-                size="sm"
-                variant="outline"
-                value={record.url}
-                copiedLabel={words("copied")}
-              >
+              <CopyButton size="sm" variant="outline" value={address} copiedLabel={words("copied")}>
                 {words("copy")}
               </CopyButton>
               <Button asChild size="sm" variant="outline">
-                <a href={record.url} target="_blank" rel="noreferrer">
+                <a href={address} target="_blank" rel="noreferrer">
                   {words("open-original")}
                 </a>
               </Button>
             </>
           )}
-          {record.isPrivate && <OpenPrivately asset={record} />}
         </div>
-        {record.isPrivate && (
-          <p className="text-theme-sm text-foreground-muted">{words("private-help")}</p>
-        )}
       </CardContent>
     </BlockCard>
   );

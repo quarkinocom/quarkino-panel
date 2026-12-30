@@ -13,7 +13,7 @@ import { isAppError } from "@/lib/api/app-error";
 
 import type { PageBinding } from "./binding";
 import { PageIcon } from "./icons";
-import { operationOf, usePage, type Subject } from "./PageProvider";
+import { operationOf, usePage, useRecord, type Subject } from "./PageProvider";
 import type { PageAction, PageConfig } from "./schema";
 
 /** Reads the page again, rather than changing anything. */
@@ -44,13 +44,15 @@ export function usePageActions() {
     usePage();
   const toast = useToast();
   const tPages = useTranslations("pages");
+  const { knows } = binding;
+  const { record: known } = useRecord(knows && offered(knows.operation) ? knows : undefined);
 
   const available = (action: PageAction, subject: Subject): boolean =>
     offered(operationOf(config, action)) &&
     // One that opens a dialog also needs what the dialog calls.
     (!action.to?.startsWith("dialog:") ||
       offered(operationOf(config, { ...action, operation: undefined }))) &&
-    (binding.actions?.[action.id]?.when?.(subject.record) ?? true) &&
+    (binding.actions?.[action.id]?.when?.(subject.record, known) ?? true) &&
     binding.actions?.[action.id]?.copies?.(subject.record, reading) !== null &&
     // One that opens another screen, for a record that has nothing there; or a
     // page of this one that the record has none of.

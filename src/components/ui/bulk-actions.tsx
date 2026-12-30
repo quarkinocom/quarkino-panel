@@ -181,7 +181,17 @@ export function BulkActionBar({
           // act — `ux` is explicit that three words for one act is how a panel
           // becomes untrustworthy.
           title={confirming.label}
-          description={subject(count)}
+          description={
+            confirming.warning ? (
+              <>
+                {subject(count)}
+                <span className="mt-2 block">{confirming.warning.body}</span>
+              </>
+            ) : (
+              subject(count)
+            )
+          }
+          typed={confirming.warning?.typed}
           confirmLabel={confirming.label}
           cancelLabel={t("cancel")}
           tone={confirming.destructive ? "danger" : "default"}

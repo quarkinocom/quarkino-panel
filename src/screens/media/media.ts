@@ -6,7 +6,9 @@ import {
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Row } from "@/lib/api/shapes";
 import { formatNumber } from "@/lib/format";
+import { isServed } from "@/lib/media/policy";
 import type { Chip, Reading, RecordSource, RowSource } from "@/lib/pages/binding";
+import type { PageIconName } from "@/lib/pages/icons";
 
 export type Asset = Answer<"getMedia">["asset"];
 export type Orphan = Row<"listOrphanMedia", "assets">;
@@ -20,6 +22,19 @@ export const thisAsset: RecordSource<Asset> = {
   operation: getMedia,
   pick: ({ asset }: Answer<"getMedia">) => asset,
 };
+
+/**
+ * What the library says of itself beside its files: how much they weigh, and
+ * whether the instance checks files at all. Only the list's answer says either.
+ */
+export const library: RecordSource<Answer<"listMedia">> = {
+  operation: listMedia,
+  query: () => ({ page: "1", pageSize: "1", withSize: "true" }),
+};
+
+/** Not to be offered only where the server said that nothing is checked. */
+export const scans = (known: unknown): boolean =>
+  (known as Answer<"listMedia"> | undefined)?.scanningEnabled !== false;
 
 export const usagesOf = (id: string): RecordSource<Answer<"listMediaUsages">> => ({
   operation: listMediaUsages,
@@ -48,13 +63,44 @@ export const kindOf = (kind: string, { words }: Reading): Chip => ({
   tone: KIND_TONES[kind] ?? "neutral",
 });
 
+const SCAN_TONES: Record<string, Chip["tone"]> = {
+  CLEAN: "success",
+  SKIPPED: "neutral",
+  PENDING: "warning",
+  INFECTED: "danger",
+  FAILED: "danger",
+};
+
+/** What the virus scanner said of a file. */
+export const scanChip = (status: string, { words }: Pick<Reading, "words">): Chip => ({
+  label: status in SCAN_TONES ? words(`scan.${status}`) : status,
+  tone: SCAN_TONES[status] ?? "neutral",
+});
+export const scanOf = ({ scan }: Pick<Asset, "scan">, reading: Pick<Reading, "words">) =>
+  scan ? scanChip(scan.status, reading) : null;
+
+/** The one state each of the two questions about a second check is for. */
+export const checkFailed = ({ scan }: Pick<Asset, "scan">) => scan?.status === "FAILED";
+export const neverChecked = ({ scan }: Pick<Asset, "scan">) => scan?.status === "SKIPPED";
+
+/** The sign of a file nobody is shown a picture of. */
+export const signOf = (kind: string): PageIconName =>
+  isPicture(kind) ? "image" : kind === "VIDEO" ? "play" : "file";
+
+/** The address a visitor opens it by, or nothing where there is none that works. */
+export const addressOf = (one: Pick<Asset, "scan" | "url">): string | null =>
+  isServed(one) ? one.url : null;
+
 const isPicture = (kind: string) => kind === "IMAGE" || kind === "SVG";
 
 /** The smallest picture there is of a file, or nothing where it has none. */
-export const thumbOf = ({ kind, url, variants, poster }: Asset): string | null =>
-  isPicture(kind)
+export const thumbOf = (asset: Asset): string | null => {
+  const { kind, url, variants, poster } = asset;
+  if (!isServed(asset)) return null;
+  return isPicture(kind)
     ? (variants.thumb?.url ?? url)
     : (poster?.variants.thumb?.url ?? poster?.url ?? null);
+};
 
 /** A picture's width by its height, in the reader's own digits. */
 export const sizeOf = (

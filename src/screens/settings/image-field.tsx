@@ -7,12 +7,13 @@ import { emptyListQuery } from "@/lib/api/list-query";
 import { useApi } from "@/lib/api/react/hooks";
 import type { Answer } from "@/lib/api/shapes";
 import { registerField, type FieldControlProps } from "@/lib/forms/registry";
+import { isServed } from "@/lib/media/policy";
 import { usePage } from "@/lib/pages/PageProvider";
 import { fillPath } from "@/lib/pages/schema";
 
 type Asset = Pick<
   Answer<"listMedia">["assets"][number],
-  "id" | "originalName" | "url" | "variants"
+  "id" | "originalName" | "url" | "variants" | "scan"
 >;
 
 const optionOf = ({ id, originalName }: Asset): ComboboxOption => ({
@@ -63,7 +64,7 @@ function ImageField({ field, value, onChange, onBlur, disabled }: FieldControlPr
   );
 
   const picture = chosen?.id === value ? chosen : null;
-  const thumb = picture && (picture.variants.thumb?.url ?? picture.url);
+  const thumb = picture && isServed(picture) && (picture.variants.thumb?.url ?? picture.url);
   const { placeholder } = (field.config ?? {}) as { placeholder?: string };
   return (
     <div className="flex items-center gap-3">

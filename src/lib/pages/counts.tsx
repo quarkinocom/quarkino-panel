@@ -87,6 +87,8 @@ export function useCountLine(
       : undefined,
   );
 
+  const more = useRecord(asked ? source.counted?.source : undefined);
+
   if (!asked) return undefined;
   const values = parts.map((part, at): number | undefined => {
     if (figures && !part.filters) return figures.total;
@@ -97,9 +99,14 @@ export function useCountLine(
   });
   if (values[0] === undefined) return undefined;
   return metaLine(
-    parts.map((part, at) =>
-      values[at] === undefined ? null : reading.words(part.words, { count: values[at]! }),
-    ),
+    [
+      ...parts.map((part, at) =>
+        values[at] === undefined ? null : reading.words(part.words, { count: values[at]! }),
+      ),
+      source.counted && more.record !== undefined
+        ? source.counted.value(more.record as never, reading)
+        : null,
+    ],
     { locale: reading.locale },
   );
 }

@@ -9138,6 +9138,9 @@
             "format-family": {
               "label": "Format family"
             },
+            "label": {
+              "label": "Label"
+            },
             "uploaded": {
               "label": "Uploaded"
             }
@@ -9149,6 +9152,9 @@
             },
             "kind": {
               "label": "Kind"
+            },
+            "scan": {
+              "label": "Virus scan"
             },
             "folder": {
               "label": "Folder"
@@ -9170,14 +9176,32 @@
             "open": {
               "label": "Open"
             },
+            "check-again": {
+              "label": "Check again"
+            },
+            "check-again-2": {
+              "label": "Check again"
+            },
+            "private-link": {
+              "label": "Private link"
+            },
             "describe-and-file": {
               "label": "Describe and file"
             },
             "where-is-it-used": {
               "label": "Where is it used?"
             },
+            "copy-address": {
+              "label": "Copy address",
+              "toast": "Address copied"
+            },
             "delete": {
               "label": "Delete"
+            }
+          },
+          "bulk": {
+            "delete-selected": {
+              "label": "Delete selected"
             }
           },
           "empty": {
@@ -9190,6 +9214,15 @@
         },
         "detail": {
           "actions": {
+            "open-by-a-private-link": {
+              "label": "Open by a private link"
+            },
+            "check-again": {
+              "label": "Check again"
+            },
+            "check-again-2": {
+              "label": "Check again"
+            },
             "focal-point": {
               "label": "Focal point"
             },
@@ -9213,13 +9246,29 @@
                     }
                   }
                 },
-                "old-crop-still-showing": {
-                  "title": "Old crop still showing?",
-                  "body": "Browsers keep each size for up to a year. Visitors may still see the earlier crop."
+                "some-files-open-from-their-own-record": {
+                  "title": "Some files open from their own record",
+                  "body": "A case document opens from its case, a form’s file from its submission, and a payment receipt from the payment. No link is made for them here. “Usages” shows a case document, but not a form’s file or a receipt."
+                },
+                "a-new-crop-shows-at-once": {
+                  "title": "A new crop shows at once",
+                  "body": "Browsers ask again before showing a size. Only the original file is kept for a year."
                 }
               },
               "label": "Overview",
               "main": {
+                "the-virus-scanner-refused-this-file": {
+                  "title": "The virus scanner refused this file",
+                  "body": "It opens for nobody, on the site either. Delete it and upload a clean copy."
+                },
+                "this-file-could-not-be-checked": {
+                  "title": "This file could not be checked",
+                  "body": "The virus scanner did not answer. Until it is checked, the file opens for nobody."
+                },
+                "this-file-is-being-checked": {
+                  "title": "This file is being checked",
+                  "body": "Until the result comes, the file opens for nobody."
+                },
                 "preview": {
                   "title": "Preview",
                   "note": "Sizes with a height are cut around the focal point; width-only sizes keep the whole picture."
@@ -9245,6 +9294,15 @@
                     "folder": {
                       "label": "Folder"
                     },
+                    "virus-scan": {
+                      "label": "Virus scan"
+                    },
+                    "checked-at": {
+                      "label": "Checked at"
+                    },
+                    "what-the-scanner-said": {
+                      "label": "What the scanner said"
+                    },
                     "focal-point": {
                       "label": "Focal point"
                     },
@@ -9260,7 +9318,7 @@
               "main": {
                 "sizes-cut-by-the-upload-policy": {
                   "title": "Sizes cut by the upload policy",
-                  "note": "Sizes are always WebP. Policy: default",
+                  "note": "Sizes are WebP unless the upload policy asks for another format, which then stands beside the name.",
                   "columns": {
                     "v": {
                       "label": "Size"
@@ -9271,6 +9329,12 @@
                     "u": {
                       "label": "Address"
                     }
+                  },
+                  "rowActions": {
+                    "copy-address": {
+                      "label": "Copy address",
+                      "toast": "Address copied"
+                    }
                   }
                 }
               }
@@ -9280,7 +9344,7 @@
               "main": {
                 "records-this-file-is-attached-to": {
                   "title": "Records this file is attached to",
-                  "note": "A file that appears only inside a text or block may be missing here and still be refused on delete.",
+                  "note": "An entry that names this file only inside its text or a block is listed too.",
                   "actions": {
                     "refresh": {
                       "label": "Refresh"
@@ -9298,6 +9362,11 @@
                     },
                     "o": {
                       "label": "Order"
+                    }
+                  },
+                  "rowActions": {
+                    "open-the-record": {
+                      "label": "Open the record"
                     }
                   }
                 }
@@ -9422,6 +9491,47 @@
           },
           "toast": "The files are in the library"
         },
+        "privateLink": {
+          "fields": {
+            "variant": {
+              "options": {
+                "original": {
+                  "label": "Original"
+                }
+              },
+              "label": "Which version",
+              "help": "For a picture, its other sizes are offered too."
+            }
+          },
+          "title": "Private link to “{name}”",
+          "body": "A link is made that opens this one file for a few minutes.",
+          "callout": {
+            "body": "Whoever holds the link can open the file until it runs out, and it cannot be withdrawn."
+          },
+          "confirm": {
+            "label": "Open in a new tab"
+          },
+          "toast": "The file opened in a new tab"
+        },
+        "rescan": {
+          "title": "Check “{name}” again?",
+          "body": "The virus scanner checks the file again. Until the result comes, the file opens for nobody, as now.",
+          "confirm": {
+            "label": "Check again"
+          },
+          "toast": "The file is being checked"
+        },
+        "rescanServed": {
+          "title": "Check “{name}” again?",
+          "body": "This file was never checked and is open now. Until the result comes it opens for nobody, and the pages that use it show a gap.",
+          "callout": {
+            "body": "If the scanner does not answer, the file stays closed until a later check. This cannot be taken back."
+          },
+          "confirm": {
+            "label": "Check again"
+          },
+          "toast": "The file is being checked"
+        },
         "folders": {
           "title": "Folders",
           "confirm": {
@@ -9442,7 +9552,7 @@
           "title": "Focal point",
           "body": "Mark the part that matters most, a face for example, by a click or with the two numbers. Sizes with a height are cut again around it.",
           "callout": {
-            "body": "The address stays the same and browsers keep the old crop for up to a year. To return to the middle, clear the focus."
+            "body": "The address stays the same and the new crop shows at once. While the file is moving between storage locations this is refused; try again shortly. To return to the middle, clear the focus."
           },
           "confirm": {
             "label": "Save and cut again"
@@ -9466,7 +9576,7 @@
           "fields": {
             "force": {
               "label": "Delete anyway",
-              "help": "Only a forced delete over attachments is written to the audit log."
+              "help": "Every delete is written to the audit log with the file’s name, forced or not."
             }
           },
           "title": "Delete “{name}”?",
@@ -9528,9 +9638,6 @@
         "no-pictures": "No pictures were found.",
         "remove-poster": "Remove the poster",
         "poster-removed": "Poster removed",
-        "private-open": "Open private file",
-        "private-help": "A private file has no public address. “Open private file” opens it in a new tab through a link that lasts a few minutes. Open a public file by its own address.",
-        "private-refused": "This file was not opened",
         "private-blocked": "The browser did not open a new tab. Allow this panel to open windows, then try again.",
         "private-unopenable": "The link the server gave cannot be opened.",
         "focal-at": "{x} from the left, {y} from the top",
@@ -9541,9 +9648,39 @@
           "VIDEO": "Videos",
           "SVG": "SVG",
           "RAW": "Files",
-          "unfiled": "Unfiled"
+          "unfiled": "Unfiled",
+          "no-alt": "No alt text"
         },
-        "is-private": "This file is private, so it has no preview."
+        "is-private": "This file is private, so it has no preview.",
+        "kind-private": "{kind} · private",
+        "private": "Private",
+        "public": "Public",
+        "scan": {
+          "CLEAN": "Clean",
+          "SKIPPED": "Not scanned",
+          "PENDING": "Being checked",
+          "INFECTED": "Infected",
+          "FAILED": "Check failed"
+        },
+        "not-served": "No preview is shown until the virus scanner clears this file.",
+        "no-address": "None; the file is private",
+        "bulk-files": "{count, plural, one {# file selected} other {# files selected}}",
+        "bulk-delete-body": "Bulk delete never forces: files in use are refused. This cannot be undone.",
+        "link-ready": "The link is ready",
+        "link-left": "Time left",
+        "link-over": "This link has run out. Make a new one.",
+        "link-copy": "Copy link",
+        "link-copied": "Link copied",
+        "link-none": "No link was made",
+        "link-retry": "Try again",
+        "scan-label": "Virus scan",
+        "upload-again": "Upload the file again",
+        "check-again": "Check again",
+        "rescan-off": "The file was not checked",
+        "rescan-not-needed": "This file was not checked again",
+        "state-now": "State now",
+        "go-settings": "Go to Settings",
+        "reload": "Reload the page"
       }
     },
     "links": {

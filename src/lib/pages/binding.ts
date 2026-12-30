@@ -8,6 +8,8 @@ import type { Operation } from "@/lib/api/operations";
 import type { FormValues } from "@/lib/forms/types";
 import type { SavedView, SavedViewStore } from "@/lib/views/saved-view";
 
+import type { PageIconName } from "./icons";
+
 /**
  * What a screen says about its config: which response field each column reads,
  * which request field each input fills, and what each action sends.
@@ -45,6 +47,8 @@ export interface Titled {
   brief?: true;
   /** For a `thumb`: the picture beside the name. Without one, the place for it. */
   image?: string | null;
+  /** For a `thumb`: the sign drawn where there is no picture. A file's, left out. */
+  icon?: PageIconName;
 }
 
 /** What a cell shows. The config's `kind` says how; nothing at all is shown as missing. */
@@ -338,6 +342,12 @@ export interface ListBinding<Row> extends RowSource<Row> {
    * pages by cursor or answers a capped few counts nothing, and shows no line.
    */
   counts?: readonly CountBinding[];
+  /** One more part of that line, which is no count of rows: the size of the files, say. */
+  counted?: {
+    source: RecordSource<unknown>;
+    /** `null` where the server did not say. */
+    value(answer: never, reading: Reading): string | null;
+  };
   /**
    * How many rows the list has under each of its own names, for the endpoints
    * that count them (`?counts=`): a button each above the list, that narrows it
@@ -431,6 +441,10 @@ export interface BulkBinding {
   most: number;
   /** The word that counts the rows, under `words`: it is given `count`. */
   subject: string;
+  /** The operation takes `dryRun`: each act can be rehearsed first, and writes nothing. */
+  rehearses?: true;
+  /** For an act that destroys, by its id: what its question says, and the word to type. */
+  warns?: Readonly<Record<string, { body: string; typed?: string }>>;
   /** What an act asks for before it runs, by the act's id; sent as `params`. */
   asks?: Readonly<Record<string, readonly BulkAskBinding[]>>;
 }
@@ -636,8 +650,11 @@ export type BlockBinding =
   | CustomBlockBinding;
 
 export interface ActionBinding<T> {
-  /** Whether this record has the action at all. */
-  when?(record: T): boolean;
+  /**
+   * Whether this record has the action at all. `known` is what `PageBinding.knows`
+   * reads: nothing while it is on its way, or where this role may not read it.
+   */
+  when?(record: T, known?: unknown): boolean;
   /** For an action that calls its operation itself. */
   request?(record: T, page: PageParams, asked?: ListQuery): RequestParts;
   after?(record: T, tools: PageTools): void;
@@ -729,6 +746,8 @@ export interface PageBinding {
   /** What the page's own record is called in its dialogs and menus, where not its title. */
   recordName?(record: never): string | undefined;
   views: Readonly<Record<string, ViewBinding>>;
+  /** Read once for the page, for actions that depend on more than their record. */
+  knows?: RecordSource<unknown>;
   /** By the action's id, wherever on the page it is. */
   actions?: Readonly<Record<string, ActionBinding<unknown>>>;
   /** Of those, the ones no config has: actions of a view a component draws by hand. */

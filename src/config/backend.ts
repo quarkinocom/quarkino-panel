@@ -121,6 +121,8 @@ export const experimentalOperations: readonly string[] = [
   // promised writes an alt text.
   "listMediaFolders",
   "updateMediaMetadata",
+  // Asking the virus scanner again about a file it could not check.
+  "rescanMedia",
   // Machine translation: the queue of what it wrote, what it costs before it is
   // bought, and what the memory saved. The words people write by hand and the
   // glossary are promised, and stand without these.

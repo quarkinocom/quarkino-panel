@@ -16,11 +16,12 @@ import { emptyListQuery, pageCount } from "@/lib/api/list-query";
 import type { Body } from "@/lib/api/shapes";
 import type { CustomDialogProps, RowSource } from "@/lib/pages/binding";
 import { ReadFailure } from "@/lib/pages/blocks";
+import { PageIcon } from "@/lib/pages/icons";
 import { DialogHeading } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 import { useRows } from "@/lib/pages/PageTable";
 
-import { pictures, sizeOf, thumbOf, type Asset } from "./media";
+import { addressOf, pictures, scanOf, signOf, sizeOf, thumbOf, type Asset } from "./media";
 
 /** A picture of the library, for a video to show before it plays. */
 export function PosterDialog({ record, onClose }: CustomDialogProps) {
@@ -80,21 +81,38 @@ export function PosterDialog({ record, onClose }: CustomDialogProps) {
             value={picture.id}
             appearance="card"
             aria-label={picture.originalName}
+            // A visitor is shown the poster, so a picture nobody is served cannot be one.
+            disabled={addressOf(picture) === null}
           >
             <span className="flex min-w-0 flex-col gap-2">
-              {/* eslint-disable-next-line @next/next/no-img-element -- the backend's own address */}
-              <img
-                src={thumbOf(picture) ?? undefined}
-                alt=""
-                loading="lazy"
-                className="bg-surface-sunken rounded-item h-24 w-full object-cover"
-              />
+              {addressOf(picture) === null ? (
+                <span className="bg-surface-sunken text-foreground-muted rounded-item grid h-24 w-full place-items-center">
+                  <PageIcon name={signOf(picture.kind)} className="size-6" />
+                </span>
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element -- the backend's own address
+                <img
+                  src={thumbOf(picture) ?? undefined}
+                  alt=""
+                  loading="lazy"
+                  className="bg-surface-sunken rounded-item h-24 w-full object-cover"
+                />
+              )}
               <span dir="auto" className="text-theme-sm text-foreground truncate">
                 {picture.originalName}
               </span>
               <span dir="ltr" className="text-theme-xs text-foreground-muted text-start">
                 {sizeOf(picture, reading)}
               </span>
+              {picture.isPrivate ? (
+                <span className="text-theme-xs text-foreground-muted">{words("private")}</span>
+              ) : (
+                addressOf(picture) === null && (
+                  <span className="text-theme-xs text-foreground-muted">
+                    {scanOf(picture, reading)?.label}
+                  </span>
+                )
+              )}
             </span>
           </RadioGroupItem>
         ))}

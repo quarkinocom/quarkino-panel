@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 import { displayText, formatNumber, identifierProps, scriptDirection } from "@/lib/format";
 
 import type { CellValue, Chip, Titled } from "./binding";
-import { PageIcon } from "./icons";
+import { PageIcon, type PageIconName } from "./icons";
 import type { ColumnKind } from "./schema";
 
 const isChip = (value: object): value is Chip => "tone" in value;
@@ -36,9 +36,9 @@ export function Chips({ chips }: { chips: readonly Chip[] }) {
  * server that answers with an error, or refuses to be drawn on this page, would
  * otherwise leave the browser's broken-image mark in every row.
  */
-function Thumbnail({ src }: { src: string }) {
+function Thumbnail({ src, icon }: { src: string; icon: PageIconName }) {
   const [failed, setFailed] = React.useState<string | null>(null);
-  if (failed === src) return <PageIcon name="file" className="size-4" />;
+  if (failed === src) return <PageIcon name={icon} className="size-4" />;
   return (
     // The name beside it says what it is. Through `<img>` and never inline: an
     // SVG is a script container.
@@ -136,7 +136,11 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
     return (
       <span className="flex min-w-0 items-center gap-3">
         <span className="bg-surface-raised text-foreground-muted rounded-item grid size-10 shrink-0 place-items-center overflow-hidden">
-          {one.image ? <Thumbnail src={one.image} /> : <PageIcon name="file" className="size-4" />}
+          {one.image ? (
+            <Thumbnail src={one.image} icon={one.icon ?? "file"} />
+          ) : (
+            <PageIcon name={one.icon ?? "file"} className="size-4" />
+          )}
         </span>
         {words}
       </span>

@@ -1,15 +1,28 @@
+import { localeDirection, localeNames, locales } from "@/i18n/config";
 import {
+  listBulkActions,
+  listLabels,
   listMedia,
   listMediaFolders,
   listMediaUsages,
   listOrphanMedia,
+  runBulkAction,
   updateMediaMetadata,
 } from "@/lib/api/generated/quarkino-operations";
-import type { Answer, Body } from "@/lib/api/shapes";
-import { formatBytes, formatDateTime, formatNumber, formatPercent, metaLine } from "@/lib/format";
+import type { Answer, Body, Row } from "@/lib/api/shapes";
+import {
+  formatBytes,
+  formatDateTime,
+  formatLanguage,
+  formatNumber,
+  formatPercent,
+  metaLine,
+} from "@/lib/format";
 import { toTranslations } from "@/lib/forms/translations";
 import type { FormValues } from "@/lib/forms/types";
+import { isServed } from "@/lib/media/policy";
 import type {
+  FieldBinding,
   FormBinding,
   ListBinding,
   PageBinding,
@@ -21,7 +34,15 @@ import { DeleteDialog } from "./DeleteDialog";
 import { FocalDialog } from "./FocalDialog";
 import { FoldersDialog } from "./FoldersDialog";
 import {
+  addressOf,
+  checkFailed,
+  DELETE_WORD,
   kindOf,
+  library,
+  neverChecked,
+  scanOf,
+  scans,
+  signOf,
   sizeOf,
   thisAsset,
   thumbOf,
@@ -33,6 +54,8 @@ import {
 } from "./media";
 import { PosterDialog } from "./PosterDialog";
 import { DescribedPreview, Preview } from "./Preview";
+import { PrivateLinkDialog } from "./PrivateLinkDialog";
+import { RescanDialog } from "./RescanDialog";
 import { Texts } from "./Texts";
 import { UploadDialog } from "./UploadDialog";
 
@@ -46,12 +69,29 @@ const list: ListBinding<Asset> = {
   rowName: ({ originalName }) => originalName,
   rowParams: ({ id }) => ({ id }),
   counts: [{ words: "count-total" }],
+  counted: {
+    source: library,
+    value: ({ totalBytes }: Answer<"listMedia">, { locale }) =>
+      totalBytes === undefined ? null : formatBytes(totalBytes, { locale }),
+  },
   columns: {
     file: {
-      value: (asset) => ({ title: asset.originalName, image: thumbOf(asset) }),
+      value: (asset) => ({
+        title: asset.originalName,
+        image: thumbOf(asset),
+        icon: signOf(asset.kind),
+      }),
       sort: "name",
     },
-    kind: { value: ({ kind }, reading) => kindOf(kind, reading) },
+    kind: {
+      value: ({ kind, isPrivate }, reading) => {
+        const chip = kindOf(kind, reading);
+        return isPrivate
+          ? { label: reading.words("kind-private", { kind: chip.label }), tone: "warning" }
+          : chip;
+      },
+    },
+    scan: { value: scanOf },
     folder: { value: ({ folder }) => folder },
     alt: {
       value: ({ kind, altText }, { words }) => {
@@ -91,11 +131,30 @@ const list: ListBinding<Asset> = {
           label: words(`family.${value}`),
         })),
     },
+    label: {
+      key: "label",
+      choices: {
+        operation: listLabels,
+        choice: (label: Row<"listLabels", "labels">) => ({
+          value: label.key,
+          label: label.displayName ?? label.name,
+        }),
+      },
+    },
     uploaded: { key: "uploaded", range: true },
   },
-  // The board's tabs: each kind, and the files in no folder, each counted by
-  // the server. It keeps no saved views of files, and has no filter for a
-  // missing alt text, so the board's last tab is not among them.
+  bulk: {
+    operation: runBulkAction,
+    offered: listBulkActions,
+    params: { resource: "media" },
+    acts: { "delete-selected": "delete" },
+    most: 200,
+    subject: "bulk-files",
+    rehearses: true,
+    warns: { "delete-selected": { body: "bulk-delete-body", typed: DELETE_WORD } },
+  },
+  // The board's tabs: each kind, the files in no folder and the pictures without
+  // an alt text, each counted by the server. It keeps no saved views of files.
   savedViews: {
     resource: "media",
     presets: {
@@ -107,6 +166,7 @@ const list: ListBinding<Asset> = {
           filters: () => ({ kind }),
         })),
         { id: "unfiled", label: "tab.unfiled", filters: () => ({ unfiled: "true" }) },
+        { id: "no-alt", label: "tab.no-alt", filters: () => ({ missingAltText: "true" }) },
       ],
     },
   },
@@ -117,17 +177,21 @@ interface Rendition {
   url: string | null;
   width: number;
   height: number;
+  /** Left out on one made before it could be chosen, which is WebP. */
+  format?: string;
+  /** The file's own: what is cut from it is served or held back with it. */
+  scan?: Asset["scan"];
 }
 
 const sizes: TableBlockBinding<Rendition> = {
   kind: "table",
   operation: thisAsset.operation,
   pick: ({ asset }: Answer<"getMedia">) =>
-    Object.entries(asset.variants).map(([name, one]) => ({ name, ...one })),
+    Object.entries(asset.variants).map(([name, one]) => ({ name, scan: asset.scan, ...one })),
   rowId: ({ name }) => name,
   rowName: ({ name }) => name,
   columns: {
-    v: { value: ({ name }) => name },
+    v: { value: ({ name, format }, { locale }) => metaLine([name, format], { locale }) },
     d: { value: sizeOf },
     u: { value: ({ url }) => url },
   },
@@ -164,18 +228,28 @@ const detail: RecordBinding<Asset> = {
       ],
       { locale },
     ),
-  chips: ({ kind }, reading) => [kindOf(kind, reading)],
+  chips: (asset, reading) => [
+    kindOf(asset.kind, reading),
+    asset.isPrivate
+      ? { label: reading.words("private"), tone: "warning" }
+      : { label: reading.words("public"), tone: "success" },
+    // Said beside the name only where it keeps the file from everybody.
+    ...(isServed(asset) ? [] : [scanOf(asset, reading)!]),
+  ],
   blocks: {
     "overview.preview": { kind: "custom", Component: Preview },
     "overview.file": {
       kind: "fields",
       rows: {
-        address: { value: ({ url }: Asset) => url },
+        address: { value: ({ url }: Asset) => url, empty: "no-address" },
         "original-name": { value: ({ originalName }: Asset) => originalName },
         "mime-type": { value: ({ mimeType }: Asset) => mimeType },
         dimensions: { value: sizeOf },
         size: { value: ({ sizeBytes }: Asset, { locale }) => formatBytes(sizeBytes, { locale }) },
         folder: { value: ({ folder }: Asset) => folder },
+        "virus-scan": { value: scanOf },
+        "checked-at": { value: ({ scan }: Asset) => scan?.scannedAt },
+        "what-the-scanner-said": { value: ({ scan }: Asset) => scan?.detail },
         "focal-point": {
           value: ({ focalPoint }: Asset, { locale, words }) =>
             focalPoint &&
@@ -190,7 +264,20 @@ const detail: RecordBinding<Asset> = {
       },
     },
     "overview.texts-per-language": { kind: "custom", Component: Texts },
-    "overview.old-crop-still-showing": {
+    "overview.the-virus-scanner-refused-this-file": {
+      kind: "callout",
+      when: ({ scan }: Asset) => scan?.status === "INFECTED",
+    },
+    "overview.this-file-could-not-be-checked": { kind: "callout", when: checkFailed },
+    "overview.this-file-is-being-checked": {
+      kind: "callout",
+      when: ({ scan }: Asset) => scan?.status === "PENDING",
+    },
+    "overview.some-files-open-from-their-own-record": {
+      kind: "callout",
+      when: ({ isPrivate }: Asset) => isPrivate,
+    },
+    "overview.a-new-crop-shows-at-once": {
       kind: "callout",
       when: ({ focalPoint }: Asset) => Boolean(focalPoint),
     },
@@ -222,9 +309,25 @@ function changed(values: FormValues, asset: Asset): Changes {
   return changes;
 }
 
-const text = (name: (typeof TEXTS)[number], maxLength: number) => ({
+/**
+ * The panel's languages, and any other the file has a text in: the server refuses
+ * a text in a language that was switched off since, and an operator can only
+ * empty a box that is there.
+ */
+const languagesOf = (texts: Readonly<Record<string, string>> = {}, locale: string) => [
+  ...locales.map((code) => ({ code, label: localeNames[code], dir: localeDirection[code] })),
+  ...writtenIn(texts)
+    .filter((code) => !locales.some((own) => own === code))
+    .map((code) => ({ code, label: formatLanguage(code, { locale }) })),
+];
+
+const text = (name: (typeof TEXTS)[number], maxLength: number): FieldBinding => ({
   name,
-  config: () => ({ multiline: name !== "title", maxLength }),
+  config: ({ locale }, asset: Asset | undefined) => ({
+    multiline: name !== "title",
+    maxLength,
+    locales: languagesOf(asset?.[name], locale),
+  }),
 });
 
 const describe: FormBinding<Asset> = {
@@ -257,7 +360,7 @@ const files: TableBlockBinding<Orphan> = {
   rowName: ({ originalName }) => originalName,
   rowParams: ({ id }) => ({ id }),
   columns: {
-    f: { value: ({ originalName }) => ({ title: originalName }) },
+    f: { value: ({ originalName, kind }) => ({ title: originalName, icon: signOf(kind) }) },
     k: { value: ({ kind }, reading) => kindOf(kind, reading) },
     s: { value: ({ sizeBytes }, { locale }) => formatBytes(sizeBytes, { locale }) },
     a: { value: ({ ageDays }, { words }) => words("days", { count: ageDays }) },
@@ -300,15 +403,40 @@ const orphans: RecordBinding<Unused> = {
   },
 };
 
+/** Where the records of each kind have a page here, by the server's name for the kind. */
+const PAGES: Readonly<Record<string, string>> = {
+  entry: "/content/entries",
+  ugc_post: "/engagement/ugc",
+  case: "/engagement/cases",
+  claim: "/commerce/claims",
+};
+
 export const binding: PageBinding = {
   recordName: ({ originalName }: Asset) => originalName,
   views: { list, detail, describe, orphans },
+  // Only the list's answer says whether the instance checks files at all.
+  knows: library,
   actions: {
     "focal-point": { when: ({ kind }: Asset) => kind === "IMAGE" },
     "where-is-it-used": { query: () => ({ tab: "usages" }) },
+    // Of a file, or of one of its sizes: neither while the scanner holds it back.
+    "copy-address": { copies: (one: Asset | Rendition) => addressOf(one) },
+    "private-link": { when: ({ isPrivate }: Asset) => isPrivate },
+    "open-by-a-private-link": { when: ({ isPrivate }: Asset) => isPrivate },
+    "check-again": { when: (asset: Asset, known) => checkFailed(asset) && scans(known) },
+    "check-again-2": { when: (asset: Asset, known) => neverChecked(asset) && scans(known) },
+    "open-the-record": {
+      href: ({ ownerType, ownerId }: Usage) => {
+        const page = ownerType && PAGES[ownerType];
+        return page && ownerId ? `${page}/${encodeURIComponent(ownerId)}` : null;
+      },
+    },
   },
   dialogs: {
     upload: { kind: "custom", Component: UploadDialog },
+    privateLink: { kind: "custom", Component: PrivateLinkDialog },
+    rescan: { kind: "custom", Component: RescanDialog },
+    rescanServed: { kind: "custom", Component: RescanDialog },
     folders: { kind: "custom", Component: FoldersDialog },
     focal: { kind: "custom", Component: FocalDialog },
     poster: { kind: "custom", Component: PosterDialog },

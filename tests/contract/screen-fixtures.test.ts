@@ -1061,6 +1061,14 @@ const EXCHANGES: Exchange[] = [
   },
   {
     operation: operations.mintMediaPrivateLink,
+    params: { id: "med_9" },
+    body: {},
+    status: 409,
+  },
+  { operation: operations.rescanMedia, params: { id: "med_6" }, status: 202 },
+  { operation: operations.rescanMedia, params: { id: "med_1" }, status: 409 },
+  {
+    operation: operations.mintMediaPrivateLink,
     params: { id: "nope" },
     body: { variant: "original" },
     status: 404,

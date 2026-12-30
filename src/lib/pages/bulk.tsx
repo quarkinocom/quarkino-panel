@@ -75,6 +75,7 @@ export function PageBulk({
   const actions = acts.flatMap((act): BulkAction[] => {
     const action = binding.acts[act.id];
     if (!action || !allows(action)) return [];
+    const warning = binding.warns?.[act.id];
     const asks = (binding.asks?.[act.id] ?? []).map((ask): BulkAsk => ({
       key: ask.key,
       label: reading.words(ask.label),
@@ -88,6 +89,10 @@ export function PageBulk({
         action,
         label: t(act.label),
         destructive: act.tone === "danger",
+        ...(binding.rehearses ? { supportsDryRun: true } : {}),
+        ...(warning
+          ? { warning: { body: reading.words(warning.body), typed: warning.typed } }
+          : {}),
         ...(asks.length ? { asks } : {}),
       },
     ];
@@ -100,12 +105,12 @@ export function PageBulk({
       actions={actions}
       subject={(count) => reading.words(binding.subject, { count })}
       onClear={() => onTicked(new Set())}
-      onRun={async ({ action }, { params }) => {
+      onRun={async ({ action }, { params, dryRun }) => {
         const results: BulkRecordResult[] = [];
         for (const ids of batches([...ticked.keys()], binding.most)) {
           try {
             const request = binding.request?.(action, ids) ?? {
-              body: { action, ids, ...(params ? { params } : {}) },
+              body: { action, ids, ...(params ? { params } : {}), ...(dryRun ? { dryRun } : {}) },
             };
             const answer = await perform(binding.operation, {
               ...request,
@@ -119,12 +124,14 @@ export function PageBulk({
             results.push(...ids.map((id) => ({ id, ok: false, error: error.message })));
           }
         }
-        // The ones that failed are what is left to do. Without any, the bar is gone
-        // and has nowhere to say so.
-        const left = results.flatMap(({ id, ok }) => (ok ? [] : [id]));
-        if (left.length === 0)
-          toast({ title: tBulk("succeeded", { count: results.length }), variant: "success" });
-        onTicked(new Set(left));
+        if (!dryRun) {
+          // The ones that failed are what is left to do. Without any, the bar is
+          // gone and has nowhere to say so. A rehearsal leaves them all.
+          const left = results.flatMap(({ id, ok }) => (ok ? [] : [id]));
+          if (left.length === 0)
+            toast({ title: tBulk("succeeded", { count: results.length }), variant: "success" });
+          onTicked(new Set(left));
+        }
         const names = [...ticked.values()];
         return summariseBulk(
           action,
@@ -133,6 +140,7 @@ export function PageBulk({
             const alone = name && names.filter((other) => other === name).length === 1;
             return { ...one, id: alone ? name : one.id };
           }),
+          dryRun,
         );
       }}
     />

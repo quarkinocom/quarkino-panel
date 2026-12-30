@@ -81,6 +81,8 @@ export interface BulkAction {
   requiresReason?: boolean;
   /** The endpoint accepts `dryRun` for this action, so a preview is offered. */
   supportsDryRun?: boolean;
+  /** For a destructive one: what its confirmation says beside the count, and the word to type. */
+  warning?: { body: string; typed?: string };
   /** What it asks for before it runs, sent as `params`. */
   asks?: readonly BulkAsk[];
 }

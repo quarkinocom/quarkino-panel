@@ -10,7 +10,13 @@ import { UploadList, type UploadListItem } from "@/components/ui/upload-list";
 import { formatBytes } from "@/lib/format";
 import type { FieldControlProps } from "@/lib/forms/registry";
 import type { FieldIssue } from "@/lib/forms/types";
-import { checkCount, checkFile, uploadPolicyOf, type MediaAsset } from "@/lib/media/policy";
+import {
+  checkCount,
+  checkFile,
+  isServed,
+  uploadPolicyOf,
+  type MediaAsset,
+} from "@/lib/media/policy";
 
 import { useFieldServices } from "./services";
 
@@ -287,7 +293,7 @@ function assetItem(asset: MediaAsset): UploadListItem {
     name: asset.originalName,
     size: asset.sizeBytes,
     preview:
-      asset.kind === "IMAGE" || asset.kind === "SVG"
+      isServed(asset) && (asset.kind === "IMAGE" || asset.kind === "SVG")
         ? (asset.variants?.thumb?.url ?? asset.url ?? undefined)
         : undefined,
     kind: asset.kind,
