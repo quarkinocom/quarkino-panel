@@ -109,7 +109,9 @@ export function fieldsOf(setting: Setting, reading: Reading): FieldMetadata[] {
     required: false,
     config: {
       // The bounds with a hole are left to the server, which would take 0.
-      ...(setting.type === "NUMBER" && !ZERO_OR[setting.key] && setting.config),
+      ...(setting.type === "NUMBER" && !ZERO_OR[setting.key]
+        ? (setting.config as FieldMetadata["config"])
+        : {}),
       ...(setting.type === "SELECT" && { options: optionsOf(setting) }),
       ...(setting.type === "IMAGE" && { placeholder: words("find-image") }),
       ...(secret && {
