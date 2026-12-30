@@ -1,3 +1,5 @@
+import type { Reading } from "@/lib/pages/binding";
+
 /**
  * The browser and the system a `User-Agent` names, for a list of an operator's
  * own devices. A guess to recognise a device by, never something to decide on.
@@ -28,4 +30,11 @@ export function readUserAgent(agent: string | null | undefined): {
   system: string | null;
 } {
   return { browser: named(BROWSERS, agent ?? ""), system: named(SYSTEMS, agent ?? "") };
+}
+
+/** The browser and the system it is on, in the reader's words. */
+export function deviceName(agent: string | null | undefined, { words }: Reading): string {
+  const { browser, system } = readUserAgent(agent);
+  if (browser && system) return words("browser-on", { browser, system });
+  return browser ?? system ?? words("unknown-browser");
 }

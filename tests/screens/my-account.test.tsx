@@ -27,7 +27,7 @@ test("the page says who it is for, and what was asked for and is not confirmed",
   renderScreen(account);
   // The page has its heading before there is anything under it.
   assert.ok(screen.getByRole("heading", { level: 1 }));
-  assert.ok((await screen.findAllByText("Fixture Operator")).length > 0);
+  assert.ok((await screen.findAllByText("Operator")).length > 0);
   assert.ok(screen.queryByText("Email change waiting for confirmation") === null);
 });
 
@@ -116,7 +116,7 @@ test("only what was changed is sent, and a mandatory group cannot be", async () 
   // A mandatory group lists its channels and says why; it offers nothing to untick.
   assert.ok(screen.queryByRole("checkbox", { name: /^Account security/ }) === null);
   assert.ok(screen.getByText("Email and Inbox"));
-  assert.ok(screen.getByText(/^Mandatory: Security notices/));
+  assert.ok(screen.getByText(/^Mandatory: Always sent, to keep the account safe/));
   fireEvent.click(sms);
   fireEvent.click(screen.getByRole("button", { name: "Save notifications" }));
   assert.ok(await screen.findByText("Notifications saved"));
@@ -252,11 +252,11 @@ test("the device is read off what the browser calls itself", () => {
   assert.deepEqual(readUserAgent(null), { browser: null, system: null });
 });
 
-test("in Persian, the notification groups are named in Persian even though the server writes them in English", async () => {
+test("the notification groups are called what the core calls them", async () => {
   renderScreen(<MyAccountScreen view="notifications" />, { locale: "fa" });
   assert.ok(await screen.findByText("پیشرفت پرونده"));
-  assert.ok(screen.queryByText("Case progress") === null);
-  assert.ok(screen.queryByText(/documents we have reviewed/) === null);
+  assert.ok(screen.getByText("پیشرفت پرونده و مدارکی که بررسی شده‌اند."));
+  assert.ok(screen.getByText("اجباری: برای امنیت حساب همیشه فرستاده می‌شود."));
 });
 
 test("a cadence is chosen only for a channel that is on", async () => {
@@ -343,3 +343,190 @@ test("the sign-in address may break anywhere, so a phone never scrolls sideways 
   const address = await screen.findByText("operator@example.test", { selector: "bdi" });
   assert.ok(address.closest(".wrap-anywhere"));
 });
+
+/* ---- The name, the mobile and the address -------------------------------- */
+
+/** One "Change" button for each of the address, the mobile and the password, in that order. */
+const changeOf = async (what: "Sign-in email" | "Sign-in mobile") => {
+  const buttons = await screen.findAllByRole("button", { name: "Change" });
+  fireEvent.click(buttons[what === "Sign-in email" ? 0 : 1]!);
+  return screen.findByRole("dialog");
+};
+
+test("the name is edited, and an emptied half is sent as nothing", async () => {
+  const { sent } = renderScreen(account);
+  fireEvent.click(await screen.findByRole("button", { name: "Edit name" }));
+  const dialog = await screen.findByRole("dialog");
+  const last = within(dialog).getByLabelText(/^Last name/) as HTMLInputElement;
+  assert.equal(last.value, "Operator");
+  fireEvent.change(last, { target: { value: " " } });
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(writes(sent)[0]!.path, "/me/profile");
+  assert.deepEqual(writes(sent)[0]!.body, { firstName: "Fixture", lastName: null });
+});
+
+test("an unverified mobile is proved with one code, asked for once", async () => {
+  const { sent } = renderScreen(account);
+  assert.ok(await screen.findByText("Your mobile is not verified"));
+  fireEvent.click(screen.getByRole("button", { name: "Verify the number" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.change(await within(dialog).findByLabelText(/^Code/), { target: { value: "999999" } });
+  fireEvent.submit(dialog.querySelector("form")!);
+  assert.ok(await within(dialog).findByText(/^That code is not valid/));
+  fireEvent.change(within(dialog).getByLabelText(/^Code/), { target: { value: "۱۲۳۴۵۶" } });
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(screen.queryByText("Your mobile is not verified"), null));
+  assert.deepEqual(
+    writes(sent).map(({ path, body }) => [path, body]),
+    [
+      ["/me/profile/phone/code", undefined],
+      ["/me/profile/phone/confirm", { code: "999999" }],
+      ["/me/profile/phone/confirm", { code: "123456" }],
+    ],
+  );
+});
+
+test("a new mobile waits for its code, and the present one stays until then", async () => {
+  const { sent } = renderScreen(account);
+  const dialog = await changeOf("Sign-in mobile");
+  fireEvent.change(await within(dialog).findByLabelText(/^New number/), {
+    target: { value: "+98 912 000 0002" },
+  });
+  fireEvent.submit(dialog.querySelector("form")!);
+  assert.ok(await screen.findByRole("dialog", { name: "Confirm the new mobile" }));
+  assert.deepEqual(writes(sent)[0]!.body, { phone: "+989120000002" });
+  fireEvent.click((await screen.findAllByRole("button", { name: "Close" })).at(-1)!);
+  assert.ok(await screen.findByText("The new number waits for its code"));
+});
+
+test("a code that came too late says that nothing was changed", async () => {
+  renderScreen(account, {
+    answer: ({ path }) =>
+      path === "/me/profile/phone/confirm"
+        ? { ok: true, status: 200, body: { outcome: "expired", phone: null } }
+        : null,
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Verify the number" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.change(await within(dialog).findByLabelText(/^Code/), { target: { value: "123456" } });
+  fireEvent.submit(dialog.querySelector("form")!);
+  assert.ok(await screen.findByText("The code has expired"));
+  assert.equal(screen.queryByText("Mobile verified"), null);
+});
+
+test("a pending address can be given up", async () => {
+  const { sent } = renderScreen(account);
+  const dialog = await changeOf("Sign-in email");
+  fireEvent.change(within(dialog).getByLabelText(/^New email/), {
+    target: { value: "new@example.test" },
+  });
+  fireEvent.submit(dialog.querySelector("form")!);
+  fireEvent.click(await screen.findByRole("button", { name: "Cancel the email change" }));
+  const ask = await screen.findByRole("alertdialog");
+  fireEvent.click(within(ask).getByRole("button", { name: "Cancel the change" }));
+  await waitFor(() =>
+    assert.equal(screen.queryByText("Email change waiting for confirmation"), null),
+  );
+  assert.equal(writes(sent).at(-1)!.method, "DELETE");
+  assert.equal(writes(sent).at(-1)!.path, "/me/profile/email");
+});
+
+test("the link in the email lands on what became of it, with the account's own address", async () => {
+  window.history.replaceState(null, "", "/account?emailStatus=changed&email=evil@example.test");
+  try {
+    renderScreen(account);
+    assert.ok(await screen.findByText("Your sign-in email changed"));
+    assert.ok(screen.getByText(/for signing in from now on: operator@example\.test/));
+    assert.equal(screen.queryByText("The link has expired"), null);
+  } finally {
+    window.history.replaceState(null, "", "/");
+  }
+});
+
+/* ---- Push to this browser ------------------------------------------------ */
+
+test("a browser that takes no push is told so, and its devices are still listed", async () => {
+  const { sent } = renderScreen(account);
+  await tab("Notifications");
+  assert.ok(await screen.findByText("This browser cannot receive push."));
+  await choose(await rowOf("Home laptop"), "Remove", "Remove");
+  assert.ok(await screen.findByText("No device is registered yet"));
+  assert.equal(writes(sent)[0]!.path, "/me/push-devices/psh_1");
+});
+
+test("this browser is registered on a press, with the instance's key", async () => {
+  const subscribed: unknown[] = [];
+  const undo = pushBrowser("granted", subscribed);
+  try {
+    const { sent } = renderScreen(account);
+    await tab("Notifications");
+    fireEvent.click(await screen.findByRole("button", { name: "Register this browser" }));
+    const dialog = await screen.findByRole("dialog");
+    assert.equal(subscribed.length, 0);
+    fireEvent.change(await within(dialog).findByLabelText(/^Name/), {
+      target: { value: "Front desk" },
+    });
+    fireEvent.submit(dialog.querySelector("form")!);
+    assert.ok(await rowOf("Front desk"));
+    assert.ok(await screen.findByText("This browser"));
+    assert.equal(subscribed.length, 1);
+    assert.deepEqual(writes(sent)[0]!.body, {
+      endpoint: "https://push.example.test/1",
+      keys: { p256dh: "k", auth: "a" },
+      label: "Front desk",
+    });
+  } finally {
+    undo();
+  }
+});
+
+test("a browser that said no is told how to change its mind", async () => {
+  const undo = pushBrowser("denied", []);
+  try {
+    const { sent } = renderScreen(account);
+    await tab("Notifications");
+    fireEvent.click(await screen.findByRole("button", { name: "Register this browser" }));
+    const dialog = await screen.findByRole("dialog");
+    await within(dialog).findByLabelText(/^Name/);
+    fireEvent.submit(dialog.querySelector("form")!);
+    assert.ok(await screen.findByText("The browser said no"));
+    assert.equal(writes(sent).length, 0);
+  } finally {
+    undo();
+  }
+});
+
+/** A browser with push, which jsdom has none of. */
+function pushBrowser(permission: string, subscribed: unknown[]): () => void {
+  const pushManager = {
+    getSubscription: () => Promise.resolve(null),
+    subscribe: (options: unknown) => {
+      subscribed.push(options);
+      return Promise.resolve({
+        toJSON: () => ({
+          endpoint: "https://push.example.test/1",
+          keys: { p256dh: "k", auth: "a" },
+        }),
+      });
+    },
+  };
+  const worker = { pushManager };
+  const put = (on: object, name: string, value: unknown) =>
+    Object.defineProperty(on, name, { configurable: true, value });
+  put(navigator, "serviceWorker", {
+    register: () => Promise.resolve(worker),
+    ready: Promise.resolve(worker),
+  });
+  put(window, "PushManager", class {});
+  const notification = { requestPermission: () => Promise.resolve(permission) };
+  put(window, "Notification", notification);
+  put(globalThis, "Notification", notification);
+  return () => {
+    Reflect.deleteProperty(navigator, "serviceWorker");
+    Reflect.deleteProperty(window, "PushManager");
+    Reflect.deleteProperty(window, "Notification");
+    Reflect.deleteProperty(globalThis, "Notification");
+    window.localStorage.clear();
+  };
+}

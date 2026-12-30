@@ -2046,10 +2046,6 @@
                     },
                     "sign-out-of-this-device": {
                       "label": "Sign out of this device"
-                    },
-                    "why-can-t-it-be-ended": {
-                      "label": "Why can’t it be ended?",
-                      "toast": "A support visit ends by itself, or by the person who opened it"
                     }
                   }
                 },

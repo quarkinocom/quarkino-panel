@@ -38,31 +38,6 @@ type Cadence = NonNullable<Change["cadence"]>;
 
 const CADENCES: readonly Cadence[] = ["realtime", "hourly", "daily"];
 
-/** The notification groups the panel names in both languages. */
-const NAMED_GROUPS: ReadonlySet<string> = new Set([
-  "account_security",
-  "account_updates",
-  "case_progress",
-  "claim_progress",
-  "community",
-  "enquiries",
-  "essential_delivery",
-  "marketing",
-  "membership_lifecycle",
-  "membership_reminders",
-  "money",
-  "order_lifecycle",
-  "organization_membership",
-  "stock_and_holds",
-  "watchlist",
-]);
-
-/** Of those, the ones that always reach the person, with the reason why. */
-const MANDATORY_REASONS: ReadonlySet<string> = new Set([
-  "account_security",
-  "essential_delivery",
-  "money",
-]);
 /** Only what the operator touched, and only it is sent. */
 interface Edits {
   channels: Readonly<Record<string, Change>>;
@@ -132,17 +107,6 @@ export function NotificationSettings() {
   };
 
   const view = config.views.notifications!;
-  /** The server writes these in English only; the panel names the groups it knows. */
-  const named = (key: string) => NAMED_GROUPS.has(key);
-  const groupLabel = (group: { key: string; label: string }) =>
-    named(group.key) ? words(`group.${group.key}.label`) : group.label;
-  const groupNote = (group: { key: string; description?: string | null }) =>
-    named(group.key) ? words(`group.${group.key}.description`) : group.description;
-  /** Why a group always reaches the person: the panel's words where it has them. */
-  const reasonOf = (group: { key: string; mandatoryReason?: string | null }) =>
-    named(group.key) && MANDATORY_REASONS.has(group.key)
-      ? words(`group.${group.key}.reason`)
-      : group.mandatoryReason;
   const canSave = offered(updateMyNotificationPreferences);
 
   return (
@@ -153,9 +117,7 @@ export function NotificationSettings() {
         </div>
       )}
       {settings.record.groups.map((group) => {
-        const label = groupLabel(group);
-        const reason = group.mandatory ? reasonOf(group) : null;
-        const note = groupNote(group);
+        const { label, description: note, mandatoryReason: reason } = group;
         return (
           <Card key={group.key}>
             <CardHeader>

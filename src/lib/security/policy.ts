@@ -80,6 +80,9 @@ export interface PolicyInput {
  *   because FullCalendar ships its icon font inline.
  * - **`connect-src`**: this origin only. Every data request goes through
  *   `/api/backend/…`, so the browser never talks to the backend.
+ * - **`worker-src`**: this origin, for the one worker that shows a push. Named
+ *   because it falls back to `script-src`, where `'strict-dynamic'` sets `'self'`
+ *   aside; starting a worker still takes a script that policy let run.
  * - **`frame-ancestors`**: `'none'` unless a fork lists who may frame it.
  * - **`object-src 'none'`**, **`base-uri 'self'`**, **`form-action 'self'`**:
  *   no plugins, no `<base>` that rewrites every relative URL, and no form that
@@ -121,6 +124,7 @@ export function contentSecurityPolicy(input: PolicyInput): string {
     // `next dev` reloads over a WebSocket on its own origin, which some
     // browsers do not count as `'self'`.
     ["connect-src", ["'self'", ...(development ? ["ws:"] : []), ...config.connectSrc]],
+    ["worker-src", ["'self'"]],
     ["frame-src", config.frameSrc.length ? config.frameSrc : ["'none'"]],
     ["frame-ancestors", config.frameAncestors.length ? config.frameAncestors : ["'none'"]],
     ["object-src", ["'none'"]],

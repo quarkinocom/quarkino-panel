@@ -1,8 +1,13 @@
 /** Written by scripts/convert-screen.mjs. Change convert.json and run it again. */
 import {
   beginMyPasskeyRegistration,
+  beginMyStepUpWebauthn,
   beginMyTwoFactorSetup,
+  cancelMyEmailChange,
+  cancelMyPhoneChange,
+  confirmMyPhoneChange,
   deleteMyPasskey,
+  deleteMyPushDevice,
   disableMyTwoFactor,
   enableMyTwoFactor,
   finishMyPasskeyRegistration,
@@ -13,10 +18,12 @@ import {
   listMyNotificationPreferences,
   listMyPasskeys,
   listMyPreferences,
+  listMyPushDevices,
   listMySecurityActivity,
   listMySessions,
   listMyTrustedDevices,
   regenerateMyRecoveryCodes,
+  registerMyPushDevice,
   revokeAllMyTrustedDevices,
   revokeMyOtherSessions,
   revokeMySession,
@@ -25,6 +32,7 @@ import {
   updateAdminAccount,
   updateMyNotificationPreferences,
   updateMyPreferences,
+  updateMyProfile,
 } from "@/lib/api/generated/quarkino-operations";
 import type { PageConfig } from "@/lib/pages/schema";
 
@@ -33,8 +41,13 @@ export const config: PageConfig = {
   title: "title",
   operations: [
     beginMyPasskeyRegistration,
+    beginMyStepUpWebauthn,
     beginMyTwoFactorSetup,
+    cancelMyEmailChange,
+    cancelMyPhoneChange,
+    confirmMyPhoneChange,
     deleteMyPasskey,
+    deleteMyPushDevice,
     disableMyTwoFactor,
     enableMyTwoFactor,
     finishMyPasskeyRegistration,
@@ -45,10 +58,12 @@ export const config: PageConfig = {
     listMyNotificationPreferences,
     listMyPasskeys,
     listMyPreferences,
+    listMyPushDevices,
     listMySecurityActivity,
     listMySessions,
     listMyTrustedDevices,
     regenerateMyRecoveryCodes,
+    registerMyPushDevice,
     revokeAllMyTrustedDevices,
     revokeMyOtherSessions,
     revokeMySession,
@@ -57,6 +72,7 @@ export const config: PageConfig = {
     updateAdminAccount,
     updateMyNotificationPreferences,
     updateMyPreferences,
+    updateMyProfile,
   ],
   views: {
     account: {
@@ -78,11 +94,90 @@ export const config: PageConfig = {
           label: "views.account.tabs.profile-and-sign-in.label",
           main: [
             {
+              id: "your-sign-in-email-changed",
+              type: "callout",
+              title: "views.account.tabs.profile-and-sign-in.main.your-sign-in-email-changed.title",
+              tone: "success",
+              body: "views.account.tabs.profile-and-sign-in.main.your-sign-in-email-changed.body",
+            },
+            {
+              id: "your-address-is-confirmed",
+              type: "callout",
+              title: "views.account.tabs.profile-and-sign-in.main.your-address-is-confirmed.title",
+              tone: "success",
+              body: "views.account.tabs.profile-and-sign-in.main.your-address-is-confirmed.body",
+            },
+            {
+              id: "the-email-was-not-changed",
+              type: "callout",
+              title: "views.account.tabs.profile-and-sign-in.main.the-email-was-not-changed.title",
+              tone: "warning",
+              body: "views.account.tabs.profile-and-sign-in.main.the-email-was-not-changed.body",
+              action: {
+                id: "change-the-email",
+                label:
+                  "views.account.tabs.profile-and-sign-in.main.the-email-was-not-changed.action.label",
+                icon: "mail",
+                operation: updateAdminAccount,
+                to: "dialog:email",
+              },
+            },
+            {
+              id: "the-link-has-expired",
+              type: "callout",
+              title: "views.account.tabs.profile-and-sign-in.main.the-link-has-expired.title",
+              tone: "warning",
+              body: "views.account.tabs.profile-and-sign-in.main.the-link-has-expired.body",
+              action: {
+                id: "change-the-email",
+                label:
+                  "views.account.tabs.profile-and-sign-in.main.the-link-has-expired.action.label",
+                icon: "mail",
+                operation: updateAdminAccount,
+                to: "dialog:email",
+              },
+            },
+            {
+              id: "your-mobile-is-not-verified",
+              type: "callout",
+              title:
+                "views.account.tabs.profile-and-sign-in.main.your-mobile-is-not-verified.title",
+              tone: "warning",
+              body: "views.account.tabs.profile-and-sign-in.main.your-mobile-is-not-verified.body",
+              action: {
+                id: "verify-the-number",
+                label:
+                  "views.account.tabs.profile-and-sign-in.main.your-mobile-is-not-verified.action.label",
+                icon: "check",
+                to: "dialog:phoneVerify",
+              },
+            },
+            {
+              id: "the-new-number-waits-for-its-code",
+              type: "callout",
+              title:
+                "views.account.tabs.profile-and-sign-in.main.the-new-number-waits-for-its-code.title",
+              tone: "info",
+              body: "views.account.tabs.profile-and-sign-in.main.the-new-number-waits-for-its-code.body",
+              action: {
+                id: "enter-the-code",
+                label:
+                  "views.account.tabs.profile-and-sign-in.main.the-new-number-waits-for-its-code.action.label",
+                icon: "phone",
+                to: "dialog:phoneCode",
+              },
+            },
+            {
               id: "you",
               type: "fields",
               title: "views.account.tabs.profile-and-sign-in.main.you.title",
-              note: "views.account.tabs.profile-and-sign-in.main.you.note",
               actions: [
+                {
+                  id: "edit-name",
+                  label: "views.account.tabs.profile-and-sign-in.main.you.actions.edit-name.label",
+                  icon: "edit",
+                  to: "dialog:name",
+                },
                 {
                   id: "refresh",
                   label: "views.account.tabs.profile-and-sign-in.main.you.actions.refresh.label",
@@ -92,14 +187,30 @@ export const config: PageConfig = {
               ],
               rows: [
                 {
-                  id: "name",
-                  label: "views.account.tabs.profile-and-sign-in.main.you.rows.name.label",
+                  id: "first-name",
+                  label: "views.account.tabs.profile-and-sign-in.main.you.rows.first-name.label",
+                  kind: "text",
+                },
+                {
+                  id: "last-name",
+                  label: "views.account.tabs.profile-and-sign-in.main.you.rows.last-name.label",
                   kind: "text",
                 },
                 {
                   id: "sign-in-email",
                   label: "views.account.tabs.profile-and-sign-in.main.you.rows.sign-in-email.label",
                   kind: "code",
+                },
+                {
+                  id: "sign-in-mobile",
+                  label:
+                    "views.account.tabs.profile-and-sign-in.main.you.rows.sign-in-mobile.label",
+                  kind: "code",
+                },
+                {
+                  id: "mobile-status",
+                  label: "views.account.tabs.profile-and-sign-in.main.you.rows.mobile-status.label",
+                  kind: "chip",
                 },
                 {
                   id: "roles",
@@ -126,38 +237,59 @@ export const config: PageConfig = {
                 "views.account.tabs.profile-and-sign-in.main.email-change-waiting-for-confirmation.title",
               tone: "info",
               body: "views.account.tabs.profile-and-sign-in.main.email-change-waiting-for-confirmation.body",
+              action: {
+                id: "cancel-the-email-change",
+                label:
+                  "views.account.tabs.profile-and-sign-in.main.email-change-waiting-for-confirmation.action.label",
+                icon: "x",
+                to: "dialog:cancelEmail",
+              },
             },
             {
-              id: "email-and-password",
+              id: "email-mobile-and-password",
               type: "list",
-              title: "views.account.tabs.profile-and-sign-in.main.email-and-password.title",
+              title: "views.account.tabs.profile-and-sign-in.main.email-mobile-and-password.title",
               items: [
                 {
                   id: "sign-in-email",
                   label:
-                    "views.account.tabs.profile-and-sign-in.main.email-and-password.items.sign-in-email.label",
+                    "views.account.tabs.profile-and-sign-in.main.email-mobile-and-password.items.sign-in-email.label",
                   description:
-                    "views.account.tabs.profile-and-sign-in.main.email-and-password.items.sign-in-email.description",
+                    "views.account.tabs.profile-and-sign-in.main.email-mobile-and-password.items.sign-in-email.description",
                   icon: "mail",
                   action: {
                     id: "change",
                     label:
-                      "views.account.tabs.profile-and-sign-in.main.email-and-password.items.sign-in-email.action.label",
+                      "views.account.tabs.profile-and-sign-in.main.email-mobile-and-password.items.sign-in-email.action.label",
                     operation: updateAdminAccount,
                     to: "dialog:email",
                   },
                 },
                 {
+                  id: "sign-in-mobile",
+                  label:
+                    "views.account.tabs.profile-and-sign-in.main.email-mobile-and-password.items.sign-in-mobile.label",
+                  description:
+                    "views.account.tabs.profile-and-sign-in.main.email-mobile-and-password.items.sign-in-mobile.description",
+                  icon: "phone",
+                  action: {
+                    id: "change",
+                    label:
+                      "views.account.tabs.profile-and-sign-in.main.email-mobile-and-password.items.sign-in-mobile.action.label",
+                    to: "dialog:phone",
+                  },
+                },
+                {
                   id: "password",
                   label:
-                    "views.account.tabs.profile-and-sign-in.main.email-and-password.items.password.label",
+                    "views.account.tabs.profile-and-sign-in.main.email-mobile-and-password.items.password.label",
                   description:
-                    "views.account.tabs.profile-and-sign-in.main.email-and-password.items.password.description",
+                    "views.account.tabs.profile-and-sign-in.main.email-mobile-and-password.items.password.description",
                   icon: "key",
                   action: {
                     id: "change",
                     label:
-                      "views.account.tabs.profile-and-sign-in.main.email-and-password.items.password.action.label",
+                      "views.account.tabs.profile-and-sign-in.main.email-mobile-and-password.items.password.action.label",
                     operation: updateAdminAccount,
                     to: "view:password",
                   },
@@ -684,6 +816,70 @@ export const config: PageConfig = {
                 },
               ],
             },
+            {
+              id: "devices-that-get-push",
+              type: "table",
+              title: "views.account.tabs.notifications.main.devices-that-get-push.title",
+              actions: [
+                {
+                  id: "refresh",
+                  label:
+                    "views.account.tabs.notifications.main.devices-that-get-push.actions.refresh.label",
+                  icon: "refresh",
+                  operation: listMyPushDevices,
+                  toast:
+                    "views.account.tabs.notifications.main.devices-that-get-push.actions.refresh.toast",
+                },
+              ],
+              columns: [
+                {
+                  id: "n",
+                  label:
+                    "views.account.tabs.notifications.main.devices-that-get-push.columns.n.label",
+                  kind: "title",
+                },
+                {
+                  id: "t",
+                  label:
+                    "views.account.tabs.notifications.main.devices-that-get-push.columns.t.label",
+                  kind: "text",
+                },
+                {
+                  id: "c",
+                  label:
+                    "views.account.tabs.notifications.main.devices-that-get-push.columns.c.label",
+                  kind: "date",
+                },
+                {
+                  id: "u",
+                  label:
+                    "views.account.tabs.notifications.main.devices-that-get-push.columns.u.label",
+                  kind: "date",
+                },
+              ],
+              card: {
+                title: "n",
+                sub: "t",
+                meta: ["c"],
+                end: "u",
+              },
+              rowActions: [
+                {
+                  id: "remove",
+                  label:
+                    "views.account.tabs.notifications.main.devices-that-get-push.rowActions.remove.label",
+                  icon: "trash",
+                  tone: "danger",
+                  to: "dialog:pushRemove",
+                },
+              ],
+            },
+            {
+              id: "callout",
+              type: "callout",
+              tone: "info",
+              body: "views.account.tabs.notifications.main.callout.body",
+            },
           ],
         },
       ],
@@ -704,6 +900,7 @@ export const config: PageConfig = {
               label: "views.password.sections.password.fields.cur.label",
               kind: "password",
               required: true,
+              help: "views.password.sections.password.fields.cur.help",
             },
             {
               id: "new",
@@ -723,6 +920,13 @@ export const config: PageConfig = {
         },
       ],
       side: [
+        {
+          id: "how-long-it-must-be",
+          type: "callout",
+          title: "views.password.side.how-long-it-must-be.title",
+          tone: "info",
+          body: "views.password.side.how-long-it-must-be.body",
+        },
         {
           id: "your-other-devices-are-signed-out",
           type: "callout",
@@ -785,6 +989,203 @@ export const config: PageConfig = {
       },
       toast: "dialogs.email.toast",
     },
+    name: {
+      kind: "form",
+      icon: "user",
+      title: "dialogs.name.title",
+      body: "dialogs.name.body",
+      fields: [
+        {
+          id: "first",
+          label: "dialogs.name.fields.first.label",
+          kind: "text",
+          width: "half",
+        },
+        {
+          id: "last",
+          label: "dialogs.name.fields.last.label",
+          kind: "text",
+          width: "half",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.name.confirm.label",
+        operation: updateMyProfile,
+      },
+      toast: "dialogs.name.toast",
+    },
+    cancelEmail: {
+      kind: "confirm",
+      icon: "mail",
+      title: "dialogs.cancelEmail.title",
+      body: "dialogs.cancelEmail.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.cancelEmail.confirm.label",
+        operation: cancelMyEmailChange,
+      },
+      toast: "dialogs.cancelEmail.toast",
+    },
+    phone: {
+      kind: "form",
+      icon: "phone",
+      title: "dialogs.phone.title",
+      body: "dialogs.phone.body",
+      callout: {
+        tone: "info",
+        body: "dialogs.phone.callout.body",
+      },
+      fields: [
+        {
+          id: "cur",
+          label: "dialogs.phone.fields.cur.label",
+          kind: "readonly",
+        },
+        {
+          id: "new",
+          label: "dialogs.phone.fields.new.label",
+          kind: "text",
+          required: true,
+          ltr: true,
+          help: "dialogs.phone.fields.new.help",
+        },
+      ],
+      design: ["list"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.phone.confirm.label",
+        operation: updateMyProfile,
+        to: "dialog:phoneCode",
+      },
+      toast: "dialogs.phone.toast",
+    },
+    phoneCode: {
+      kind: "form",
+      icon: "phone",
+      title: "dialogs.phoneCode.title",
+      body: "dialogs.phoneCode.body",
+      fields: [
+        {
+          id: "code",
+          label: "dialogs.phoneCode.fields.code.label",
+          kind: "text",
+          required: true,
+          ltr: true,
+          placeholder: "dialogs.phoneCode.fields.code.placeholder",
+        },
+      ],
+      design: ["list"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.phoneCode.confirm.label",
+        operation: confirmMyPhoneChange,
+      },
+      toast: "dialogs.phoneCode.toast",
+    },
+    phoneVerify: {
+      kind: "form",
+      icon: "phone",
+      title: "dialogs.phoneVerify.title",
+      body: "dialogs.phoneVerify.body",
+      fields: [
+        {
+          id: "code",
+          label: "dialogs.phoneVerify.fields.code.label",
+          kind: "text",
+          required: true,
+          ltr: true,
+          placeholder: "dialogs.phoneVerify.fields.code.placeholder",
+        },
+      ],
+      design: ["list"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.phoneVerify.confirm.label",
+        operation: confirmMyPhoneChange,
+      },
+      toast: "dialogs.phoneVerify.toast",
+    },
+    phoneNotChanged: {
+      kind: "form",
+      icon: "alert",
+      title: "dialogs.phoneNotChanged.title",
+      design: ["callout", "callout"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.phoneNotChanged.confirm.label",
+      },
+    },
+    cancelPhone: {
+      kind: "confirm",
+      icon: "phone",
+      title: "dialogs.cancelPhone.title",
+      body: "dialogs.cancelPhone.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.cancelPhone.confirm.label",
+        operation: cancelMyPhoneChange,
+      },
+      toast: "dialogs.cancelPhone.toast",
+    },
+    phoneRemove: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.phoneRemove.title",
+      body: "dialogs.phoneRemove.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.phoneRemove.confirm.label",
+        operation: updateMyProfile,
+      },
+      toast: "dialogs.phoneRemove.toast",
+    },
+    pushAdd: {
+      kind: "form",
+      icon: "bell",
+      title: "dialogs.pushAdd.title",
+      body: "dialogs.pushAdd.body",
+      callout: {
+        tone: "info",
+        body: "dialogs.pushAdd.callout.body",
+      },
+      fields: [
+        {
+          id: "label",
+          label: "dialogs.pushAdd.fields.label.label",
+          kind: "text",
+          help: "dialogs.pushAdd.fields.label.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.pushAdd.confirm.label",
+        operation: registerMyPushDevice,
+      },
+      toast: "dialogs.pushAdd.toast",
+    },
+    pushRefused: {
+      kind: "form",
+      icon: "alert",
+      title: "dialogs.pushRefused.title",
+      design: ["callout", "callout"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.pushRefused.confirm.label",
+      },
+    },
+    pushRemove: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.pushRemove.title",
+      body: "dialogs.pushRemove.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.pushRemove.confirm.label",
+        operation: deleteMyPushDevice,
+      },
+      toast: "dialogs.pushRemove.toast",
+    },
     stepUp: {
       kind: "form",
       icon: "shieldCheck",
@@ -797,10 +1198,10 @@ export const config: PageConfig = {
           kind: "text",
           required: true,
           ltr: true,
-          help: "dialogs.stepUp.fields.code.help",
           placeholder: "dialogs.stepUp.fields.code.placeholder",
         },
       ],
+      design: ["list"],
       confirm: {
         id: "confirm",
         label: "dialogs.stepUp.confirm.label",
@@ -821,6 +1222,7 @@ export const config: PageConfig = {
         id: "confirm",
         label: "dialogs.totpSetup.confirm.label",
         operation: enableMyTwoFactor,
+        to: "dialog:codes",
       },
       toast: "dialogs.totpSetup.toast",
     },
@@ -864,6 +1266,7 @@ export const config: PageConfig = {
         id: "confirm",
         label: "dialogs.regen.confirm.label",
         operation: regenerateMyRecoveryCodes,
+        to: "dialog:codes",
       },
       toast: "dialogs.regen.toast",
     },

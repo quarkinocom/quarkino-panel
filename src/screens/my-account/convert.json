@@ -6,8 +6,8 @@
   },
   "ids": {
     "views.account.tabs.security.main.authenticator-app.items.on-since-4-oct-2025": "app",
-    "views.account.tabs.security.side.ten-minute-step-up": "step-up",
-    "views.account.tabs.profile-and-sign-in.side.stats": "access"
+    "views.account.tabs.profile-and-sign-in.side.stats": "access",
+    "views.account.tabs.security.side.confirming-it-s-you": "step-up"
   },
   "custom": [
     {
@@ -33,8 +33,44 @@
       "why": "Read from getMyAccountSecurity, which is experimental. The figures at the top of the tab say the same."
     },
     {
-      "at": "views.password.side.this-instance-s-rules",
-      "why": "The rules are the instance's password policy, which none of this page's operations returns. A refused password says which rule it broke."
+      "at": "views.phonePending",
+      "why": "The same page with one more notice on top: the notice is on the account page, drawn when it is so."
+    },
+    {
+      "at": "views.phoneUnverified",
+      "why": "The same page with one more notice on top: the notice is on the account page, drawn when it is so."
+    },
+    {
+      "at": "views.emailChanged",
+      "why": "The same page with one more notice on top: the notice is on the account page, drawn when it is so."
+    },
+    {
+      "at": "views.emailVerified",
+      "why": "The same page with one more notice on top: the notice is on the account page, drawn when it is so."
+    },
+    {
+      "at": "views.emailTaken",
+      "why": "The same page with one more notice on top: the notice is on the account page, drawn when it is so."
+    },
+    {
+      "at": "views.emailExpired",
+      "why": "The same page with one more notice on top: the notice is on the account page, drawn when it is so."
+    },
+    {
+      "at": "dialogs.stepUpPassword",
+      "why": "The panel's one step-up dialog asks for whichever proof the account has."
+    },
+    {
+      "at": "views.account.tabs.notifications.main.devices-that-get-push.actions.register-this-browser",
+      "why": "Offered only where the instance has a push key and the browser can take one, so it is drawn by hand under the table."
+    },
+    {
+      "at": "views.password.sections.password.fields.new.help",
+      "why": "The instance says its own length, beside the form."
+    },
+    {
+      "at": "views.account.tabs.sessions.main.where-you-are-signed-in.rowActions.why-can-t-it-be-ended",
+      "why": "The notice under the table says why, whenever there is such a visit."
     }
   ],
   "text": {
@@ -57,14 +93,6 @@
     "views.account.tabs.security.main.remembered-browsers.note": [
       "این مرورگرها تا تاریخ پایانشان مرحله‌ی دوم را نمی‌پرسند.",
       "These browsers skip the second step until the date shown."
-    ],
-    "views.account.tabs.security.side.step-up.title": [
-      "یک بار تأیید، چند کار",
-      "Confirm once, not every time"
-    ],
-    "views.account.tabs.security.side.step-up.body": [
-      "کارهای حساس مثل ورود به جای کاربر یا وب‌هوک‌ها تأیید تازه می‌خواهند. یک بار تأیید کنید تا مدتی دوباره پرسیده نشود؛ با خروج هم پاک نمی‌شود.",
-      "Sensitive work such as impersonation or webhooks asks for fresh proof. Confirm once and you are not asked again for a while; signing out does not clear it."
     ],
     "views.account.tabs.sessions.main.a-support-visit-cannot-be-ended-here.body": [
       "خودش پس از مدت کوتاهی تمام می‌شود یا کسی که بازش کرده می‌بندد. اگر انتظارش را نداشتید، به مدیر خبر دهید.",
@@ -110,7 +138,6 @@
       "هشدارهای پشت صحنه (سفارش تازه، امنیت فروشگاه) اینجا نیست؛ گیرنده‌هایشان در سیستم › اعلان‌ها تعیین می‌شود.",
       "Back-office alerts (new orders, store security) are not here; their recipients are set in System › Notifications."
     ],
-    "views.account.tabs.security.side.step-up.action.label": ["تأیید همین حالا", "Confirm now"],
     "views.account.tabs.security.main.authenticator-app.items.turn-the-app-off.action.label": [
       "خاموش کردن",
       "Turn off"
@@ -135,7 +162,47 @@
     "dialogs.totpDisable.confirm.label": ["خاموش کردن", "Turn off"],
     "dialogs.passkeyRemove.confirm.label": ["برداشتن", "Remove"],
     "dialogs.forgetAll.confirm.label": ["فراموش کردن", "Forget all"],
-    "dialogs.revokeOthers.confirm.label": ["پایان دادن", "End them"]
+    "dialogs.revokeOthers.confirm.label": ["پایان دادن", "End them"],
+    "views.account.tabs.profile-and-sign-in.main.your-sign-in-email-changed.body": [
+      "نشانی تازه از این پس برای ورود است: {email}",
+      "The new address is for signing in from now on: {email}"
+    ],
+    "views.account.tabs.profile-and-sign-in.main.your-address-is-confirmed.body": [
+      "نشانی فعلی شما همان است: {email}",
+      "Your address stays the same: {email}"
+    ],
+    "views.account.tabs.profile-and-sign-in.main.your-mobile-is-not-verified.body": [
+      "کدی به {phone} پیامک می‌شود؛ با همان کد تأیید می‌شود.",
+      "A code is texted to {phone}; that code verifies it."
+    ],
+    "views.account.tabs.profile-and-sign-in.main.the-new-number-waits-for-its-code.body": [
+      "اگر {pending} آزاد باشد، کدی به آن پیامک شده که تا {until} اعتبار دارد. تا آن را وارد نکنید، شمارهٔ فعلی می‌ماند.",
+      "If {pending} is free, a code was texted to it, valid until {until}. Until you enter it, your present number stays."
+    ],
+    "views.password.side.how-long-it-must-be.body": [
+      "دست کم {count, number} نویسه.",
+      "At least {count, number} characters."
+    ],
+    "dialogs.cancelEmail.body": [
+      "پیوندی که به {pending} رفته دیگر کار نمی‌کند و مثل قبل با {email} وارد می‌شوید.",
+      "The link sent to {pending} stops working, and you go on signing in with {email}."
+    ],
+    "dialogs.cancelPhone.body": [
+      "کدی که پیامک شد دیگر کار نمی‌کند و شمارهٔ فعلی می‌ماند.",
+      "The code that was texted stops working, and your present number stays."
+    ],
+    "dialogs.phoneCode.body": [
+      "اگر {phone} آزاد باشد، یک کد ۶ رقمی به آن پیامک می‌شود. تا {until} وارد کنید.",
+      "If {phone} is free, a 6-digit code is texted to it. Enter it by {until}."
+    ],
+    "dialogs.phoneVerify.body": [
+      "یک کد ۶ رقمی به {phone} پیامک می‌شود. همان را اینجا وارد کنید.",
+      "A 6-digit code is texted to {phone}. Enter it here."
+    ],
+    "dialogs.pushRemove.title": ["برداشتن «{name}»؟", "Remove “{name}”?"],
+    "dialogs.phoneRemove.confirm.label": ["برداشتن", "Remove"],
+    "dialogs.pushRemove.confirm.label": ["برداشتن", "Remove"],
+    "views.account.tabs.security.side.step-up.action.label": ["تأیید همین حالا", "Confirm now"]
   },
   "words": {
     "on": ["روشن", "On"],
@@ -160,7 +227,7 @@
     "channel.email": ["ایمیل", "Email"],
     "channel.inbox": ["اعلان پنل", "Inbox"],
     "channel.sms": ["پیامک", "SMS"],
-    "channel.push": ["پوش", "Push"],
+    "channel.push": ["اعلان فوری", "Push"],
     "channel.chat": ["گفتگو", "Chat"],
     "cadence.realtime": ["فوری", "Right away"],
     "cadence.hourly": ["خلاصه‌ی ساعتی", "Hourly digest"],
@@ -194,93 +261,6 @@
     "channels": ["راه‌ها", "Channels"],
     "direction.ltr": ["چپ به راست", "Left to right"],
     "direction.rtl": ["راست به چپ", "Right to left"],
-    "group.account_security.description": [
-      "کدهای ورود، دستگاه تازه روی حساب شما و تغییر در روش ورود. این‌ها همیشه به شما می‌رسند.",
-      "Sign-in codes, a new device on your account, and changes to how you sign in. These always reach you."
-    ],
-    "group.account_security.label": ["امنیت حساب", "Account security"],
-    "group.account_security.reason": [
-      "هشدارهای امنیتی: کد ورود، دستگاه تازه، تغییر مرحلهٔ دوم ورود. کسی که بتواند این‌ها را خاموش کند، نخستین کسی است که مهاجم خاموشش می‌کند.",
-      "Security notices: a sign-in code, a new device, a changed second factor. Whoever can silence these is the first person an attacker would silence."
-    ],
-    "group.account_updates.description": [
-      "پیام خوشامد، و گام‌هایی که کسی روی رکوردی دربارهٔ شما تأیید کرده است.",
-      "Your welcome message, and steps someone confirmed on a record about you."
-    ],
-    "group.account_updates.label": ["به‌روزرسانی حساب", "Account updates"],
-    "group.case_progress.description": [
-      "پیشرفت پرونده و مدارکی که بررسی شده‌اند.",
-      "Your case moving forward, and documents that have been reviewed."
-    ],
-    "group.case_progress.label": ["پیشرفت پرونده", "Case progress"],
-    "group.claim_progress.description": [
-      "روند مرجوعی یا شکایتی که ثبت کرده‌اید. بازپرداخت‌ها زیر پرداخت‌ها هستند.",
-      "A return or claim you raised, as it moves. Refunds are under payments."
-    ],
-    "group.claim_progress.label": ["پیشرفت مرجوعی و شکایت", "Return and claim progress"],
-    "group.community.description": [
-      "پاسخ به نوشته‌های شما، و منتشر شدن یا نشدن نظر یا تغییر نمایه.",
-      "Replies to what you posted, and whether a review or a profile change was published."
-    ],
-    "group.community.label": ["پاسخ‌ها و بررسی", "Replies and moderation"],
-    "group.enquiries.description": [
-      "تأیید رسیدن فرمی که فرستاده‌اید، و پاسخ‌ها به آن.",
-      "Confirmation that a form you sent arrived, and replies to it."
-    ],
-    "group.enquiries.label": ["پرسش‌ها", "Enquiries"],
-    "group.essential_delivery.description": [
-      "پیام‌هایی که خودِ چیز را می‌رسانند، مثل فایلی که خریده‌اید یا یک دعوت‌نامه. خاموش کردنشان کارشان را متوقف می‌کند، پس همیشه می‌رسند.",
-      "Messages that carry the thing itself, such as a download you paid for or an invitation. Switching them off would stop them working, so they always reach you."
-    ],
-    "group.essential_delivery.label": ["چیزهایی که حق شماست", "Things you are owed"],
-    "group.essential_delivery.reason": [
-      "این پیام خودِ چیز است، نه خبری دربارهٔ آن. خاموش کردنش یک قابلیت را آرام نمی‌کند، متوقفش می‌کند.",
-      "The message is the thing itself, not news about it. Switching it off would not quieten a feature; it would stop one."
-    ],
-    "group.marketing.description": [
-      "پیام‌هایی که شما را دوباره دعوت می‌کنند. تا روشنشان نکنید خاموش‌اند.",
-      "Messages inviting you back. Off unless you switch them on."
-    ],
-    "group.marketing.label": ["پیشنهادها و یادآوری‌ها", "Offers and reminders"],
-    "group.membership_lifecycle.description": [
-      "آغاز، تمدید، انقضا یا پایان عضویت شما.",
-      "Your membership starting, renewing, lapsing or ending."
-    ],
-    "group.membership_lifecycle.label": ["عضویت", "Membership"],
-    "group.membership_reminders.description": [
-      "یادآوری پیش از پایان عضویت، یا وقتی سهمیه رو به پایان است.",
-      "A reminder before your membership expires, or when an allowance is running low."
-    ],
-    "group.membership_reminders.label": ["یادآوری عضویت", "Membership reminders"],
-    "group.money.description": [
-      "پولی که از حساب شما برداشت یا به آن برگردانده می‌شود، و پرداختی که انجام نشد. این‌ها همیشه به شما می‌رسند.",
-      "Money leaving or coming back to your account, and a payment that did not go through. These always reach you."
-    ],
-    "group.money.label": ["پرداخت‌ها و بازپرداخت‌ها", "Payments and refunds"],
-    "group.money.reason": [
-      "جابه‌جایی پول یا ناکامی آن. برداشتی که توضیحی ندارد نخستین نشانهٔ نفوذ به حساب است.",
-      "Money moving, or failing to. An unexplained charge is the first sign of a compromised account."
-    ],
-    "group.order_lifecycle.description": [
-      "تأیید، ارسال، در راه و تحویل سفارش شما.",
-      "Your order confirmed, dispatched, out for delivery and delivered."
-    ],
-    "group.order_lifecycle.label": ["وضعیت سفارش", "Order updates"],
-    "group.organization_membership.description": [
-      "نقش و عضویت شما، و پذیرفته شدن دعوت‌هایی که فرستاده‌اید.",
-      "Your role, your membership, and invitations you sent being accepted."
-    ],
-    "group.organization_membership.label": ["سازمان شما", "Your organisation"],
-    "group.stock_and_holds.description": [
-      "چیزی که منتظرش بودید موجود شد، یا رزروی رو به پایان است.",
-      "Something you were waiting for is back, or a reservation is about to expire."
-    ],
-    "group.stock_and_holds.label": ["موجودی و رزرو", "Stock and reservations"],
-    "group.watchlist.description": [
-      "وقتی چیزی که نشان کرده‌اید ارزان‌تر یا دوباره موجود می‌شود.",
-      "When something you favourited gets cheaper, or comes back in stock."
-    ],
-    "group.watchlist.label": ["فهرست‌های شما", "Your lists"],
     "mandatory-because": ["اجباری: {reason}", "Mandatory: {reason}"],
     "name-and-email": ["{name} • {email}", "{name} • {email}"],
     "or-type": ["یا این کلید را وارد کنید", "Or type this key"],
@@ -295,6 +275,229 @@
     "scan-caption": [
       "این کد را با برنامهٔ احراز هویت اسکن کنید",
       "Scan this with your authenticator app"
+    ],
+    "phone.verified": ["تأییدشده", "Verified"],
+    "phone.unverified": ["تأییدنشده", "Not verified"],
+    "phone.remove": ["برداشتن شماره", "Remove the number"],
+    "phone.another": ["شمارهٔ دیگر", "Another number"],
+    "phone.new-code": ["کد تازه", "New code"],
+    "phone.code-sent": ["کد تازه پیامک شد", "A new code was texted"],
+    "phone.not-sent": ["کد فرستاده نشد", "No code was sent"],
+    "phone.cancel": ["لغو تغییر", "Cancel the change"],
+    "phone.verify": ["تأیید شماره", "Verify the number"],
+    "phone.unverified-note": [
+      "همین شماره هنوز تأیید نشده؟ لازم نیست عوضش کنید؛ کد به همین شماره پیامک می‌شود.",
+      "Is this same number not verified yet? No need to change it; the code is texted to this same number."
+    ],
+    "phone.expired": ["مهلت کد گذشت", "The code has expired"],
+    "phone.expired-body": [
+      "شمارهٔ قبلی سر جایش است؛ کد تازه بخواهید.",
+      "Your old number stands; ask for a new code."
+    ],
+    "phone.unavailable": ["این شماره را کس دیگری گرفت", "Somebody else took this number"],
+    "phone.unavailable-body": [
+      "شمارهٔ قبلی سر جایش است؛ شمارهٔ دیگری بدهید.",
+      "Your old number stands; give another one."
+    ],
+    "push.browser": ["مرورگر", "Browser"],
+    "push.app": ["برنامهٔ گوشی", "Phone app"],
+    "push.unnamed": ["دستگاه بی‌نام", "Unnamed device"],
+    "push.this-browser": ["همین مرورگر", "This browser"],
+    "no-push-devices": ["هنوز دستگاهی ثبت نشده", "No device is registered yet"],
+    "push.off": [
+      "این سامانه هنوز کلید اعلان فوری ندارد؛ کانالش در «اعلان‌ها»ی سیستم ساخته و روشن می‌شود.",
+      "This instance has no push key yet; its channel is made and switched on in System › Notifications."
+    ],
+    "push.unsupported": ["این مرورگر اعلان فوری نمی‌گیرد.", "This browser cannot receive push."],
+    "push.again": ["دوباره", "Try again"],
+    "push.denied": ["مرورگر اجازه نداد", "The browser said no"],
+    "push.denied-body": [
+      "اعلان‌های این سایت در مرورگر بسته است. در تنظیمات مرورگر بازش کنید و دوباره ثبت کنید.",
+      "Notifications of this site are blocked in the browser. Allow them in its settings, then register again."
+    ],
+    "push.taken": ["حساب دیگری این مرورگر را دارد", "Another account has this browser"],
+    "push.taken-body": [
+      "این مرورگر به حساب دیگری ثبت شده است. ابتدا آن را از همان‌جا حذف کنید.",
+      "That browser is registered to another account. Remove it there first."
     ]
-  }
+  },
+  "add": [
+    {
+      "to": "views.account.tabs.0.main",
+      "index": 0,
+      "entry": {
+        "type": "callout",
+        "tone": "ok",
+        "title": ["ایمیل ورود عوض شد", "Your sign-in email changed"],
+        "body": [
+          "نشانی تازه از این پس برای ورود است: s.mohammadi@example.com",
+          "The new address is for signing in from now on: s.mohammadi@example.com"
+        ]
+      },
+      "why": "The design draws it as a page of its own; it is a notice on this one."
+    },
+    {
+      "to": "views.account.tabs.0.main",
+      "index": 1,
+      "entry": {
+        "type": "callout",
+        "tone": "ok",
+        "title": ["نشانی شما تأیید شد", "Your address is confirmed"],
+        "body": [
+          "نشانی فعلی شما همان است: sara@example.com",
+          "Your address stays the same: sara@example.com"
+        ]
+      },
+      "why": "The design draws it as a page of its own; it is a notice on this one."
+    },
+    {
+      "to": "views.account.tabs.0.main",
+      "index": 2,
+      "entry": {
+        "type": "callout",
+        "tone": "warn",
+        "title": ["ایمیل عوض نشد", "The email was not changed"],
+        "body": [
+          "این نشانی را در این فاصله کس دیگری گرفت؛ نشانی دیگری بدهید.",
+          "Somebody else took this address meanwhile; give another one."
+        ],
+        "action": {
+          "label": ["تغییر ایمیل", "Change the email"],
+          "icon": "mail",
+          "to": "dialog:email",
+          "op": "updateAdminAccount"
+        }
+      },
+      "why": "The design draws it as a page of its own; it is a notice on this one."
+    },
+    {
+      "to": "views.account.tabs.0.main",
+      "index": 3,
+      "entry": {
+        "type": "callout",
+        "tone": "warn",
+        "title": ["مهلت پیوند گذشت", "The link has expired"],
+        "body": [
+          "ایمیل شما عوض نشده است؛ دوباره بخواهید.",
+          "Your email has not changed; ask again."
+        ],
+        "action": {
+          "label": ["تغییر ایمیل", "Change the email"],
+          "icon": "mail",
+          "to": "dialog:email",
+          "op": "updateAdminAccount"
+        }
+      },
+      "why": "The design draws it as a page of its own; it is a notice on this one."
+    },
+    {
+      "to": "views.account.tabs.0.main",
+      "index": 4,
+      "entry": {
+        "type": "callout",
+        "tone": "warn",
+        "title": ["موبایل شما تأیید نشده است", "Your mobile is not verified"],
+        "body": [
+          "کدی به ⁦+98 912 000 0001⁩ پیامک می‌شود؛ با همان کد تأیید می‌شود.",
+          "A code is texted to +98 912 000 0001; that code verifies it."
+        ],
+        "action": {
+          "label": ["تأیید شماره", "Verify the number"],
+          "icon": "check",
+          "to": "dialog:phoneVerify"
+        }
+      },
+      "why": "The design draws it as a page of its own; it is a notice on this one."
+    },
+    {
+      "to": "views.account.tabs.0.main",
+      "index": 5,
+      "entry": {
+        "type": "callout",
+        "tone": "info",
+        "title": ["شماره‌ی تازه منتظر کد است", "The new number waits for its code"],
+        "body": [
+          "اگر ⁦+98 912 000 0002⁩ آزاد باشد، کدی به آن پیامک شده که تا ۱۹:۴۰ امروز اعتبار دارد. تا آن را وارد نکنید، ⁦+98 912 000 0001⁩ می‌ماند.",
+          "If +98 912 000 0002 is free, a code was texted to it, valid until 19:40 today. Until you enter it, +98 912 000 0001 stays."
+        ],
+        "action": {
+          "label": ["وارد کردن کد", "Enter the code"],
+          "icon": "phone",
+          "to": "dialog:phoneCode"
+        }
+      },
+      "why": "The design draws it as a page of its own; it is a notice on this one."
+    },
+    {
+      "to": "dialogs.name.confirm",
+      "key": "op",
+      "entry": "updateMyProfile",
+      "why": "The design draws the button and names no operation."
+    },
+    {
+      "to": "dialogs.cancelEmail.confirm",
+      "key": "op",
+      "entry": "cancelMyEmailChange",
+      "why": "The design draws the button and names no operation."
+    },
+    {
+      "to": "dialogs.phone.confirm",
+      "key": "op",
+      "entry": "updateMyProfile",
+      "why": "The design draws the button and names no operation."
+    },
+    {
+      "to": "dialogs.phoneCode.confirm",
+      "key": "op",
+      "entry": "confirmMyPhoneChange",
+      "why": "The design draws the button and names no operation."
+    },
+    {
+      "to": "dialogs.phoneVerify.confirm",
+      "key": "op",
+      "entry": "confirmMyPhoneChange",
+      "why": "The design draws the button and names no operation."
+    },
+    {
+      "to": "dialogs.cancelPhone.confirm",
+      "key": "op",
+      "entry": "cancelMyPhoneChange",
+      "why": "The design draws the button and names no operation."
+    },
+    {
+      "to": "dialogs.phoneRemove.confirm",
+      "key": "op",
+      "entry": "updateMyProfile",
+      "why": "The design draws the button and names no operation."
+    },
+    {
+      "to": "dialogs.pushAdd.confirm",
+      "key": "op",
+      "entry": "registerMyPushDevice",
+      "why": "The design draws the button and names no operation."
+    },
+    {
+      "to": "dialogs.pushRemove.confirm",
+      "key": "op",
+      "entry": "deleteMyPushDevice",
+      "why": "The design draws the button and names no operation."
+    },
+    {
+      "to": "views.password.side",
+      "index": 0,
+      "entry": {
+        "type": "callout",
+        "tone": "info",
+        "title": ["طول رمز", "How long it must be"],
+        "body": ["دست کم ۸ نویسه.", "At least 8 characters."]
+      },
+      "why": "The length is the instance's own setting, read with the page rather than written on the field."
+    },
+    {
+      "to": "views.account.tabs.4.main.1.actions.0",
+      "key": "op",
+      "entry": "listMyPushDevices",
+      "why": "The design draws the button and names no operation."
+    }
+  ]
 }
