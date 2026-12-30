@@ -29,8 +29,12 @@ const TONES: Record<string, Chip["tone"]> = {
   cancelled: "neutral",
 };
 
+/** Whoever raised it: by name, else how they are reached. */
+export const customerOf = ({ customer }: Pick<Item, "customer">) =>
+  customer.name || customer.email || customer.phone || "";
+
 /** The states and reasons the server ships, with the names it ships them under. */
-const SHIPPED_STATES: Readonly<Record<string, string>> = {
+export const SHIPPED_STATES: Readonly<Record<string, string>> = {
   raised: "Raised",
   received: "Goods received",
   inspected: "Inspected",
@@ -75,7 +79,10 @@ export const itemName = (item: Pick<ClaimItem, "title" | "reference">): string =
 
 export function outcomeChip(item: ClaimItem, { words }: Reading): Chip {
   return item.outcome === "ACCEPTED"
-    ? { label: words("accepted", { count: item.acceptedQty }), tone: "success" }
+    ? {
+        label: words("accepted-of", { count: item.acceptedQty, total: item.requestedQty }),
+        tone: "success",
+      }
     : item.outcome === "REJECTED"
       ? { label: words("rejected"), tone: "danger" }
       : { label: words("pending"), tone: "warning" };

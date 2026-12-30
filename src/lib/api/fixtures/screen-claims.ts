@@ -71,12 +71,17 @@ const claim = (id: string, stateKey: string, more: Partial<Claim> = {}): Claim =
 });
 
 const seed = (): Claim[] => [
-  claim("clm_2041", "raised"),
+  claim("clm_2041", "raised", { evidenceAssetIds: ["med_1", "med_2"] }),
   claim("clm_2040", "received", { receivedAt: "2026-12-18T08:00:00.000Z" }),
   claim("clm_2039", "inspected", {
     receivedAt: "2026-12-17T08:00:00.000Z",
     items: [
-      line("it_3", { outcome: "ACCEPTED", acceptedQty: 1, decidedAt: "2026-12-19T08:00:00.000Z" }),
+      line("it_3", {
+        outcome: "ACCEPTED",
+        acceptedQty: 1,
+        rejectedReason: "One of the two had been used.",
+        decidedAt: "2026-12-19T08:00:00.000Z",
+      }),
       line("it_4", {
         outcome: "REJECTED",
         rejectedReason: "Worn",
@@ -147,8 +152,11 @@ export function claimAnswers(): FixtureAnswer[] {
     [
       listClaims,
       (request) => {
-        const { reasonKey } = request.query;
-        const rows = reasonKey ? claims.filter((one) => one.reasonKey === reasonKey) : claims;
+        const { reasonKey, stateKey } = request.query;
+        const rows = claims.filter(
+          (one) =>
+            (!reasonKey || one.reasonKey === reasonKey) && (!stateKey || one.stateKey === stateKey),
+        );
         return paged("claims", rows, request);
       },
     ],
@@ -193,13 +201,16 @@ export function claimAnswers(): FixtureAnswer[] {
           ? ok({
               claim: {
                 ...found,
-                refundIfAccepted: {
-                  itemsMinor: 1_190_000,
-                  shippingMinor: 0,
-                  totalMinor: 1_190_000,
-                  cardMinor: 1_190_000,
-                  walletMinor: 0,
-                },
+                // Once it is over, what moved is `refundedMinor`.
+                refundIfAccepted: found.resolvedAt
+                  ? null
+                  : {
+                      itemsMinor: 1_450_000,
+                      shippingMinor: 140_000,
+                      totalMinor: 1_590_000,
+                      cardMinor: 1_431_000,
+                      walletMinor: 159_000,
+                    },
               },
             })
           : missing();
@@ -217,6 +228,14 @@ export function claimAnswers(): FixtureAnswer[] {
             "CONFLICT",
             "claim.item_undecided",
             "Every item needs a decision before it is finalised.",
+          );
+        }
+        if (to === "rejected" && !body.note && !found.items.some((one) => one.rejectedReason)) {
+          return refuse(
+            422,
+            "VALIDATION_FAILED",
+            "claim.move_rejection_reason_required",
+            "Say why the return is rejected.",
           );
         }
         if (to === "cancelled" && body.confirm !== true) {
@@ -260,7 +279,12 @@ export function claimAnswers(): FixtureAnswer[] {
         if (!found) return missing();
         const target = found.items.find((one) => one.id === body.claimItemId);
         if (target && target.outcome !== "PENDING") {
-          return refuse(409, "CONFLICT", "claim.item_decided", "This item has been decided.");
+          return refuse(
+            409,
+            "CONFLICT",
+            "claim.item_already_decided",
+            "This item has been decided.",
+          );
         }
         return keep({
           ...found,
