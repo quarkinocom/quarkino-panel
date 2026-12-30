@@ -1204,7 +1204,7 @@ test("an audit entry is opened, and a support visit is read", async ({ page, con
 test("a sentence of the system is reworded", async ({ page, consoleErrors }) => {
   await page.goto("/system/messages");
   await page.getByRole("link", { name: "Media not found." }).first().click();
-  await expect(page).toHaveURL(/\/system\/messages\/en\/media\.media_not_found$/);
+  await expect(page).toHaveURL(/\/system\/messages\/en\/media\.media_not_found(\?.*)?$/);
   await expect(page.getByRole("textbox", { name: /^Text/ })).toBeVisible();
   await passesAxe(page);
 
