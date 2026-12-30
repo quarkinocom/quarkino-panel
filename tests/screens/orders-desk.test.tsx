@@ -113,6 +113,34 @@ test("a draft somebody else changed is read again, and the change is not sent ag
   assert.equal(writes(sent)[0]!.ifMatch, "5");
 });
 
+test("a change made right after one's own is not told as somebody else's", async () => {
+  let reading = true;
+  const { sent } = renderScreen(draft, {
+    ...as,
+    answer: ({ method, path }) => {
+      // The draft is slow to be read again: the page still holds the version before the change.
+      if (method === "GET" && path === "/admin/orders/drafts/ord_draft" && !reading)
+        return refusal(504, "UNAVAILABLE");
+      if (method === "GET") return null;
+      reading = false;
+      return { ok: true, status: 200, body: { order: { id: "ord_draft", version: 6 } } };
+    },
+  });
+  await onLine("Engraving", "Remove line");
+  const first = await screen.findByRole("alertdialog");
+  fireEvent.click(within(first).getByRole("button", { name: "Remove" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  await waitFor(() => assert.equal(screen.queryByRole("alertdialog"), null));
+  await onLine("Engraving", "Remove line");
+  const second = await screen.findByRole("alertdialog");
+  fireEvent.click(within(second).getByRole("button", { name: "Remove" }));
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.deepEqual(
+    writes(sent).map(({ ifMatch }) => ifMatch),
+    ["5", "6"],
+  );
+});
+
 test("an empty agreed price goes back to the catalogue's", async () => {
   const { sent } = renderScreen(draft, as);
   await onLine("Walnut side table", "Agreed price");
