@@ -1169,6 +1169,7 @@ test("storage is read, a location tested and a migration followed", async ({
   await expect(page.getByRole("table", { name: "Locations" })).toBeVisible();
   await page.getByRole("button", { name: "Actions for cdn", exact: true }).click();
   await page.getByRole("menuitem", { name: "Test" }).click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
   await expect(page.getByText("AccessDenied (403): Access Denied")).toBeVisible();
   await passesAxe(page);
 
