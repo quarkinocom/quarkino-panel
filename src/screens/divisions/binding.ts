@@ -19,18 +19,6 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
-import { Ancestors } from "./Ancestors";
-import { DeleteRefusedDialog } from "./DeleteRefusedDialog";
-import { DivisionsPage } from "./DivisionsPage";
-import { ExportPlacesDialog } from "./ExportPlacesDialog";
-import {
-  AdoptPackDialog,
-  InstallPackDialog,
-  PackDialog,
-  UninstallPackDialog,
-  UpdatePackDialog,
-} from "./pack-dialogs";
-import { PlaceHistory } from "./PlaceHistory";
 import {
   depthOf,
   divisionAt,
@@ -45,7 +33,19 @@ import {
   thisDivision,
 } from "./places";
 import type { Division, Level, Place } from "./places";
-import { ReorderDialog } from "./ReorderDialog";
+import {
+  AdoptPackDialog,
+  Ancestors,
+  DeleteRefusedDialog,
+  DivisionsPage,
+  ExportPlacesDialog,
+  InstallPackDialog,
+  PackDialog,
+  PlaceHistory,
+  ReorderDialog,
+  UninstallPackDialog,
+  UpdatePackDialog,
+} from "./lazy";
 
 type Found = Row<"searchDivisions", "divisions">;
 

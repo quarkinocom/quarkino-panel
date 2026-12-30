@@ -19,10 +19,9 @@ import type {
 } from "@/lib/pages/binding";
 import { roleName } from "@/screens/roles/system-roles";
 
-import { ClearTranslationDialog, translateDialog } from "../translation/translate-dialogs";
-import { AnsweredFieldDialog } from "./AnsweredFieldDialog";
-import { FieldTranslations } from "./FieldTranslations";
+import { ClearTranslationDialog, translateDialog } from "../translation/lazy";
 import { active, idOf, nameOf, thisField, type Field } from "./fields";
+import { AnsweredFieldDialog, FieldTranslations } from "./lazy";
 
 type Role = Row<"listRoles", "roles">;
 type Created = Body<"createProfileField">;

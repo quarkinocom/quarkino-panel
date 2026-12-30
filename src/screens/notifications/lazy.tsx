@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 
 import { SkeletonText } from "@/components/ui/skeleton";
+import { drawn } from "@/lib/pages/drawn";
 
 /**
  * The screen's three forms, loaded when one is drawn.
@@ -77,13 +78,6 @@ export const BotWebhookDialog = dynamic(() =>
 export const BotUpdateDialog = dynamic(() =>
   import("./bot-dialogs").then((module) => module.BotUpdateDialog),
 );
-
-/** A record block's slot takes a function component, which `dynamic` alone is not. */
-function drawn<P extends object>(Loaded: React.ComponentType<P>) {
-  return function Drawn(props: P) {
-    return <Loaded {...props} />;
-  };
-}
 
 /** The parts of a page only one address draws, so a form beside them does not carry them. */
 export const BoundPatterns = drawn(

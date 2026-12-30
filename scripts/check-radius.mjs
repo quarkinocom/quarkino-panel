@@ -86,7 +86,7 @@ const PILLS = {
     "the sweep's leading end, which is a rail — and the one this rule found by\n     itself, because a grep for `rounded-full` never sees `rounded-e-full`",
   "src/components/ui/sheet.tsx": "the grab handle, which is a bar",
   "src/lib/pages/counts.tsx": "the dot that carries a figure's tone, beside its words",
-  "src/screens/helpdesk/useAgentPresence.tsx":
+  "src/screens/helpdesk/agent-presence.tsx":
     "the dot that carries whether the operator is online, beside the word",
   "src/screens/helpdesk/QueueFigures.tsx": "the dot that carries a queue's tone, beside its words",
   "src/screens/helpdesk/hand-over-dialogs.tsx": "the dot beside the words that say who is online",

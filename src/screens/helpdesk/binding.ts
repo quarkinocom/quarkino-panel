@@ -25,7 +25,6 @@ import type {
 } from "@/lib/pages/binding";
 
 import { personName } from "../people/people";
-import { Desk } from "./Desk";
 import {
   endsAt,
   headlineOf,
@@ -41,10 +40,15 @@ import {
   type Operator,
   type Team,
 } from "./desk";
-import { FiltersDialog } from "./FiltersDialog";
-import { AssignDialog, TransferDialog } from "./hand-over-dialogs";
 import { BansTabs, CannedTabs } from "./HelpdeskTabs";
-import { OverCapacityDialog, RequesterSheet } from "./small-dialogs";
+import {
+  AssignDialog,
+  Desk,
+  FiltersDialog,
+  OverCapacityDialog,
+  RequesterSheet,
+  TransferDialog,
+} from "./lazy";
 
 type Ban = Row<"listHelpdeskBans", "bans">;
 type Canned = Row<"listHelpdeskCannedReplies", "cannedReplies">;

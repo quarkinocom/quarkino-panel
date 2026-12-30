@@ -21,23 +21,15 @@ import { useTheme } from "@/context/ThemeProvider";
 import { localeNames, locales, showLocaleSwitcher, type Locale } from "@/i18n/config";
 import { useSwitchLocale } from "@/i18n/useSwitchLocale";
 import { useSession } from "@/lib/api/react/SessionProvider";
-import { cn } from "@/lib/cn";
 import { signOut } from "@/lib/api/react/session-refresh";
 
 /** Whether colleagues find this operator here, where some part of the panel keeps that. */
 export interface Presence {
-  /** Said with the menu's own name, since the dot beside the picture is only drawn. */
-  label: string;
-  tone: "success" | "warning" | "neutral";
+  /** Over the corner of the operator's picture, with its words for a reader. */
+  dot: React.ReactNode;
   /** The switch, at the top of the menu below `lg`: above it the header has one of its own. */
   menu: React.ReactNode;
 }
-
-const PRESENCE_DOT: Readonly<Record<Presence["tone"], string>> = {
-  success: "bg-success",
-  warning: "bg-warning",
-  neutral: "bg-foreground-subtle",
-};
 
 /**
  * The account menu: who is signed in, how the panel looks and reads to them,
@@ -87,19 +79,10 @@ export default function UserDropdown({ presence }: { presence?: Presence }) {
           className="focus-visible:outline-ring relative flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <Avatar name={who.name} src={who.avatar} size="medium" decorative />
-          {presence && (
-            <span
-              aria-hidden="true"
-              className={cn(
-                "border-surface absolute end-1 bottom-1 size-3 rounded-full border-2 lg:hidden",
-                PRESENCE_DOT[presence.tone],
-              )}
-            />
-          )}
           <span className="sr-only">
             {t("user")} <bdi>{who.short}</bdi>
-            {presence && <span className="lg:hidden"> {presence.label}</span>}
           </span>
+          {presence?.dot}
         </button>
       </DropdownMenuTrigger>
 
@@ -116,12 +99,7 @@ export default function UserDropdown({ presence }: { presence?: Presence }) {
           </span>
         </DropdownMenuLabel>
 
-        {presence && (
-          <div className="mt-3 lg:hidden">
-            {presence.menu}
-            <DropdownMenuSeparator />
-          </div>
-        )}
+        {presence?.menu}
 
         <DropdownMenuItem asChild className="mt-3">
           <Link href="/account">

@@ -21,15 +21,7 @@ import type {
   RecordSource,
 } from "@/lib/pages/binding";
 
-import { DeleteFieldDialog } from "./DeleteFieldDialog";
-import { DeleteFormDialog } from "./DeleteFormDialog";
-import { DisableFormDialog } from "./DisableFormDialog";
-import { ExportLeadsDialog } from "./ExportLeadsDialog";
-import { FieldFormsDialog } from "./field-forms";
-import { FormQuestions } from "./FormQuestions";
-import { FormUses } from "./FormUses";
 import { savedViewsFor } from "../saved-views";
-import { FieldElsewhere, HasLeads } from "./refused";
 import {
   CHOICE_TYPES,
   leadsHref,
@@ -39,6 +31,17 @@ import {
   type Form,
   type Listed,
 } from "./forms";
+import {
+  DeleteFieldDialog,
+  DeleteFormDialog,
+  DisableFormDialog,
+  ExportLeadsDialog,
+  FieldElsewhere,
+  FieldFormsDialog,
+  FormQuestions,
+  FormUses,
+  HasLeads,
+} from "./lazy";
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 const optional = (value: unknown) => text(value) || null;

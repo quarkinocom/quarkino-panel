@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type * as React from "react";
+
+import { drawn } from "@/lib/pages/drawn";
 
 /**
  * The credentials dialog, loaded when it opens: it brings the page's field
@@ -10,13 +11,6 @@ import type * as React from "react";
 export const CredentialsDialog = dynamic(() =>
   import("./CredentialsDialog").then((module) => module.CredentialsDialog),
 );
-
-/** A record block's slot takes a function component, which `dynamic` alone is not. */
-function drawn<P extends object>(Loaded: React.ComponentType<P>) {
-  return function Drawn(props: P) {
-    return <Loaded {...props} />;
-  };
-}
 
 /** What a method lacks and what to register first, drawn on its overview only. */
 export const GatewaySetup = drawn(

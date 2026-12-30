@@ -86,7 +86,7 @@ export default function AppHeader({
         </div>
         <HelpPanel />
         <NotificationCentre source={notifications} className="max-lg:hidden" />
-        {presence && <div className="contents max-lg:hidden">{presence.control}</div>}
+        {presence?.control}
         <UserDropdown presence={presence} />
       </div>
     </header>
