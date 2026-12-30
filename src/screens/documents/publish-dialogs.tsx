@@ -2,7 +2,6 @@
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
-import { Alert } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { FactList } from "@/components/ui/fact-list";
@@ -137,10 +136,7 @@ function notPublished(id: "publishNever" | "publishChanged") {
       <Modal isOpen onClose={onClose} layout="sections">
         <DialogHeading dialog={dialog} />
         <ModalBody>
-          <Alert
-            variant="warning"
-            title={refused ? refused.error.message : t(dialog.callout!.body)}
-          />
+          <Note tone="warning">{refused ? refused.error.message : t(dialog.callout!.body)}</Note>
         </ModalBody>
         <ModalFooter>
           <Button type="button" variant="outline" onClick={onClose}>

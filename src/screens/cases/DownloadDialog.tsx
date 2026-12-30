@@ -2,7 +2,6 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter } from "@/components/ui/modal";
 import { isAppError, type AppError } from "@/lib/api/app-error";
@@ -74,7 +73,11 @@ export function DownloadDialog({ record, onClose }: CustomDialogProps) {
       <DialogHeading dialog={config.dialogs.download!} values={values} />
       <ModalBody className="flex flex-col gap-4">
         <Note tone="info">{reading.words("ticket-note")}</Note>
-        {failure && <Alert variant="danger" title={failure.message} />}
+        {failure && (
+          <div role="alert">
+            <Note tone="danger">{failure.message}</Note>
+          </div>
+        )}
       </ModalBody>
       <ModalFooter>
         <Button type="button" variant="outline" onClick={onClose}>

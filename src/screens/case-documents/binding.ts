@@ -102,7 +102,9 @@ export const binding: PageBinding = {
       }),
     },
     "reject-with-a-note": { when: (one: Document) => onCase(one) && one.status !== "rejected" },
-    "open-the-case": { href: ({ caseId }: Document) => caseId && `/engagement/cases/${caseId}` },
+    "open-the-case": {
+      href: ({ caseId }: Document) => (caseId ? `/engagement/cases/${caseId}` : null),
+    },
   },
   dialogs: {
     review,

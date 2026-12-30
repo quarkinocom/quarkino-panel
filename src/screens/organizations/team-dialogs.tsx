@@ -1,13 +1,12 @@
 "use client";
 import { useTranslations } from "next-intl";
 
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody, ModalFooter } from "@/components/ui/modal";
 import { updateDepartment } from "@/lib/api/generated/quarkino-operations";
 import type { Body } from "@/lib/api/shapes";
 import type { CustomDialogProps, Refusal } from "@/lib/pages/binding";
-import { DialogHeading } from "@/lib/pages/PageDialogs";
+import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 
 import { DialogForm } from "../orders/DialogForm";
@@ -34,7 +33,7 @@ export function TeamHandoverDialog({ record, onClose }: CustomDialogProps) {
         onClose();
       }}
     >
-      <Alert variant="warning" title={error.message} />
+      <Note tone="warning">{error.message}</Note>
     </DialogForm>
   );
 }
@@ -50,7 +49,7 @@ export function TeamInUseDialog({ record, onClose }: CustomDialogProps) {
     <Modal isOpen onClose={onClose} layout="sections">
       <DialogHeading dialog={dialog} values={{ name }} />
       <ModalBody>
-        <Alert variant="warning" title={error.message} />
+        <Note tone="warning">{error.message}</Note>
       </ModalBody>
       <ModalFooter>
         <Button type="button" variant="outline" onClick={onClose}>

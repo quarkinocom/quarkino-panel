@@ -73,7 +73,7 @@ export function ListExportDialog({
             definitionKey: key,
             format: values.format as Body<"requestExport">["format"],
             columns: columnsFor(exporter!, values),
-            filters,
+            filters: filters as Record<string, string>,
             // Refused where no personal column is asked for.
             ...(chosen(values).length > 0 && { reason: String(values.reason).trim() }),
           } satisfies Body<"requestExport">,

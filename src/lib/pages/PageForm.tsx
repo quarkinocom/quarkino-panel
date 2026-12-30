@@ -50,7 +50,7 @@ function useSearch(
       const { operation, params: own } = first ?? choices;
       const always = first ? first.query?.(params) : choices.query?.(params, about as never);
       const { items } = await api.list<unknown>(
-        fillPath(operation.path, own?.(params) ?? params),
+        fillPath(operation.path, own?.(params, about as never) ?? params),
         operation.list!,
         { ...emptyListQuery(SEARCHED), ...always, ...(words && { search: words }) },
         signal,

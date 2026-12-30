@@ -1,7 +1,6 @@
 "use client";
 import * as React from "react";
 
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { isAppError } from "@/lib/api/app-error";
@@ -9,6 +8,7 @@ import { updateForm, updateFormField } from "@/lib/api/generated/quarkino-operat
 import type { Operation } from "@/lib/api/operations";
 import type { Body } from "@/lib/api/shapes";
 import type { CustomDialogProps, Refusal } from "@/lib/pages/binding";
+import { Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 import { RefusalDialog } from "@/lib/pages/RefusalDialog";
 
@@ -62,7 +62,11 @@ function Instead({
       }
     >
       <p className="text-theme-sm text-foreground">{t(`dialogs.${id}.body`, { name })}</p>
-      {failure && <Alert variant="danger" title={failure} />}
+      {failure && (
+        <div role="alert">
+          <Note tone="danger">{failure}</Note>
+        </div>
+      )}
     </RefusalDialog>
   );
 }

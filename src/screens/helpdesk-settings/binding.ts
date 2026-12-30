@@ -97,9 +97,8 @@ function changesOf(values: FormValues, { settings }: Settings) {
   const queue = figure(values.maxQueueLength);
   const chats = figure(values.maxConcurrentChats);
   return {
-    ...(values.routingStrategy !== settings.routingStrategy && {
-      routingStrategy: String(values.routingStrategy),
-    }),
+    // Asked for in every save, changed or not.
+    routingStrategy: String(values.routingStrategy),
     ...(JSON.stringify(hours) !== JSON.stringify(before) && { officeHours: hours }),
     ...(queue !== settings.maxQueueLength && { maxQueueLength: queue }),
     ...(chats !== settings.maxConcurrentChats && { maxConcurrentChats: chats }),

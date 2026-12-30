@@ -208,7 +208,10 @@ const detail: RecordBinding<Submission> = {
   ],
   blocks: {
     // The newest of them: an older one that failed has been answered since.
-    callout: { kind: "callout", when: (lead) => repliesOf(lead)[0]?.deliveryState === "failed" },
+    callout: {
+      kind: "callout",
+      when: (lead: Lead) => repliesOf(lead)[0]?.deliveryState === "failed",
+    },
     "message.files-the-sender-attached": { kind: "custom", Component: SenderFiles },
     "message.answer-on-this-number": {
       kind: "callout",

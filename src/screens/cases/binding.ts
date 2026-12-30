@@ -221,7 +221,7 @@ const detail: RecordBinding<Case> = {
   ],
   blocks: {
     // Core says it of the case: the applicant may change the answers and send again.
-    callout: { kind: "callout", when: (one) => one.editableByCustomer === true },
+    callout: { kind: "callout", when: (one: Case) => one.editableByCustomer === true },
     "answers.form-answers": { kind: "custom", Component: CaseAnswers },
     "answers.documents": documents,
     "answers.case": {

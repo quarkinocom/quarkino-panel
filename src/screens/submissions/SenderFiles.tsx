@@ -1,7 +1,6 @@
 "use client";
 import * as React from "react";
 
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Item,
@@ -15,6 +14,7 @@ import { StatusChip } from "@/components/ui/status-chip";
 import { isAppError } from "@/lib/api/app-error";
 import { downloadSubmissionFile } from "@/lib/api/generated/quarkino-operations";
 import { formatBytes } from "@/lib/format";
+import { Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 
 import type { Answered, Submission } from "./submissions";
@@ -99,7 +99,11 @@ function SentFile({ lead, answer }: { lead: string; answer: Answered }) {
           )
         )}
       </ItemActions>
-      {failure && <Alert variant="danger" title={failure} className="basis-full" />}
+      {failure && (
+        <div role="alert" className="basis-full">
+          <Note tone="danger">{failure}</Note>
+        </div>
+      )}
     </Item>
   );
 }

@@ -163,7 +163,6 @@ export const binding: PageBinding = {
   dialogs: {
     remove: {
       kind: "confirm",
-      name: ({ key }: Message) => key,
       request: ({ locale, key }: Message) => ({ params: { locale, key } }),
       // Its own page was about the sentence that is gone.
       after: (_answer, tools, _record, page) => {
