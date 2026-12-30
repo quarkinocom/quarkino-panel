@@ -452,10 +452,7 @@
     }
   ],
   "text": {
-    "views.detail.tabs.overview.main.money.rows.discount.label": [
-      "تخفیف",
-      "Discount"
-    ],
+    "views.detail.tabs.overview.main.money.rows.discount.label": ["تخفیف", "Discount"],
     "views.detail.tabs.overview.side.callout.title": [
       "ایمیل‌های مشتری بی‌صداست",
       "The customer’s emails are silenced"
@@ -472,30 +469,15 @@
       "بستن، اقلام، قیمت‌ها و نشانی را قفل می‌کند. بازپرداخت همچنان ممکن است.",
       "Closing freezes the lines, the prices and the address. A refund still works."
     ],
-    "views.detail.actions.move-to.label": [
-      "تغییر وضعیت",
-      "Move to…"
-    ],
-    "dialogs.status.title": [
-      "تغییر وضعیت سفارش {name}",
-      "Move order {name}"
-    ],
+    "views.detail.actions.move-to.label": ["تغییر وضعیت", "Move to…"],
+    "dialogs.status.title": ["تغییر وضعیت سفارش {name}", "Move order {name}"],
     "dialogs.status.callout.body": [
       "این‌ها حرکت‌هایی است که گردش‌کار از «{state}» اجازه می‌دهد و در اختیار شماست.",
       "These are the moves the workflow allows from “{state}” and leaves to you."
     ],
-    "dialogs.status.confirm.label": [
-      "تغییر وضعیت",
-      "Move"
-    ],
-    "dialogs.status.toast": [
-      "وضعیت سفارش عوض شد",
-      "The order was moved"
-    ],
-    "dialogs.handover.title": [
-      "ثبت تحویل حضوری {name}",
-      "Record the handover of {name}"
-    ],
+    "dialogs.status.confirm.label": ["تغییر وضعیت", "Move"],
+    "dialogs.status.toast": ["وضعیت سفارش عوض شد", "The order was moved"],
+    "dialogs.handover.title": ["ثبت تحویل حضوری {name}", "Record the handover of {name}"],
     "dialogs.handover.body": [
       "تحویل‌دهنده شما هستید و نوشته نمی‌شود. وضعیت سفارش عوض نمی‌شود.",
       "You are recorded as the giver. The state of the order does not change."
@@ -504,38 +486,20 @@
       "خالی یعنی همین حالا. زمان آینده پذیرفته نیست.",
       "Empty means now. A time in the future is refused."
     ],
-    "dialogs.refund.title": [
-      "بازپرداخت سفارش {name}؟",
-      "Refund order {name}?"
-    ],
+    "dialogs.refund.title": ["بازپرداخت سفارش {name}؟", "Refund order {name}?"],
     "dialogs.refund.body": [
       "همه‌ی {amount} که پرداخت شده به {customer} برمی‌گردد؛ بخشی از آن ممکن نیست.",
       "All of the {amount} that was paid goes back to {customer}. A part is not possible."
     ],
-    "dialogs.refund.callout.body": [
-      "این کار برگشت ندارد.",
-      "This cannot be undone."
-    ],
-    "dialogs.refund.toast": [
-      "سفارش بازپرداخت شد",
-      "The order was refunded"
-    ],
-    "dialogs.close.title": [
-      "سفارش {name} بسته شود؟",
-      "Close order {name}?"
-    ],
+    "dialogs.refund.callout.body": ["این کار برگشت ندارد.", "This cannot be undone."],
+    "dialogs.refund.toast": ["سفارش بازپرداخت شد", "The order was refunded"],
+    "dialogs.close.title": ["سفارش {name} بسته شود؟", "Close order {name}?"],
     "dialogs.close.body": [
       "فقط سفارشی که به پایان رسیده بسته می‌شود. اقلام، قیمت‌ها و نشانی قفل می‌شوند تا کسی با دلیل بازش کند.",
       "Only a finished order can be closed. Its lines, prices and address freeze until somebody reopens it with a reason."
     ],
-    "dialogs.close.confirm.label": [
-      "بستن",
-      "Close the order"
-    ],
-    "dialogs.reopen.title": [
-      "بازگشایی سفارش {name}",
-      "Reopen order {name}"
-    ],
+    "dialogs.close.confirm.label": ["بستن", "Close the order"],
+    "dialogs.reopen.title": ["بازگشایی سفارش {name}", "Reopen order {name}"],
     "dialogs.reopen.body": [
       "دلیل در تاریخچه‌ی سفارش می‌ماند.",
       "The reason stays in the order’s history."
@@ -548,42 +512,24 @@
       "کد از سفارش برداشته می‌شود و دوباره قابل استفاده است. مبلغ کل به اندازه‌ی ارزش کد بالا می‌رود و مابه‌التفاوت بدهی مشتری می‌شود؛ پولی خودبه‌خود جابه‌جا نمی‌شود.",
       "The code comes off the order and can be used again. The total rises by what it was worth and the difference is owed; no money moves by itself."
     ],
-    "dialogs.releaseCoupon.confirm.label": [
-      "پس دادن",
-      "Give back"
-    ],
+    "dialogs.releaseCoupon.confirm.label": ["پس دادن", "Give back"],
     "dialogs.releaseCoupon.toast": [
       "کد پس داده شد؛ مبلغ کل {amount} بالا رفت",
       "Code given back; the total rose by {amount}"
     ],
-    "dialogs.mintLink.title": [
-      "پیوند پرداخت برای سفارش {name}",
-      "Payment link for order {name}"
-    ],
+    "dialogs.mintLink.title": ["پیوند پرداخت برای سفارش {name}", "Payment link for order {name}"],
     "dialogs.mintLink.callout.body": [
       "سامانه چیزی نمی‌فرستد. پیوند یک بار نشان داده می‌شود؛ آن را کپی کنید و خودتان بفرستید.",
       "The system sends nothing. The link is shown once; copy it and send it yourself."
     ],
-    "dialogs.mintLink.toast": [
-      "پیوند پرداخت ساخته شد",
-      "The payment link was made"
-    ],
-    "dialogs.revokeLink.confirm.label": [
-      "باطل کردن",
-      "Revoke"
-    ],
-    "dialogs.revokeLink.title": [
-      "این پیوند باطل شود؟",
-      "Revoke this link?"
-    ],
+    "dialogs.mintLink.toast": ["پیوند پرداخت ساخته شد", "The payment link was made"],
+    "dialogs.revokeLink.confirm.label": ["باطل کردن", "Revoke"],
+    "dialogs.revokeLink.title": ["این پیوند باطل شود؟", "Revoke this link?"],
     "dialogs.revokeLink.body": [
       "پیوند از همین حالا کار نمی‌کند.",
       "The link stops working at once."
     ],
-    "dialogs.revokeLink.toast": [
-      "پیوند باطل شد",
-      "Link revoked"
-    ],
+    "dialogs.revokeLink.toast": ["پیوند باطل شد", "Link revoked"],
     "views.detail.tabs.payments.main.payment-links.rowActions.revoke-link.label": [
       "باطل کردن پیوند",
       "Revoke link"
@@ -600,26 +546,14 @@
       "اگر کل مانده پرداخت شود، سفارش پرداخت‌شده می‌شود. این ثبت از پنل برگشت ندارد.",
       "If the whole amount is paid, the order becomes paid. The record cannot be undone from the panel."
     ],
-    "dialogs.recordPayment.toast": [
-      "پرداخت ثبت شد",
-      "Payment recorded"
-    ],
-    "dialogs.recordPayment.confirm.label": [
-      "ادامه",
-      "Continue"
-    ],
-    "views.edit.title": [
-      "ویرایش سفارش",
-      "Edit the order"
-    ],
+    "dialogs.recordPayment.toast": ["پرداخت ثبت شد", "Payment recorded"],
+    "dialogs.recordPayment.confirm.label": ["ادامه", "Continue"],
+    "views.edit.title": ["ویرایش سفارش", "Edit the order"],
     "views.edit.subtitle": [
       "نشانی و اقلام سفارشی که ثبت شده است. پولی خودبه‌خود جابه‌جا نمی‌شود.",
       "The address and the lines of an order that was placed. No money moves by itself."
     ],
-    "views.edit.submit.toast": [
-      "نشانی اصلاح شد",
-      "Address corrected"
-    ],
+    "views.edit.submit.toast": ["نشانی اصلاح شد", "Address corrected"],
     "views.newDraft.subtitle": [
       "پیش‌نویسی که فقط کارکنان می‌بینند. قطعه‌ها از همان لحظه رزرو می‌شوند و پیش‌نویسی که نهایی نشود خودبه‌خود منقضی می‌شود.",
       "A draft only staff can see. Its pieces are held from the first second, and one that nobody finalises expires by itself."
@@ -628,14 +562,8 @@
       "سفارش‌های فروشگاه اینجا می‌آیند. برای مشتری پشت تلفن یا پیشخوان، خودتان یکی بنویسید.",
       "Orders from the shop arrive here. For a customer on the phone or at the counter, write one yourself."
     ],
-    "views.draft.tabs.lines-and-prices.main.lines.columns.flag.label": [
-      "نوع",
-      "Kind"
-    ],
-    "views.draft.tabs.lines-and-prices.side.totals.rows.discount.label": [
-      "تخفیف",
-      "Discount"
-    ],
+    "views.draft.tabs.lines-and-prices.main.lines.columns.flag.label": ["نوع", "Kind"],
+    "views.draft.tabs.lines-and-prices.side.totals.rows.discount.label": ["تخفیف", "Discount"],
     "views.draft.tabs.lines-and-prices.side.price-lock.items.prices-are-locked.label": [
       "قیمت‌های گفته‌شده",
       "The prices that were quoted"
@@ -656,22 +584,13 @@
       "مالیات برای این نشانی دوباره حساب می‌شود.",
       "Tax is worked out again for this address."
     ],
-    "dialogs.addLine.title": [
-      "افزودن قلم به سفارش",
-      "Add a line to the order"
-    ],
+    "dialogs.addLine.title": ["افزودن قلم به سفارش", "Add a line to the order"],
     "dialogs.addLine.callout.body": [
       "قلم با قیمتی که می‌نویسید ثبت می‌شود. مابه‌التفاوت بدهی مشتری می‌شود و خودبه‌خود گرفته نمی‌شود.",
       "The line takes the price you type. The difference is owed, and is not collected by itself."
     ],
-    "dialogs.addLine.toast": [
-      "قلم اضافه شد",
-      "Line added"
-    ],
-    "dialogs.removeLine.title": [
-      "«{name}» از سفارش حذف شود؟",
-      "Remove “{name}” from the order?"
-    ],
+    "dialogs.addLine.toast": ["قلم اضافه شد", "Line added"],
+    "dialogs.removeLine.title": ["«{name}» از سفارش حذف شود؟", "Remove “{name}” from the order?"],
     "dialogs.removeLine.body": [
       "مبلغ سفارش دوباره حساب می‌شود. پولی خودبه‌خود برنمی‌گردد.",
       "The order’s amounts are worked out again. No money goes back by itself."
@@ -680,18 +599,12 @@
       "رمزی ساخته نمی‌شود. اگر حسابی با این ایمیل باشد، همان انتخاب می‌شود.",
       "No password is set. When an account has this email already, that one is chosen."
     ],
-    "dialogs.newCustomer.toast": [
-      "مشتری انتخاب شد",
-      "The customer is chosen"
-    ],
+    "dialogs.newCustomer.toast": ["مشتری انتخاب شد", "The customer is chosen"],
     "dialogs.freeLine.body": [
       "قلمی که در کاتالوگ نیست و به انبار دست نمی‌زند. مالیاتش مانند هر قلم دیگر حساب می‌شود.",
       "A line that is in no catalogue and touches no stock. Its tax is worked out like any other’s."
     ],
-    "dialogs.linePrice.title": [
-      "قیمت توافقی «{name}»",
-      "The agreed price of “{name}”"
-    ],
+    "dialogs.linePrice.title": ["قیمت توافقی «{name}»", "The agreed price of “{name}”"],
     "dialogs.linePrice.body": [
       "قیمت کاتالوگ: {catalogue}. همچنان روی قلم می‌ماند.",
       "The catalogue says {catalogue}, and that stays on the line."
@@ -700,38 +613,17 @@
       "خالی یعنی بازگشت به قیمت کاتالوگ. صفر هم پذیرفته است.",
       "Empty goes back to the catalogue’s price. Zero is accepted too."
     ],
-    "dialogs.priceLock.title": [
-      "{action}",
-      "{action}"
-    ],
-    "dialogs.priceLock.body": [
-      "{what}",
-      "{what}"
-    ],
-    "dialogs.priceLock.confirm.label": [
-      "تأیید",
-      "Confirm"
-    ],
-    "dialogs.priceLock.toast": [
-      "قفل قیمت عوض شد",
-      "The price lock was changed"
-    ],
-    "dialogs.adjustment.toast": [
-      "تخفیف اعمال شد",
-      "Discount applied"
-    ],
+    "dialogs.priceLock.title": ["{action}", "{action}"],
+    "dialogs.priceLock.body": ["{what}", "{what}"],
+    "dialogs.priceLock.confirm.label": ["تأیید", "Confirm"],
+    "dialogs.priceLock.toast": ["قفل قیمت عوض شد", "The price lock was changed"],
+    "dialogs.adjustment.toast": ["تخفیف اعمال شد", "Discount applied"],
     "dialogs.removeAdjustment.body": [
       "تخفیف و دلیلش از پیش‌نویس برداشته می‌شود.",
       "The discount and its reason come off the draft."
     ],
-    "dialogs.coupon.body": [
-      "همان شرط‌های سبد خرید.",
-      "The cart’s own rules."
-    ],
-    "dialogs.provenance.title": [
-      "تاریخ فروش و زبان",
-      "Sale date and language"
-    ],
+    "dialogs.coupon.body": ["همان شرط‌های سبد خرید.", "The cart’s own rules."],
+    "dialogs.provenance.title": ["تاریخ فروش و زبان", "Sale date and language"],
     "dialogs.provenance.fields.at.help": [
       "زمان آینده پذیرفته نیست و گذشته تا جایی که تنظیمات بگذارد.",
       "Not in the future, and in the past only as far as the settings allow."
@@ -752,58 +644,25 @@
       "بنویسید مشتری چگونه و کدام نسخه‌ی شرایط را پذیرفت.",
       "Record how the customer agreed, and to which version of the terms."
     ],
-    "dialogs.suppression.toast": [
-      "ذخیره شد",
-      "Saved"
-    ],
-    "dialogs.finalise.title": [
-      "نهایی کردن: {amount}",
-      "Finalise: {amount}"
-    ],
+    "dialogs.suppression.toast": ["ذخیره شد", "Saved"],
+    "dialogs.finalise.title": ["نهایی کردن: {amount}", "Finalise: {amount}"],
     "dialogs.finalise.callout.body": [
       "سفارش شماره‌ی خود را می‌گیرد و وارد گردش‌کار می‌شود. این کار برگشت ندارد.",
       "The order gets its own number and enters the workflow. This cannot be undone."
     ],
-    "dialogs.finalise.toast": [
-      "سفارش {number} ساخته شد",
-      "Order {number} was made"
-    ],
-    "views.draft.title": [
-      "پیش‌نویس سفارش",
-      "Draft order"
-    ],
-    "views.draft.actions.read-again.label": [
-      "خواندن دوباره",
-      "Read again"
-    ],
-    "dialogs.removeAdjustment.title": [
-      "تخفیف برداشته شود؟",
-      "Remove the discount?"
-    ],
-    "dialogs.removeAdjustment.confirm.label": [
-      "برداشتن",
-      "Remove"
-    ],
-    "dialogs.abandon.title": [
-      "این پیش‌نویس رها شود؟",
-      "Give up this draft?"
-    ],
-    "dialogs.abandon.confirm.label": [
-      "رها کردن",
-      "Give up"
-    ],
-    "dialogs.finalise.confirm.label": [
-      "نهایی کردن",
-      "Finalise"
-    ],
+    "dialogs.finalise.toast": ["سفارش {number} ساخته شد", "Order {number} was made"],
+    "views.draft.title": ["پیش‌نویس سفارش", "Draft order"],
+    "views.draft.actions.read-again.label": ["خواندن دوباره", "Read again"],
+    "dialogs.removeAdjustment.title": ["تخفیف برداشته شود؟", "Remove the discount?"],
+    "dialogs.removeAdjustment.confirm.label": ["برداشتن", "Remove"],
+    "dialogs.abandon.title": ["این پیش‌نویس رها شود؟", "Give up this draft?"],
+    "dialogs.abandon.confirm.label": ["رها کردن", "Give up"],
+    "dialogs.finalise.confirm.label": ["نهایی کردن", "Finalise"],
     "views.invoices.empty.body": [
       "فاکتور پس از پرداخت سفارش و اعلامیه‌ی بستانکار برای اصلاح آن صادر می‌شود.",
       "An invoice is issued once an order is paid, and a credit note to correct one."
     ],
-    "views.invoice.title": [
-      "سند مالی",
-      "Fiscal document"
-    ],
+    "views.invoice.title": ["سند مالی", "Fiscal document"],
     "views.invoice.tabs.files.main.rendered-pages.note": [
       "هر زبان و تقویم یک فایل دارد که وقتی خواسته شود ساخته می‌شود. خود سند هرگز عوض نمی‌شود.",
       "One file per language and calendar, made when it is asked for. The document itself never changes."
@@ -812,184 +671,58 @@
       "ساخت دوباره",
       "Make it again"
     ],
-    "dialogs.finalise.fields.channel.options.email.label": [
-      "ایمیل",
-      "Email"
-    ],
+    "dialogs.finalise.fields.channel.options.email.label": ["ایمیل", "Email"],
     "views.deliveries.empty.body": [
       "هیچ سفارشی برای این روزها زمان تحویل ندارد. سفارش لغوشده هم اینجا نمی‌آید.",
       "No order has a delivery time on these days. A cancelled order is not listed."
     ],
-    "dialogs.cancel.title": [
-      "لغو سفارش {name}؟",
-      "Cancel order {name}?"
-    ],
+    "dialogs.cancel.title": ["لغو سفارش {name}؟", "Cancel order {name}?"],
     "dialogs.cancel.body": [
       "کالاها به انبار برمی‌گردند. این کار برگشت ندارد.",
       "The goods go back into stock. This cannot be undone."
     ],
-    "dialogs.cancel.toast": [
-      "سفارش لغو شد",
-      "Order cancelled"
-    ],
-    "dialogs.excessRefund.title": [
-      "بازگرداندن {amount} مازاد؟",
-      "Give back the {amount} excess?"
-    ]
+    "dialogs.cancel.toast": ["سفارش لغو شد", "Order cancelled"],
+    "dialogs.excessRefund.title": ["بازگرداندن {amount} مازاد؟", "Give back the {amount} excess?"]
   },
   "words": {
-    "state.draft": [
-      "پیش‌نویس",
-      "Draft"
-    ],
-    "state.pending_payment": [
-      "در انتظار پرداخت",
-      "Pending payment"
-    ],
-    "state.paid": [
-      "پرداخت‌شده",
-      "Paid"
-    ],
-    "state.handed_to_courier": [
-      "تحویل به پیک",
-      "Handed to courier"
-    ],
-    "state.shipped": [
-      "ارسال‌شده",
-      "Shipped"
-    ],
-    "state.out_for_delivery": [
-      "در راه تحویل",
-      "Out for delivery"
-    ],
-    "state.delivered": [
-      "تحویل‌شده",
-      "Delivered"
-    ],
-    "state.cancelled": [
-      "لغوشده",
-      "Cancelled"
-    ],
-    "state.refunded": [
-      "بازپرداخت‌شده",
-      "Refunded"
-    ],
-    "payment.PENDING": [
-      "پرداخت‌نشده",
-      "Unpaid"
-    ],
-    "payment.PARTIALLY_PAID": [
-      "بخشی پرداخت‌شده",
-      "Partly paid"
-    ],
-    "payment.PAID": [
-      "پرداخت کامل",
-      "Paid in full"
-    ],
-    "payment.FAILED": [
-      "پرداخت ناموفق",
-      "Payment failed"
-    ],
-    "payment.REFUNDED": [
-      "بازپرداخت‌شده",
-      "Refunded"
-    ],
-    "kind.PHYSICAL": [
-      "فیزیکی",
-      "Physical"
-    ],
-    "kind.DIGITAL": [
-      "دیجیتال",
-      "Digital"
-    ],
-    "kind.SERVICE": [
-      "خدمت",
-      "Service"
-    ],
-    "link.live": [
-      "فعال",
-      "Live"
-    ],
-    "link.revoked": [
-      "باطل‌شده",
-      "Revoked"
-    ],
-    "link.expired": [
-      "منقضی",
-      "Expired"
-    ],
-    "link.amount_changed": [
-      "مبلغ عوض شده",
-      "Amount changed"
-    ],
-    "document.INVOICE": [
-      "فاکتور",
-      "Invoice"
-    ],
-    "document.CREDIT_NOTE": [
-      "اعلامیه‌ی بستانکار",
-      "Credit note"
-    ],
-    "language.fa": [
-      "فارسی",
-      "Persian"
-    ],
-    "language.en": [
-      "انگلیسی",
-      "English"
-    ],
-    "closed": [
-      "بسته",
-      "Closed"
-    ],
-    "open": [
-      "باز",
-      "Open"
-    ],
-    "order-title": [
-      "سفارش {number}",
-      "Order {number}"
-    ],
-    "placed": [
-      "ثبت {date}",
-      "placed {date}"
-    ],
-    "code": [
-      "کد {code}",
-      "Code {code}"
-    ],
-    "no-reason": [
-      "گفته نشده",
-      "not given"
-    ],
-    "no-lines": [
-      "این سفارش قلمی ندارد",
-      "This order has no lines"
-    ],
-    "no-links": [
-      "پیوندی ساخته نشده",
-      "No payment link has been made"
-    ],
-    "no-documents": [
-      "فاکتوری صادر نشده",
-      "No invoice has been issued"
-    ],
-    "no-events": [
-      "رویدادی ثبت نشده",
-      "Nothing has happened yet"
-    ],
-    "no-remarks": [
-      "یادداشتی نوشته نشده",
-      "No remarks have been written"
-    ],
-    "no-reopens": [
-      "هرگز بازگشایی نشده",
-      "It has never been reopened"
-    ],
-    "move-money-title": [
-      "سفارش {number} به «{state}» برود؟",
-      "Move order {number} to “{state}”?"
-    ],
+    "state.draft": ["پیش‌نویس", "Draft"],
+    "state.pending_payment": ["در انتظار پرداخت", "Pending payment"],
+    "state.paid": ["پرداخت‌شده", "Paid"],
+    "state.handed_to_courier": ["تحویل به پیک", "Handed to courier"],
+    "state.shipped": ["ارسال‌شده", "Shipped"],
+    "state.out_for_delivery": ["در راه تحویل", "Out for delivery"],
+    "state.delivered": ["تحویل‌شده", "Delivered"],
+    "state.cancelled": ["لغوشده", "Cancelled"],
+    "state.refunded": ["بازپرداخت‌شده", "Refunded"],
+    "payment.PENDING": ["پرداخت‌نشده", "Unpaid"],
+    "payment.PARTIALLY_PAID": ["بخشی پرداخت‌شده", "Partly paid"],
+    "payment.PAID": ["پرداخت کامل", "Paid in full"],
+    "payment.FAILED": ["پرداخت ناموفق", "Payment failed"],
+    "payment.REFUNDED": ["بازپرداخت‌شده", "Refunded"],
+    "kind.PHYSICAL": ["فیزیکی", "Physical"],
+    "kind.DIGITAL": ["دیجیتال", "Digital"],
+    "kind.SERVICE": ["خدمت", "Service"],
+    "link.live": ["فعال", "Live"],
+    "link.revoked": ["باطل‌شده", "Revoked"],
+    "link.expired": ["منقضی", "Expired"],
+    "link.amount_changed": ["مبلغ عوض شده", "Amount changed"],
+    "document.INVOICE": ["فاکتور", "Invoice"],
+    "document.CREDIT_NOTE": ["اعلامیه‌ی بستانکار", "Credit note"],
+    "language.fa": ["فارسی", "Persian"],
+    "language.en": ["انگلیسی", "English"],
+    "closed": ["بسته", "Closed"],
+    "open": ["باز", "Open"],
+    "order-title": ["سفارش {number}", "Order {number}"],
+    "placed": ["ثبت {date}", "placed {date}"],
+    "code": ["کد {code}", "Code {code}"],
+    "no-reason": ["گفته نشده", "not given"],
+    "no-lines": ["این سفارش قلمی ندارد", "This order has no lines"],
+    "no-links": ["پیوندی ساخته نشده", "No payment link has been made"],
+    "no-documents": ["فاکتوری صادر نشده", "No invoice has been issued"],
+    "no-events": ["رویدادی ثبت نشده", "Nothing has happened yet"],
+    "no-remarks": ["یادداشتی نوشته نشده", "No remarks have been written"],
+    "no-reopens": ["هرگز بازگشایی نشده", "It has never been reopened"],
+    "move-money-title": ["سفارش {number} به «{state}» برود؟", "Move order {number} to “{state}”?"],
     "move-money-body": [
       "مبلغ این سفارش {amount} است. این حرکت سفارش را پایان می‌دهد و ممکن است پول آن را برگرداند.",
       "This order is worth {amount}. The move ends it, and may send its money back."
@@ -1002,58 +735,25 @@
       "پاسخی نرسید و معلوم نیست پول برگشته است یا نه. دوباره بزنید: همان بازپرداخت پرسیده می‌شود و پول فقط یک بار برمی‌گردد.",
       "No answer came, so it is not known whether the money went back. Press again: it asks about this same refund, and the money goes back once at most."
     ],
-    "payment-title": [
-      "{amount} روی سفارش {number} ثبت شود؟",
-      "Record {amount} on order {number}?"
-    ],
+    "payment-title": ["{amount} روی سفارش {number} ثبت شود؟", "Record {amount} on order {number}?"],
     "payment-body": [
       "روش: {method}. این ثبت از پنل برگشت ندارد.",
       "Method: {method}. It cannot be undone from the panel."
     ],
-    "payment-confirm": [
-      "ثبت پرداخت",
-      "Record the payment"
-    ],
+    "payment-confirm": ["ثبت پرداخت", "Record the payment"],
     "payment-unanswered": [
       "پاسخی نرسید. فرستادن دوباره همین پرداخت را می‌پرسد و پرداخت دومی نمی‌سازد.",
       "No answer came. Sending again asks about this same payment and does not make a second one."
     ],
-    "coupon-reason": [
-      "دلیل",
-      "Reason"
-    ],
-    "token-title": [
-      "توکن پیوند پرداخت سفارش {number}",
-      "The payment link token of order {number}"
-    ],
-    "toman": [
-      "تومان",
-      "IRT"
-    ],
-    "locked": [
-      "قیمت‌ها قفل",
-      "Prices locked"
-    ],
-    "unlocked": [
-      "قیمت‌ها باز",
-      "Prices follow the catalogue"
-    ],
-    "lock": [
-      "قفل کردن",
-      "Lock"
-    ],
-    "unlock": [
-      "باز کردن قفل",
-      "Unlock"
-    ],
-    "lock-title": [
-      "قیمت‌ها قفل شود؟",
-      "Lock the prices?"
-    ],
-    "unlock-title": [
-      "قفل قیمت‌ها باز شود؟",
-      "Unlock the prices?"
-    ],
+    "coupon-reason": ["دلیل", "Reason"],
+    "token-title": ["توکن پیوند پرداخت سفارش {number}", "The payment link token of order {number}"],
+    "toman": ["تومان", "IRT"],
+    "locked": ["قیمت‌ها قفل", "Prices locked"],
+    "unlocked": ["قیمت‌ها باز", "Prices follow the catalogue"],
+    "lock": ["قفل کردن", "Lock"],
+    "unlock": ["باز کردن قفل", "Unlock"],
+    "lock-title": ["قیمت‌ها قفل شود؟", "Lock the prices?"],
+    "unlock-title": ["قفل قیمت‌ها باز شود؟", "Unlock the prices?"],
     "lock-body": [
       "اقلامی که حالا هستند با همین قیمت می‌مانند.",
       "The lines that are here now keep these prices."
@@ -1066,210 +766,75 @@
       "کس دیگری این پیش‌نویس را عوض کرده و چیزی از شما ذخیره نشد. پیش‌نویس دوباره خوانده شد؛ آن را ببینید و اگر هنوز لازم است دوباره شروع کنید.",
       "Somebody else changed this draft, and nothing of yours was saved. It has been read again: look at it, and start over if you still need to."
     ],
-    "free-line": [
-      "قلم آزاد",
-      "Free line"
-    ],
-    "agreed": [
-      "توافقی",
-      "Agreed"
-    ],
-    "catalogue": [
-      "کاتالوگ",
-      "Catalogue"
-    ],
-    "unavailable": [
-      "دیگر موجود نیست",
-      "No longer available"
-    ],
-    "agreed-price": [
-      "قیمت توافقی",
-      "Agreed price"
-    ],
-    "remove-line": [
-      "حذف قلم",
-      "Remove line"
-    ],
-    "draft-expires": [
-      "تا {date} نهایی نشود، لغو می‌شود",
-      "Cancelled unless finalised by {date}"
-    ],
-    "remove-line-title": [
-      "«{name}» از پیش‌نویس حذف شود؟",
-      "Remove “{name}” from the draft?"
-    ],
+    "free-line": ["قلم آزاد", "Free line"],
+    "agreed": ["توافقی", "Agreed"],
+    "catalogue": ["کاتالوگ", "Catalogue"],
+    "unavailable": ["دیگر موجود نیست", "No longer available"],
+    "agreed-price": ["قیمت توافقی", "Agreed price"],
+    "remove-line": ["حذف قلم", "Remove line"],
+    "draft-expires": ["تا {date} نهایی نشود، لغو می‌شود", "Cancelled unless finalised by {date}"],
+    "remove-line-title": ["«{name}» از پیش‌نویس حذف شود؟", "Remove “{name}” from the draft?"],
     "remove-line-body": [
       "رزرو آن آزاد می‌شود و مبلغ‌ها دوباره حساب می‌شوند.",
       "Its hold is released and the amounts are worked out again."
     ],
-    "remove": [
-      "حذف",
-      "Remove"
-    ],
-    "line-removed": [
-      "قلم حذف شد",
-      "Line removed"
-    ],
-    "no-code": [
-      "کدی روی این پیش‌نویس نیست",
-      "There is no code on this draft"
-    ],
-    "remove-code": [
-      "برداشتن کد",
-      "Remove the code"
-    ],
-    "remove-code-title": [
-      "کد {code} برداشته شود؟",
-      "Remove code {code}?"
-    ],
+    "remove": ["حذف", "Remove"],
+    "line-removed": ["قلم حذف شد", "Line removed"],
+    "no-code": ["کدی روی این پیش‌نویس نیست", "There is no code on this draft"],
+    "remove-code": ["برداشتن کد", "Remove the code"],
+    "remove-code-title": ["کد {code} برداشته شود؟", "Remove code {code}?"],
     "remove-code-body": [
       "مبلغ‌ها بدون آن دوباره حساب می‌شوند.",
       "The amounts are worked out again without it."
     ],
-    "code-removed": [
-      "کد برداشته شد",
-      "Code removed"
-    ],
-    "find-customer": [
-      "جستجوی مشتری",
-      "Find a customer"
-    ],
+    "code-removed": ["کد برداشته شد", "Code removed"],
+    "find-customer": ["جستجوی مشتری", "Find a customer"],
     "find-customer-help": [
       "دست‌کم دو حرف از ایمیل، نام یا تلفن. جستجو ثبت می‌شود.",
       "At least two letters of the email, name or phone. The search is recorded."
     ],
-    "find-piece": [
-      "جستجوی قطعه",
-      "Find a piece"
-    ],
+    "find-piece": ["جستجوی قطعه", "Find a piece"],
     "find-piece-help": [
       "دست‌کم دو حرف از مرجع یا عنوان.",
       "At least two letters of the reference or title."
     ],
-    "held-until": [
-      "رزرو تا {date}",
-      "Held until {date}"
-    ],
-    "orders-count": [
-      "{count, number} سفارش",
-      "{count, plural, one {# order} other {# orders}}"
-    ],
-    "no-email": [
-      "بدون ایمیل",
-      "No email"
-    ],
-    "customer-section": [
-      "مشتری",
-      "Customer"
-    ],
-    "pieces-section": [
-      "قطعه‌ها",
-      "Pieces"
-    ],
-    "guest-email": [
-      "یا ایمیل مهمان",
-      "Or a guest’s email"
-    ],
-    "guest-help": [
-      "برای کسی که حساب ندارد.",
-      "For somebody with no account."
-    ],
-    "new-customer": [
-      "مشتری جدید",
-      "New customer"
-    ],
-    "book": [
-      "نشانی از دفترچه",
-      "Address from the book"
-    ],
-    "no-book": [
-      "فعلاً بدون نشانی",
-      "No address yet"
-    ],
-    "no-pieces": [
-      "هنوز قطعه‌ای انتخاب نشده",
-      "No piece has been chosen yet"
-    ],
-    "quantity-of": [
-      "تعداد {name}",
-      "Quantity of {name}"
-    ],
-    "drop": [
-      "حذف {name}",
-      "Remove {name}"
-    ],
+    "held-until": ["رزرو تا {date}", "Held until {date}"],
+    "orders-count": ["{count, number} سفارش", "{count, plural, one {# order} other {# orders}}"],
+    "no-email": ["بدون ایمیل", "No email"],
+    "customer-section": ["مشتری", "Customer"],
+    "pieces-section": ["قطعه‌ها", "Pieces"],
+    "guest-email": ["یا ایمیل مهمان", "Or a guest’s email"],
+    "guest-help": ["برای کسی که حساب ندارد.", "For somebody with no account."],
+    "new-customer": ["مشتری جدید", "New customer"],
+    "book": ["نشانی از دفترچه", "Address from the book"],
+    "no-book": ["فعلاً بدون نشانی", "No address yet"],
+    "no-pieces": ["هنوز قطعه‌ای انتخاب نشده", "No piece has been chosen yet"],
+    "quantity-of": ["تعداد {name}", "Quantity of {name}"],
+    "drop": ["حذف {name}", "Remove {name}"],
     "customer-missing": [
       "یک مشتری انتخاب کنید یا ایمیل مهمان را بنویسید.",
       "Choose a customer, or write the guest’s email."
     ],
-    "pieces-missing": [
-      "دست‌کم یک قطعه انتخاب کنید.",
-      "Choose at least one piece."
-    ],
-    "not-opened": [
-      "پیش‌نویس باز نشد",
-      "The draft was not opened"
-    ],
+    "pieces-missing": ["دست‌کم یک قطعه انتخاب کنید.", "Choose at least one piece."],
+    "not-opened": ["پیش‌نویس باز نشد", "The draft was not opened"],
     "address-not-kept": [
       "نشانی روی پیش‌نویس نرفت. آن را در صفحه‌ی پیش‌نویس بنویسید.",
       "The address did not go on the draft. Write it on the draft’s page."
     ],
-    "may-title": [
-      "چه چیزی هنوز عوض می‌شود",
-      "What can still change"
-    ],
-    "lines-title": [
-      "اقلام سفارش",
-      "The lines of the order"
-    ],
-    "quantity-price": [
-      "{count, number} × {price}",
-      "{count, number} × {price}"
-    ],
-    "piece-missing": [
-      "یک قطعه انتخاب کنید.",
-      "Choose a piece."
-    ],
-    "may-address": [
-      "نشانی",
-      "The address"
-    ],
-    "may-lines": [
-      "اقلام",
-      "The lines"
-    ],
-    "allowed": [
-      "ممکن",
-      "Allowed"
-    ],
-    "not-allowed": [
-      "قفل",
-      "Frozen"
-    ],
-    "settlement": [
-      "تسویه",
-      "Settlement"
-    ],
-    "owed": [
-      "مانده",
-      "Owed"
-    ],
-    "refundable": [
-      "قابل بازگشت",
-      "Refundable"
-    ],
-    "correct-address": [
-      "اصلاح نشانی",
-      "Correct the address"
-    ],
-    "add-line": [
-      "افزودن قلم",
-      "Add a line"
-    ],
-    "no-address": [
-      "این سفارش نشانی ندارد",
-      "This order has no address"
-    ],
+    "may-title": ["چه چیزی هنوز عوض می‌شود", "What can still change"],
+    "lines-title": ["اقلام سفارش", "The lines of the order"],
+    "quantity-price": ["{count, number} × {price}", "{count, number} × {price}"],
+    "piece-missing": ["یک قطعه انتخاب کنید.", "Choose a piece."],
+    "may-address": ["نشانی", "The address"],
+    "may-lines": ["اقلام", "The lines"],
+    "allowed": ["ممکن", "Allowed"],
+    "not-allowed": ["قفل", "Frozen"],
+    "settlement": ["تسویه", "Settlement"],
+    "owed": ["مانده", "Owed"],
+    "refundable": ["قابل بازگشت", "Refundable"],
+    "correct-address": ["اصلاح نشانی", "Correct the address"],
+    "add-line": ["افزودن قلم", "Add a line"],
+    "no-address": ["این سفارش نشانی ندارد", "This order has no address"],
     "frozen.edit_closed": [
       "سفارش بسته است. برای ویرایش اول باید بازگشایی شود.",
       "The order is closed. It has to be reopened before it can be edited."
@@ -1298,178 +863,67 @@
       "سرور در وضعیت فعلی اجازه‌ی این تغییر را نمی‌دهد.",
       "The server does not allow it in the order’s present state."
     ],
-    "address.first": [
-      "نام",
-      "First name"
-    ],
-    "address.last": [
-      "نام خانوادگی",
-      "Last name"
-    ],
-    "address.company": [
-      "شرکت",
-      "Company"
-    ],
-    "address.phone": [
-      "تلفن",
-      "Phone"
-    ],
-    "address.street": [
-      "نشانی",
-      "Street address"
-    ],
-    "address.more": [
-      "ادامه‌ی نشانی",
-      "More of the address"
-    ],
-    "address.city": [
-      "شهر",
-      "City"
-    ],
-    "address.province": [
-      "استان",
-      "Province"
-    ],
-    "address.zip": [
-      "کد پستی",
-      "Postcode"
-    ],
-    "address.country": [
-      "کد کشور",
-      "Country code"
-    ],
-    "address.country-help": [
-      "دو حرف، مانند IR",
-      "Two letters, such as IR"
-    ],
-    "adjust.mode": [
-      "تخفیف به صورت",
-      "Discount as"
-    ],
-    "adjust.percent": [
-      "درصد",
-      "Percent"
-    ],
-    "adjust.amount": [
-      "مبلغ",
-      "Amount"
-    ],
+    "address.first": ["نام", "First name"],
+    "address.last": ["نام خانوادگی", "Last name"],
+    "address.company": ["شرکت", "Company"],
+    "address.phone": ["تلفن", "Phone"],
+    "address.street": ["نشانی", "Street address"],
+    "address.more": ["ادامه‌ی نشانی", "More of the address"],
+    "address.city": ["شهر", "City"],
+    "address.province": ["استان", "Province"],
+    "address.zip": ["کد پستی", "Postcode"],
+    "address.country": ["کد کشور", "Country code"],
+    "address.country-help": ["دو حرف، مانند IR", "Two letters, such as IR"],
+    "adjust.mode": ["تخفیف به صورت", "Discount as"],
+    "adjust.percent": ["درصد", "Percent"],
+    "adjust.amount": ["مبلغ", "Amount"],
     "adjust.percent-help": [
       "همین حالا به مبلغ تبدیل می‌شود و با افزودن قلم عوض نمی‌شود.",
       "It is turned into an amount now, and does not follow the lines you add later."
     ],
-    "adjust.reason": [
-      "دلیل",
-      "Reason"
-    ],
-    "ship.method": [
-      "روش ارسال",
-      "Method"
-    ],
-    "ship.none": [
-      "بدون روش ارسال",
-      "No method"
-    ],
-    "ship.slot": [
-      "زمان تحویل",
-      "Delivery slot"
-    ],
-    "ship.no-slot": [
-      "بدون زمان",
-      "No slot"
-    ],
+    "adjust.reason": ["دلیل", "Reason"],
+    "ship.method": ["روش ارسال", "Method"],
+    "ship.none": ["بدون روش ارسال", "No method"],
+    "ship.slot": ["زمان تحویل", "Delivery slot"],
+    "ship.no-slot": ["بدون زمان", "No slot"],
     "ship.left": [
       "{count, number} جای خالی",
       "{count, plural, one {# place left} other {# places left}}"
     ],
-    "abandon-reason": [
-      "دلیل (اختیاری)",
-      "Reason (optional)"
-    ],
-    "document-title": [
-      "{kind} {number}",
-      "{kind} {number}"
-    ],
+    "abandon-reason": ["دلیل (اختیاری)", "Reason (optional)"],
+    "document-title": ["{kind} {number}", "{kind} {number}"],
     "document-sub": [
       "سفارش {order}؛ صدور {date}؛ مبلغ {amount}",
       "Order {order}, issued {date}, {amount}"
     ],
-    "document-sub-alone": [
-      "صدور {date}؛ مبلغ {amount}",
-      "Issued {date}, {amount}"
-    ],
-    "reverses": [
-      "اصلاح {number}",
-      "Corrects {number}"
-    ],
+    "document-sub-alone": ["صدور {date}؛ مبلغ {amount}", "Issued {date}, {amount}"],
+    "reverses": ["اصلاح {number}", "Corrects {number}"],
     "no-credit-notes": [
       "اعلامیه‌ی بستانکار ندارد. سند صادرشده فقط با سند دیگری اصلاح می‌شود.",
       "There is no credit note. A document that was issued is only ever corrected by another."
     ],
-    "no-document-lines": [
-      "این سند قلمی ندارد",
-      "This document has no lines"
-    ],
+    "no-document-lines": ["این سند قلمی ندارد", "This document has no lines"],
     "no-renders": [
       "هنوز فایلی ساخته نشده. با دانلود ساخته می‌شود.",
       "No file has been made yet. Downloading makes one."
     ],
-    "render.PENDING": [
-      "در صف",
-      "Queued"
-    ],
-    "render.RUNNING": [
-      "در حال ساخت",
-      "Being made"
-    ],
-    "render.READY": [
-      "آماده",
-      "Ready"
-    ],
-    "render.FAILED": [
-      "ناموفق",
-      "Failed"
-    ],
-    "calendar.persian": [
-      "جلالی",
-      "Jalali"
-    ],
-    "calendar.gregory": [
-      "میلادی",
-      "Gregorian"
-    ],
-    "registration": [
-      "شناسه {number}",
-      "Registration {number}"
-    ],
-    "vat": [
-      "شماره‌ی مالیاتی {number}",
-      "VAT {number}"
-    ],
-    "no-buyer": [
-      "بدون نام خریدار",
-      "No buyer named"
-    ],
-    "sold": [
-      "فروخته شده",
-      "Sold"
-    ],
-    "no-price": [
-      "بی‌قیمت",
-      "No price"
-    ],
-    "draft-unanswered-title": [
-      "شاید پیش‌نویس ساخته شده باشد",
-      "The draft may have been opened"
-    ],
+    "render.PENDING": ["در صف", "Queued"],
+    "render.RUNNING": ["در حال ساخت", "Being made"],
+    "render.READY": ["آماده", "Ready"],
+    "render.FAILED": ["ناموفق", "Failed"],
+    "calendar.persian": ["جلالی", "Jalali"],
+    "calendar.gregory": ["میلادی", "Gregorian"],
+    "registration": ["شناسه {number}", "Registration {number}"],
+    "vat": ["شماره‌ی مالیاتی {number}", "VAT {number}"],
+    "no-buyer": ["بدون نام خریدار", "No buyer named"],
+    "sold": ["فروخته شده", "Sold"],
+    "no-price": ["بی‌قیمت", "No price"],
+    "draft-unanswered-title": ["شاید پیش‌نویس ساخته شده باشد", "The draft may have been opened"],
     "draft-unanswered": [
       "پاسخی نیامد و ممکن است پیش‌نویس باز شده باشد. همین را دوباره باز کنید؛ هر چند بار هم فرستاده شود، فقط یک بار باز می‌شود. اگر پیش از آن چیزی را تغییر دهید، پیش‌نویس دیگری خواهد بود.",
       "No answer came, and the draft may have been opened. Open it again as it is: it is opened once, however often it is sent. Change it first, and it is another draft."
     ],
-    "see-drafts": [
-      "دیدن پیش‌نویس‌ها",
-      "See the drafts"
-    ],
+    "see-drafts": ["دیدن پیش‌نویس‌ها", "See the drafts"],
     "line-unanswered": [
       "پاسخی نرسید و شاید قلم افزوده شده باشد. همین را دوباره بفرستید: همان قلم پرسیده می‌شود و فقط یک بار افزوده می‌شود.",
       "No answer came, and the line may have been added. Send the same again: it asks about this same line, and it is added once."
@@ -1482,26 +936,11 @@
       "هنوز کسی برای پرداخت این سفارش اقدام نکرده است.",
       "Nobody has tried to pay this order yet."
     ],
-    "payment-PENDING": [
-      "در انتظار",
-      "Waiting"
-    ],
-    "payment-CLAIMED": [
-      "رسید در انتظار بررسی",
-      "Receipt to check"
-    ],
-    "payment-CONFIRMED": [
-      "تأییدشده",
-      "Confirmed"
-    ],
-    "payment-FAILED": [
-      "ناموفق",
-      "Failed"
-    ],
-    "payment-CANCELLED": [
-      "لغوشده",
-      "Cancelled"
-    ],
+    "payment-PENDING": ["در انتظار", "Waiting"],
+    "payment-CLAIMED": ["رسید در انتظار بررسی", "Receipt to check"],
+    "payment-CONFIRMED": ["تأییدشده", "Confirmed"],
+    "payment-FAILED": ["ناموفق", "Failed"],
+    "payment-CANCELLED": ["لغوشده", "Cancelled"],
     "guest-email-invalid": [
       "این ایمیل درست نیست. نشانی کامل مثل name@example.com بنویسید.",
       "That is not an email address. Write a whole one, like name@example.com."
@@ -1510,70 +949,22 @@
       "این فروشگاه سفارش مهمان نمی‌پذیرد. یک مشتری انتخاب کنید یا برایش حساب بسازید.",
       "This shop takes no guest orders. Choose a customer, or make them an account."
     ],
-    "draft-for": [
-      "پیش‌نویس برای {who}",
-      "Draft for {who}"
-    ],
-    "class-name.standard": [
-      "نرخ استاندارد",
-      "Standard rate"
-    ],
-    "class-name.zero": [
-      "نرخ صفر",
-      "Zero-rated"
-    ],
-    "class-name.exempt": [
-      "معاف",
-      "Exempt"
-    ],
-    "event-created": [
-      "سفارش ثبت شد",
-      "Order placed"
-    ],
-    "move.finalise_draft": [
-      "نهایی کردن پیش‌نویس",
-      "Order finalised"
-    ],
-    "move.abandon_draft": [
-      "رها کردن پیش‌نویس",
-      "Draft abandoned"
-    ],
-    "move.settle_payment": [
-      "تسویهٔ پرداخت",
-      "Payment received"
-    ],
-    "move.hand_to_courier": [
-      "تحویل به پیک",
-      "Handed to the courier"
-    ],
-    "move.ship": [
-      "ارسال",
-      "Shipped"
-    ],
-    "move.out_for_delivery": [
-      "در راه تحویل",
-      "Out for delivery"
-    ],
-    "move.deliver": [
-      "تحویل",
-      "Delivered"
-    ],
-    "move.cancel_unpaid": [
-      "لغو سفارش پرداخت‌نشده",
-      "Order cancelled"
-    ],
-    "move.cancel_paid": [
-      "لغو سفارش پرداخت‌شده",
-      "Order cancelled"
-    ],
-    "move.refund": [
-      "بازپرداخت",
-      "Order refunded"
-    ],
-    "not-shipped": [
-      "هنوز ارسال نشده",
-      "Not shipped yet"
-    ],
+    "draft-for": ["پیش‌نویس برای {who}", "Draft for {who}"],
+    "class-name.standard": ["نرخ استاندارد", "Standard rate"],
+    "class-name.zero": ["نرخ صفر", "Zero-rated"],
+    "class-name.exempt": ["معاف", "Exempt"],
+    "event-created": ["سفارش ثبت شد", "Order placed"],
+    "move.finalise_draft": ["نهایی کردن پیش‌نویس", "Order finalised"],
+    "move.abandon_draft": ["رها کردن پیش‌نویس", "Draft abandoned"],
+    "move.settle_payment": ["تسویهٔ پرداخت", "Payment received"],
+    "move.hand_to_courier": ["تحویل به پیک", "Handed to the courier"],
+    "move.ship": ["ارسال", "Shipped"],
+    "move.out_for_delivery": ["در راه تحویل", "Out for delivery"],
+    "move.deliver": ["تحویل", "Delivered"],
+    "move.cancel_unpaid": ["لغو سفارش پرداخت‌نشده", "Order cancelled"],
+    "move.cancel_paid": ["لغو سفارش پرداخت‌شده", "Order cancelled"],
+    "move.refund": ["بازپرداخت", "Order refunded"],
+    "not-shipped": ["هنوز ارسال نشده", "Not shipped yet"],
     "count-total": [
       "{count, plural, other {# سفارش}}",
       "{count, plural, one {# order} other {# orders}}"
@@ -1586,46 +977,22 @@
       "پاسخی نرسید و معلوم نیست وضعیت سفارش عوض شده است یا نه. دوباره بزنید: همان تغییر پرسیده می‌شود و فقط یک بار انجام می‌شود.",
       "No answer came, so it is not known whether the order moved. Press again: it asks about this same move, and it is made once."
     ],
-    "steps": [
-      "مرحله‌های سفارش",
-      "The order’s steps"
-    ],
-    "address.second": [
-      "تلفن دوم",
-      "Second phone"
-    ],
-    "address.second-help": [
-      "اختیاری؛ تلفن ثابت هم می‌شود.",
-      "Optional; a landline is fine."
-    ],
-    "address.latitude": [
-      "عرض جغرافیایی",
-      "Latitude"
-    ],
+    "steps": ["مرحله‌های سفارش", "The order’s steps"],
+    "address.second": ["تلفن دوم", "Second phone"],
+    "address.second-help": ["اختیاری؛ تلفن ثابت هم می‌شود.", "Optional; a landline is fine."],
+    "address.latitude": ["عرض جغرافیایی", "Latitude"],
     "address.latitude-help": [
       "نقطهٔ نقشه، اختیاری. از برنامهٔ نقشه کپی کنید.",
       "The map point, optional. Copy it from a map app."
     ],
-    "address.longitude": [
-      "طول جغرافیایی",
-      "Longitude"
-    ],
-    "address.longitude-help": [
-      "هر دو را بنویسید یا هیچ‌کدام.",
-      "Give both or neither."
-    ],
+    "address.longitude": ["طول جغرافیایی", "Longitude"],
+    "address.longitude-help": ["هر دو را بنویسید یا هیچ‌کدام.", "Give both or neither."],
     "address.degrees": [
       "یک عدد بر حسب درجه بنویسید، مانند 35.7.",
       "Write a number of degrees, like 35.7."
     ],
-    "figure-needs-work": [
-      "منتظر کار",
-      "Need work"
-    ],
-    "figure-drafts": [
-      "پیش‌نویس",
-      "Drafts"
-    ],
+    "figure-needs-work": ["منتظر کار", "Need work"],
+    "figure-drafts": ["پیش‌نویس", "Drafts"],
     "cancel-gateway": [
       "اول {amount} از درگاه برمی‌گردد، بعد کالاها به انبار برمی‌گردند. این کار برگشت ندارد.",
       "First {amount} goes back through the gateway, then the goods go back into stock. This cannot be undone."
@@ -1638,10 +1005,7 @@
       "کالاها به انبار برمی‌گردند، ولی درگاه {amount} را برنمی‌گرداند: بعد از لغو خودتان آن را پس بدهید و ثبت کنید. لغو برگشت ندارد.",
       "The goods go back into stock, but no gateway gives {amount} back: after the cancel, give it back yourself and record it. A cancel cannot be undone."
     ],
-    "money.owed-title": [
-      "{amount} مانده است",
-      "{amount} is owed"
-    ],
+    "money.owed-title": ["{amount} مانده است", "{amount} is owed"],
     "money.owed-body": [
       "مبلغ سفارش پس از پرداخت بیشتر شده و سفارش در همان وضعیت مانده است. پیوند پرداخت بفرستید، یا پولی را که خودتان گرفته‌اید ثبت کنید. مشتری از صفحهٔ سفارش خودش هم می‌تواند بپردازد.",
       "The order came to cost more after it was paid, and stays in the state it was in. Send a payment link, or record the money you took yourself. The customer can also pay from their own order."
@@ -1662,10 +1026,7 @@
       "درگاه آن را برنمی‌گرداند. خودتان آن را به مشتری پس بدهید و بعد همین‌جا ثبت کنید.",
       "No gateway gives it back. Give it back to the customer yourself, then record it here."
     ],
-    "money.due-title": [
-      "{amount} هنوز باید پس داده شود",
-      "{amount} is still to be given back"
-    ],
+    "money.due-title": ["{amount} هنوز باید پس داده شود", "{amount} is still to be given back"],
     "money.due-body": [
       "درگاه این پول را برنمی‌گرداند. خودتان آن را به مشتری برگردانید و بعد همین‌جا ثبت کنید؛ سامانه پولی نمی‌فرستد.",
       "No gateway gives this money back. Give it back to the customer yourself, then record it here; the system sends no money."
@@ -1678,42 +1039,18 @@
       "معلوم نیست پول رفته یا نه. تا کسی نتیجه را روشن نکند، بازپرداخت دیگری فرستاده نمی‌شود. مشتری آن را «در راه» می‌بیند.",
       "Nobody knows whether the money left. No other refund can be sent until somebody settles it. The customer reads it as on its way."
     ],
-    "money.settle": [
-      "روشن کردن نتیجه",
-      "Settle it"
-    ],
-    "money.half-title": [
-      "{amount} برگشت؛ بقیه نه",
-      "{amount} went back; the rest did not"
-    ],
+    "money.settle": ["روشن کردن نتیجه", "Settle it"],
+    "money.half-title": ["{amount} برگشت؛ بقیه نه", "{amount} went back; the rest did not"],
     "money.half-body": [
       "درگاه بخشی از پول را برگرداند و بقیه را نپذیرفت. آنچه برگشته دوباره فرستاده نمی‌شود.",
       "The gateway gave part of the money back and refused the rest. What went back is not sent again."
     ],
-    "money.rest": [
-      "برگرداندن بقیه",
-      "Give back the rest"
-    ],
-    "money.back": [
-      "برگشته به مشتری",
-      "Back to the customer"
-    ],
-    "money.silent": [
-      "بی‌جواب از درگاه",
-      "Unanswered by the gateway"
-    ],
-    "money.held": [
-      "دستی برمی‌گردد، هنوز نزد شما",
-      "Goes back by hand, still held"
-    ],
-    "money.due": [
-      "باید پس داده شود",
-      "To be given back now"
-    ],
-    "money.over": [
-      "مازاد",
-      "Paid above the total"
-    ],
+    "money.rest": ["برگرداندن بقیه", "Give back the rest"],
+    "money.back": ["برگشته به مشتری", "Back to the customer"],
+    "money.silent": ["بی‌جواب از درگاه", "Unanswered by the gateway"],
+    "money.held": ["دستی برمی‌گردد، هنوز نزد شما", "Goes back by hand, still held"],
+    "money.due": ["باید پس داده شود", "To be given back now"],
+    "money.over": ["مازاد", "Paid above the total"],
     "by-hand-first": [
       "{amount} از این پرداخت را فقط می‌توان دستی پس داد. نخست آن را پس بدهید و ثبت کنید.",
       "{amount} of this payment can only be given back by hand. Give it back and record that first."
@@ -1722,158 +1059,56 @@
       "پاسخی نرسید. فرستادن دوباره همین برگشت را می‌پرسد و برگشت دومی ثبت نمی‌کند.",
       "No answer came. Sending again asks about this same return and does not record a second one."
     ],
-    "back.wallet": [
-      "کیف پول",
-      "Wallet"
-    ],
-    "back.other": [
-      "روش دیگر",
-      "Another method"
-    ],
-    "back.original": [
-      "همان روش پرداخت",
-      "The way it was paid"
-    ],
-    "back.succeeded": [
-      "برگشت",
-      "Given back"
-    ],
-    "back.pending": [
-      "در راه",
-      "On its way"
-    ],
-    "back.silent": [
-      "بی‌جواب",
-      "No answer"
-    ],
-    "back.failed": [
-      "رد شد",
-      "Refused"
-    ],
-    "back.failed-note": [
-      "مشتری این ردیف را نمی‌بیند",
-      "The customer is not shown this one"
-    ],
-    "back.GATEWAY": [
-      "درگاه تأیید کرد",
-      "The gateway said yes"
-    ],
-    "back.NONE": [
-      "درگاه تأیید کرد و مرجعی نداد",
-      "The gateway said yes and gave no reference"
-    ],
-    "back.NOTICE": [
-      "در سایت خود درگاه انجام شده",
-      "Made at the gateway’s own site"
-    ],
-    "back.OPERATOR": [
-      "یک همکار نتیجه را روشن کرد",
-      "A colleague settled it"
-    ],
-    "back.BY_HAND": [
-      "با دست پس داده شد",
-      "Given back by hand"
-    ],
-    "back.waiting": [
-      "منتظر تصمیم",
-      "Waiting for a decision"
-    ],
-    "back.reference": [
-      "مرجع: {reference}",
-      "Reference: {reference}"
-    ],
-    "no-refunds": [
-      "پولی برنگشته است",
-      "No money has gone back"
-    ],
+    "back.wallet": ["کیف پول", "Wallet"],
+    "back.other": ["روش دیگر", "Another method"],
+    "back.original": ["همان روش پرداخت", "The way it was paid"],
+    "back.succeeded": ["برگشت", "Given back"],
+    "back.pending": ["در راه", "On its way"],
+    "back.silent": ["بی‌جواب", "No answer"],
+    "back.failed": ["رد شد", "Refused"],
+    "back.failed-note": ["مشتری این ردیف را نمی‌بیند", "The customer is not shown this one"],
+    "back.GATEWAY": ["درگاه تأیید کرد", "The gateway said yes"],
+    "back.NONE": ["درگاه تأیید کرد و مرجعی نداد", "The gateway said yes and gave no reference"],
+    "back.NOTICE": ["در سایت خود درگاه انجام شده", "Made at the gateway’s own site"],
+    "back.OPERATOR": ["یک همکار نتیجه را روشن کرد", "A colleague settled it"],
+    "back.BY_HAND": ["با دست پس داده شد", "Given back by hand"],
+    "back.waiting": ["منتظر تصمیم", "Waiting for a decision"],
+    "back.reference": ["مرجع: {reference}", "Reference: {reference}"],
+    "no-refunds": ["پولی برنگشته است", "No money has gone back"],
     "link-title": [
       "پیوند پرداخت سفارش {number}: {amount}، تا {date}",
       "The payment link of order {number}: {amount}, until {date}"
     ],
-    "link-no-path": [
-      "پیوند نشانی ندارد",
-      "The link has no address"
-    ],
+    "link-no-path": ["پیوند نشانی ندارد", "The link has no address"],
     "link-no-path-body": [
       "پیوند ساخته شد، ولی سامانه نمی‌داند در کدام صفحهٔ سایت باز می‌شود؛ پس چیزی برای فرستادن نیست. در «تنظیمات»، بخش «سئو»، «صفحه‌ای از سایت فروشگاه که لینک پرداخت در آن باز می‌شود» را پر کنید و بعد پیوند تازه بسازید.",
       "The link was made, but the system does not know which page of the shop opens it, so there is nothing to send. In Settings, under SEO, fill in “Page of the shop’s site that takes a payment link”, then make a new link."
     ],
-    "open-settings": [
-      "باز کردن تنظیمات",
-      "Open Settings"
-    ],
-    "no-answers": [
-      "مشتری پاسخی نداده است",
-      "The customer gave no answers"
-    ],
-    "answer-yes": [
-      "بله",
-      "Yes"
-    ],
-    "answer-no": [
-      "خیر",
-      "No"
-    ],
-    "net-tax": [
-      "{net} + {tax} مالیات",
-      "{net} + {tax} tax"
-    ],
-    "terms": [
-      "{key} · نسخهٔ {version, number}",
-      "{key} · version {version, number}"
-    ],
-    "team-note": [
-      "یادداشت همکاران: {note}",
-      "Team’s note: {note}"
-    ],
-    "no-recipient": [
-      "بی‌نشانی",
-      "No address"
-    ],
-    "no-recipient-where": [
-      "این سفارش نشانی ندارد",
-      "This order has no address"
-    ],
+    "open-settings": ["باز کردن تنظیمات", "Open Settings"],
+    "no-answers": ["مشتری پاسخی نداده است", "The customer gave no answers"],
+    "answer-yes": ["بله", "Yes"],
+    "answer-no": ["خیر", "No"],
+    "net-tax": ["{net} + {tax} مالیات", "{net} + {tax} tax"],
+    "terms": ["{key} · نسخهٔ {version, number}", "{key} · version {version, number}"],
+    "team-note": ["یادداشت همکاران: {note}", "Team’s note: {note}"],
+    "no-recipient": ["بی‌نشانی", "No address"],
+    "no-recipient-where": ["این سفارش نشانی ندارد", "This order has no address"],
     "deliveries-note": [
       "سفارش پرداخت‌نشده هم اینجا هست؛ پیش از فرستادن، ستون پرداخت را ببینید. سفارشی که روش ارسالش روز و ساعت ندارد اینجا نیست.",
       "Unpaid orders are here too, so check the Payment column before sending. An order whose method has no day and hour is not here."
     ],
-    "deliveries-days": [
-      "روزها را انتخاب کنید",
-      "Choose the days"
-    ],
-    "bulk-status": [
-      "به وضعیت",
-      "To state"
-    ],
-    "bulk-note": [
-      "یادداشت برای همکاران",
-      "Note for the team"
-    ],
+    "deliveries-days": ["روزها را انتخاب کنید", "Choose the days"],
+    "bulk-status": ["به وضعیت", "To state"],
+    "bulk-note": ["یادداشت برای همکاران", "Note for the team"],
     "bulk-orders": [
       "{count, plural, other {# سفارش}}",
       "{count, plural, one {# order} other {# orders}}"
     ],
-    "problems-title": [
-      "هنوز نمی‌شود نهایی کرد",
-      "It cannot be finalised yet"
-    ],
-    "dropped": [
-      "کد {code} برداشته شد: {reason}",
-      "Code {code} was dropped: {reason}"
-    ],
-    "dropped-discount": [
-      "تخفیف برداشته شد: {reason}",
-      "The discount was dropped: {reason}"
-    ],
-    "coupon-which": [
-      "کدام کد",
-      "Which code"
-    ],
-    "ship.free": [
-      "رایگان",
-      "Free"
-    ],
+    "problems-title": ["هنوز نمی‌شود نهایی کرد", "It cannot be finalised yet"],
+    "dropped": ["کد {code} برداشته شد: {reason}", "Code {code} was dropped: {reason}"],
+    "dropped-discount": ["تخفیف برداشته شد: {reason}", "The discount was dropped: {reason}"],
+    "coupon-which": ["کدام کد", "Which code"],
+    "ship.free": ["رایگان", "Free"],
     "ship.no-address": [
       "اول نشانی را بنویسید؛ روش‌های ارسال به نشانی بستگی دارند.",
       "Write the address first; the methods depend on it."
@@ -1886,18 +1121,12 @@
       "هیچ روشی این پیش‌نویس را به این نشانی نمی‌رساند.",
       "No method takes this draft to this address."
     ],
-    "dropped-title": [
-      "از آخرین بار عوض شد",
-      "Changed since you last looked"
-    ],
+    "dropped-title": ["از آخرین بار عوض شد", "Changed since you last looked"],
     "dropped-total": [
       "مبلغ کل عوض شده؛ به مشتری بگویید.",
       "The total has changed; tell the customer."
     ],
-    "return-action": [
-      "ثبت برگشت دستی",
-      "Record money given back"
-    ]
+    "return-action": ["ثبت برگشت دستی", "Record money given back"]
   },
   "ids": {
     "views.detail.actions.hand-to-courier": "move-to",
@@ -1921,10 +1150,7 @@
     {
       "to": "views.detail.more",
       "entry": {
-        "label": [
-          "باز کردن حساب مشتری",
-          "Open the customer’s account"
-        ],
+        "label": ["باز کردن حساب مشتری", "Open the customer’s account"],
         "icon": "external",
         "op": "getUser"
       },
@@ -1934,10 +1160,7 @@
       "to": "views.detail.tabs.0.main.3.actions",
       "index": 0,
       "entry": {
-        "label": [
-          "پس دادن کد",
-          "Give the code back"
-        ],
+        "label": ["پس دادن کد", "Give the code back"],
         "op": "releaseOrderCoupon",
         "to": "dialog:releaseCoupon"
       },
@@ -1946,10 +1169,7 @@
     {
       "to": "views.detail.tabs.1.main.1.actions",
       "entry": {
-        "label": [
-          "پیوند پرداخت",
-          "Payment link"
-        ],
+        "label": ["پیوند پرداخت", "Payment link"],
         "icon": "link",
         "op": "mintOrderPaymentLink",
         "to": "dialog:mintLink"
@@ -1959,10 +1179,7 @@
     {
       "to": "views.detail.actions",
       "entry": {
-        "label": [
-          "ثبت برگشت دستی",
-          "Record money given back"
-        ],
+        "label": ["ثبت برگشت دستی", "Record money given back"],
         "icon": "coins",
         "op": "recordOrderPaymentReturn",
         "to": "dialog:recordReturn"
@@ -1972,10 +1189,7 @@
     {
       "to": "views.detail.actions",
       "entry": {
-        "label": [
-          "بازگرداندن مازاد",
-          "Give back the excess"
-        ],
+        "label": ["بازگرداندن مازاد", "Give back the excess"],
         "icon": "undo",
         "op": "refundOrderExcess",
         "to": "dialog:excessRefund"
@@ -1987,68 +1201,41 @@
       "index": 0,
       "entry": {
         "type": "table",
-        "title": [
-          "پول برگشتی",
-          "What came back"
-        ],
+        "title": ["پول برگشتی", "What came back"],
         "cols": [
           {
             "k": "to",
-            "label": [
-              "به کجا",
-              "Went to"
-            ],
+            "label": ["به کجا", "Went to"],
             "type": "title"
           },
           {
             "k": "when",
-            "label": [
-              "زمان",
-              "When"
-            ],
+            "label": ["زمان", "When"],
             "type": "date"
           },
           {
             "k": "amt",
-            "label": [
-              "مبلغ",
-              "Amount"
-            ],
+            "label": ["مبلغ", "Amount"],
             "type": "money"
           },
           {
             "k": "st",
-            "label": [
-              "وضعیت",
-              "Status"
-            ],
+            "label": ["وضعیت", "Status"],
             "type": "chip"
           },
           {
             "k": "how",
-            "label": [
-              "از کجا می‌دانیم (فقط فروشگاه)",
-              "How it is known (shop only)"
-            ]
+            "label": ["از کجا می‌دانیم (فقط فروشگاه)", "How it is known (shop only)"]
           }
         ],
         "rowActions": [
           {
-            "label": [
-              "کپی مرجع درگاه",
-              "Copy the gateway’s reference"
-            ],
+            "label": ["کپی مرجع درگاه", "Copy the gateway’s reference"],
             "icon": "copy",
-            "toast": [
-              "مرجع کپی شد",
-              "Reference copied"
-            ]
+            "toast": ["مرجع کپی شد", "Reference copied"]
           },
           {
-            "label": [
-              "روشن کردن نتیجه",
-              "Settle it"
-            ],
+            "label": ["روشن کردن نتیجه", "Settle it"],
             "icon": "external",
             "op": "listRefundAttempts"
           }
@@ -2077,10 +1264,7 @@
     {
       "to": "views.detail.more",
       "entry": {
-        "label": [
-          "پیوند پرداخت",
-          "Payment link"
-        ],
+        "label": ["پیوند پرداخت", "Payment link"],
         "icon": "link",
         "op": "mintOrderPaymentLink",
         "to": "dialog:mintLink"
