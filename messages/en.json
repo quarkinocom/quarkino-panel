@@ -8766,6 +8766,9 @@
             "content-type": {
               "label": "Content type"
             },
+            "origin": {
+              "label": "Origin"
+            },
             "created": {
               "label": "Created"
             }
@@ -8777,6 +8780,9 @@
             },
             "key": {
               "label": "Key"
+            },
+            "type": {
+              "label": "For type"
             },
             "rows": {
               "label": "Rows"
@@ -8870,6 +8876,19 @@
                   }
                 }
               }
+            },
+            "history": {
+              "label": "History",
+              "main": {
+                "from-the-audit-log": {
+                  "title": "From the audit log",
+                  "actions": {
+                    "reload": {
+                      "label": "Reload"
+                    }
+                  }
+                }
+              }
             }
           }
         },
@@ -8917,11 +8936,11 @@
                 },
                 "key": {
                   "label": "Key",
-                  "help": "Lower-case letters, digits and hyphens. The key cannot be changed later."
+                  "help": "Starts with a lowercase Latin letter; then lowercase letters, digits, _ or -, up to 64. Permanent and unique, even against a deleted template."
                 },
                 "type": {
                   "label": "Only for content type",
-                  "help": "Left empty, the template is for no content type in particular."
+                  "help": "Leave empty to offer it to every type that has layout."
                 },
                 "desc": {
                   "label": "Description",
@@ -8961,14 +8980,18 @@
               "label": "Template name"
             },
             "key": {
-              "label": "Key"
+              "label": "Key",
+              "help": "Starts with a lowercase Latin letter; then lowercase letters, digits, _ or -, up to 64 characters."
             },
             "desc": {
               "label": "Description"
             }
           },
           "title": "Capture a page’s layout",
-          "body": "The template takes the rows and blocks of the page’s saved layout.",
+          "body": "The page’s saved layout, its rows and block kinds, is copied without their content. The template is limited to that page’s type.",
+          "callout": {
+            "body": "Only top-level rows are taken; container blocks come empty. Unsaved editor changes are not included."
+          },
           "confirm": {
             "label": "Capture"
           },
@@ -9017,7 +9040,22 @@
         "empty-column": "empty",
         "with-data": "{name} (with default data)",
         "rows-label": "Rows of “{name}”",
-        "count-total": "{count, plural, one {# template} other {# templates}}"
+        "count-total": "{count, plural, one {# template} other {# templates}}",
+        "tab-presets": "Presets",
+        "tab-any-type": "Any type",
+        "history-by": "{name}: {what}",
+        "history-system": "The system",
+        "history-none": "Nothing recorded yet",
+        "history-hidden": "Your role does not read the audit log.",
+        "did-create": "made the template",
+        "did-capture": "captured it from a page",
+        "did-update": "edited the template",
+        "did-delete": "deleted the template",
+        "field-name": "name",
+        "field-key": "key",
+        "field-description": "description",
+        "field-contentTypeId": "content type",
+        "field-rows": "rows"
       }
     },
     "media": {

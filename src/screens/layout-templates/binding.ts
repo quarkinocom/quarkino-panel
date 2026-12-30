@@ -19,6 +19,7 @@ import type {
   RecordSource,
 } from "@/lib/pages/binding";
 
+import { TemplateHistory } from "./TemplateHistory";
 import { DeleteTemplateDialog } from "./DeleteTemplateDialog";
 import { blocksIn, SHAPES, type Shape, type Template } from "./layout-templates";
 import { shapeOf, TemplateTree } from "./TemplateTree";
@@ -28,7 +29,7 @@ type Listed = Row<"listLayoutTemplates", "templates">;
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 const optional = (value: unknown) => text(value) || null;
 
-const KEY = { pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$", maxLength: 64 };
+const KEY = { pattern: "^[a-z][a-z0-9_-]*$", maxLength: 64 };
 
 const source: RecordSource<Template> = {
   operation: getLayoutTemplate,
@@ -56,6 +57,12 @@ const list: ListBinding<Listed> = {
   columns: {
     name: { value: ({ name }) => name, sort: "name" },
     key: { value: ({ key }) => key, sort: "key" },
+    type: {
+      value: ({ contentTypeId, contentTypeName }, { words }) => ({
+        label: contentTypeName ?? contentTypeId ?? words("every-type"),
+        tone: "neutral",
+      }),
+    },
     rows: { value: ({ rows }) => rows.length },
     blocks: { value: (template) => blocksIn(template) },
     origin: { value: origin },
@@ -63,7 +70,25 @@ const list: ListBinding<Listed> = {
   },
   filters: {
     "content-type": { key: "contentTypeId", choices: types },
+    origin: {
+      key: "isSeeded",
+      options: ({ words }) => [
+        { value: "true", label: words("preset") },
+        { value: "false", label: words("made-here") },
+      ],
+    },
     created: { key: "created", range: true },
+  },
+  // The board's tabs. The server keeps no saved views of templates.
+  savedViews: {
+    resource: "layout_templates",
+    presets: {
+      operation: listLayoutTemplates,
+      items: [
+        { id: "presets", label: "tab-presets", filters: () => ({ isSeeded: "true" }) },
+        { id: "any-type", label: "tab-any-type", filters: () => ({ forAnyType: "true" }) },
+      ],
+    },
   },
 };
 
@@ -81,7 +106,8 @@ const detail: RecordBinding<Template> = {
       rows: {
         key: { value: ({ key }: Template) => key },
         "content-type": {
-          value: ({ contentTypeId }: Template, { words }) => contentTypeId ?? words("every-type"),
+          value: ({ contentTypeId, contentTypeName }: Template, { words }) =>
+            contentTypeName ?? contentTypeId ?? words("every-type"),
         },
         rows: {
           value: ({ rows }: Template, { locale }: Reading) => formatNumber(rows.length, { locale }),
@@ -97,6 +123,7 @@ const detail: RecordBinding<Template> = {
         preset: { value: ({ isSeeded }: Template) => isSeeded },
       },
     },
+    "history.from-the-audit-log": { kind: "custom", Component: TemplateHistory },
     "description.fields": {
       kind: "fields",
       rows: { description: { value: ({ description }: Template) => description } },
@@ -106,7 +133,11 @@ const detail: RecordBinding<Template> = {
 
 const identity = {
   name: { name: "name", rules: { maxLength: 200 } },
-  type: { name: "contentTypeId", choices: types },
+  type: {
+    name: "contentTypeId",
+    choices: types,
+    errors: ["layout.not_enabled", "content.type_not_found"],
+  },
   desc: { name: "description", rules: { maxLength: 1000 } },
 } satisfies FieldBindings;
 
@@ -114,7 +145,7 @@ const create: FormBinding<Template> = {
   kind: "form",
   fields: {
     ...identity,
-    key: { name: "key", rules: KEY },
+    key: { name: "key", rules: KEY, errors: ["layout.template_key_taken"] },
     rows: {
       name: "rows",
       rules: { max: 50 },
@@ -165,7 +196,7 @@ const capture: FormDialogBinding<undefined> = {
       choices: { ...pages, search: { first: { operation: listEntries } } },
     },
     name: { name: "name", rules: { maxLength: 200 } },
-    key: { name: "key", rules: KEY },
+    key: { name: "key", rules: KEY, errors: ["layout.template_key_taken"] },
     desc: { name: "description", rules: { maxLength: 1000 } },
   },
   request: (values) => ({
