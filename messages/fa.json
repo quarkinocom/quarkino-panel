@@ -8468,6 +8468,11 @@
               "label": "آخرین تغییر"
             }
           },
+          "more": {
+            "refresh": {
+              "label": "تازه کردن"
+            }
+          },
           "rowActions": {
             "open-and-edit-items": {
               "label": "باز کردن و ویرایش آیتم‌ها"
@@ -12072,6 +12077,11 @@
             },
             "active": {
               "label": "فعال"
+            }
+          },
+          "more": {
+            "reload": {
+              "label": "بارگذاری دوباره"
             }
           },
           "rowActions": {
@@ -24102,6 +24112,11 @@
             },
             "updated": {
               "label": "آخرین تغییر"
+            }
+          },
+          "more": {
+            "refresh": {
+              "label": "تازه کردن"
             }
           },
           "rowActions": {

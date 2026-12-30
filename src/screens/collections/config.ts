@@ -79,6 +79,14 @@ export const config: PageConfig = {
         meta: ["updated"],
         end: "n",
       },
+      more: [
+        {
+          id: "refresh",
+          label: "views.list.more.refresh.label",
+          icon: "refresh",
+          operation: listCollections,
+        },
+      ],
       rowActions: [
         {
           id: "open-and-arrange",

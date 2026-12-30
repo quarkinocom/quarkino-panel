@@ -6,23 +6,24 @@ export { expect };
 export const test = base.extend<{ told: void }>({
   told: [
     async ({ page }, use, info) => {
-      const refused: string[] = [];
+      const calls: string[] = [];
       page.on("response", (response) => {
-        if (response.status() < 400 || !response.url().includes("/api/")) return;
+        if (!response.url().includes("/api/")) return;
         const { pathname, search } = new URL(response.url());
-        void response
-          .text()
-          .catch(() => "")
-          .then((body) =>
-            refused.push(
-              `${response.request().method()} ${pathname}${search} ${response.status()} ${body.slice(0, 400)}`,
-            ),
-          );
+        const at =
+          calls.push(`${response.request().method()} ${pathname}${search} ${response.status()}`) -
+          1;
+        if (response.status() < 400) return;
+        // Written at once and added to: a page that is left takes its bodies with it.
+        void response.text().then(
+          (body) => (calls[at] += ` ${body.slice(0, 400)}`),
+          () => undefined,
+        );
       });
       await use();
       if (info.status === info.expectedStatus) return;
       console.log(`--- ${info.title}: ${page.url()}`);
-      console.log(refused.join("\n") || "no call was refused");
+      console.log(calls.slice(-40).join("\n") || "no call was made");
       const open = page.getByRole("dialog").last();
       const shown = (await open.count()) > 0 ? open : page.locator("body");
       console.log((await shown.ariaSnapshot().catch(() => "")).slice(0, 7000));

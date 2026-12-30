@@ -10,14 +10,16 @@ test("the owner signs in, and replaces the first password", async ({ page }) => 
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).not.toHaveURL(/\/signin(\?|$)/);
 
-  const fresh = page.getByLabel(/^New password/).first();
-  if (await fresh.isVisible({ timeout: 10_000 }).catch(() => false)) {
+  const change = page.getByRole("heading", { name: "Change your password" });
+  const dashboard = page.getByRole("heading", { level: 1, name: "Dashboard" });
+  await expect(change.or(dashboard)).toBeVisible();
+  if (await change.isVisible()) {
     const password = `Aa1!${randomBytes(12).toString("base64url")}`;
-    await fresh.fill(password);
-    const again = page.getByLabel(/(Repeat|Confirm|again)/i);
-    if (await again.count()) await again.first().fill(password);
-    await page.locator("form").getByRole("button").last().click();
+    await page.locator("input[name=current-password]").fill(process.env.CORE_OWNER_PASSWORD!);
+    await page.locator("input[name=new-password]").fill(password);
+    await page.locator("input[name=repeat-password]").fill(password);
+    await page.getByRole("button", { name: "Save password" }).click();
   }
-  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+  await expect(dashboard).toBeVisible();
   await page.context().storageState({ path: "e2e-core/.auth/owner.json" });
 });

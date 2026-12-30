@@ -96,7 +96,7 @@ jobs:
           curl -s localhost:4000/health || { tail -40 "$RUNNER_TEMP/core.log"; exit 1; }
       - name: Start the panel against it
         run: |
-          API_BACKEND=quarkino API_BASE_URL=http://localhost:4000 SESSION_COOKIES_OVER_HTTP=1 PORT=4311 \
+          API_BACKEND=quarkino API_BASE_URL=http://localhost:4000 PORT=4311 \
             nohup npm start > "$RUNNER_TEMP/panel.log" 2>&1 &
           for i in $(seq 60); do curl -sf localhost:4311/signin > /dev/null && break; sleep 1; done
       - name: The journeys
@@ -104,5 +104,6 @@ jobs:
       - name: What the core and the panel said
         if: failure()
         run: |
-          grep -iE '"level":(50|60)|error' "$RUNNER_TEMP/core.log" | tail -30 | cut -c1-600
+          grep -E 'WARN|ERROR|FATAL|statusCode: [45]|"statusCode":[45]' "$RUNNER_TEMP/core.log" | tail -40 | cut -c1-500 || true
+          tail -60 "$RUNNER_TEMP/core.log" | cut -c1-300
           tail -20 "$RUNNER_TEMP/panel.log" | cut -c1-400

@@ -138,6 +138,14 @@ export const config: PageConfig = {
         chips: ["kind"],
         meta: ["active"],
       },
+      more: [
+        {
+          id: "reload",
+          label: "views.list.more.reload.label",
+          icon: "refresh",
+          operation: listContentTypes,
+        },
+      ],
       rowActions: [
         {
           id: "open",
