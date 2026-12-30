@@ -29,6 +29,7 @@ import type { Answer, Row } from "../shapes.ts";
 import { ok, refuse, type FixtureAnswer, type FixtureRequest } from "./screen-answers.ts";
 
 type Order = Answer<"getOrder">["order"];
+type Listed = Row<"listOrders", "orders">;
 type Line = Order["lines"][number];
 type Address = NonNullable<Order["shipTo"]>;
 type Customer = Answer<"lookupDeskCustomers">["customers"][number];
@@ -135,8 +136,8 @@ const FEE = 140_000;
 export interface OrderBook {
   find(id: string | undefined): Order | undefined;
   /** Gives back what a write answers, which is less than the read of one order. */
-  keep(order: Order): Partial<Order>;
-  listed(order: Order): Partial<Order>;
+  keep(order: Order): Listed;
+  listed(order: Order): Listed;
   add(more: Partial<Order>): Order;
   missing(): ReturnType<typeof refuse>;
 }

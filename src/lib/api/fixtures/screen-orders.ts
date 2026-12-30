@@ -669,7 +669,7 @@ export function orderAnswers(): FixtureAnswer[] {
           discountCents: 0,
           totalCents: found.totalCents + restoredCents,
         });
-        return ok({ order: listed(next), restoredCents });
+        return ok({ order: next, restoredCents });
       },
     ],
     [

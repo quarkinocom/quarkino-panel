@@ -42,7 +42,7 @@ export function featureAnswers(): FixtureAnswer[] {
   const features = seed();
   const find = (key: string) => features.find((one) => one.key === key);
   const groups = () =>
-    [...new Set(features.map(({ group }) => group))].map((key) => ({
+    [...new Set(features.flatMap(({ group }) => group ?? []))].map((key) => ({
       key,
       label: key[0]!.toUpperCase() + key.slice(1),
       labelKey: `feature.group.${key}`,

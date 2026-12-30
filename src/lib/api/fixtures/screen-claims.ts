@@ -10,10 +10,11 @@ import {
   transitionClaim,
   updateClaimReason,
 } from "../generated/quarkino-operations.ts";
-import type { Answer, Body } from "../shapes.ts";
+import type { Answer, Body, Row } from "../shapes.ts";
 import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
-type Claim = Answer<"getClaim">["claim"];
+/** As the list has it: what accepting would give back is on the claim's own page. */
+type Claim = Row<"listClaims", "claims">;
 type Item = Claim["items"][number];
 type Reason = Answer<"listClaimReasonsForAdmin">["reasons"][number];
 
