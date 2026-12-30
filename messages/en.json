@@ -935,7 +935,7 @@
     "filters": "Filters",
     "clear-all": "Clear all",
     "remove-filter": "Remove the {filter} filter",
-    "result-count": "{count, number} results",
+    "result-count": "{count, plural, one {{count, number} result} other {{count, number} results}}",
     "results": "Results",
     "none-applied": "None",
     "yes": "Yes",
@@ -3841,6 +3841,11 @@
               "label": "New policy"
             }
           },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
           "columns": {
             "n": {
               "label": "Policy"
@@ -3859,6 +3864,11 @@
             },
             "used": {
               "label": "Assets"
+            }
+          },
+          "more": {
+            "reload": {
+              "label": "Reload"
             }
           },
           "rowActions": {

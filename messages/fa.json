@@ -3841,6 +3841,11 @@
               "label": "سیاست جدید"
             }
           },
+          "filters": {
+            "created": {
+              "label": "ساخت"
+            }
+          },
           "columns": {
             "n": {
               "label": "سیاست"
@@ -3859,6 +3864,11 @@
             },
             "used": {
               "label": "فایل پذیرفته"
+            }
+          },
+          "more": {
+            "reload": {
+              "label": "بارگذاری دوباره"
             }
           },
           "rowActions": {

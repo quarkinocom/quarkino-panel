@@ -29,8 +29,7 @@ const text = (value: unknown) => (typeof value === "string" ? value.trim() : "")
 export function OpenStocktakeDialog({ record, onClose }: CustomDialogProps) {
   const about = record as Units | ChosenRows | undefined;
   const chosen =
-    about &&
-    ("ids" in about ? about.ids : about.units.filter(isLive).map(({ id }) => id));
+    about && ("ids" in about ? about.ids : about.units.filter(isLive).map(({ id }) => id));
   const { config, offered, perform, reading, tools } = usePage();
   const { words } = reading;
   const mayList = offered(listStockLocations);
