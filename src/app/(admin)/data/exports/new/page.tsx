@@ -9,10 +9,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-export default function Page() {
+export default async function NewExportPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { preset } = await searchParams;
   return (
     <RouteMessages namespaces={["screens.exports"]}>
-      <ExportsScreen view="new" />
+      <ExportsScreen view="new" params={typeof preset === "string" ? { preset } : undefined} />
     </RouteMessages>
   );
 }

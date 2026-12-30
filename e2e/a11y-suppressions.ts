@@ -292,10 +292,11 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
     ["commerce/coupons/promotions/[id]/edit", "coupon-promotions"],
     ["commerce/customer-groups/customers/[userId]", "customer-groups"],
     ["commerce/tax/customers/[userId]", "tax"],
+    ["data/exports/download/[token]", "exports"],
   ].map(([route, test]) => ({
     file: `src/app/(admin)/${route}/page.tsx`,
     reason:
-      "A dynamic segment has no address until an order, promotion or customer is chosen. " +
+      "A dynamic segment has no address until an order, promotion, customer or file is chosen. " +
       `tests/screens/${test}.test.tsx draws it on a fixture record, with its states and actions.`,
   })),
   ...[

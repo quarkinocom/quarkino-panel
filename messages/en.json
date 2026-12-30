@@ -28356,6 +28356,9 @@
             "fp": {
               "label": "Key fingerprint"
             },
+            "used": {
+              "label": "Schedules you can see"
+            },
             "upd": {
               "label": "Updated"
             }
@@ -28393,8 +28396,21 @@
           "tabs": {
             "overview": {
               "side": {
+                "scheduled-exports-you-can-see": {
+                  "title": "Scheduled exports you can see",
+                  "items": {
+                    "orders-for-the-warehouse": {
+                      "label": "Orders for the warehouse",
+                      "description": "Nightly 02:00"
+                    },
+                    "weekly-customers": {
+                      "label": "Weekly customers",
+                      "description": "Saturdays 02:30"
+                    }
+                  }
+                },
                 "callout": {
-                  "body": "There is no connection test. A wrong key or bucket shows itself at the first nightly run."
+                  "body": "There is no connection test. A wrong key or bucket shows itself at the first nightly run. After 3 failures in a row, a notice comes."
                 }
               },
               "label": "Overview",
@@ -28438,6 +28454,14 @@
                       "label": "Updated"
                     }
                   }
+                }
+              }
+            },
+            "history": {
+              "label": "History",
+              "main": {
+                "changes": {
+                  "title": "Changes"
                 }
               }
             }
@@ -28496,6 +28520,11 @@
         },
         "edit": {
           "title": "Change “Warehouse bucket”",
+          "side": {
+            "callout": {
+              "body": "Every scheduled export that delivers here will deliver to the new values from their next run; they are not asked."
+            }
+          },
           "sections": {
             "address": {
               "title": "Address",
@@ -28546,17 +28575,52 @@
           "toast": "Destination deleted"
         },
         "deleteInUse": {
+          "title": "“{name}” was not deleted",
+          "body": "4 schedule(s) still deliver here. Point them at another destination or delete them first; those you may not see, somebody who may run their export can change.",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "moveSchedule": {
+          "fields": {
+            "destinationId": {
+              "label": "New destination"
+            }
+          },
+          "title": "Move “{name}”",
+          "body": "From the next delivery on, the file goes to the new destination. Columns, filters and time stay the same.",
+          "confirm": {
+            "label": "Move"
+          },
+          "toast": "Moved"
+        },
+        "deleteSchedule": {
           "title": "Delete “{name}”?",
-          "body": "Files already in the bucket stay there. While a scheduled export still delivers here the delete is refused; delete those exports first.",
+          "body": "This scheduled export and its run history are removed. Files already in the bucket stay there. This cannot be undone.",
           "confirm": {
             "label": "Delete"
           },
-          "toast": "Destination deleted"
+          "toast": "Scheduled export deleted"
         }
       },
       "words": {
         "sealed": "Stored sealed; never shown again",
-        "count-total": "{count, plural, one {# destination} other {# destinations}}"
+        "count-total": "{count, plural, one {# destination} other {# destinations}}",
+        "in-use-seen": "Those you can see",
+        "in-use-hidden": "{count, plural, one {# more schedule} other {# more schedules}}",
+        "in-use-hidden-why": "You cannot see it",
+        "in-use-off": "Its module is off; it cannot be moved",
+        "in-use-free": "Nothing delivers here any more.",
+        "in-use-move": "Move to another destination",
+        "in-use-back": "Back",
+        "no-schedules": "No scheduled export you can see delivers here.",
+        "schedules-hidden": "Your role cannot see scheduled exports.",
+        "on": "On",
+        "off": "Off",
+        "history-by": "{name} · {what}",
+        "history-system": "System",
+        "history-none": "Nothing recorded yet",
+        "history-hidden": "Your role cannot read the audit log."
       }
     },
     "exports": {
@@ -28633,6 +28697,9 @@
               "items": {
                 "rows-in-30-days": {
                   "label": "Rows counted"
+                },
+                "requests-allowed-an-hour": {
+                  "label": "Requests allowed an hour"
                 }
               }
             },
@@ -28640,7 +28707,7 @@
               "body": "Headers are always English. Amounts are minor units beside a currency code; filter by currency before adding them up."
             },
             "callout": {
-              "body": "Each press builds another file. If the connection drops, look at My jobs first."
+              "body": "Each request builds another file. If the connection drops, look at My jobs before you ask again."
             }
           },
           "sections": {
@@ -28683,7 +28750,8 @@
                   "help": "Left empty, the file holds every column you may take."
                 },
                 "columns": {
-                  "label": "Columns"
+                  "label": "Columns",
+                  "help": "Extra fields (profile fields, for example) are not in this list."
                 }
               }
             },
@@ -28738,6 +28806,9 @@
             }
           },
           "rowActions": {
+            "use-in-an-export": {
+              "label": "Use in an export"
+            },
             "edit": {
               "label": "Edit"
             },
@@ -28782,8 +28853,14 @@
             "open": {
               "label": "Open"
             },
-            "switch-off-or-on": {
-              "label": "Switch off or on"
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "switch-on": {
+              "label": "Switch on"
+            },
+            "move-to-another-destination": {
+              "label": "Move to another destination"
             },
             "delete": {
               "label": "Delete"
@@ -28799,8 +28876,14 @@
         },
         "schedule": {
           "actions": {
+            "move-to-another-destination": {
+              "label": "Move to another destination"
+            },
             "switch-off": {
-              "label": "Switch on or off"
+              "label": "Switch off"
+            },
+            "switch-on": {
+              "label": "Switch on"
             }
           },
           "more": {
@@ -28809,17 +28892,21 @@
             }
           },
           "callout": {
-            "body": "A scheduled export cannot be edited. To change columns, filters or the destination, delete it and make it again."
+            "body": "Only the destination can be changed. To change columns, filters or the time, delete this export and make it again."
           },
           "tabs": {
             "overview": {
               "side": {
                 "callout": {
-                  "body": "It runs with its creator’s rights, checked again each time. If the creator loses the export or personal right, it is switched off."
+                  "body": "It runs with its creator’s rights, checked again each time. If the creator loses the export or personal right in this organisation, it is switched off."
                 }
               },
               "label": "Overview",
               "main": {
+                "this-export-is-switched-off": {
+                  "title": "This export is switched off",
+                  "body": "{reason}"
+                },
                 "what-is-sent": {
                   "title": "What is sent",
                   "rows": {
@@ -28887,9 +28974,12 @@
             }
           }
         },
+        "dlPreparing": {
+          "title": "Collect your file"
+        },
         "schedForm": {
           "title": "New scheduled export",
-          "subtitle": "It cannot be edited once made: only switched off, on, or deleted.",
+          "subtitle": "Once made, only its destination can change; it can also be switched off, on, or deleted.",
           "side": {
             "the-scheduled-exports-feature": {
               "title": "The “Scheduled exports” feature",
@@ -28975,7 +29065,7 @@
                 },
                 "reason": {
                   "label": "Reason (personal columns only)",
-                  "help": "Leave empty without personal columns, or every run fails."
+                  "help": "Leave empty without personal columns; with a reason it is refused."
                 }
               }
             }
@@ -28994,6 +29084,35 @@
             "label": "Cancel the job"
           },
           "toast": "Cancellation asked"
+        },
+        "quota": {
+          "fields": {
+            "ownerId": {
+              "label": "Operator",
+              "help": "Another operator’s quota needs the supervision right."
+            }
+          },
+          "title": "Export quota",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "presetSave": {
+          "fields": {
+            "name": {
+              "label": "Name",
+              "help": "1 to 120 characters, unique for this list"
+            },
+            "cols": {
+              "label": "Columns"
+            }
+          },
+          "title": "Save these columns",
+          "body": "Only the columns are kept: no filters, no format, no reason.",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Column set saved"
         },
         "presetEdit": {
           "fields": {
@@ -29025,11 +29144,34 @@
         },
         "schedToggle": {
           "title": "{action}: “{name}”?",
-          "body": "Nothing is sent until it is switched on. Switching on counts the next moment from then; missed nights are not made up.",
+          "body": "Off: nothing is sent until it is switched on. On: the next moment is counted from then; missed nights are not made up.",
           "confirm": {
             "label": "Switch"
           },
-          "toast": "Switched off"
+          "toast": "Done"
+        },
+        "schedMove": {
+          "fields": {
+            "now": {
+              "label": "Destination now"
+            },
+            "destinationId": {
+              "label": "New destination"
+            }
+          },
+          "title": "Move “{name}”",
+          "body": "From the next delivery on, the file goes to the new destination. Columns, filters and time stay the same.",
+          "confirm": {
+            "label": "Move"
+          },
+          "toast": "Moved; the next delivery goes to the new destination"
+        },
+        "creatorLacksRight": {
+          "title": "“{name}” was not switched on",
+          "body": "{reason}",
+          "confirm": {
+            "label": "Make a new one"
+          }
         },
         "schedDelete": {
           "title": "Delete “{name}”?",
@@ -29075,7 +29217,7 @@
         "building-title": "Being built",
         "building-body": "This page asks for the status every few seconds. No notice is sent when it is ready; you can collect the file later from My jobs.",
         "failed-title": "The file was not built",
-        "failed-body": "The exact cause is not shown. Your right may have been withdrawn between the request and the run. Try once more; if it fails again, ask your technical administrator.",
+        "failed-body": "The system does not say the exact cause. Try once more; if it fails again, ask your technical administrator.",
         "cancelled-title": "The job was cancelled",
         "cancelled-body": "No file was made and nothing is kept.",
         "expired-title": "The file is no longer available",
@@ -29135,7 +29277,48 @@
         "count-total": "{count, plural, one {# job} other {# jobs}}",
         "count-running": "{count, plural, other {# running}}",
         "count-presets": "{count, plural, one {# column set} other {# column sets}}",
-        "count-schedules": "{count, plural, one {# scheduled export} other {# scheduled exports}}"
+        "count-schedules": "{count, plural, one {# scheduled export} other {# scheduled exports}}",
+        "stalled-body": "The job went no further for more than two hours and was ended. Try once more.",
+        "forbidden-title": "You do not hold the right to this",
+        "forbidden-body": "When the job ran you no longer held the right in the organisation you asked from, or were no longer a member of it. Trying again does not help; ask that organisation’s administrator for the right.",
+        "f-view": "From the saved view",
+        "view-gone": "That view is no longer available",
+        "recorded": "The request, the reason for personal columns, the completion and every download are written to the audit log.",
+        "quota-hour": "Requests allowed an hour",
+        "quota-at-most": "At most {max, number}",
+        "quota-line": "{used} of {limit} rows in the last {days, plural, one {# day} other {# days}}",
+        "quota-never-blocks": "The quota never blocks an export; the first time you pass it, administrators are told.",
+        "quota-details": "Quota details",
+        "quota-whose": "Operator",
+        "quota-whose-help": "Empty is you. Another operator’s quota needs the supervision right.",
+        "quota-files": "Files",
+        "quota-since": "Since",
+        "quota-over": "Over the threshold",
+        "quota-threshold": "Threshold",
+        "quota-lists": "Lists",
+        "quota-used": "Used",
+        "quota-counts": "Only ready files count; failed and cancelled do not. Your scheduled exports count too.",
+        "run-skipped": "Skipped",
+        "off-by-hand": "It was switched off by hand.",
+        "make-new": "Make a new one",
+        "no-destinations": "Your role cannot see destinations, and a scheduled export must go to one. Ask the organisation’s administrator for viewing destinations (export_destinations.list and export_destinations.view).",
+        "dl-getting": "Getting your file",
+        "dl-getting-body": "The download starts by itself. Keep this page open.",
+        "dl-done": "Your file was downloaded",
+        "dl-done-body": "You will find it in the downloads folder of this device.",
+        "dl-again": "Download again",
+        "dl-refused": "This link does not open for you",
+        "dl-refused-body": "The file may have been made for another account, or the link may be incomplete. The link in an email opens only for the person it was sent to.",
+        "dl-signed-in": "You are signed in as {email}",
+        "dl-other": "Sign in with another account",
+        "dl-expired": "The file is no longer available",
+        "dl-not-recorded": "Your file was not downloaded",
+        "dl-reports": "Go to reports",
+        "dl-jobs": "My jobs",
+        "dl-retry": "Try again",
+        "preset-of": "Columns from “{name}”",
+        "save-columns": "Save these columns",
+        "open-twin": "Open “{name}”"
       }
     },
     "audit": {

@@ -743,7 +743,7 @@ export function FormView({
   binding: FormBinding<unknown>;
   editing: boolean;
 }) {
-  const { config, params, offered, perform, reading, runElsewhere, t, tools } = usePage();
+  const { config, params, offered, perform, reading, runElsewhere, t, tools, viewHref } = usePage();
   const tPages = useTranslations("pages");
   const { session } = useSession();
   const edit = editing ? binding.edit : undefined;
@@ -758,6 +758,7 @@ export function FormView({
   const [held, setHeld] = React.useState<{ record: unknown } | null>(null);
   const [round, setRound] = React.useState(0);
   const [conflict, setConflict] = React.useState(false);
+  const [lead, setLead] = React.useState<ReturnType<NonNullable<typeof binding.leadsTo>>>(null);
   if (edit && !held && asked.record && !asked.isFetching) setHeld({ record: asked.record });
   const record = edit ? held?.record : asked.record;
   const loaded = !(edit ?? start) || (record !== undefined && record !== null);
@@ -796,9 +797,11 @@ export function FormView({
       ? edit.request(values, params, record)
       : binding.request?.(values, params, record ?? undefined);
     let answer: unknown;
+    setLead(null);
     try {
       answer = await perform(operation!, parts);
     } catch (error) {
+      if (isAppError(error)) setLead(binding.leadsTo?.(error, reading) ?? null);
       if (edit && isAppError(error) && error.changedSinceRead) setConflict(true);
       const dialog = isAppError(error) && error.key ? edit?.asksAgain?.[error.key] : undefined;
       if (dialog && isAppError(error)) {
@@ -829,34 +832,41 @@ export function FormView({
     return (
       <PageColumns
         main={
-          <PageForm
-            key={round}
-            groups={view.sections.map((section) => ({
-              id: section.id,
-              title: t(section.title),
-              description: section.description && t(section.description),
-              fields: section.fields,
-            }))}
-            bindings={binding.fields}
-            initial={
-              edit
-                ? edit.initial(record)
-                : binding.initialFrom
-                  ? binding.initialFrom(record ?? undefined)
-                  : binding.initial
-            }
-            about={record}
-            editing={edit !== undefined}
-            submitLabel={edit?.submit ? reading.words(edit.submit) : t(view.submit.label)}
-            successMessage={
-              edit?.toast ? reading.words(edit.toast) : t(view.submit.toast ?? view.submit.label)
-            }
-            saveBar={{
-              onCancel: back ? () => tools.go(back) : undefined,
-              conflict: conflict ? { onReload: reload } : undefined,
-            }}
-            onSubmit={send}
-          />
+          <>
+            {lead && (
+              <Button asChild variant="outline" className="self-start">
+                <Link href={viewHref(lead.view, lead.params)}>{lead.label}</Link>
+              </Button>
+            )}
+            <PageForm
+              key={round}
+              groups={view.sections.map((section) => ({
+                id: section.id,
+                title: t(section.title),
+                description: section.description && t(section.description),
+                fields: section.fields,
+              }))}
+              bindings={binding.fields}
+              initial={
+                edit
+                  ? edit.initial(record)
+                  : binding.initialFrom
+                    ? binding.initialFrom(record ?? undefined)
+                    : binding.initial
+              }
+              about={record}
+              editing={edit !== undefined}
+              submitLabel={edit?.submit ? reading.words(edit.submit) : t(view.submit.label)}
+              successMessage={
+                edit?.toast ? reading.words(edit.toast) : t(view.submit.toast ?? view.submit.label)
+              }
+              saveBar={{
+                onCancel: back ? () => tools.go(back) : undefined,
+                conflict: conflict ? { onReload: reload } : undefined,
+              }}
+              onSubmit={send}
+            />
+          </>
         }
         side={view.side?.map((block) => (
           <PageBlockView

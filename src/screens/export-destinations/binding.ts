@@ -1,9 +1,11 @@
 import {
   getExportDestination,
   listExportDestinations,
+  listExportSchedules,
   updateExportDestination,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
+import { formatNumber } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 import type {
   Chip,
@@ -11,10 +13,13 @@ import type {
   FormBinding,
   ListBinding,
   PageBinding,
+  PageParams,
+  Reading,
   RecordBinding,
 } from "@/lib/pages/binding";
 
 import { DeleteDestinationDialog } from "./DeleteDestinationDialog";
+import { DestinationHistory, SchedulesHere } from "./DestinationBlocks";
 
 type Listed = Row<"listExportDestinations", "destinations">;
 type Destination = NonNullable<Answer<"getExportDestination">["destination"]>;
@@ -49,6 +54,29 @@ const list: ListBinding<Listed> = {
     },
     kind: { value: kind },
     bucket: { value: (destination) => destination.bucket },
+    // Counted from the schedules this person may see, which the server answers whole.
+    used: {
+      value: (destination) => destination.id,
+      names: {
+        operation: listExportSchedules,
+        pick: ({ schedules = [] }: Answer<"listExportSchedules">) => {
+          const held = new Map<string, number>();
+          for (const { destination } of schedules) {
+            if (destination?.id) held.set(destination.id, (held.get(destination.id) ?? 0) + 1);
+          }
+          return [...held];
+        },
+        choice: (
+          [id, held]: [string, number],
+          _page: PageParams,
+          _about: never,
+          { locale }: Reading,
+        ) => ({
+          value: id,
+          label: formatNumber(held, { locale }),
+        }),
+      },
+    },
     fp: { value: (destination) => destination.credentialsFingerprint },
     upd: { value: (destination) => destination.updatedAt },
   },
@@ -84,7 +112,9 @@ const detail: RecordBinding<Destination> = {
         updated: { value: (destination: Destination) => destination.updatedAt },
       },
     },
+    "overview.scheduled-exports-you-can-see": { kind: "custom", Component: SchedulesHere },
     "overview.callout": { kind: "callout" },
+    "history.changes": { kind: "custom", Component: DestinationHistory },
   },
 };
 
@@ -164,10 +194,9 @@ export const binding: PageBinding = {
   recordName: (destination: Destination) => destination.label ?? "",
   views: { list, detail, form: create, edit },
   dialogs: {
-    delete: {
-      kind: "confirm",
-      request: ({ id }: Listed) => ({ params: { id: id! } }),
-    },
+    delete: { kind: "custom", Component: DeleteDestinationDialog },
     deleteInUse: { kind: "custom", Component: DeleteDestinationDialog },
+    moveSchedule: { kind: "custom", Component: DeleteDestinationDialog },
+    deleteSchedule: { kind: "custom", Component: DeleteDestinationDialog },
   },
 };

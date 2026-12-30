@@ -542,6 +542,11 @@ export interface FormBinding<T> {
   request?(values: FormValues, page: PageParams, from?: T): RequestParts;
   /** Left out, the operator goes back to the view above. */
   after?(answer: never, tools: PageTools): void;
+  /** Where a refusal leads, as a link over the form: to the one that is there already, say. */
+  leadsTo?(
+    error: AppError,
+    reading: Reading,
+  ): { label: string; view: string; params?: PageParams } | null;
   /** The same form on an existing record. The words are keys under `words`. */
   edit?: {
     source: RecordSource<T>;

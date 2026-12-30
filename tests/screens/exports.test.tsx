@@ -194,10 +194,10 @@ test("the scheduled exports say when they repeat, and a switched-off one has no 
 test("switching a schedule off asks first and sends the opposite of what it is", async () => {
   const { sent } = renderScreen(<ExportsScreen view="schedules" />, as);
   await openRowMenu("Orders for the warehouse");
-  fireEvent.click(await screen.findByRole("menuitem", { name: "Switch off or on" }));
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Switch off" }));
   const dialog = await screen.findByRole("alertdialog");
   assert.ok(within(dialog).getByText("Switch off: “Orders for the warehouse”?"));
-  fireEvent.click(within(dialog).getByRole("button", { name: "Switch" }));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Switch off" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.equal(call(writes(sent)[0]!), "PATCH /admin/export-schedules/sch_1");
   assert.deepEqual(writes(sent)[0]!.body, { isEnabled: false });
@@ -222,6 +222,10 @@ test("a schedule is made from the form, and the same export twice is refused in 
   fireEvent.change(screen.getByLabelText(/^Destination/), { target: { value: "dst_1" } });
   fireEvent.submit(document.querySelector("form")!);
   assert.ok(await screen.findByText(/already exists under another name/));
+  assert.equal(
+    screen.getByRole("link", { name: "Open “Orders for the warehouse”" }).getAttribute("href"),
+    "/data/exports/schedules/sch_1",
+  );
   assert.equal(call(writes(sent)[0]!), "POST /admin/export-schedules/");
   assert.deepEqual(writes(sent)[0]!.body, {
     name: "Twin",
@@ -252,4 +256,104 @@ test("a schedule's destinations are not asked for by a role that may not read th
     sent.filter(({ path }) => path.startsWith("/admin/export-destinations")),
     [],
   );
+});
+
+test("a job whose right was lost says whom to ask, and offers no second try", async () => {
+  renderScreen(<ExportsScreen view="job" params={{ id: "tj_forbidden" }} />, as);
+  assert.ok(await screen.findByText("You do not hold the right to this"));
+  assert.equal(screen.queryByRole("link", { name: "Try again" }), null);
+});
+
+test("a job names the saved view its rows came from", async () => {
+  renderScreen(<ExportsScreen view="job" params={{ id: "tj_ready" }} />, as);
+  assert.ok(await screen.findByText("Active customers"));
+});
+
+test("the quota is over the jobs, with its details in a dialog", async () => {
+  renderScreen(<ExportsScreen view="jobs" />, as);
+  assert.ok(await screen.findByText(/7,420 of 10,000 rows in the last 30 days/));
+  fireEvent.click(screen.getByRole("button", { name: "Quota details" }));
+  const dialog = await screen.findByRole("dialog");
+  assert.ok(await within(dialog).findByText("At most 30"));
+  assert.ok(within(dialog).getByText("people.customers, commerce.orders"));
+});
+
+const download = (token: string) => <ExportsScreen view="dlPreparing" params={{ token }} />;
+
+test("a mailed link hands its file over once by itself, and again only when asked", async (t) => {
+  t.mock.method(URL, "createObjectURL", () => "blob:here");
+  t.mock.method(URL, "revokeObjectURL", () => undefined);
+  const { sent } = renderScreen(download("good"), as);
+  assert.ok(await screen.findByText("Your file was downloaded"));
+  assert.ok(screen.getByText("returns_by_reason-2026-12-19.xlsx"));
+  const asked = () => sent.filter(({ path }) => path === "/admin/exports/download/good").length;
+  assert.equal(asked(), 1);
+  fireEvent.click(screen.getByRole("button", { name: "Download again" }));
+  await waitFor(() => assert.equal(asked(), 2));
+});
+
+test("a mailed link for another account, and one whose file is gone, say so", async () => {
+  renderScreen(download("other"), as);
+  assert.ok(await screen.findByText("That download link is not valid."));
+  assert.ok(screen.getByRole("button", { name: "Sign in with another account" }));
+  renderScreen(download("old"), as);
+  assert.ok(await screen.findByText("The file is no longer available"));
+});
+
+test("a schedule whose maker lost the right stays off, and a new one is offered", async () => {
+  const { sent } = renderScreen(<ExportsScreen view="schedule" params={{ id: "sch_2" }} />, as);
+  assert.ok(await screen.findByText(/no longer has the permission users\.export/));
+  fireEvent.click(await screen.findByRole("button", { name: "Switch on" }));
+  const asked = await screen.findByRole("alertdialog");
+  fireEvent.click(within(asked).getByRole("button", { name: "Switch on" }));
+  assert.ok(await screen.findByText("“Weekly customers” was not switched on"));
+  assert.ok(screen.getByText("The person who made it no longer holds users.export here."));
+  assert.equal(
+    screen.getByRole("link", { name: "Make a new one" }).getAttribute("href"),
+    "/data/exports/schedules/new",
+  );
+  assert.equal(sent.filter(({ method }) => method === "PATCH").length, 1);
+});
+
+test("a schedule is moved to another destination, and nothing else of it is sent", async () => {
+  const { sent } = renderScreen(<ExportsScreen view="schedule" params={{ id: "sch_1" }} />, {
+    permissions: ["exports.*", "export_destinations.*"],
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Move to another destination" }));
+  const dialog = await screen.findByRole("dialog");
+  const select = await within(dialog).findByLabelText<HTMLSelectElement>(/^New destination/);
+  await waitFor(() => assert.ok(select.options.length > 1));
+  // Where it goes already is not offered.
+  assert.ok(![...select.options].some(({ value }) => value === "dst_1"));
+  fireEvent.change(select, { target: { value: [...select.options].at(-1)!.value } });
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(sent.filter(({ method }) => method === "PATCH").length, 1));
+  const [change] = sent.filter(({ method }) => method === "PATCH");
+  assert.deepEqual(Object.keys(change!.body as object), ["destinationId"]);
+});
+
+test("the ticked columns are kept as a set, and the form keeps what it holds", async () => {
+  const { sent } = renderScreen(<ExportsScreen view="new" />, as);
+  await screen.findByRole("option", { name: "Customers" });
+  fireEvent.change(await screen.findByLabelText(/^List/), {
+    target: { value: "people.customers" },
+  });
+  fireEvent.click(await screen.findByRole("checkbox", { name: "Name" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Save these columns" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.change(await within(dialog).findByLabelText(/^Name/), { target: { value: "Names" } });
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    name: "Names",
+    exporterKey: "people.customers",
+    columnKeys: ["name"],
+  });
+  assert.equal(screen.getByLabelText<HTMLSelectElement>(/^List/).value, "people.customers");
+});
+
+test("a column set starts a new export with its list chosen", async () => {
+  renderScreen(<ExportsScreen view="new" params={{ preset: "pre_2" }} />, as);
+  const list = await screen.findByLabelText<HTMLSelectElement>(/^List/);
+  await waitFor(() => assert.equal(list.value, "people.customers"));
 });
