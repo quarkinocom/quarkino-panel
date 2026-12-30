@@ -154,7 +154,7 @@ test("an order is taken at the desk, finalised, paid by hand and edited", async 
 
 test("a paid order is delivered, sent back and refunded", async ({ page }) => {
   expect(orderId, "the order of the journey before").not.toBe("");
-  await move(page, /deliver/i);
+  await move(page, /^delivered$/i);
   await page.goto("/commerce/claims");
   await act(page, "Open a return for a customer");
   const { order } = await read<{ order: { orderNumber: string } }>(
