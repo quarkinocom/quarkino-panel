@@ -187,6 +187,7 @@ export const experimentalOperations: readonly string[] = [
   "deleteClaimReason",
   // The deposits screen: every wallet's top-ups, read-only. Nothing promised lists them.
   "listWalletDeposits",
+  "countWalletDeposits",
   "getWalletDeposit",
   // What shipping's registries hold: the product kinds, the time zones, the rule
   // types and the carrier providers. The rule builder and the carrier and window

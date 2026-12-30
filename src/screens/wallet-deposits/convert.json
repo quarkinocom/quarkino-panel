@@ -9,20 +9,16 @@
       "why": "The saved views are All, Pending and Reversed; the status filter is the same thing, and a saved view would need a name the server does not keep."
     },
     {
-      "at": "views.detail.callout",
-      "why": "The detail view has no place for a note above its tabs. What a reversal means is in the statuses beside the details."
-    },
-    {
       "at": "views.list.filters.customer",
-      "why": "The contract filters by a person's id, and a filter here is a choice among a few; a person is found among thousands."
+      "why": "The customer is found in the person field above the list, and sent as the operation's own `userId`."
     },
     {
-      "at": "views.list.filters.product",
-      "why": "The contract filters by a product's key and has no list of the keys deposits were opened under, so there is nothing to offer."
+      "at": "views.owed",
+      "why": "One page draws a deposit; what is owed on it is said above its tabs."
     },
     {
-      "at": "views.list.filters.paid-by",
-      "why": "The contract filters by a payment method's or provider's key and has no list of them to offer."
+      "at": "views.list.rowActions.open-2",
+      "why": "One page draws a deposit, however it stands."
     }
   ],
   "words": {
@@ -33,6 +29,45 @@
     "superseded": ["جایگزین‌شده", "Superseded"],
     "reversed": ["برگشت‌خورده", "Reversed"],
     "title": ["واریز {amount} · {name}", "Deposit of {amount} · {name}"],
-    "detail-sub": ["{product} · {by} · {date}", "{product} · {by} · {date}"]
-  }
+    "detail-sub": ["{product} · {by} · {date}", "{product} · {by} · {date}"],
+    "owner": ["مشتری", "Customer"],
+    "owner-help": [
+      "خالی بماند، واریزهای همه نشان داده می‌شود.",
+      "Left empty, everybody’s deposits are shown."
+    ],
+    "count": [
+      "{count, plural, other {# واریز}}",
+      "{count, plural, one {# deposit} other {# deposits}}"
+    ],
+    "still-owed": ["برگشت خورد، بدهی مانده", "Refunded, still owed"],
+    "nothing-owed": ["بدهی ندارد", "Nothing owed"],
+    "owed-title": ["{owed} بدهی مانده است", "{owed} is still owed"],
+    "owed-body": [
+      "پول این واریز به مشتری برگشت، ولی اعتبارش پیش از آن خرج شده بود. سامانه کیف پول را مسدود کرد. پیش از رفع مسدودی درباره‌ی این بدهی تصمیم بگیرید.",
+      "The money went back to the customer after the credit had been spent. The system froze the wallet. Settle this before you unfreeze it."
+    ],
+    "open-wallet": ["باز کردن کیف پول", "Open the wallet"],
+    "back-title": ["پول این واریز کامل برگشت خورد", "This deposit was refunded in full"],
+    "back-body": [
+      "اعتبارش هم با یک ردیف برگشت از کیف پول برداشته شد. بازپرداخت در فروشگاه برنامه هم همین کار را می‌کند.",
+      "Its credit was taken out of the wallet by a reversal entry. A refund at an app store does the same."
+    ],
+    "part-title": ["بخشی از پول این واریز برگشت خورد", "Part of this deposit was refunded"],
+    "part-body": [
+      "{amount} از اعتبارش از کیف پول برداشته شد. واریز «پرداخت‌شده» می‌ماند.",
+      "{amount} of its credit was taken out of the wallet. The deposit stays Paid."
+    ],
+    "pay.PENDING": ["در انتظار", "Waiting"],
+    "pay.CLAIMED": ["رسید برای بررسی", "Receipt to review"],
+    "pay.CONFIRMED": ["تأییدشده", "Confirmed"],
+    "pay.FAILED": ["ناموفق", "Failed"],
+    "pay.CANCELLED": ["لغوشده", "Cancelled"]
+  },
+  "add": [
+    {
+      "to": "views.detail.tabs.0.main.0.rows",
+      "entry": [["بدهی مانده", "Still owed"], 0, "money"],
+      "why": "The design draws it on the owed deposit's own page, which is this page."
+    }
+  ]
 }

@@ -145,17 +145,15 @@ test("the screen is Persian for a Persian reader, with the toman in its own word
   assert.ok((await screen.findAllByText(/۱۰۰٬۰۰۰\s*تومان/)).length > 0);
 });
 
-test("the app store's key is typed, with the keys the server knows named beside it", async () => {
+test("the app store is chosen from the server's, which says one is not connected", async () => {
   const { sent } = renderScreen(<WalletTopUpsScreen view="form" />, as);
-  const store = await screen.findByLabelText(/^App store key/);
-  assert.ok(screen.getByText(/for Cafe Bazaar: cafebazaar/));
-  assert.equal(store.getAttribute("dir"), "ltr");
+  await choose(/^App store/, "cafebazaar");
+  assert.ok(screen.getByRole("option", { name: "Myket · not connected" }));
   fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "qa-coins" } });
   await choose(/^Credit currency/, "EUR");
   fireEvent.change(screen.getByLabelText(/^Credit(?! currency)/), { target: { value: "1" } });
   fireEvent.change(screen.getByLabelText(/^Price(?! currency)/), { target: { value: "1" } });
-  fireEvent.change(store, { target: { value: " cafebazaar " } });
-  fireEvent.change(screen.getByLabelText(/^Product id at the store/), {
+  fireEvent.change(await screen.findByLabelText(/^Store product id/), {
     target: { value: "coins_100" },
   });
   fireEvent.submit(document.querySelector("form")!);
@@ -163,4 +161,57 @@ test("the app store's key is typed, with the keys the server knows named beside 
   const body = writes(sent)[0]!.body as Record<string, unknown>;
   assert.equal(body.providerKey, "cafebazaar");
   assert.equal(body.providerProductId, "coins_100");
+});
+
+test("a product sold at no store asks for no id there, and sends neither", async () => {
+  const { sent } = renderScreen(<WalletTopUpsScreen view="form" />, as);
+  fireEvent.change(await screen.findByLabelText(/^Key/), { target: { value: "plain" } });
+  assert.equal(screen.queryByLabelText(/^Store product id/), null);
+  await choose(/^Credit currency/, "EUR");
+  fireEvent.change(screen.getByLabelText(/^Credit(?! currency)/), { target: { value: "1" } });
+  fireEvent.change(screen.getByLabelText(/^Price(?! currency)/), { target: { value: "1" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal("providerKey" in (writes(sent)[0]!.body as object), false);
+});
+
+test("the history says what the product was worth after each change", async () => {
+  const { sent } = renderScreen(one("eur-10"), {
+    permissions: [...as.permissions, "audit.list"],
+    answer: ({ path }) =>
+      path === "/admin/audit-logs/"
+        ? {
+            ok: true,
+            status: 200,
+            body: {
+              logs: [
+                {
+                  id: "log_1",
+                  action: "wallet_top_up_product.create",
+                  actionLabel: "Created",
+                  actionLabelKey: null,
+                  actor: {
+                    id: "u1",
+                    displayName: "Sara Mohammadi",
+                    avatarUrl: null,
+                    deleted: false,
+                  },
+                  createdAt: "2026-10-23T08:00:00.000Z",
+                  targetType: "wallet_top_up_product",
+                  targetId: "eur-10",
+                  metadata: { creditMinor: 1000, priceMinor: 1100 },
+                },
+              ],
+              total: 1,
+              page: 1,
+              pageSize: 100,
+            },
+          }
+        : null,
+  });
+  fireEvent.mouseDown(await screen.findByRole("tab", { name: "History" }), { button: 0 });
+  assert.ok(await screen.findByText("Sara Mohammadi created the product"));
+  assert.ok(screen.getByText("Credit €10.00 · price $11.00"));
+  const asked = sent.find(({ path }) => path === "/admin/audit-logs/")!;
+  assert.equal(asked.query?.targetId, "eur-10");
 });

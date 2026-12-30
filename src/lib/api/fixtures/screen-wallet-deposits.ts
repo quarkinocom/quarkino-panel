@@ -1,6 +1,10 @@
-import { getWalletDeposit, listWalletDeposits } from "../generated/quarkino-operations.ts";
+import {
+  countWalletDeposits,
+  getWalletDeposit,
+  listWalletDeposits,
+} from "../generated/quarkino-operations.ts";
 import type { Answer, Row } from "../shapes.ts";
-import { ok, refuse, type FixtureAnswer } from "./screen-answers.ts";
+import { ok, refuse, type FixtureAnswer, type FixtureRequest } from "./screen-answers.ts";
 import { cursored } from "./screen-cursor.ts";
 
 type Deposit = Answer<"getWalletDeposit">["deposit"];
@@ -27,7 +31,7 @@ const seed = (): Deposit[] => [
     priceCurrencyCode: "IRT",
     product: { key: "credit-100", title: "100,000 credit" },
     paidBy: { kind: "method", key: "gateway", label: "Gateway" },
-    payment: { trackingCode: "TRK-1001", status: "SUCCEEDED" },
+    payment: { trackingCode: "TRK-1001", status: "CONFIRMED" },
     rejectReason: null,
     reversedMinor: 0,
     refundReportedAt: null,
@@ -67,10 +71,10 @@ const seed = (): Deposit[] => [
     priceCurrencyCode: "IRT",
     product: { key: "credit-500", title: "500,000 + bonus" },
     paidBy: { kind: "store", key: "app-store", label: "App store", providerKey: "apple" },
-    payment: { trackingCode: "TRK-1003", status: "REFUNDED" },
+    payment: { trackingCode: "TRK-1003", status: "CONFIRMED" },
     rejectReason: null,
-    reversedMinor: 0,
-    refundReportedAt: null,
+    reversedMinor: 550000,
+    refundReportedAt: "2026-12-18T17:15:00.000Z",
     entryId: "ent_3",
     paidAt: "2026-12-18T14:02:00.000Z",
     createdAt: "2026-12-18T14:00:00.000Z",
@@ -87,7 +91,7 @@ const seed = (): Deposit[] => [
     priceCurrencyCode: "USD",
     product: { key: "free-amount", title: null },
     paidBy: { kind: "method", key: "bank-transfer", label: null },
-    payment: { trackingCode: "TRK-1004", status: "REJECTED" },
+    payment: { trackingCode: "TRK-1004", status: "FAILED" },
     rejectReason: "The receipt does not show this amount.",
     reversedMinor: 0,
     refundReportedAt: null,
@@ -120,17 +124,16 @@ const seed = (): Deposit[] => [
 
 export function walletDepositAnswers(): FixtureAnswer[] {
   const deposits = seed();
+  const asked = ({ query: { status, userId, productKey } }: FixtureRequest): Listed[] =>
+    deposits.filter(
+      (one) =>
+        (!status || one.status === status) &&
+        (!userId || one.userId === userId) &&
+        (!productKey || one.product?.key === productKey),
+    );
   return [
-    [
-      listWalletDeposits,
-      (request) => {
-        const wanted = request.query.status;
-        const rows: Listed[] = wanted
-          ? deposits.filter(({ status }) => status === wanted)
-          : deposits;
-        return cursored(rows, request);
-      },
-    ],
+    [listWalletDeposits, (request) => cursored(asked(request), request)],
+    [countWalletDeposits, (request) => ok({ count: asked(request).length })],
     [
       getWalletDeposit,
       ({ params }) => {

@@ -143,6 +143,13 @@ export const config: PageConfig = {
           to: "view:edit",
         },
       ],
+      callout: {
+        id: "callout",
+        type: "callout",
+        title: "views.detail.callout.title",
+        tone: "danger",
+        body: "views.detail.callout.body",
+      },
       tabs: [
         {
           id: "overview",
@@ -206,6 +213,17 @@ export const config: PageConfig = {
               type: "callout",
               tone: "info",
               body: "views.detail.tabs.overview.side.callout.body",
+            },
+          ],
+        },
+        {
+          id: "history",
+          label: "views.detail.tabs.history.label",
+          main: [
+            {
+              id: "the-amounts-after-each-change",
+              type: "timeline",
+              title: "views.detail.tabs.history.main.the-amounts-after-each-change.title",
             },
           ],
         },
@@ -291,10 +309,15 @@ export const config: PageConfig = {
             {
               id: "prov",
               label: "views.form.sections.how-it-is-sold.fields.prov.label",
-              kind: "text",
-              ltr: true,
+              kind: "select",
               width: "half",
               help: "views.form.sections.how-it-is-sold.fields.prov.help",
+              options: [
+                {
+                  id: "none",
+                  label: "views.form.sections.how-it-is-sold.fields.prov.options.none.label",
+                },
+              ],
             },
             {
               id: "pid",
@@ -389,6 +412,7 @@ export const config: PageConfig = {
               id: "on",
               label: "views.edit.sections.product.fields.on.label",
               kind: "toggle",
+              help: "views.edit.sections.product.fields.on.help",
             },
           ],
         },
