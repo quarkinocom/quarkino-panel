@@ -422,7 +422,9 @@
     "route-error-title": "This page could not be loaded",
     "toast-region": "Notifications ({hotkey})",
     "toast-label": "Notification",
-    "close-all": "Close all ({count, number})"
+    "close-all": "Close all ({count, number})",
+    "run-elsewhere-title": "This is run from the instance’s own organisation",
+    "run-elsewhere-body": "Every organisation shares it. Act in the instance’s own organisation to work with it."
   },
   "calendar-grid": {
     "label": "Calendar",
@@ -1434,7 +1436,9 @@
     "undone": "Undone",
     "undo-failed": "It could not be undone. Look at it again.",
     "all": "All",
-    "experimental": "Experimental"
+    "experimental": "Experimental",
+    "shared": "Every organisation shares this. It is changed only from the instance’s own organisation.",
+    "figures": "Figures of this list"
   },
   "screens": {
     "currencies": {
@@ -1698,7 +1702,9 @@
         "symbol-after": "{symbol} (after)",
         "sample-before": "{symbol}{amount}",
         "sample-after": "{amount} {symbol}",
-        "count-total": "{count, plural, one {# currency} other {# currencies}}"
+        "count-total": "{count, plural, one {# currency} other {# currencies}}",
+        "figure-active": "Active",
+        "figure-inactive": "Inactive"
       }
     },
     "my-account": {
@@ -4454,7 +4460,9 @@
         "key-copy": "Copy the key",
         "key-copied": "Copied",
         "key-callout": "If it is lost, issue a new key and revoke this one.",
-        "count-total": "{count, plural, one {# client} other {# clients}}"
+        "count-total": "{count, plural, one {# client} other {# clients}}",
+        "figure-with-live-keys": "With live keys",
+        "figure-without-live-keys": "Without live keys"
       }
     },
     "users": {
@@ -4967,7 +4975,9 @@
         "tax-exempt": "Tax exempt",
         "default-role": "Default role",
         "count-total": "{count, plural, one {# account} other {# accounts}}",
-        "count-admins": "{count, plural, one {# admin} other {# admins}}"
+        "figure-customers": "Customers",
+        "figure-operators": "Operators",
+        "figure-disabled": "Disabled"
       }
     },
     "profile-fields": {
@@ -5383,7 +5393,9 @@
             "name": "Support"
           }
         },
-        "count-total": "{count, plural, one {# field} other {# fields}}"
+        "count-total": "{count, plural, one {# field} other {# fields}}",
+        "figure-active": "Active",
+        "figure-inactive": "Switched off"
       }
     },
     "security": {
@@ -6780,7 +6792,9 @@
           "realtime": "Live connections",
           "broadcasts": "Broadcasts"
         },
-        "count-total": "{count, plural, one {# role} other {# roles}}"
+        "count-total": "{count, plural, one {# role} other {# roles}}",
+        "figure-system": "System",
+        "figure-custom": "Custom"
       }
     },
     "taxonomies": {
@@ -8162,7 +8176,10 @@
         "required-here": "Required",
         "field-edit-title": "Edit “{name}”",
         "count-total": "{count, plural, one {# form} other {# forms}}",
-        "count-questions": "{count, plural, one {# question} other {# questions}}"
+        "count-questions": "{count, plural, one {# question} other {# questions}}",
+        "figure-drafts": "Drafts",
+        "figure-published": "Published",
+        "figure-disabled": "Disabled"
       }
     },
     "layout-templates": {
@@ -11068,7 +11085,9 @@
         "count-sets": "{count, plural, one {# set} other {# sets}}",
         "tab-COLLECTION": "Collections",
         "tab-SINGLETON": "Singletons",
-        "tab-BLOCK": "Blocks"
+        "tab-BLOCK": "Blocks",
+        "figure-active": "Active",
+        "figure-inactive": "Inactive"
       }
     },
     "entries": {
@@ -12229,8 +12248,11 @@
         "preset-mine": "My entries",
         "layout-closed": "The type “{type}” is not built of rows and columns, so this entry has no layout. Turn the layout on in the type’s settings if it needs one.",
         "count-total": "{count, plural, one {# entry} other {# entries}}",
-        "count-drafts": "{count, plural, one {# draft} other {# drafts}}",
-        "count-in-trash": "{count, plural, one {# entry in the trash} other {# entries in the trash}}"
+        "count-in-trash": "{count, plural, one {# entry in the trash} other {# entries in the trash}}",
+        "figure-drafts": "Drafts",
+        "figure-published": "Published",
+        "figure-to-publish": "To be published",
+        "figure-to-unpublish": "To be unpublished"
       }
     },
     "newsletter": {
@@ -12649,7 +12671,11 @@
         "kind-percent": "Percent off",
         "kind-fixed": "Fixed amount off",
         "kind-override": "Price override",
-        "count-total": "{count, plural, one {# campaign} other {# campaigns}}"
+        "count-total": "{count, plural, one {# campaign} other {# campaigns}}",
+        "figure-running": "Running",
+        "figure-scheduled": "Scheduled",
+        "figure-ended": "Ended",
+        "figure-off": "Off"
       }
     },
     "broadcasts": {
@@ -12974,7 +13000,12 @@
           "with_identity": "Accounts known at an identity provider"
         },
         "channel-choice": "{name} ({kind})",
-        "count-total": "{count, plural, one {# broadcast} other {# broadcasts}}"
+        "count-total": "{count, plural, one {# broadcast} other {# broadcasts}}",
+        "figure-drafts": "Drafts",
+        "figure-queued": "Queued",
+        "figure-sending": "Sending",
+        "figure-sent": "Sent",
+        "figure-failed": "Failed"
       }
     },
     "ugc": {
@@ -18319,10 +18350,11 @@
         },
         "not-shipped": "Not shipped yet",
         "count-total": "{count, plural, one {# order} other {# orders}}",
-        "count-drafts": "{count, plural, one {# open draft} other {# open drafts}}",
         "count-documents": "{count, plural, one {# document} other {# documents}}",
         "move-unanswered": "No answer came, so it is not known whether the order moved. Press again: it asks about this same move, and it is made once.",
-        "steps": "The order’s steps"
+        "steps": "The order’s steps",
+        "figure-needs-work": "Need work",
+        "figure-drafts": "Drafts"
       }
     },
     "order-workflow": {
@@ -19041,7 +19073,8 @@
         "bulk-status": "New status",
         "bulk-note": "Note",
         "bulk-label": "Label",
-        "count-total": "{count, plural, one {# case} other {# cases}}"
+        "count-total": "{count, plural, one {# case} other {# cases}}",
+        "figure-waiting": "Waiting"
       }
     },
     "webhooks": {
@@ -19380,7 +19413,10 @@
         "payload-note": "The payload and the receiver’s body are not here. See the event’s schema under Subscribable events.",
         "copy": "Copy",
         "copied": "Copied",
-        "count-total": "{count, plural, one {# subscription} other {# subscriptions}}"
+        "count-total": "{count, plural, one {# subscription} other {# subscriptions}}",
+        "figure-on": "On",
+        "figure-off": "Off",
+        "figure-failing": "Failing"
       }
     },
     "claims": {
@@ -19828,7 +19864,9 @@
         "window-days": "{count, plural, one {# day} other {# days}}",
         "line-bought": "{title} · {count, number} bought",
         "count-total": "{count, plural, one {# return} other {# returns}}",
-        "count-received": "{count, plural, other {# received and waiting}}"
+        "count-received": "{count, plural, other {# received and waiting}}",
+        "figure-open": "Open",
+        "figure-closed": "Closed"
       }
     },
     "caseDocuments": {
@@ -21382,7 +21420,11 @@
         "sub-pending": "Pending",
         "sub-suspended": "Suspended",
         "count-total": "{count, plural, one {# group} other {# groups}}",
-        "count-price-lists": "{count, plural, one {# list} other {# lists}}"
+        "count-price-lists": "{count, plural, one {# list} other {# lists}}",
+        "figure-running": "Running",
+        "figure-scheduled": "Scheduled",
+        "figure-ended": "Ended",
+        "figure-off": "Off"
       }
     },
     "coupons": {
@@ -22010,7 +22052,9 @@
         "rb-published-as": "Version {version, number} · {at}",
         "rb-saved-view": "Saved view",
         "rb-audience-unread": "A view you cannot see",
-        "count-total": "{count, plural, one {# code} other {# codes}}"
+        "count-total": "{count, plural, one {# code} other {# codes}}",
+        "figure-on": "On",
+        "figure-off": "Off"
       }
     },
     "tax": {
@@ -23761,7 +23805,9 @@
           }
         },
         "count-total": "{count, plural, one {# report} other {# reports}}",
-        "count-schedules": "{count, plural, one {# schedule} other {# schedules}}"
+        "count-schedules": "{count, plural, one {# schedule} other {# schedules}}",
+        "figure-on": "On",
+        "figure-off": "Off"
       }
     },
     "platform": {
@@ -24428,7 +24474,9 @@
         "not-sellable": "Not sellable",
         "detail-sub": "{key} · credit in {currency} · created {date}",
         "no-store": "No store",
-        "count-total": "{count, plural, one {# product} other {# products}}"
+        "count-total": "{count, plural, one {# product} other {# products}}",
+        "figure-on": "On",
+        "figure-off": "Off"
       }
     },
     "wallets": {
@@ -24796,7 +24844,9 @@
         "reject": "Reject",
         "unknown-payer": "Unknown payer",
         "count-total": "{count, plural, one {# payment} other {# payments}}",
-        "count-to-review": "{count, plural, one {# receipt to review} other {# receipts to review}}"
+        "figure-flagged": "Flagged",
+        "figure-claimed": "Claimed",
+        "figure-pending": "Pending"
       }
     },
     "refund-attempts": {

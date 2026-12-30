@@ -55,6 +55,20 @@ const list: ListBinding<Item> = {
     { words: "count-total" },
     { words: "count-received", filters: { stateKey: "received" } },
   ],
+  figures: [
+    {
+      name: "open",
+      words: "figure-open",
+      filter: { key: "status", value: "open" },
+      tone: "warning",
+    },
+    {
+      name: "closed",
+      words: "figure-closed",
+      filter: { key: "status", value: "closed" },
+      tone: "neutral",
+    },
+  ],
   filters: {
     reason: {
       key: "reasonKey",

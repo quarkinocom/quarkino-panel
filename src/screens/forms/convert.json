@@ -211,7 +211,10 @@
     "count-questions": [
       "{count, plural, other {# پرسش}}",
       "{count, plural, one {# question} other {# questions}}"
-    ]
+    ],
+    "figure-drafts": ["پیش‌نویس", "Drafts"],
+    "figure-published": ["منتشرشده", "Published"],
+    "figure-disabled": ["غیرفعال", "Disabled"]
   },
   "add": [
     {

@@ -64,7 +64,9 @@
     "count-total": [
       "{count, plural, other {# ارز}}",
       "{count, plural, one {# currency} other {# currencies}}"
-    ]
+    ],
+    "figure-active": ["فعال", "Active"],
+    "figure-inactive": ["غیرفعال", "Inactive"]
   },
   "kinds": [
     {

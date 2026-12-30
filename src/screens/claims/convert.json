@@ -235,7 +235,9 @@
     "count-received": [
       "{count, plural, other {# رسیده و منتظر بازبینی}}",
       "{count, plural, other {# received and waiting}}"
-    ]
+    ],
+    "figure-open": ["باز", "Open"],
+    "figure-closed": ["تمام‌شده", "Closed"]
   },
   "add": [
     {

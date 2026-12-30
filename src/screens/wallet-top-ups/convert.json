@@ -94,6 +94,8 @@
     "count-total": [
       "{count, plural, other {# بسته}}",
       "{count, plural, one {# product} other {# products}}"
-    ]
+    ],
+    "figure-on": ["روشن", "On"],
+    "figure-off": ["خاموش", "Off"]
   }
 }

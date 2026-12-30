@@ -19,7 +19,27 @@ const list: ListBinding<Listed> = {
   operation: listPaymentTransactions,
   rowId: ({ id }) => id,
   rowName: ({ trackingCode, id }) => trackingCode ?? id,
-  counts: [{ words: "count-total" }, { words: "count-to-review", filters: { status: "CLAIMED" } }],
+  counts: [{ words: "count-total" }],
+  figures: [
+    {
+      name: "flagged",
+      words: "figure-flagged",
+      filter: { key: "attention", value: "flagged" },
+      tone: "danger",
+    },
+    {
+      name: "claimed",
+      words: "figure-claimed",
+      filter: { key: "status", value: "CLAIMED" },
+      tone: "warning",
+    },
+    {
+      name: "pending",
+      words: "figure-pending",
+      filter: { key: "status", value: "PENDING" },
+      tone: "neutral",
+    },
+  ],
   columns: {
     code: { value: ({ trackingCode }) => trackingCode },
     payer: { value: (payment, reading) => ({ title: payerOf(payment, reading) }) },

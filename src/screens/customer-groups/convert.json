@@ -258,7 +258,11 @@
     "count-price-lists": [
       "{count, plural, other {# لیست}}",
       "{count, plural, one {# list} other {# lists}}"
-    ]
+    ],
+    "figure-running": ["در جریان", "Running"],
+    "figure-scheduled": ["زمان‌بندی‌شده", "Scheduled"],
+    "figure-ended": ["تمام‌شده", "Ended"],
+    "figure-off": ["خاموش", "Off"]
   },
   "kinds": [
     {

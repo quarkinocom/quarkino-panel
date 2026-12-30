@@ -58,13 +58,20 @@ export interface AppError {
    * sending the same thing twice.
    */
   changedSinceRead?: boolean;
+  /**
+   * What was asked for is shared by every organisation and run from the
+   * instance's own, and the operator is acting in another. Not a missing
+   * permission: the same operator may do it from there.
+   */
+  runElsewhere?: boolean;
 }
 
 /** Which of `ErrorState`'s kinds an error is. */
 export function errorKindOf(
-  error: Pick<AppError, "status" | "switchedOff">,
-): "error" | "not-found" | "forbidden" | "switched-off" {
+  error: Pick<AppError, "status" | "switchedOff" | "runElsewhere">,
+): "error" | "not-found" | "forbidden" | "switched-off" | "run-elsewhere" {
   if (error.switchedOff) return "switched-off";
+  if (error.runElsewhere) return "run-elsewhere";
   if (error.status === 403) return "forbidden";
   if (error.status === 404) return "not-found";
   return "error";

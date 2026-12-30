@@ -101,7 +101,27 @@ const list: ListBinding<Row> = {
   rowId: ({ id }) => id,
   rowName: called,
   rowParams: ({ id }) => ({ id }),
-  counts: [{ words: "count-total" }, { words: "count-admins", filters: { role: "ADMIN" } }],
+  counts: [{ words: "count-total" }],
+  figures: [
+    {
+      name: "customers",
+      words: "figure-customers",
+      filter: { key: "role", value: "CUSTOMER" },
+      tone: "neutral",
+    },
+    {
+      name: "operators",
+      words: "figure-operators",
+      filter: { key: "role", value: "ADMIN" },
+      tone: "progress",
+    },
+    {
+      name: "disabled",
+      words: "figure-disabled",
+      filter: { key: "status", value: "DISABLED" },
+      tone: "danger",
+    },
+  ],
   columns: {
     name: { value: called },
     email: { value: ({ email }) => email, sort: "email" },

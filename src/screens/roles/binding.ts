@@ -41,6 +41,20 @@ const list: ListBinding<Role> = {
   rowName: (role, { words }) => roleName(role, words),
   rowParams: ({ id }) => ({ id }),
   counts: [{ words: "count-total" }],
+  figures: [
+    {
+      name: "system",
+      words: "figure-system",
+      filter: { key: "isSystem", value: "true" },
+      tone: "neutral",
+    },
+    {
+      name: "custom",
+      words: "figure-custom",
+      filter: { key: "isSystem", value: "false" },
+      tone: "progress",
+    },
+  ],
   columns: {
     name: {
       value: (role, { words }) => ({ title: roleName(role, words), subtitle: role.key }),

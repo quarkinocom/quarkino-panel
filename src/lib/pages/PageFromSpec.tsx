@@ -1,9 +1,11 @@
 "use client";
+import { useTranslations } from "next-intl";
 import * as React from "react";
 
 import type { PageBinding, PageParams } from "./binding";
 import { PageDialogs } from "./PageDialogs";
-import { PageProvider, type PageText } from "./PageProvider";
+import { PageIcon } from "./icons";
+import { PageProvider, usePage, type PageText } from "./PageProvider";
 import { CustomView, FormView, ListView, RecordView } from "./views";
 import type { PageConfig } from "./schema";
 
@@ -20,6 +22,22 @@ export interface PageFromSpecProps {
   editing?: boolean;
   /** The address's `[params]`. */
   params?: PageParams;
+}
+
+/** Why a page that is only read here has no buttons. */
+function SharedLine() {
+  const { readOnly } = usePage();
+  const t = useTranslations("pages");
+  if (!readOnly) return null;
+  return (
+    <p
+      role="note"
+      className="border-border bg-surface-sunken text-theme-sm text-foreground-muted rounded-panel mb-4 flex items-start gap-2 border px-3 py-2"
+    >
+      <PageIcon name="lock" className="mt-0.5 size-4 shrink-0" />
+      <span className="min-w-0">{t("shared")}</span>
+    </p>
+  );
 }
 
 /**
@@ -61,6 +79,7 @@ export function PageFromSpec({
 
   return (
     <PageProvider config={config} binding={binding} t={t} params={params}>
+      <SharedLine />
       {body()}
       <PageDialogs />
     </PageProvider>

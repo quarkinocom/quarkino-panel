@@ -65,6 +65,21 @@ const list: ListBinding<Item> = {
   // The subtitle says so too: the chip is not read out.
   chips: ({ words }) => [{ label: words("experimental"), tone: "warning" }],
   counts: [{ words: "count-total" }],
+  figures: [
+    { name: "on", words: "figure-on", filter: { key: "enabled", value: "true" }, tone: "success" },
+    {
+      name: "off",
+      words: "figure-off",
+      filter: { key: "enabled", value: "false" },
+      tone: "neutral",
+    },
+    {
+      name: "failing",
+      words: "figure-failing",
+      filter: { key: "state", value: "failing" },
+      tone: "danger",
+    },
+  ],
   filters: { created: { key: "created", range: true } },
   columns: {
     url: { value: (one) => ({ title: one.url, subtitle: one.description }), sort: "url" },

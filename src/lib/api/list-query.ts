@@ -51,6 +51,11 @@ export interface ListQuery {
    * question drops it, and it is never written to the URL.
    */
   cursor?: string;
+  /**
+   * The figures to answer beside the page, by the names the endpoint has for
+   * them. The query's own filters do not narrow them. Never in the URL.
+   */
+  counts?: readonly string[];
 }
 
 /**
@@ -72,6 +77,8 @@ export interface ListResult<T> {
    * been seen so far and must not be shown as a total.
    */
   nextCursor?: string | null;
+  /** The figures that were asked for. `null`: not counted in time, so not known. */
+  counts?: Readonly<Record<string, number | null>>;
 }
 
 /**

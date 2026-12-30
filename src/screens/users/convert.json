@@ -275,10 +275,9 @@
       "{count, plural, other {# حساب}}",
       "{count, plural, one {# account} other {# accounts}}"
     ],
-    "count-admins": [
-      "{count, plural, other {# مدیر}}",
-      "{count, plural, one {# admin} other {# admins}}"
-    ]
+    "figure-customers": ["مشتریان", "Customers"],
+    "figure-operators": ["اپراتورها", "Operators"],
+    "figure-disabled": ["غیرفعال", "Disabled"]
   },
   "kinds": [
     {

@@ -178,7 +178,12 @@
     "count-total": [
       "{count, plural, other {# پیام انبوه}}",
       "{count, plural, one {# broadcast} other {# broadcasts}}"
-    ]
+    ],
+    "figure-drafts": ["پیش‌نویس", "Drafts"],
+    "figure-queued": ["در صف", "Queued"],
+    "figure-sending": ["در حال ارسال", "Sending"],
+    "figure-sent": ["فرستاده‌شده", "Sent"],
+    "figure-failed": ["ناموفق", "Failed"]
   },
   "add": [
     {

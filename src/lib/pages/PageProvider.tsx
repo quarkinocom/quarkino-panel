@@ -15,6 +15,7 @@ import { useSession } from "@/lib/api/react/SessionProvider";
 import { useStepUpGate } from "@/lib/api/react/step-up";
 import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
 import { formatMoney, formatNumber } from "@/lib/format";
+import { useSharedScreen } from "@/lib/navigation/NavigationProvider";
 
 import type {
   PageBinding,
@@ -58,6 +59,10 @@ interface PageState {
   setOpened: React.Dispatch<React.SetStateAction<OpenDialog | null>>;
   /** Whether to draw a control that calls this. */
   offered: (operation: Operation | undefined) => boolean;
+  /** Every organisation shares the page, and it is changed from the instance's own. */
+  readOnly: boolean;
+  /** Whether that is why an operation is not offered here. */
+  runElsewhere: (operation: Operation | undefined) => boolean;
   /** Where an action leads, or `null` when it does not go to a page. */
   hrefOf: (action: PageAction, subject?: Subject) => string | null;
   /** The address of one of the page's views. */
@@ -126,6 +131,7 @@ export function PageProvider({
   const leaving = leavingFrom !== null && leavingFrom === pathname;
   const queryClient = useQueryClient();
   const { offers, signOut } = useSession();
+  const shared = useSharedScreen(config.nav);
   const { switchLocale } = useSwitchLocale();
   /** The keys of the attempts nobody has heard the end of, by what they ask. */
   const attempts = attemptsOf(queryClient);
@@ -226,7 +232,10 @@ export function PageProvider({
       },
       signOut: () => void signOut(),
     },
-    offered: (operation) => !operation || offers(operation) !== "no",
+    offered: (operation) =>
+      !operation || (offers(operation) !== "no" && !shared.refuses(operation)),
+    readOnly: shared.readOnly,
+    runElsewhere: (operation) => operation !== undefined && shared.refuses(operation),
     hrefOf: (action, subject) => {
       const elsewhere = binding.actions?.[action.id]?.href;
       if (elsewhere) return elsewhere(subject?.record, params);

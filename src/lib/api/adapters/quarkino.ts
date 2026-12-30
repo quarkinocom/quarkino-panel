@@ -46,6 +46,12 @@ const FEATURE_OFF_KEY = "feature.not_found";
 const CHANGED_KEY = "common.changed_since_read";
 
 /**
+ * The refusals of what only the instance's own organisation runs (403). Every
+ * module has a key of its own for it, and they all end in one of these.
+ */
+const RUN_ELSEWHERE = /(?:instance_only|_are_the_instances)$/;
+
+/**
  * The 401s that are about the session, by `error.key`. The backend's guide
  * names these two as the only ones to refresh on; any other key (a wrong
  * current password, a wrong second factor) is about the request itself.
@@ -75,6 +81,9 @@ export const quarkinoAdapter: ListAdapter = {
     // matching on the last token, which is why the bar debounces short.
     const search = resolveSearch(NAME, query, endpoint);
     if (search) params.q = search;
+
+    // The figures over a list, by name: answered beside the page.
+    if (query.counts?.length) params.counts = query.counts.join(",");
 
     return params;
   },
@@ -117,7 +126,14 @@ export const quarkinoAdapter: ListAdapter = {
     const page = readNumber(envelope.page) ?? query.page;
     const total = readNumber(envelope.total);
 
-    return toListResult<T>(raw as T[], total, page, pageSize);
+    const result = toListResult<T>(raw as T[], total, page, pageSize);
+    // One that could not be counted in time is `null`, and stays unknown.
+    if (isRecord(envelope.counts) && query.counts?.length) {
+      result.counts = Object.fromEntries(
+        Object.entries(envelope.counts).map(([name, count]) => [name, readNumber(count) ?? null]),
+      );
+    }
+    return result;
   },
 
   /**
@@ -158,6 +174,7 @@ export const quarkinoAdapter: ListAdapter = {
     // off on this install, which is not the same as a record that is gone.
     if (error.key === FEATURE_OFF_KEY) error.switchedOff = true;
     if (error.key === CHANGED_KEY) error.changedSinceRead = true;
+    if (status === 403 && error.key && RUN_ELSEWHERE.test(error.key)) error.runElsewhere = true;
 
     // `details` is `additionalProperties: true`, so it can carry more than
     // fields. Only the declared members are read; the rest is left where it

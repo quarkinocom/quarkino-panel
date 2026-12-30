@@ -139,7 +139,8 @@
     "count-total": [
       "{count, plural, other {# پرونده}}",
       "{count, plural, one {# case} other {# cases}}"
-    ]
+    ],
+    "figure-waiting": ["در انتظار", "Waiting"]
   },
   "add": [
     {

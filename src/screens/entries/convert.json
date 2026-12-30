@@ -906,13 +906,13 @@
       "{count, plural, other {# نوشته}}",
       "{count, plural, one {# entry} other {# entries}}"
     ],
-    "count-drafts": [
-      "{count, plural, other {# پیش‌نویس}}",
-      "{count, plural, one {# draft} other {# drafts}}"
-    ],
     "count-in-trash": [
       "{count, plural, other {# نوشته در سطل}}",
       "{count, plural, one {# entry in the trash} other {# entries in the trash}}"
-    ]
+    ],
+    "figure-drafts": ["پیش‌نویس", "Drafts"],
+    "figure-published": ["منتشرشده", "Published"],
+    "figure-to-publish": ["در انتظار انتشار", "To be published"],
+    "figure-to-unpublish": ["در انتظار لغو انتشار", "To be unpublished"]
   }
 }

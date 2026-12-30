@@ -64,6 +64,26 @@ const list: ListBinding<Listed> = {
   rowName: ({ title }, { words }) => title || words("untitled"),
   rowParams: ({ id = "" }) => ({ id }),
   counts: [{ words: "count-total" }],
+  figures: [
+    {
+      name: "drafts",
+      words: "figure-drafts",
+      filter: { key: "status", value: "DRAFT" },
+      tone: "neutral",
+    },
+    {
+      name: "published",
+      words: "figure-published",
+      filter: { key: "status", value: "PUBLISHED" },
+      tone: "success",
+    },
+    {
+      name: "disabled",
+      words: "figure-disabled",
+      filter: { key: "status", value: "DISABLED" },
+      tone: "warning",
+    },
+  ],
   columns: {
     // The slug under the name, as the form is told from its siblings by it.
     title: {

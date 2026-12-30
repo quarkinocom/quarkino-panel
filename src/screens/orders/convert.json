@@ -749,10 +749,6 @@
       "{count, plural, other {# سفارش}}",
       "{count, plural, one {# order} other {# orders}}"
     ],
-    "count-drafts": [
-      "{count, plural, other {# پیش‌نویس باز}}",
-      "{count, plural, one {# open draft} other {# open drafts}}"
-    ],
     "count-documents": [
       "{count, plural, other {# سند}}",
       "{count, plural, one {# document} other {# documents}}"
@@ -774,7 +770,9 @@
     "address.degrees": [
       "یک عدد بر حسب درجه بنویسید، مانند 35.7.",
       "Write a number of degrees, like 35.7."
-    ]
+    ],
+    "figure-needs-work": ["منتظر کار", "Need work"],
+    "figure-drafts": ["پیش‌نویس", "Drafts"]
   },
   "ids": {
     "views.detail.tabs.overview.main.money.rows.code-welcome": "discount",

@@ -540,6 +540,8 @@
     "count-schedules": [
       "{count, plural, other {# ارسال}}",
       "{count, plural, one {# schedule} other {# schedules}}"
-    ]
+    ],
+    "figure-on": ["روشن", "On"],
+    "figure-off": ["خاموش", "Off"]
   }
 }
