@@ -107,6 +107,8 @@ test("an order is taken at the desk, finalised, paid by hand and edited", async 
 
   await act(page, "Finalise");
   const finalise = page.getByRole("dialog");
+  await finalise.getByLabel(/^How they agreed/).selectOption({ label: "Phone" });
+  await finalise.getByLabel(/^Terms version/).fill("1");
   await finalise.getByRole("button", { name: "Finalise" }).click();
   await expect(page).toHaveURL(new RegExp(`/commerce/orders/${orderId}(\\?|$)`));
 

@@ -390,7 +390,7 @@
     "clicks": ["کلیک", "Clicks"],
     "clicks-total": [
       "{count, number} کلیک در این بازه · {lifetime, number} در کل عمر",
-      "{count, number} clicks in this window · {lifetime, number} lifetime"
+      "{count, plural, one {# click} other {# clicks}} in this window · {lifetime, number} lifetime"
     ],
     "count-total": [
       "{count, plural, other {# قانون}}",

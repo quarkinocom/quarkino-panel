@@ -162,7 +162,12 @@ export const finaliseFields: FieldBindings = {
     values: { phone: "phone", "in-person": "in_person", email: "email" },
     errors: ["consent.channel"],
   },
-  doc: { name: "docVersion", rules: { maxLength: 60 }, errors: ["consent.docVersion"] },
+  doc: {
+    name: "docVersion",
+    required: true,
+    rules: { maxLength: 60 },
+    errors: ["consent.docVersion"],
+  },
 };
 
 export const customerFields: FieldBindings = {

@@ -74,7 +74,7 @@
     "surface-profile": ["پروفایل", "Profile"],
     "surface-operator": ["پنل", "Panel"],
     "required-everyone": ["همه", "Everyone"],
-    "required-roles": ["{count, number} نقش", "{count, number} roles"],
+    "required-roles": ["{count, number} نقش", "{count, plural, one {# role} other {# roles}}"],
     "type-text": ["متن", "Text"],
     "type-textarea": ["متن بلند", "Long text"],
     "type-number": ["عدد", "Number"],
