@@ -21,28 +21,41 @@ import { SchemaForm } from "@/components/ui/schema-form";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import { isAppError, TRANSPORT_ERROR, type AppError } from "@/lib/api/app-error";
-import { deleteSettingOverride, updateSetting } from "@/lib/api/generated/quarkino-operations";
+import {
+  deleteSettingOverride,
+  getSetting,
+  updateSetting,
+} from "@/lib/api/generated/quarkino-operations";
+import { useApi } from "@/lib/api/react/hooks";
 import type { Answer, Body } from "@/lib/api/shapes";
 import type { FormValues } from "@/lib/forms/types";
 import { PageColumns, ReadFailure } from "@/lib/pages/blocks";
 import { registerPageFields } from "@/lib/pages/fields";
 import { usePage } from "@/lib/pages/PageProvider";
+import { fillPath } from "@/lib/pages/schema";
 import { currentOf } from "@/lib/workspace/resolve";
 import { useWorkspace } from "@/lib/workspace/WorkspaceProvider";
 
+import { registerImageField } from "./ImageField";
 import {
   byGroup,
-  fieldOf,
-  groupName,
+  clearKey,
+  fieldsOf,
   heldBy,
+  isClearable,
   isChanged,
   sentFor,
   shown,
   useSettings,
+  type Group,
   type Setting,
 } from "./settings";
 
 registerPageFields();
+registerImageField();
+
+/** Works only where the instance and the organisation both turn it on. */
+const PUSH_PREVIEW = "helpdesk_push_preview";
 
 /** One group of settings at a time, each of its fields a value of its own. */
 export function SettingsPage() {
@@ -51,29 +64,29 @@ export function SettingsPage() {
   const tPages = useTranslations("pages");
   const router = useRouter();
   const wanted = useSearchParams().get("group");
-  const { data: settings, error, refetch } = useSettings();
+  const { data, error, refetch } = useSettings();
   const [dirty, setDirty] = React.useState(false);
   const [leavingFor, setLeavingFor] = React.useState<string | null>(null);
 
-  if (!settings) {
+  if (!data) {
     return error ? (
       <ReadFailure error={error} onRetry={() => void refetch()} />
     ) : (
       <SkeletonText lines={8} />
     );
   }
-  const groups = byGroup(settings);
-  const current = groups.find(([group]) => group === wanted) ?? groups[0];
+  const groups = byGroup(data);
+  const current = groups.find(({ key }) => key === wanted) ?? groups[0];
   if (!current) return <EmptyState title={words("no-settings")} action={null} />;
-  const [group, own] = current;
-  const overrides = settings.filter(({ overridden }) => overridden);
+  const group = current.key;
+  const overrides = data.settings.filter(({ overridden }) => overridden);
   const addressOf = (id: string) => `?${new URLSearchParams({ group: id })}`;
 
   return (
     <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
       <nav aria-label={words("groups")} className="xl:w-52 xl:shrink-0">
         <ul className="flex flex-wrap gap-1 xl:flex-col">
-          {groups.map(([id]) => (
+          {groups.map(({ key: id, label }) => (
             <li key={id}>
               <Link
                 href={addressOf(id)}
@@ -90,7 +103,7 @@ export function SettingsPage() {
                     : "text-foreground-muted hover:bg-surface-raised hover:text-foreground",
                 )}
               >
-                <span dir="auto">{groupName(id, reading)}</span>
+                <span dir="auto">{label}</span>
               </Link>
             </li>
           ))}
@@ -98,7 +111,9 @@ export function SettingsPage() {
       </nav>
       <div className="min-w-0 flex-1">
         <PageColumns
-          main={<GroupForm key={group} group={group} settings={own} onDirty={setDirty} />}
+          main={
+            <GroupForm key={group} group={current} settings={current.settings} onDirty={setDirty} />
+          }
           side={
             <>
               {overrides.length > 0 && (
@@ -172,18 +187,19 @@ function GroupForm({
   settings,
   onDirty,
 }: {
-  group: string;
+  group: Group;
   settings: readonly Setting[];
   onDirty: (dirty: boolean) => void;
 }) {
   const { config, offered, perform, reading, t, tools } = usePage();
   const { words } = reading;
   const tPages = useTranslations("pages");
+  const api = useApi();
   const [partial, setPartial] = React.useState<{ saved: number; total: number } | null>(null);
   // What the server last had, by key: a value that was saved is not sent again
   // by the try that repeats the refused ones.
   const [held, setHeld] = React.useState(
-    () => new Map(settings.map((setting) => [setting.key, heldBy(setting, reading)])),
+    () => new Map(settings.map((setting) => [setting.key, heldBy(setting)])),
   );
   // The version each was read at, and after a save the one the answer gives.
   const [versions, setVersions] = React.useState(
@@ -191,12 +207,28 @@ function GroupForm({
   );
   const view = config.views.page!;
   const submit = view.kind === "custom" ? view.submit : undefined;
-  const fields = settings.map((setting) => fieldOf(setting, reading));
+  const fields = settings.flatMap((setting) => fieldsOf(setting, reading));
+  const push = settings.find(({ key }) => key === PUSH_PREVIEW);
+
+  const readAgain = (key: string) =>
+    api
+      .request<Answer<"getSetting">>({ method: "GET", path: fillPath(getSetting.path, { key }) })
+      .then(({ setting }) => setting)
+      .catch(() => null);
 
   const save = async (values: FormValues) => {
     setPartial(null);
-    const changed = fields.filter((field) =>
-      isChanged(field, held.get(field.key), values[field.key]),
+    // A secret to be emptied is one change, whatever is typed in its own box.
+    const cleared = new Set(
+      settings
+        .filter((one) => isClearable(one) && values[clearKey(one.key)] === true)
+        .map(({ key }) => key),
+    );
+    const known = new Set(settings.map(({ key }) => key));
+    const changed = fields.filter(
+      ({ key, ...field }) =>
+        known.has(key) &&
+        (cleared.has(key) || isChanged({ key, ...field }, held.get(key), values[key])),
     );
     const refused: Record<string, string> = {};
     let last: AppError | undefined;
@@ -207,11 +239,11 @@ function GroupForm({
         const { setting } = (await perform(updateSetting, {
           params: { key },
           body: {
-            value: sentFor(values[key]),
+            value: cleared.has(key) ? "" : sentFor(values[key]),
             version: read.get(key) ?? settings.find((one) => one.key === key)?.version,
           } satisfies Body<"updateSetting">,
         })) as Answer<"updateSetting">;
-        now.set(key, values[key]);
+        now.set(key, cleared.has(key) ? "" : values[key]);
         read.set(key, setting.version);
       } catch (error) {
         last = isAppError(error)
@@ -219,9 +251,18 @@ function GroupForm({
           : { code: TRANSPORT_ERROR.UNKNOWN, message: tPages("not-saved-body"), status: 0 };
         refused[key] = last.fields?.value ?? last.message;
         if (last.changedSinceRead) {
-          // Said once. The setting is read again, and a second save is made
-          // knowing that it goes over somebody else's.
-          read.delete(key);
+          // Said once, with what they saved. The next save is made knowing that
+          // it goes over somebody else's.
+          const theirs = await readAgain(key);
+          if (theirs) {
+            read.set(key, theirs.version);
+            refused[key] = words("theirs", {
+              reason: last.message,
+              value: shown(theirs, theirs.value, reading),
+            });
+          } else {
+            read.delete(key);
+          }
           tools.refresh();
         }
       }
@@ -239,7 +280,9 @@ function GroupForm({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{groupName(group, reading)}</CardTitle>
+        <CardTitle>
+          <span dir="auto">{group.label}</span>
+        </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
         {partial && (
@@ -250,6 +293,19 @@ function GroupForm({
               message={words("partial-body", partial)}
             />
           </div>
+        )}
+        {push && (
+          <Alert
+            variant="warning"
+            title={words("push-title")}
+            message={[
+              words("push-body"),
+              push.overridden &&
+                words("push-instance", { value: shown(push, push.instanceValue, reading) }),
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          />
         )}
         <SchemaForm
           fields={fields}

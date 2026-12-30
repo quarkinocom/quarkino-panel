@@ -2458,6 +2458,9 @@
             },
             "why-can-t-it-go-off": {
               "label": "Why can’t it go off?"
+            },
+            "assistant-s-model-vendors": {
+              "label": "Assistant’s model vendors"
             }
           },
           "bulk": {
@@ -2496,6 +2499,12 @@
         },
         "refused": {
           "title": "“{name}” cannot be switched off",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "bulkResult": {
+          "title": "3 switched on, 1 refused",
           "confirm": {
             "label": "Close"
           }
@@ -2876,6 +2885,9 @@
           "title": "Settings",
           "subtitle": "Each value is saved on its own. Inside an organisation, overridable values change for that organisation only.",
           "actions": {
+            "assistant-s-model-vendors": {
+              "label": "Assistant’s model vendors"
+            },
             "all-keys": {
               "label": "All keys"
             },
@@ -2948,7 +2960,7 @@
             },
             "group": {
               "label": "Group",
-              "help": "A key the core declares keeps its group."
+              "help": "A setting’s group cannot be changed."
             },
             "order": {
               "label": "Sort order"
@@ -2996,7 +3008,7 @@
         },
         "override": {
           "title": "Return “{name}” to the instance value?",
-          "body": "This organisation’s override is dropped and the instance value ({value}) is followed from now on. Overrides have no history; the current value is lost.",
+          "body": "This organisation’s value now: {now}. Instance value: {value}. The override is dropped and the instance value is followed from now on. The current value is kept nowhere.",
           "confirm": {
             "label": "Return"
           },
@@ -3013,30 +3025,6 @@
       },
       "words": {
         "groups": "Setting groups",
-        "group": {
-          "automation": "Automation",
-          "branding": "Branding",
-          "cases": "Cases",
-          "clients": "Clients",
-          "commerce": "Commerce",
-          "commerce_warranty": "Warranty",
-          "contact": "Contact",
-          "frontend": "Storefront",
-          "general": "General",
-          "instance": "Instance",
-          "legal": "Legal",
-          "locales": "Languages",
-          "media": "Media",
-          "notifications": "Notifications",
-          "payments": "Payments",
-          "realtime": "Live connections",
-          "search": "Search",
-          "security": "Accounts and security",
-          "seo": "Search engines",
-          "social": "Social networks",
-          "ugc": "User content",
-          "wallet": "Wallet"
-        },
         "type": {
           "TEXT": "Text",
           "TEXTAREA": "Long text",
@@ -3057,21 +3045,33 @@
         "overridden": "overridden for this organisation",
         "overridden-chip": "Overridden",
         "instance-value": "Instance value: {value}",
-        "secret-help": "A secret’s value is never shown. Write a new one to change it.",
-        "own-secret-help": "The instance made this secret itself. Deleting the key makes a new one.",
-        "image-help": "The id of an image in Media. It cannot be changed here yet.",
         "no-settings": "No settings",
         "overrides": "This organisation’s overrides",
         "return": "Back to the instance value",
         "separate": "Each change is a request of its own",
-        "separate-body": "If one is refused, the others are saved and only that one stays open. If someone saves the same value meanwhile, the last save wins.",
+        "separate-body": "If one is refused, the others are saved and only that one stays open. If a colleague changed the same value before you, your save is refused and you see theirs.",
         "partial": "Not every change was saved",
         "partial-body": "{saved, number} of {total, number} saved. The rest were refused and stay open.",
         "leave": "Leave without saving?",
         "leave-body": "The changes in this group are not saved yet and would be lost.",
         "leave-anyway": "Leave",
         "acting-in": "Each value is saved on its own. You are acting in “{name}”: overridable values change for this organisation only.",
-        "count-total": "{count, plural, one {# setting} other {# settings}}"
+        "count-total": "{count, plural, one {# setting} other {# settings}}",
+        "secret-help": "Leave it empty to keep the old one.",
+        "own-secret-help": "The instance made it and it cannot be emptied. Deleting its row makes a new one and breaks links made with the old one.",
+        "secret-set": "Set · type a new one to replace it",
+        "clear-secret": "Clear “{label}”",
+        "clear-help": "Saving empties it.",
+        "bounds": "{min} to {max}",
+        "at-least": "At least {min}",
+        "at-most": "At most {max}",
+        "whole": "a whole number",
+        "zero-or": "0, or {min} to {max}",
+        "theirs": "{reason} Their value: {value}. What you typed is still here; save again if you need to.",
+        "push-title": "This switch does nothing alone",
+        "push-body": "The customer’s words are in the push only when both the instance and the organisation turn it on. The first 80 characters of the newest message show on the operator’s lock screen.",
+        "push-instance": "For the instance now: {value}",
+        "find-image": "Find an image in Media"
       }
     },
     "instance": {
@@ -15809,6 +15809,9 @@
             "open": {
               "label": "Open"
             },
+            "switch-on": {
+              "label": "Switch on"
+            },
             "check": {
               "label": "Check the connection (no send)"
             },
@@ -15832,6 +15835,9 @@
         },
         "channel": {
           "actions": {
+            "switch-on": {
+              "label": "Switch on"
+            },
             "check-connection": {
               "label": "Check connection"
             },
@@ -15952,6 +15958,9 @@
                     }
                   },
                   "rowActions": {
+                    "check-again": {
+                      "label": "Check again"
+                    },
                     "change": {
                       "label": "Change"
                     },
@@ -15959,14 +15968,44 @@
                       "label": "Unbind"
                     }
                   }
+                },
+                "no-pattern-yet-19": {
+                  "title": "No pattern yet",
+                  "columns": {
+                    "ev": {
+                      "label": "Event"
+                    },
+                    "v": {
+                      "label": "Variables a parameter may take"
+                    },
+                    "on": {
+                      "label": "Event’s SMS"
+                    }
+                  },
+                  "rowActions": {
+                    "bind-a-pattern": {
+                      "label": "Bind a pattern"
+                    }
+                  }
+                },
+                "callout-2": {
+                  "body": "Event “auth.otp_code_sms” has no pattern in en. With the form “pattern only”, an English sign-in code cannot be sent."
                 }
               }
+            },
+            "history": {
+              "label": "History"
             }
           }
         },
         "channelNew": {
           "title": "New channel",
           "subtitle": "The provider itself declares the fields of its connection.",
+          "actions": {
+            "providers-and-limits": {
+              "label": "Providers and limits"
+            }
+          },
           "submit": {
             "label": "Create channel",
             "toast": "Channel created; check its connection"
@@ -15993,14 +16032,14 @@
         },
         "event": {
           "actions": {
-            "send-me-a-test": {
-              "label": "Send me a test"
-            },
             "event-settings": {
               "label": "Event settings"
             }
           },
           "more": {
+            "test-the-event": {
+              "label": "Test the event"
+            },
             "switch-the-event-off": {
               "label": "Switch the event off"
             }
@@ -16026,7 +16065,15 @@
                   "body": "Kinds add up (email and SMS both go). Steps within a kind replace each other: if the first cannot, the next is tried."
                 },
                 "routes": {
-                  "title": "SMS · customer",
+                  "title": "SMS · user",
+                  "actions": {
+                    "order": {
+                      "label": "Order"
+                    },
+                    "add-a-fallback": {
+                      "label": "Add a fallback"
+                    }
+                  },
                   "columns": {
                     "pos": {
                       "label": "Step"
@@ -16071,10 +16118,16 @@
                   "rowActions": {
                     "edit-text": {
                       "label": "Edit text"
+                    },
+                    "send-it-to-me": {
+                      "label": "Send it to me"
                     }
                   }
                 }
               }
+            },
+            "history": {
+              "label": "History"
             }
           }
         },
@@ -16240,6 +16293,15 @@
             "title": "Nothing sent yet",
             "body": "Every message that leaves is logged here."
           }
+        },
+        "bots": {
+          "title": "Notifications · Chat bots",
+          "subtitle": "What the messenger posted to the bots and what became of it. Kept 30 days. What people wrote is never here.",
+          "actions": {
+            "register-bot-webhook": {
+              "label": "Register bot webhook"
+            }
+          }
         }
       },
       "dialogs": {
@@ -16310,6 +16372,7 @@
                 }
               },
               "label": "Parameters",
+              "help": "Amounts and dates are sent in the language of this pattern, like “€12.50”. A variable with no value is sent as “-”.",
               "add": "Add"
             }
           },
@@ -16320,9 +16383,17 @@
           },
           "toast": "Pattern bound"
         },
+        "recheck": {
+          "title": "Check the pattern of {name} again",
+          "body": "The same binding is sent again and the gateway says whether the pattern is approved. Nothing else changes.",
+          "confirm": {
+            "label": "Check"
+          },
+          "toast": "The gateway says: approved and usable"
+        },
         "unbindPattern": {
           "title": "Unbind “{name}”?",
-          "body": "If this event sends text messages by pattern only, none is sent in this language and to this audience without it.",
+          "body": "Without it, this event’s text cannot go in this language. The last pattern of an event sent only as a pattern is not removed: change its SMS form or bind another first.",
           "confirm": {
             "label": "Unbind"
           },
@@ -16353,6 +16424,7 @@
             }
           },
           "title": "“{name}” settings",
+          "body": "When an order is paid. Sent to the customer.",
           "confirm": {
             "label": "Save"
           },
@@ -16360,7 +16432,7 @@
         },
         "eventOff": {
           "title": "Switch “{name}” off?",
-          "body": "Until it is on again, this event sends nothing.",
+          "body": "{what} Until it is on again nothing is sent and nothing is recorded. What happens meanwhile is not caught up.",
           "confirm": {
             "label": "Switch off"
           },
@@ -16368,11 +16440,30 @@
         },
         "eventTest": {
           "title": "Test “{name}” on yourself",
-          "body": "Real messages go through the current routes to your own verified addresses: the account {who}.",
+          "body": "Sent to you with the event’s own text and channel, and sample data: an email to your address, a text to your verified phone, a push to your registered browser, an inbox message to your account. The first route that is on is tried; every other route has a test of its own.",
           "confirm": {
             "label": "Send to me"
           },
           "toast": "Test sent"
+        },
+        "routeTest": {
+          "title": "Test the {name} route",
+          "body": "A real message, with the event’s own wording and sample data, goes to you by this route’s first step that is on. A text message is billed.",
+          "callout": {
+            "body": "Fallback steps are not tried."
+          },
+          "confirm": {
+            "label": "Send test"
+          },
+          "toast": "Test sent"
+        },
+        "inboxOn": {
+          "title": "Switch “{name}” on?",
+          "body": "From now on, events with a route of this kind switched on go out through it too. What happened before is not sent.",
+          "confirm": {
+            "label": "Switch on"
+          },
+          "toast": "Channel switched on"
         },
         "route": {
           "fields": {
@@ -16385,6 +16476,9 @@
             }
           },
           "title": "“{name}” settings",
+          "callout": {
+            "body": "This text is sent as an approved pattern. Bind one on each pattern gateway, or set the event’s form to “either” to send free text."
+          },
           "confirm": {
             "label": "Save"
           },
@@ -16480,6 +16574,61 @@
           "confirm": {
             "label": "Close"
           }
+        },
+        "botWebhook": {
+          "fields": {
+            "ch": {
+              "label": "Chat channel"
+            }
+          },
+          "title": "Register a bot’s webhook",
+          "body": "A new secret is made and the messenger is told to post to this instance. Doing it again rotates the secret. The secret is never in the answer.",
+          "callout": {
+            "body": "If the channel has no token or the messenger refuses, nothing changes."
+          },
+          "confirm": {
+            "label": "Register and rotate"
+          },
+          "toast": "Bot webhook registered"
+        },
+        "botUpdate": {
+          "title": "Update {name}",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "botRetry": {
+          "title": "Try this update again?",
+          "body": "It runs again from the start, before later messages of the same chat. For a payment, the match with an order is checked again.",
+          "callout": {
+            "body": "A reply it sent before it failed may go out twice."
+          },
+          "confirm": {
+            "label": "Retry"
+          },
+          "toast": "Back in the queue"
+        },
+        "botSettle": {
+          "title": "Settle this update?",
+          "body": "It means somebody has dealt with it. The row stays until its 30 days end. It cannot be reopened or retried.",
+          "confirm": {
+            "label": "Settle"
+          },
+          "toast": "Settled"
+        },
+        "providers": {
+          "title": "Providers and limits",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "eventOn": {
+          "title": "Switch “{name}” on?",
+          "body": "From now on it is sent through its enabled routes. What happened before is not sent.",
+          "confirm": {
+            "label": "Switch on"
+          },
+          "toast": "Event switched on"
         }
       },
       "words": {
@@ -16702,15 +16851,6 @@
         "days": "{n, plural, one {# day} other {# days}}",
         "own-timing": "Its own timing",
         "no-occurrences": "No occurrences yet",
-        "provider-name": {
-          "EMAIL_SMTP": "Email through an SMTP server",
-          "SMS_IPPANEL": "SMS through IPPanel",
-          "SMS_TWILIO": "SMS through Twilio",
-          "WEB_PUSH": "Browser notifications (Web Push)",
-          "PUSH_FCM": "App notifications (Firebase)",
-          "CHAT_BOT_API": "Telegram or Bale bot",
-          "INBOX": "Inbox in the account"
-        },
         "provider-about": {
           "EMAIL_SMTP": "Email goes out through your own mail server; your mail host gives you its address and account.",
           "SMS_IPPANEL": "SMS through your IPPanel account, as free text or approved patterns.",
@@ -16773,7 +16913,88 @@
         "no-channel-of-kind-body": "Nothing goes out on this route until a channel of this kind is set up and switched on.",
         "no-steps": "This route has no steps",
         "no-steps-body": "Add a step to say which channel this message goes out through.",
-        "retype-now": "You changed where the channel points. Enter these again before saving: {secrets}."
+        "retype-now": "You changed where the channel points. Enter these again before saving: {secrets}.",
+        "bots": "Chat bots",
+        "test-route": "Test this route",
+        "to-my-account": "Open My account",
+        "history-by": "{name}: {what}",
+        "history-system": "The system",
+        "history-none": "Nothing recorded yet",
+        "history-hidden": "Your role does not read the audit log.",
+        "unavailable-provider": "{type} · unavailable",
+        "feature-first": "{kind} is switched off. Switch this feature on first: {feature}",
+        "to-features": "Features",
+        "kind-off": "{provider} · its feature is off",
+        "routes-off": "Every route off",
+        "held-mandatory": "This group is mandatory: switching it off would silence a message people must get.",
+        "held-no-route": "It has no route that is on. Switch one on first, on the event’s page.",
+        "switch-on": "Switch on",
+        "group": "Group",
+        "event-state": {
+          "off": "Off",
+          "on": "On",
+          "mandatory": "Mandatory"
+        },
+        "phone-only": "Customers with only a phone",
+        "phone-only-body": "Texts for orders, returns and order steps start off. Until you turn on the SMS route, a customer with no email hears nothing of them.",
+        "patterns-not-here": "Approved patterns are for an SMS gateway only.",
+        "every-event-has-one": "Every event sent as a pattern has one on this channel.",
+        "sms-route-off": "Off",
+        "sms-route-on": "On, not arriving",
+        "once-a-day": "At most one text a day for each account",
+        "variables-of": "This event’s variables: {list}",
+        "pattern-values": "Amounts and dates go in the pattern’s own language, and a variable with no value goes as “-”.",
+        "limit": {
+          "provider": "Provider",
+          "body": "Text limit",
+          "none": "None",
+          "chars": "{count, plural, one {# character} other {# characters}}",
+          "persian": "One part, Persian",
+          "latin": "One part, Latin",
+          "part": "{single, number} characters; {each, number} in a longer text",
+          "buttons": "Buttons",
+          "button-data": "Data of a button",
+          "bytes": "{count, plural, one {# byte} other {# bytes}}"
+        },
+        "bot": {
+          "status": "Status",
+          "any": "Any",
+          "PENDING": "Pending",
+          "HANDLED": "Handled",
+          "FAILED": "Failed",
+          "KEPT": "Kept",
+          "UNHANDLED": "Unhandled",
+          "SETTLED": "Settled",
+          "last": "Last update",
+          "none-yet": "Nothing yet",
+          "updates": "Updates",
+          "kind": "Kind",
+          "detail": "Detail",
+          "tries": "Tries",
+          "received": "Received",
+          "handled": "Handled at",
+          "no-updates": "No updates",
+          "no-updates-body": "What the messenger posts to a bot appears here.",
+          "details": "Details",
+          "retry": "Retry",
+          "settle": "Settle",
+          "note": "Retry a kept or failed row, or settle it once it is dealt with. Find the payment by its reference under Payments to review.",
+          "id": "Update id",
+          "amount": "Amount",
+          "reference": "Reference",
+          "charge": "Charge",
+          "provider-charge": "Provider charge",
+          "reason": "Reason",
+          "ref": "{amount} · ref {reference}",
+          "payment-kept": "A payment that settled nothing. Find it under Payments to review first.",
+          "find-payment": "Find the payment",
+          "no-channel": "There is no chat channel yet",
+          "no-channel-body": "Make a chat channel with the bot’s token first, then register its webhook here.",
+          "url": "URL",
+          "dialect": "Dialect",
+          "proof": "Proof"
+        },
+        "event-is": "State"
       }
     },
     "orders": {

@@ -4,59 +4,26 @@ import { getField } from "@/lib/forms/registry";
 import type { FieldMetadata } from "@/lib/forms/types";
 import type { AppError } from "@/lib/api/app-error";
 import { listSettings } from "@/lib/api/generated/quarkino-operations";
-import { emptyListQuery } from "@/lib/api/list-query";
 import { queryKeys } from "@/lib/api/query-keys";
 import { useApi } from "@/lib/api/react/hooks";
 import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
-import type { Row } from "@/lib/api/shapes";
+import type { Answer, Row } from "@/lib/api/shapes";
 import type { Reading } from "@/lib/pages/binding";
 import { resourceOf, usePage } from "@/lib/pages/PageProvider";
 
 export type Setting = Row<"listSettings", "settings">;
 
-/** The groups the core ships, which have a name here. A project's own shows its key. */
-export const GROUPS = [
-  "general",
-  "branding",
-  "contact",
-  "social",
-  "frontend",
-  "seo",
-  "search",
-  "media",
-  "ugc",
-  "legal",
-  "commerce",
-  "commerce_warranty",
-  "payments",
-  "wallet",
-  "cases",
-  "automation",
-  "notifications",
-  "realtime",
-  "clients",
-  "security",
-  "locales",
-  "instance",
-] as const;
+/** A heading, named by the server in the reader's language. */
+export type Group = Answer<"listSettings">["groups"][number];
 
-const known = (group: string) => (GROUPS as readonly string[]).includes(group);
-export const groupName = (group: string, { words }: Reading) =>
-  known(group) ? words(`group.${group}`) : group;
-
-/** The core's order first, and what a project added after it by its key. */
-export function byGroup(settings: readonly Setting[]): [group: string, settings: Setting[]][] {
-  const groups = new Map<string, Setting[]>();
-  for (const setting of settings) {
-    const own = groups.get(setting.group);
-    if (own) own.push(setting);
-    else groups.set(setting.group, [setting]);
-  }
-  const place = (group: string) =>
-    known(group) ? (GROUPS as readonly string[]).indexOf(group) : GROUPS.length;
-  return [...groups]
-    .toSorted(([a], [b]) => place(a) - place(b) || a.localeCompare(b, "en"))
-    .map(([group, own]) => [group, own.toSorted((a, b) => a.sortOrder - b.sortOrder)]);
+/** The settings under the server's headings, in the server's order. */
+export function byGroup({ groups, settings }: Settings): (Group & { settings: Setting[] })[] {
+  return groups.flatMap((group) => {
+    const own = settings.filter((setting) => setting.group === group.key);
+    return own.length === 0
+      ? []
+      : [{ ...group, settings: own.toSorted((a, b) => a.sortOrder - b.sortOrder) }];
+  });
 }
 
 /** A credential: the server takes one and never answers it. */
@@ -88,8 +55,36 @@ export function shown(setting: Setting, value: unknown, { words, locale }: Readi
   return option?.label ?? (typeof value === "string" ? value : JSON.stringify(value));
 }
 
+/** The two whose bounds have a hole in them, which a smallest and a largest cannot say. */
+const ZERO_OR: Readonly<Record<string, [min: number, max: number]>> = {
+  auth_session_max_days: [1, 3650],
+  auth_otp_resend_after_seconds: [30, 300],
+};
+
+/** What a number may be, as the server declares it. */
+function boundsOf({ key, type, config }: Setting, { words, locale }: Reading): string[] {
+  if (type !== "NUMBER") return [];
+  const say = (value: unknown) =>
+    typeof value === "number" ? new Intl.NumberFormat(locale).format(value) : null;
+  const hole = ZERO_OR[key];
+  if (hole) return [words("zero-or", { min: say(hole[0])!, max: say(hole[1])! })];
+  const min = say(config?.min);
+  const max = say(config?.max);
+  return [
+    ...(min && max ? [words("bounds", { min, max })] : []),
+    ...(min && !max ? [words("at-least", { min })] : []),
+    ...(max && !min ? [words("at-most", { max })] : []),
+    ...(config?.integer === true ? [words("whole")] : []),
+  ];
+}
+
+/** The box that empties a secret, beside the secret's own. */
+export const clearKey = (key: string) => `clear:${key}`;
+export const isClearable = (setting: Setting) =>
+  isSecret(setting) && setting.clearable === true && setting.isSet === true;
+
 /** A setting as the schema form reads a field, under its own key. */
-export function fieldOf(setting: Setting, reading: Reading): FieldMetadata {
+export function fieldsOf(setting: Setting, reading: Reading): FieldMetadata[] {
   const { words } = reading;
   const secret = isSecret(setting);
   const about = [
@@ -103,39 +98,43 @@ export function fieldOf(setting: Setting, reading: Reading): FieldMetadata {
       : setting.overridable
         ? [words("overridable")]
         : []),
-    ...(isOwnSecret(setting) ? [words("own-secret-help")] : []),
-    ...(secret && !isOwnSecret(setting) ? [words("secret-help")] : []),
-    ...(setting.type === "IMAGE" ? [words("image-help")] : []),
+    ...boundsOf(setting, reading),
+    ...(secret ? [words(isOwnSecret(setting) ? "own-secret-help" : "secret-help")] : []),
   ];
-  const type = isOwnSecret(setting)
-    ? "TEXT"
-    : secret
-      ? "PAGE_PASSWORD"
-      : setting.type === "IMAGE"
-        ? "PAGE_LATIN"
-        : setting.type;
-  return {
+  const field: FieldMetadata = {
     key: setting.key,
-    type,
+    type: secret ? "PAGE_PASSWORD" : setting.type === "IMAGE" ? "SETTING_IMAGE" : setting.type,
     label: setting.label,
     help: about.join(" · "),
     required: false,
-    readOnly: isOwnSecret(setting) || setting.type === "IMAGE" || undefined,
     config: {
-      ...(setting.type === "NUMBER" && setting.config),
+      // The bounds with a hole are left to the server, which would take 0.
+      ...(setting.type === "NUMBER" && !ZERO_OR[setting.key] && setting.config),
       ...(setting.type === "SELECT" && { options: optionsOf(setting) }),
-      ...(secret && { autocomplete: "off" }),
+      ...(setting.type === "IMAGE" && { placeholder: words("find-image") }),
+      ...(secret && {
+        autocomplete: "off",
+        placeholder: words(setting.isSet ? "secret-set" : "not-set"),
+      }),
     },
   };
+  return isClearable(setting)
+    ? [
+        field,
+        {
+          key: clearKey(setting.key),
+          type: "BOOLEAN",
+          label: words("clear-secret", { label: setting.label }),
+          help: words("clear-help"),
+          required: false,
+        },
+      ]
+    : [field];
 }
 
 /** What a form opens on. A secret opens empty, and only a new one is sent. */
-export const heldBy = (setting: Setting, reading: Reading): unknown =>
-  isOwnSecret(setting)
-    ? shown(setting, setting.value, reading)
-    : isSecret(setting)
-      ? ""
-      : (setting.value ?? undefined);
+export const heldBy = (setting: Setting): unknown =>
+  isSecret(setting) ? "" : (setting.value ?? undefined);
 
 /** An empty box is no value, and `null` is how the contract says it. */
 export const sentFor = (value: unknown): unknown =>
@@ -161,24 +160,31 @@ export function isChanged(field: FieldMetadata, opened: unknown, value: unknown)
 
 const PAGE = 100;
 
-/** Every setting this operator may see. No operation answers the groups alone. */
+export interface Settings {
+  groups: readonly Group[];
+  settings: readonly Setting[];
+}
+
+/** Every setting this operator may see, and the headings to show them under. */
 export function useSettings() {
   const { config } = usePage();
   const api = useApi();
   const root = useKeyRoot();
-  return useQuery<readonly Setting[], AppError>({
+  return useQuery<Settings, AppError>({
     queryKey: queryKeys.detail(root, resourceOf(config, listSettings), "all"),
     queryFn: async ({ signal }) => {
       const settings: Setting[] = [];
       for (let page = 1; ; page++) {
-        const { items, hasMore } = await api.list<Setting>(
-          listSettings.path,
-          listSettings.list,
-          { ...emptyListQuery(PAGE), page, sort: [{ field: "key", dir: "asc" }] },
+        const answer = await api.request<Answer<"listSettings">>({
+          method: "GET",
+          path: listSettings.path,
+          query: { page: String(page), pageSize: String(PAGE), sort: "key" },
           signal,
-        );
-        settings.push(...items);
-        if (!hasMore || items.length === 0) return settings;
+        });
+        settings.push(...answer.settings);
+        if (settings.length >= answer.total || answer.settings.length === 0) {
+          return { groups: answer.groups, settings };
+        }
       }
     },
   });

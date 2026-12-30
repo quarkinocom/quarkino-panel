@@ -24,8 +24,8 @@
       "why": "A stored value is not checked against a new type, so changing one alone leaves a setting its readers cannot use."
     },
     {
-      "at": "dialogs.delete.typed",
-      "why": "The panel's confirmation has no box to type a name in. It names the key and says what is lost."
+      "at": "views.support",
+      "why": "The switch is a setting of the core's own group, on the page every group is on; what it needs is said there, above it."
     }
   ],
   "text": {
@@ -55,8 +55,8 @@
       "Return “{name}” to the instance value?"
     ],
     "dialogs.override.body": [
-      "بازنویسی این سازمان پاک می‌شود و از این پس مقدار سامانه ({value}) دنبال می‌شود. بازنویسی تاریخچه ندارد و مقدار فعلی از دست می‌رود.",
-      "This organisation’s override is dropped and the instance value ({value}) is followed from now on. Overrides have no history; the current value is lost."
+      "مقدار فعلی این سازمان: {now}. مقدار سامانه: {value}. بازنویسی این سازمان پاک می‌شود و از این پس مقدار سامانه دنبال می‌شود. مقدار فعلی جایی نگه داشته نمی‌شود.",
+      "This organisation’s value now: {now}. Instance value: {value}. The override is dropped and the instance value is followed from now on. The current value is kept nowhere."
     ],
     "dialogs.delete.title": ["حذف «{key}»؟", "Delete “{key}”?"],
     "dialogs.delete.body": [
@@ -66,28 +66,6 @@
   },
   "words": {
     "groups": ["گروه‌های تنظیمات", "Setting groups"],
-    "group.automation": ["خودکارسازی", "Automation"],
-    "group.branding": ["برند", "Branding"],
-    "group.cases": ["پرونده‌ها", "Cases"],
-    "group.clients": ["اپ‌ها", "Clients"],
-    "group.commerce": ["فروشگاه", "Commerce"],
-    "group.commerce_warranty": ["گارانتی", "Warranty"],
-    "group.contact": ["تماس", "Contact"],
-    "group.frontend": ["وب‌سایت", "Storefront"],
-    "group.general": ["عمومی", "General"],
-    "group.instance": ["سامانه", "Instance"],
-    "group.legal": ["حقوقی", "Legal"],
-    "group.locales": ["زبان‌ها", "Languages"],
-    "group.media": ["رسانه", "Media"],
-    "group.notifications": ["اعلان‌ها", "Notifications"],
-    "group.payments": ["پرداخت", "Payments"],
-    "group.realtime": ["اتصال زنده", "Live connections"],
-    "group.search": ["جست‌وجو", "Search"],
-    "group.security": ["حساب و امنیت", "Accounts and security"],
-    "group.seo": ["سئو", "Search engines"],
-    "group.social": ["شبکه‌های اجتماعی", "Social networks"],
-    "group.ugc": ["محتوای کاربران", "User content"],
-    "group.wallet": ["کیف پول", "Wallet"],
     "type.TEXT": ["متن", "Text"],
     "type.TEXTAREA": ["متن بلند", "Long text"],
     "type.NUMBER": ["عدد", "Number"],
@@ -106,25 +84,13 @@
     "overridden": ["بازنویسی‌شده برای این سازمان", "overridden for this organisation"],
     "overridden-chip": ["بازنویسی‌شده", "Overridden"],
     "instance-value": ["مقدار سامانه: {value}", "Instance value: {value}"],
-    "secret-help": [
-      "مقدار راز نمایش داده نمی‌شود. برای تغییر، مقدار تازه بنویسید.",
-      "A secret’s value is never shown. Write a new one to change it."
-    ],
-    "own-secret-help": [
-      "این راز را سامانه خودش ساخته است. با حذف کلید، راز تازه‌ای ساخته می‌شود.",
-      "The instance made this secret itself. Deleting the key makes a new one."
-    ],
-    "image-help": [
-      "شناسهٔ یک تصویر در رسانه. فعلاً از اینجا عوض نمی‌شود.",
-      "The id of an image in Media. It cannot be changed here yet."
-    ],
     "no-settings": ["تنظیمی نیست", "No settings"],
     "overrides": ["بازنویسی‌های این سازمان", "This organisation’s overrides"],
     "return": ["بازگشت به مقدار سامانه", "Back to the instance value"],
     "separate": ["هر تغییر یک درخواست است", "Each change is a request of its own"],
     "separate-body": [
-      "اگر یکی رد شود، بقیه ذخیره شده‌اند و فقط همان باز می‌ماند. اگر کسی هم‌زمان همین مقدار را ذخیره کند، آخرین ذخیره می‌ماند.",
-      "If one is refused, the others are saved and only that one stays open. If someone saves the same value meanwhile, the last save wins."
+      "اگر یکی رد شود، بقیه ذخیره شده‌اند و فقط همان باز می‌ماند. اگر همکارتان پیش از شما همین مقدار را عوض کرده باشد، ذخیره رد می‌شود و مقدار تازه را می‌بینید.",
+      "If one is refused, the others are saved and only that one stays open. If a colleague changed the same value before you, your save is refused and you see theirs."
     ],
     "partial": ["همه‌ی تغییرها ذخیره نشد", "Not every change was saved"],
     "partial-body": [
@@ -144,6 +110,46 @@
     "count-total": [
       "{count, plural, other {# تنظیم}}",
       "{count, plural, one {# setting} other {# settings}}"
-    ]
-  }
+    ],
+    "secret-help": ["خالی بگذارید تا همان بماند.", "Leave it empty to keep the old one."],
+    "own-secret-help": [
+      "سامانه خودش آن را ساخته و خالی نمی‌شود. حذف ردیفش یک راز تازه می‌سازد و پیوندهای ساخته‌شده با قبلی را از کار می‌اندازد.",
+      "The instance made it and it cannot be emptied. Deleting its row makes a new one and breaks links made with the old one."
+    ],
+    "secret-set": [
+      "تنظیم شده · برای عوض کردن، تازه را بنویسید",
+      "Set · type a new one to replace it"
+    ],
+    "clear-secret": ["پاک کردن «{label}»", "Clear “{label}”"],
+    "clear-help": ["با ذخیره، مقدارش خالی می‌شود.", "Saving empties it."],
+    "bounds": ["از {min} تا {max}", "{min} to {max}"],
+    "at-least": ["دست‌کم {min}", "At least {min}"],
+    "at-most": ["حداکثر {max}", "At most {max}"],
+    "whole": ["عدد صحیح", "a whole number"],
+    "zero-or": ["صفر، یا از {min} تا {max}", "0, or {min} to {max}"],
+    "theirs": [
+      "{reason} مقدار تازه: {value}. نوشته‌ی شما هنوز اینجاست؛ اگر لازم است دوباره ذخیره کنید.",
+      "{reason} Their value: {value}. What you typed is still here; save again if you need to."
+    ],
+    "push-title": ["این کلید به‌تنهایی کاری نمی‌کند", "This switch does nothing alone"],
+    "push-body": [
+      "متن مشتری فقط وقتی در اعلان فوری می‌آید که هم سامانه و هم سازمان آن را روشن کرده باشند. ۸۰ نویسه‌ی اول آخرین پیام روی صفحه‌ی قفل گوشی کارشناس دیده می‌شود.",
+      "The customer’s words are in the push only when both the instance and the organisation turn it on. The first 80 characters of the newest message show on the operator’s lock screen."
+    ],
+    "push-instance": ["اکنون در سامانه: {value}", "For the instance now: {value}"],
+    "find-image": ["تصویر را در رسانه پیدا کنید", "Find an image in Media"]
+  },
+  "add": [
+    {
+      "to": "views.page.actions",
+      "index": 0,
+      "entry": {
+        "label": ["ارائه‌دهنده‌های دستیار", "Assistant’s model vendors"],
+        "icon": "sparkles",
+        "op": "listAutomationProviders",
+        "perm": "settings.list"
+      },
+      "why": "The vendors have no menu item: they are reached from here and from the feature that needs them."
+    }
+  ]
 }
