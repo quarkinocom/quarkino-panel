@@ -18,6 +18,13 @@ import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import { everyFeature, type Feature } from "./features";
 
+/** The features a refusal names: the ones that need it, or the ones it needs. */
+const inTheWay = (details: unknown): string[] => {
+  const { dependents, dependencies } = (details ?? {}) as Record<string, unknown>;
+  const named = dependents ?? dependencies;
+  return Array.isArray(named) ? named.map(String) : [];
+};
+
 /**
  * Several features at once. The server puts them in order, and answers 200 even
  * when it refused some: those stay ticked here as they were asked for, named.
@@ -29,7 +36,7 @@ export function BulkDialog({ onClose }: CustomDialogProps) {
   const toast = useToast();
   const { record: features, error, refetch } = useRecord<readonly Feature[]>(everyFeature);
   const [asked, setAsked] = React.useState<Readonly<Record<string, boolean>>>({});
-  const [refused, setRefused] = React.useState<readonly string[]>([]);
+  const [refused, setRefused] = React.useState<Answer<"setFeatures">["results"]>([]);
   const [failure, setFailure] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
 
@@ -42,6 +49,7 @@ export function BulkDialog({ onClose }: CustomDialogProps) {
     }),
   );
   const count = Object.keys(changes).length;
+  const nameOf = (key: string) => features?.find((one) => one.key === key)?.label ?? key;
 
   const send = async () => {
     setSaving(true);
@@ -52,7 +60,7 @@ export function BulkDialog({ onClose }: CustomDialogProps) {
         body: { features: changes } satisfies Body<"setFeatures">,
       })) as Answer<"setFeatures">;
       if (answer.failed > 0) {
-        setRefused(answer.results.filter(({ ok }) => !ok).map(({ key }) => key));
+        setRefused(answer.results.filter(({ ok }) => !ok));
         return;
       }
       toast({ title: t(dialog.toast!), variant: "success" });
@@ -83,11 +91,22 @@ export function BulkDialog({ onClose }: CustomDialogProps) {
                 <>
                   <p>{words("partial-body")}</p>
                   <ul className="mt-2 list-disc ps-5">
-                    {refused.map((key) => (
-                      <li key={key} dir="auto">
-                        {own.find((one) => one.key === key)?.label ?? key}
-                      </li>
-                    ))}
+                    {refused.map(({ key, error: reason, details }) => {
+                      const others = inTheWay(details);
+                      return (
+                        <li key={key}>
+                          <bdi className="font-medium">{nameOf(key)}</bdi>
+                          {reason && <p dir="auto">{reason}</p>}
+                          {others.length > 0 && (
+                            <p>
+                              <bdi>
+                                {new Intl.ListFormat(reading.locale).format(others.map(nameOf))}
+                              </bdi>
+                            </p>
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </>
               }

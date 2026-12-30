@@ -85,6 +85,9 @@ test("several at once sends what changed and names what was refused", async () =
   fireEvent.click(within(dialog).getByRole("button", { name: "Apply the changes" }));
   const alert = await within(dialog).findByRole("alert");
   assert.ok(within(alert).getByText("Shipping"));
+  // The server's sentence, and what is in the way by its name rather than its key.
+  assert.ok(within(alert).getByText("Disable these first: checkout."));
+  assert.ok(within(alert).getByText("Checkout and orders"));
   assert.ok(within(alert).queryByText("SMS") === null);
   assert.deepEqual(writes(sent)[0]!.body, { features: { shipping: false, sms: true } });
 });
@@ -127,4 +130,19 @@ test("switching ticked rows off asks first, and keeps ticked the one the server 
       "true",
     ),
   );
+});
+
+test("a switch that needs an account leads to where it is entered", async () => {
+  const { pushed } = renderScreen(<FeaturesScreen />, all);
+  await switchOf("Reviews");
+  const follow = async (key: string, name: string) => {
+    const menu = within(rowOf(key))
+      .getAllByRole("button")
+      .find((one) => one.getAttribute("aria-haspopup"))!;
+    fireEvent.keyDown(menu, { key: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name }));
+  };
+  await follow("content_automation", "Assistant’s model vendors");
+  await follow("chat_notifications", "Where its account is entered");
+  assert.deepEqual(pushed, ["/system/assistant", "/system/notifications/bots"]);
 });

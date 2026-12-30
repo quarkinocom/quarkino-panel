@@ -3,7 +3,7 @@ import { setFeatures } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body } from "@/lib/api/shapes";
 import type { ConfirmDialogBinding, ListBinding, PageBinding, Reading } from "@/lib/pages/binding";
 
-import { everyFeature, type Feature } from "./features";
+import { ACCOUNTS, everyFeature, isAssistant, type Feature } from "./features";
 import { BulkDialog } from "./BulkDialog";
 import { RefusedDialog } from "./RefusedDialog";
 
@@ -95,6 +95,7 @@ const turned = (enabled: boolean): ConfirmDialogBinding<Feature> => ({
 });
 
 export const binding: PageBinding = {
+  movesMenu: true,
   views: { list },
   actions: {
     "switch-off": {
@@ -104,6 +105,14 @@ export const binding: PageBinding = {
         feature.enabled && held(feature) ? words(feature.core ? "core" : "needed") : null,
     },
     "switch-on": { when: (feature: Feature) => !feature.enabled },
+    "assistant-s-model-vendors": {
+      when: isAssistant,
+      href: ({ key }: Feature) => ACCOUNTS[key] ?? null,
+    },
+    "where-its-account-is-entered": {
+      when: (feature: Feature) => feature.key in ACCOUNTS && !isAssistant(feature),
+      href: ({ key }: Feature) => ACCOUNTS[key] ?? null,
+    },
     "why-can-t-it-go-off": { when: (feature: Feature) => feature.enabled && held(feature) },
   },
   dialogs: {

@@ -15,6 +15,10 @@
     {
       "at": "dialogs.bulk.fields",
       "why": "The boxes are the features themselves with the state they are in, so the dialog is drawn by hand."
+    },
+    {
+      "at": "dialogs.bulkResult",
+      "why": "What each row was answered stands in the dialog that sent it, where the refused ones are still ticked to send again."
     }
   ],
   "text": {
@@ -62,13 +66,23 @@
     ],
     "partial": ["همه‌ی تغییرها انجام نشد", "Not every change was made"],
     "partial-body": [
-      "این‌ها رد شدند. هر کدام را جداگانه امتحان کنید تا دلیلش را ببینید.",
-      "These were refused. Try each alone to see why."
+      "این‌ها رد شدند و هنوز علامت خورده‌اند:",
+      "These were refused, and are still ticked as you asked:"
     ],
     "count-total": [
       "{count, plural, other {# قابلیت}}",
       "{count, plural, one {# feature} other {# features}}"
     ],
     "count-on": ["{count, plural, other {# روشن}}", "{count, plural, other {# on}}"]
-  }
+  },
+  "add": [
+    {
+      "to": "views.list.rowActions",
+      "entry": {
+        "label": ["جای وارد کردن حساب آن", "Where its account is entered"],
+        "icon": "key"
+      },
+      "why": "A switch for a message service does nothing until the service has an account, which is entered on another page."
+    }
+  ]
 }

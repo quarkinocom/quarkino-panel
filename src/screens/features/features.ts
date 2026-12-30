@@ -10,6 +10,19 @@ export type Feature = Row<"listFeatures", "features"> & {
   nameOf: (key: string) => string;
 };
 
+/**
+ * Where the account of a service behind a switch is entered. The switch alone
+ * sends nothing: a vendor, a gateway or a bot is set up on its own page.
+ */
+export const ACCOUNTS: Readonly<Record<string, string>> = {
+  content_automation: "/system/assistant",
+  image_description: "/system/assistant",
+  sms_notifications: "/system/notifications",
+  web_push_notifications: "/system/notifications",
+  chat_notifications: "/system/notifications/bots",
+};
+export const isAssistant = ({ key }: Pick<Feature, "key">) => ACCOUNTS[key] === "/system/assistant";
+
 /** Every feature there is, in the one answer the operation has. */
 export const everyFeature = {
   operation: listFeatures,

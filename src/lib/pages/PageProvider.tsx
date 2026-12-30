@@ -199,7 +199,8 @@ export function PageProvider({
         return (
           backend === root.backend &&
           workspace === root.workspace &&
-          String(resource).startsWith(`${config.id}/`) &&
+          (String(resource).startsWith(`${config.id}/`) ||
+            (binding.movesMenu === true && resource === "navigation")) &&
           !(gone && queryKey.some((part) => typeof part === "string" && reads(part, gone)))
         );
       },
