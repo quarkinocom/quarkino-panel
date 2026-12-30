@@ -17,14 +17,7 @@ import type { FieldBinding, FieldChoice, Reading } from "./binding";
 import { instantOf } from "@/lib/instant";
 import { FIELD_TYPES } from "./field-types";
 import type { PageText } from "./PageProvider";
-import {
-  isRows,
-  MoneyField,
-  RowsField,
-  validateRows,
-  type RowsConfig,
-  type RowValue,
-} from "./rows-field";
+import { isRows, MoneyField, validateRows, type RowsConfig, type RowValue } from "./rows-field";
 import type { PageField } from "./schema";
 
 export { instantOf };
@@ -120,6 +113,12 @@ const DateTimeField = dynamic(
   () => import("./time-fields").then((module) => module.DateTimeField),
   { loading: ControlPlaceholder },
 );
+
+/** The rows of a repeater: what a form needs before they are drawn is in `rows-field`. */
+const RowsField = dynamic(() => import("./RowsField").then((module) => module.RowsField), {
+  loading: ControlPlaceholder,
+  ssr: false,
+});
 
 let registered = false;
 
