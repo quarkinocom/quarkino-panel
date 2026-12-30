@@ -126,6 +126,11 @@ export interface RowSource<Row> {
 }
 
 export interface ColumnBinding<Row> extends Fact<Row> {
+  /**
+   * With `names`: drawn only where they know more than one, for a column that
+   * tells the rows of several owners apart and says nothing to one of them.
+   */
+  tellsApart?: true;
   /** The field the server sorts by. Left out where it does not sort by this. */
   sort?: string;
   /** For a `toggle`: the row actions that switch it on and off. */
