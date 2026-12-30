@@ -462,6 +462,8 @@ test("an entry's body is written with a heading, a list and a picture from the l
   // answered with what was sent — which is what a backend that kept it says.
   let sent: { data?: Record<string, unknown> } | null = null;
   await page.route(/\/api\/backend\/admin\/entries\/ent_1(\?|$)/, async (route) => {
+    // Kept before it goes on, so no read that follows the write can be ahead of it.
+    if (route.request().method() === "PATCH") sent = route.request().postDataJSON();
     if (route.request().method() !== "GET" || !sent) return route.fallback();
     const response = await route.fetch();
     const json = (await response.json()) as { entry: { data: Record<string, unknown> } };
@@ -470,8 +472,8 @@ test("an entry's body is written with a heading, a list and a picture from the l
   });
   const saved = page.waitForRequest((request) => request.method() === "PATCH");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  sent = (await saved).postDataJSON() as { data?: Record<string, unknown> };
-  const html = String(sent.data?.body);
+  const written = (await saved).postDataJSON() as { data?: Record<string, unknown> };
+  const html = String(written.data?.body);
   expect(html).toContain("<h2>Spring notes</h2>");
   expect(html).toContain("<ul><li><p>Cotton</p></li><li><p>Linen</p></li></ul>");
   expect(html).toMatch(/<img src="\/images\/cards\/card-01\.png" alt="A shop window in autumn"/);
