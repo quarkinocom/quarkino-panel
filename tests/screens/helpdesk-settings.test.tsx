@@ -215,3 +215,9 @@ test("a revoked widget is read only", async () => {
   assert.equal(screen.queryByRole("link", { name: "Edit" }), null);
   assert.equal(screen.queryByRole("button", { name: /Make a new one/ }), null);
 });
+
+test("the list of a team's agents leads back to the teams", async () => {
+  renderScreen(<HelpdeskSettingsScreen view="agents" params={{ id: "dep_support" }} />, as);
+  const trail = within(await screen.findByRole("navigation", { name: "Breadcrumb" }));
+  assert.equal(trail.getByRole("link").getAttribute("href"), "/engagement/helpdesk/settings");
+});

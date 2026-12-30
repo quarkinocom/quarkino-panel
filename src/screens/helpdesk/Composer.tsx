@@ -190,12 +190,10 @@ export function Composer({
           if (next) changeDraft(id, (now) => ({ ...now, visibility: next as Visibility }));
         }}
       >
-        <ToggleGroupItem value="PUBLIC">
-          <PageIcon name="send" />
+        <ToggleGroupItem value="PUBLIC" icon={<PageIcon name="send" />}>
           {words("to-customer")}
         </ToggleGroupItem>
-        <ToggleGroupItem value="INTERNAL">
-          <PageIcon name="lock" />
+        <ToggleGroupItem value="INTERNAL" icon={<PageIcon name="lock" />}>
           {words("internal-note")}
         </ToggleGroupItem>
       </ToggleGroup>

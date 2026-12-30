@@ -200,6 +200,10 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const tPages = useTranslations("pages");
   const { session } = useSession();
   const title = t(view.title, params);
+  // A list under another page leads back to it, as every page under one does: from the
+  // phone's top bar, or from the line above its title.
+  const trail = useTrail(view, title);
+  usePublishShellTitle(trail.length > 0 ? title : undefined);
   const [asked, ask] = useListQueryUrl(PAGE);
   // Views of a list this role may not read would be refused with it.
   const saved = usePageSavedViews(
@@ -357,6 +361,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const badges = binding.chips?.(reading) ?? [];
   return (
     <ListShell
+      breadcrumb={trail.length > 0 && !phone ? trail : undefined}
       title={
         badges.length > 0 ? (
           <>
