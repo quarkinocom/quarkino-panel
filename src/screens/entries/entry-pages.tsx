@@ -8,20 +8,14 @@ import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { defaultLocale, locales } from "@/i18n/config";
-import {
-  createEntry,
-  getEntry,
-  listRoles,
-  updateEntry,
-} from "@/lib/api/generated/quarkino-operations";
-import { useApi } from "@/lib/api/react/hooks";
+import { isAppError } from "@/lib/api/app-error";
+import { createEntry, listRoles, updateEntry } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Row } from "@/lib/api/shapes";
 import type { FormValues } from "@/lib/forms/types";
 import { ReadFailure } from "@/lib/pages/blocks";
 import type { ChoiceSource } from "@/lib/pages/binding";
 import { useChoices } from "@/lib/pages/choices";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
-import { fillPath } from "@/lib/pages/schema";
 
 import { ContentForm } from "./lazy";
 import { languageName, thisEntry, typeNames, type Entry } from "./entries";
@@ -125,7 +119,6 @@ export function NewEntry() {
 function Editing({ entry, onReload }: { entry: Entry; onReload: () => void }) {
   const { perform, reading, tools } = usePage();
   const { words } = reading;
-  const api = useApi();
   const [opened] = React.useState(entry);
   const [conflict, setConflict] = React.useState(false);
   const { fields, error, refetch } = useTypeFields(opened.contentTypeId);
@@ -140,17 +133,15 @@ function Editing({ entry, onReload }: { entry: Entry; onReload: () => void }) {
   const save = async (values: FormValues, data: Record<string, unknown> | undefined) => {
     const body = entryChanges(values, data, opened);
     if (Object.keys(body).length > 0) {
-      // The write carries no version and the later one wins without a word, so
-      // whether somebody was faster is asked here.
-      const { entry: now } = await api.request<Answer<"getEntry">>({
-        method: "GET",
-        path: fillPath(getEntry.path, { id }),
-      });
-      if (now?.updatedAt !== opened.updatedAt) {
-        setConflict(true);
-        throw new Error("Somebody else saved this entry first.");
+      try {
+        await perform(updateEntry, {
+          params: { id },
+          body: { ...body, version: opened.version },
+        });
+      } catch (error) {
+        if (isAppError(error) && error.changedSinceRead) setConflict(true);
+        throw error;
       }
-      await perform(updateEntry, { params: { id }, body });
     }
     tools.go("detail", { id });
   };

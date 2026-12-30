@@ -21,12 +21,14 @@ const AUDIENCES: Audience[] = [
     label: "All users",
     description: "Every active account.",
     takesParams: false,
+    paramOptions: {},
   },
   {
     key: "with_identity",
     label: "People with a sign-in provider",
     description: "Accounts linked to one provider.",
     takesParams: true,
+    paramOptions: { provider: [{ value: "google", label: "Google" }] },
   },
 ];
 
@@ -158,7 +160,7 @@ export function broadcastAnswers(): FixtureAnswer[] {
       getBroadcast,
       ({ params }) => {
         const found = find(params.id);
-        return found ? ok({ broadcast: found }) : missing();
+        return found ? ok({ broadcast: found, skippedByReason: [] }) : missing();
       },
     ],
     [

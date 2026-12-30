@@ -11,3 +11,4 @@ export const previewContentTypeSaleRules = {"id":"previewContentTypeSaleRules","
 export const reorderContentTypeFields = {"id":"reorderContentTypeFields","method":"PATCH","path":"/admin/content-types/{id}/fields/reorder","access":{"kind":"permission","permission":"content_types.edit"}} as const satisfies Operation;
 export const setContentTypeSaleRules = {"id":"setContentTypeSaleRules","method":"PUT","path":"/admin/content-types/{key}/sale-rules","access":{"kind":"target"}} as const satisfies Operation;
 export const updateContentType = {"id":"updateContentType","method":"PATCH","path":"/admin/content-types/{id}","access":{"kind":"permission","permission":"content_types.edit"}} as const satisfies Operation;
+export const updateContentTypeField = {"id":"updateContentTypeField","method":"PATCH","path":"/admin/content-types/{id}/fields/{fieldId}","access":{"kind":"permission","permission":"content_types.edit"}} as const satisfies Operation;

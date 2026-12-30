@@ -23,13 +23,16 @@ export interface MediaAsset {
   mimeType: string;
   sizeBytes: number;
   originalName: string;
-  /** Proxied by the backend — *"never a raw bucket URL"*. Nothing here builds one. */
-  url: string;
+  /**
+   * Proxied by the backend — *"never a raw bucket URL"*. Nothing here builds one.
+   * `null` for a private file, which has no address of its own.
+   */
+  url: string | null;
   width?: number | null;
   height?: number | null;
   durationSec?: number | null;
   /** Named renditions: webp, thumb, card, full. Empty for videos. */
-  variants?: Record<string, { url: string; width: number; height: number }>;
+  variants?: Record<string, { url: string | null; width: number; height: number }>;
   /** What a screen reader says, by locale. Absent or empty where nobody wrote one. */
   altText?: Record<string, string>;
 }

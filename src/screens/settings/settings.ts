@@ -59,22 +59,10 @@ export function byGroup(settings: readonly Setting[]): [group: string, settings:
     .map(([group, own]) => [group, own.toSorted((a, b) => a.sortOrder - b.sortOrder)]);
 }
 
-/**
- * The contract does not say which settings hold a secret, so the core's own
- * are named here. Their value never reaches the page, whatever it looks like.
- */
-const OWN_SECRETS = ["content_preview_secret", "revalidate_webhook_secret", "address_hash_key"];
-const TYPED_SECRETS = ["security_captcha_secret", "wallet_cafebazaar_api_secret"];
-/** The envelope a stored secret comes in: a version and three parts. */
-const ENVELOPE = /^v\d+:[^:]+:[^:]+:[^:]+$/;
-
-export const isOwnSecret = ({ key }: Setting) => OWN_SECRETS.includes(key);
-export const isSecret = (setting: Setting) =>
-  isOwnSecret(setting) ||
-  TYPED_SECRETS.includes(setting.key) ||
-  [setting.value, setting.instanceValue].some(
-    (value) => typeof value === "string" && ENVELOPE.test(value),
-  );
+/** A credential: the server takes one and never answers it. */
+export const isSecret = ({ isSecret: secret }: Setting) => secret === true;
+/** One the instance made for itself. It is deleted to have a new one made. */
+export const isOwnSecret = (setting: Setting) => isSecret(setting) && setting.clearable === false;
 
 interface Option {
   value: string;
@@ -92,8 +80,8 @@ const optionsOf = ({ config }: Setting): Option[] => {
 
 /** A value as a person reads it. */
 export function shown(setting: Setting, value: unknown, { words, locale }: Reading): string {
+  if (isSecret(setting)) return words(setting.isSet ? "set" : "not-set");
   if (value === null || value === undefined || value === "") return words("not-set");
-  if (isSecret(setting)) return words("set");
   if (typeof value === "boolean") return words(value ? "yes" : "no");
   if (typeof value === "number") return new Intl.NumberFormat(locale).format(value);
   const option = optionsOf(setting).find((one) => one.value === value);

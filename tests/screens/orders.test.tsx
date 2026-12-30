@@ -264,6 +264,19 @@ test("an order with no move for this operator offers none to make", async () => 
   assert.equal(screen.queryByRole("button", { name: "Move to…" }), null);
 });
 
+/** The gateway was asked for the money and said nothing: a named refusal, and never one to repeat. */
+const GATEWAY_SILENT = {
+  ok: false,
+  status: 502,
+  body: {
+    error: {
+      code: "BAD_GATEWAY",
+      key: "order_payment.refund_unanswered",
+      message: "The gateway did not answer.",
+    },
+  },
+};
+
 test("an order somebody moved since it was read is not moved again, and is read anew", async () => {
   const { sent } = renderScreen(detail("ord_1"), {
     ...as,
@@ -287,7 +300,7 @@ test("an order somebody moved since it was read is not moved again, and is read 
   await within(dialog).findByRole("radio", { name: "Send to the workshop" });
   const reads = sent.filter(({ path }) => path === "/admin/orders/ord_1").length;
   fireEvent.submit(dialog.querySelector("form")!);
-  assert.ok(await within(dialog).findByText(/Somebody moved this order after you opened it/));
+  assert.ok(await within(dialog).findByText("Changed since read."));
   await waitFor(() =>
     assert.ok(sent.filter(({ path }) => path === "/admin/orders/ord_1").length > reads),
   );
@@ -364,6 +377,25 @@ test("a move with no answer is pressed again under the same key, and the order i
   assert.ok(first!.idempotencyKey && first!.idempotencyKey.length >= 16);
   assert.equal(second!.idempotencyKey, first!.idempotencyKey);
   assert.deepEqual(second!.body, first!.body);
+});
+
+test("a move the gateway did not answer is not offered again, and the order is read anew", async () => {
+  const { sent } = renderScreen(detail("ord_2"), {
+    ...as,
+    answer: ({ method }) => (method === "PATCH" ? GATEWAY_SILENT : null),
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Move to…" }));
+  const form = await screen.findByRole("dialog");
+  fireEvent.click(await within(form).findByRole("radio", { name: "Cancel the order" }));
+  fireEvent.submit(form.querySelector("form")!);
+  const dialog = await screen.findByRole("alertdialog");
+  const [why, typed] = within(dialog).getAllByRole("textbox");
+  fireEvent.change(typed!, { target: { value: "QK-10481" } });
+  fireEvent.change(why!, { target: { value: "The customer called to cancel" } });
+  confirm(dialog, "Move");
+  await waitFor(() => assert.ok(screen.queryByRole("alertdialog") === null));
+  assert.ok(await screen.findByText("The gateway did not answer."));
+  assert.equal(writes(sent).length, 1);
 });
 
 test("a refund is offered only where the server says it is possible", async () => {

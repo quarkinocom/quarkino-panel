@@ -43,6 +43,7 @@ const moving = (overrides: Partial<Migration>): Migration => ({
   target: "archive",
   dryRun: false,
   activate: true,
+  activated: null,
   status: "QUEUED",
   cancelRequested: false,
   rowsTotal: 1000,

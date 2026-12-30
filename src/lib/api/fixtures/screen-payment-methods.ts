@@ -17,6 +17,8 @@ const method = (id: string, key: string, title: string, more: Partial<Method> = 
   title,
   providerKey: "offline",
   enabled: true,
+  configured: true,
+  missingFields: [],
   isOffline: true,
   currencyCodes: ["IRR"],
   credentialFields: [],
@@ -69,6 +71,7 @@ const provider = (
   localizedLabel: label,
   credentialFields,
   settingFields,
+  registrations: [],
 });
 
 /**

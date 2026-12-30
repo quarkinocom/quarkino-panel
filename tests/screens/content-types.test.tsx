@@ -473,7 +473,7 @@ test("settings open on the type's own, and send its other sections back", async 
   submit();
   await waitFor(() => assert.equal(writes(sent).length, 1));
   const { config, ...rest } = writes(sent)[0]!.body as { config: Record<string, unknown> };
-  assert.deepEqual(rest, {});
+  assert.deepEqual(rest, { version: "2026-12-01T09:00:00.000Z" });
   assert.deepEqual(config.hierarchy, { enabled: true, maxDepth: 6, composedUrls: true });
   assert.deepEqual(config.layout, { enabled: true, container: "wide" });
   assert.ok(!Object.hasOwn(config, "sale"));

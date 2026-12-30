@@ -481,12 +481,14 @@ test("a sheet goes back whole, without the values of what is off", () => {
     values: { "a.b": "x", c: 2, rows: [{ n: 1 }], d: "z" },
     disabledGroupIds: [],
     disabledKeyIds: [],
+    version: null,
   });
   const typed = { g0: { ...held.g0, "k1-on": false }, g1: { ...held.g1, on: false } };
   assert.deepEqual(sheetBody(typed, sheet), {
     values: { "a.b": "x", rows: [{ n: 1 }] },
     disabledGroupIds: ["g2"],
     disabledKeyIds: ["c"],
+    version: null,
   });
   const drawn = sheetFields(sheet, typed, reading);
   assert.deepEqual(
@@ -574,7 +576,10 @@ test("an edit sends the one thing that changed", async () => {
   type(await screen.findByDisplayValue("Spring collection"), "Spring, at last");
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
-  assert.deepEqual(writes(sent)[0]!.body, { title: "Spring, at last" });
+  assert.deepEqual(writes(sent)[0]!.body, {
+    title: "Spring, at last",
+    version: "2026-06-10T09:00:00.000Z",
+  });
   await waitFor(() => assert.deepEqual(pushed, ["/content/entries/ent_1"]));
 });
 
@@ -585,29 +590,25 @@ test("a change to a field sends the others with it, as they were", async () => {
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.deepEqual(writes(sent)[0]!.body, {
     data: { summary: "What comes next.", related: "ent_1" },
+    version: "2026-06-10T09:00:00.000Z",
   });
 });
 
-test("somebody else's save is not written over", async () => {
-  let reads = 0;
+test("somebody else's save is not written over, and theirs can be read", async () => {
+  let refused = false;
   const { sent } = renderScreen(<EntriesScreen view="edit" params={{ id: "ent_2" }} />, {
     ...all,
-    answer: ({ method, path }) => {
-      if (method !== "GET" || path !== "/admin/entries/ent_2") return null;
-      reads += 1;
+    answer: ({ method }) => {
+      if (method !== "PATCH" || refused) return null;
+      refused = true;
       return {
-        ok: true,
-        status: 200,
+        ok: false,
+        status: 409,
         body: {
-          entry: {
-            id: "ent_2",
-            contentTypeId: "cty_5",
-            title: "Summer plans",
-            slug: "summer-plans",
-            locale: "en",
-            status: "DRAFT",
-            data: { summary: "Mine" },
-            updatedAt: `2026-06-1${reads}T09:00:00.000Z`,
+          error: {
+            code: "CONFLICT",
+            key: "common.changed_since_read",
+            message: "Somebody saved this after you opened it.",
           },
         },
       };
@@ -616,7 +617,9 @@ test("somebody else's save is not written over", async () => {
   type(await screen.findByDisplayValue("Summer plans"), "Mine too");
   fireEvent.submit(document.querySelector("form")!);
   assert.ok(await screen.findByText("Someone else saved this first"));
-  assert.equal(writes(sent).length, 0);
+  const { title, version } = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.equal(title, "Mine too");
+  assert.ok(typeof version === "string", "the version the form was opened on");
   assert.ok(screen.getByDisplayValue("Mine too"));
 });
 
@@ -694,6 +697,7 @@ test("the spec sheet is filled in and sent whole", async () => {
     values: { spk_1: "Cotton", spk_2: 200, spk_3: true },
     disabledGroupIds: [],
     disabledKeyIds: [],
+    version: "2026-12-01T09:00:00.000Z",
   });
 });
 

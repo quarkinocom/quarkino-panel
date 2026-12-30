@@ -373,8 +373,28 @@ test("a corrected address is sent whole, with nothing the contract has not", asy
       province: "Tehran",
       zip: "1111111111",
       countryCode: "IR",
+      divisionId: "div_1",
+      secondPhone: "+982100000023",
+      latitude: 35.7,
+      longitude: 51.4,
     },
   });
+});
+
+test("another town drops the place it was matched to, and a point is typed in either digits", async () => {
+  const { sent } = renderScreen(edit("ord_1"), as);
+  await press("Correct the address");
+  const dialog = await screen.findByRole("dialog");
+  type(dialog, /^City/, "Karaj");
+  type(dialog, /^Latitude/, "۳۵٫۸۴");
+  type(dialog, /^Longitude/, "50.93");
+  submit(dialog);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const { address } = writes(sent)[0]!.body as { address: Record<string, unknown> };
+  assert.deepEqual(
+    [address.city, address.divisionId, address.latitude, address.longitude, address.secondPhone],
+    ["Karaj", null, 35.84, 50.93, "+982100000023"],
+  );
 });
 
 test("a line is removed from a placed order by its own id", async () => {

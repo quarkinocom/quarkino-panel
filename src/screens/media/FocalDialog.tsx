@@ -89,7 +89,7 @@ export function FocalDialog({ record, onClose }: CustomDialogProps) {
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- the backend's own address */}
             <img
-              src={asset.variants.full?.url ?? asset.url}
+              src={asset.variants.full?.url ?? asset.url ?? undefined}
               alt=""
               onError={() => setUnseen(true)}
               className="rounded-item max-h-80 max-w-full"

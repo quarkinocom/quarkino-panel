@@ -22,7 +22,7 @@ import type { CustomDialogProps, PageParams } from "@/lib/pages/binding";
 import { instantOf } from "@/lib/pages/instant";
 import { usePage } from "@/lib/pages/PageProvider";
 
-import { addressBindings, addressFields, sentAddress } from "./address";
+import { addressBindings, addressFields, heldAddress, sentAddress } from "./address";
 import { PIECES, type FoundPiece } from "./desk";
 import {
   couponFields,
@@ -82,8 +82,10 @@ export function DraftAddressDialog({ record, onClose }: CustomDialogProps) {
       operation={setOrderDraftAddress}
       fields={addressFields}
       bindings={addressBindings}
-      initial={{ ...draft.shipTo }}
-      body={(values): Body<"setOrderDraftAddress"> => ({ address: sentAddress(values) })}
+      initial={heldAddress(draft.shipTo)}
+      body={(values): Body<"setOrderDraftAddress"> => ({
+        address: sentAddress(values, draft.shipTo),
+      })}
       onClose={onClose}
     />
   );

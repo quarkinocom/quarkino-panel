@@ -15,6 +15,9 @@ import { OpenPrivately } from "./OpenPrivately";
 function Picture({ asset }: { asset: Asset }) {
   const { reading } = usePage();
   const frame = "bg-surface-sunken rounded-item max-h-96 w-full object-contain";
+  if (!asset.url) {
+    return <p className="text-theme-sm text-foreground-muted">{reading.words("is-private")}</p>;
+  }
   if (asset.kind === "VIDEO") {
     return (
       // What is said in it is in no field of the contract, so there is no track to give.
@@ -22,7 +25,7 @@ function Picture({ asset }: { asset: Asset }) {
         controls
         preload="none"
         src={asset.url}
-        poster={asset.poster?.url}
+        poster={asset.poster?.url ?? undefined}
         aria-label={asset.originalName}
         className={frame}
       />
@@ -37,9 +40,9 @@ function Picture({ asset }: { asset: Asset }) {
 /** A picture, or a line saying there is none to show where the file cannot be had. */
 function Still({ asset, className }: { asset: Asset; className: string }) {
   const { reading } = usePage();
-  const src = asset.variants.full?.url ?? asset.url;
-  const [failed, setFailed] = React.useState<string | null>(null);
-  if (failed === src) {
+  const src = asset.variants.full?.url ?? asset.url ?? undefined;
+  const [failed, setFailed] = React.useState<string>();
+  if (!src || failed === src) {
     return <p className="text-theme-sm text-foreground-muted">{reading.words("preview-failed")}</p>;
   }
   return (
@@ -75,18 +78,28 @@ export function Preview({ record }: { record: Asset }) {
               {words(record.poster ? "poster-change" : "poster-choose")}
             </Button>
           )}
-          <CopyButton size="sm" variant="outline" value={record.url} copiedLabel={words("copied")}>
-            {words("copy")}
-          </CopyButton>
-          <Button asChild size="sm" variant="outline">
-            <a href={record.url} target="_blank" rel="noreferrer">
-              {words("open-original")}
-            </a>
-          </Button>
-          {/* The record does not say whether a file is private, so each one offers it. */}
-          <OpenPrivately asset={record} />
+          {record.url && (
+            <>
+              <CopyButton
+                size="sm"
+                variant="outline"
+                value={record.url}
+                copiedLabel={words("copied")}
+              >
+                {words("copy")}
+              </CopyButton>
+              <Button asChild size="sm" variant="outline">
+                <a href={record.url} target="_blank" rel="noreferrer">
+                  {words("open-original")}
+                </a>
+              </Button>
+            </>
+          )}
+          {record.isPrivate && <OpenPrivately asset={record} />}
         </div>
-        <p className="text-theme-sm text-foreground-muted">{words("private-help")}</p>
+        {record.isPrivate && (
+          <p className="text-theme-sm text-foreground-muted">{words("private-help")}</p>
+        )}
       </CardContent>
     </BlockCard>
   );

@@ -8865,7 +8865,8 @@
           "SVG": "SVG",
           "RAW": "Files",
           "unfiled": "Unfiled"
-        }
+        },
+        "is-private": "This file is private, so it has no preview."
       }
     },
     "links": {
@@ -18238,7 +18239,14 @@
           "province": "Province",
           "zip": "Postcode",
           "country": "Country code",
-          "country-help": "Two letters, such as IR"
+          "country-help": "Two letters, such as IR",
+          "second": "Second phone",
+          "second-help": "Optional; a landline is fine.",
+          "latitude": "Latitude",
+          "latitude-help": "The map point, optional. Copy it from a map app.",
+          "longitude": "Longitude",
+          "longitude-help": "Give both or neither.",
+          "degrees": "Write a number of degrees, like 35.7."
         },
         "adjust": {
           "mode": "Discount as",
@@ -18281,7 +18289,6 @@
         "draft-unanswered": "No answer came, and the draft may have been opened. Open it again as it is: it is opened once, however often it is sent. Change it first, and it is another draft.",
         "see-drafts": "See the drafts",
         "line-unanswered": "No answer came, and the line may have been added. Send the same again: it asks about this same line, and it is added once.",
-        "moved-since": "Somebody moved this order after you opened it, and your move was not made. It has been read again: look at where it is now, and choose again.",
         "cancel-reason": "Why is it cancelled? It is kept on the order.",
         "no-payments": "Nobody has tried to pay this order yet.",
         "payment-PENDING": "Waiting",

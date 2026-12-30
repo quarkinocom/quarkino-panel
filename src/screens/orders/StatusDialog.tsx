@@ -5,7 +5,7 @@ import * as React from "react";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
-import { isAppError, type AppError } from "@/lib/api/app-error";
+import { isAppError, isUnanswered } from "@/lib/api/app-error";
 import {
   getOrder,
   getOrderWorkflow,
@@ -24,8 +24,8 @@ import { shippedName } from "@/lib/pages/shipped";
 import { SHIPPED_MOVES } from "../order-workflow/workflow";
 import { statusFields } from "./dialog-fields";
 import { DialogForm, takenOver } from "./DialogForm";
+import { gatewaySilent } from "./money-back";
 import { amount, stateChip, text, type ListedOrder } from "./orders";
-import { isUnanswered } from "./sent-once";
 
 const WORKFLOW: RecordSource<Answer<"getOrderWorkflow">> = { operation: getOrderWorkflow };
 
@@ -34,9 +34,6 @@ const ENDS = ["CANCELLED", "REFUNDED"];
 
 /** The guard that has an operator say why: a cancel of somebody else's order. */
 const SAYS_WHY = "guard.customer_confirmed";
-
-/** Somebody moved the order after it was read here. */
-export const CHANGED = "common.changed_since_read";
 
 type Transition = Answer<"getOrderWorkflow">["transitions"][number];
 
@@ -130,10 +127,10 @@ export function StatusDialog({ record, onClose }: CustomDialogProps) {
         body: requestOf(values, order.status, reason),
       });
     } catch (failure) {
-      if (!isAppError(failure) || failure.key !== CHANGED) throw failure;
-      tools.refresh();
-      const told: AppError = { ...failure, fields: undefined, message: words("moved-since") };
-      throw told;
+      // Somebody moved it, or money came in the moment before: the sentence says
+      // which, and the order is read again for the operator to choose anew.
+      if (isAppError(failure) && failure.changedSinceRead) tools.refresh();
+      throw failure;
     }
   };
 
@@ -167,9 +164,13 @@ export function StatusDialog({ record, onClose }: CustomDialogProps) {
           try {
             await save(asked, reason);
           } catch (error) {
-            const unanswered = isUnanswered(error);
-            setSilent(unanswered);
-            if (unanswered) tools.refresh();
+            setSilent(isUnanswered(error));
+            tools.refresh();
+            if (gatewaySilent(error)) {
+              toast({ title: error.message, variant: "warning" });
+              onClose();
+              return;
+            }
             throw error;
           }
           toast({ title: t("dialogs.status.toast"), variant: "success" });

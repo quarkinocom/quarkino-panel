@@ -2,6 +2,7 @@
 import type { Operation } from "../../operations.ts";
 
 export const applyImportJob = {"id":"applyImportJob","method":"POST","path":"/admin/imports/jobs/{id}/apply","access":{"kind":"target"}} as const satisfies Operation;
+export const cancelImportJob = {"id":"cancelImportJob","method":"POST","path":"/admin/imports/jobs/{id}/cancel","access":{"kind":"target"}} as const satisfies Operation;
 export const downloadImportFailures = {"id":"downloadImportFailures","method":"GET","path":"/admin/imports/jobs/{id}/failures","access":{"kind":"target"},"file":true} as const satisfies Operation;
 export const downloadImportTemplate = {"id":"downloadImportTemplate","method":"GET","path":"/admin/imports/{key}/template","access":{"kind":"target"},"file":true} as const satisfies Operation;
 export const listImportJobRecords = {"id":"listImportJobRecords","method":"GET","path":"/admin/imports/jobs/{id}/records","access":{"kind":"target"},"list":{"pagination":"page-size","itemsKey":"records","maxPageSize":100}} as const satisfies Operation;

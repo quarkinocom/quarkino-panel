@@ -82,6 +82,8 @@ const ruleType = (
   labelKey: `coupon.rule_type.${type}`,
   descriptionKey: `coupon.rule_type.${type}.description`,
   legacy: more.legacy ?? false,
+  atLeastOneOf: [],
+  increasing: [],
   settings: shapes.map((shape) => {
     const made = setting(type, shape);
     const rows = more.rows?.[shape.name];
@@ -261,12 +263,20 @@ export function couponAnswers(): FixtureAnswer[] {
 
 /* ---- Promotions --------------------------------------------------------- */
 
+const person = (id: string, displayName: string) => ({
+  id,
+  displayName,
+  avatarUrl: null,
+  deleted: false,
+});
+
 const rulebook = (id: string, name: string, more: Partial<Rulebook> = {}): Rulebook => ({
   id,
   name,
   audienceViewId: null,
   draftRules: [],
   publishedVersion: null,
+  hasUnpublishedChanges: false,
   createdAt: "2026-12-11T08:00:00.000Z",
   updatedAt: "2026-12-19T08:00:00.000Z",
   ...more,
@@ -289,7 +299,9 @@ const rulebookSeed = (): Rulebook[] => [
       audience: { name: "My customers", query: { filters: { role: "CUSTOMER" } } },
       publishedAt: "2026-12-17T10:12:00.000Z",
       publishedByUserId: "usr_sara",
+      publishedBy: person("usr_sara", "Sara Mohammadi"),
     },
+    hasUnpublishedChanges: true,
   }),
   rulebook("rb_fair", "December fair", {
     draftRules: [{ type: "PERCENTAGE", config: {} }],
@@ -372,7 +384,9 @@ export function rulebookAnswers(): FixtureAnswer[] {
               : null,
             publishedAt: "2026-12-23T09:00:00.000Z",
             publishedByUserId: "usr_admin",
+            publishedBy: person("usr_admin", "Op"),
           },
+          hasUnpublishedChanges: false,
         });
         return ok({ rulebook: next, version: next.publishedVersion }, 201);
       },

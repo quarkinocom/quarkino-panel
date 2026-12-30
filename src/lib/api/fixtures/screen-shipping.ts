@@ -107,6 +107,7 @@ const seedMethods = (): Method[] => [
 
 const zone = (id: string, name: string, sortOrder: number, own: Partial<Zone>): Zone => ({
   id,
+  key: id.replace(/^zon_/, ""),
   name,
   sortOrder,
   countryCodes: [],
@@ -194,6 +195,10 @@ const ruleField = (
   required: false,
   unit: null,
   currency: null,
+  currencyKey: null,
+  bound: null,
+  source: null,
+  suggested: null,
   list: null,
   options: null,
   minimum: null,
@@ -467,11 +472,11 @@ const COUNTRIES: Answer<"listCountries">["countries"] = [
 ];
 const PROVINCES: Record<string, Answer<"listCountryProvinces">["provinces"]> = {
   IR: [
-    { code: "IR-23", name: "Tehran" },
-    { code: "IR-10", name: "Isfahan" },
-    { code: "IR-07", name: "Fars" },
+    { id: "div_1", code: "IR-23", name: "Tehran" },
+    { id: "div_2", code: "IR-10", name: "Isfahan" },
+    { id: "div_3", code: "IR-07", name: "Fars" },
   ],
-  AE: [{ code: "AE-DU", name: "Dubai" }],
+  AE: [{ id: "div_4", code: "AE-DU", name: "Dubai" }],
 };
 
 /** Seats taken on each bookable day, by slot. */

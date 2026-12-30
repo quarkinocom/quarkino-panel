@@ -84,7 +84,7 @@ export function PosterDialog({ record, onClose }: CustomDialogProps) {
             <span className="flex min-w-0 flex-col gap-2">
               {/* eslint-disable-next-line @next/next/no-img-element -- the backend's own address */}
               <img
-                src={thumbOf(picture) ?? picture.url}
+                src={thumbOf(picture) ?? undefined}
                 alt=""
                 loading="lazy"
                 className="bg-surface-sunken rounded-item h-24 w-full object-cover"

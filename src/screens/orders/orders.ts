@@ -10,7 +10,15 @@ import {
 } from "@/lib/format";
 import type { CellValue, Chip, Reading } from "@/lib/pages/binding";
 
-export type Order = Answer<"getOrder">["order"];
+type Whole = Answer<"getOrder">["order"];
+/**
+ * An order as its own page reads it, or a draft. A draft's answer holds no money
+ * given back and no operator's words on its steps, so here neither is promised.
+ */
+export type Order = Omit<Whole, "refunds" | "events"> & {
+  refunds?: Whole["refunds"];
+  events?: (Omit<NonNullable<Whole["events"]>[number], "note"> & { note?: string | null })[];
+};
 export type ListedOrder = Row<"listOrders", "orders">;
 export type OrderLine = Order["lines"][number];
 export type ShipTo = NonNullable<Order["shipTo"]>;

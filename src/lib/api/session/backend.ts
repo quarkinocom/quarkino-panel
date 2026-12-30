@@ -92,3 +92,7 @@ export function backendConfig(): BackendConfig | null {
   const trustedProxies = trustedProxiesOf(process.env.TRUSTED_PROXY_HOPS);
   return { ...BACKENDS[name], baseUrl, trustedProxies };
 }
+
+/** The backend as a browser reaches it, which need not be where this server calls it. */
+export const publicBackendAddress = (): string | null =>
+  backendConfig() && (process.env.API_PUBLIC_URL || process.env.API_BASE_URL || null);

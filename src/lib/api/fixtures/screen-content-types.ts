@@ -126,6 +126,7 @@ const type = (id: string, key: string, name: string, more: Partial<Type> = {}): 
   searchable: true,
   config: {},
   fields: [],
+  version: "2026-12-01T09:00:00.000Z",
   ...more,
 });
 
@@ -502,8 +503,9 @@ export function contentTypeAnswers(): FixtureAnswer[] {
         );
         return ok({
           typeKey: held.typeKey,
-          before: { values: held.values, source: held.source },
+          before: { enabled: held.enabled, values: held.values, source: held.source },
           after: {
+            enabled: (body as Body<"previewContentTypeSaleRules">).enabled ?? held.enabled,
             values: { ...held.values, ...values },
             source: {
               ...held.source,

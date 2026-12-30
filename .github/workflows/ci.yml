@@ -76,11 +76,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
+        id: setup
+      # Each step runs whatever the one before it said, so one round names
+      # everything there is to fix.
       - run: npm run format:check
       - run: npm run lint
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
       - run: npm run typecheck
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
       - run: npm run test:unit
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
       - run: npm run test:dom
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
 
   coverage:
     if: github.event_name == 'merge_group' || (github.event_name == 'workflow_dispatch' && !inputs.mutation)

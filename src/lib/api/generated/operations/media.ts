@@ -10,6 +10,7 @@ export const listMediaUsages = {"id":"listMediaUsages","method":"GET","path":"/a
 export const listOrphanMedia = {"id":"listOrphanMedia","method":"GET","path":"/admin/media/orphans","access":{"kind":"permission","permission":"media.list"},"list":{"pagination":"page-size","itemsKey":"assets","maxPageSize":100}} as const satisfies Operation;
 export const mintMediaPrivateLink = {"id":"mintMediaPrivateLink","method":"POST","path":"/admin/media/{id}/private-link","access":{"kind":"permission","permission":"private_links.create"}} as const satisfies Operation;
 export const mintMediaUploadGrant = {"id":"mintMediaUploadGrant","method":"POST","path":"/admin/media/uploads","access":{"kind":"permission","permission":"media.create"}} as const satisfies Operation;
+export const rescanMedia = {"id":"rescanMedia","method":"POST","path":"/admin/media/{id}/rescan","access":{"kind":"permission","permission":"media.edit"},"experimental":true} as const satisfies Operation;
 export const setMediaFocalPoint = {"id":"setMediaFocalPoint","method":"PUT","path":"/admin/media/{id}/focal-point","access":{"kind":"permission","permission":"media.edit"}} as const satisfies Operation;
 export const setMediaPoster = {"id":"setMediaPoster","method":"PUT","path":"/admin/media/{id}/poster","access":{"kind":"permission","permission":"media.edit"}} as const satisfies Operation;
 export const updateMediaMetadata = {"id":"updateMediaMetadata","method":"PATCH","path":"/admin/media/{id}","access":{"kind":"permission","permission":"media.edit"},"experimental":true} as const satisfies Operation;

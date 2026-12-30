@@ -41,6 +41,12 @@ const seed = (): Feature[] =>
 export function featureAnswers(): FixtureAnswer[] {
   const features = seed();
   const find = (key: string) => features.find((one) => one.key === key);
+  const groups = () =>
+    [...new Set(features.flatMap(({ group }) => group ?? []))].map((key) => ({
+      key,
+      label: key[0]!.toUpperCase() + key.slice(1),
+      labelKey: `feature.group.${key}`,
+    }));
   const isOn = (key: string) => find(key)?.enabled === true;
 
   /** Why the server would not move it, or nothing when it did. */
@@ -62,7 +68,7 @@ export function featureAnswers(): FixtureAnswer[] {
   };
 
   return [
-    [listFeatures, () => ok({ features: structuredClone(features) })],
+    [listFeatures, () => ok({ features: structuredClone(features), groups: groups() })],
     [
       updateFeature,
       ({ params, body }) => {

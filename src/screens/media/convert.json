@@ -209,6 +209,10 @@
     "tab.VIDEO": ["ویدیو", "Videos"],
     "tab.SVG": ["SVG", "SVG"],
     "tab.RAW": ["فایل", "Files"],
-    "tab.unfiled": ["بدون پوشه", "Unfiled"]
+    "tab.unfiled": ["بدون پوشه", "Unfiled"],
+    "is-private": [
+      "این فایل خصوصی است و پیش‌نمایش ندارد.",
+      "This file is private, so it has no preview."
+    ]
   }
 }

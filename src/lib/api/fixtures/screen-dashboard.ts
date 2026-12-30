@@ -25,6 +25,7 @@ const entry = (
 ): Entry => ({
   key,
   title,
+  titleKey: `dashboard.widget.${key}`,
   kind,
   category,
   sizes,
@@ -198,6 +199,13 @@ const START: Stored[] = [
 ];
 
 const find = (key: string) => ENTRIES.find((one) => one.key === key);
+/** The headings the picker sorts the widgets under. */
+const categories = () =>
+  [...new Set(ENTRIES.map(({ category }) => category))].map((key) => ({
+    key,
+    label: key[0]!.toUpperCase() + key.slice(1),
+    labelKey: `dashboard.category.${key}`,
+  }));
 const clamp = (range?: string) => (["7", "30", "90"].includes(range ?? "") ? Number(range) : 30);
 
 function tileOf(stored: Stored, range: number, hard: boolean): Tile {
@@ -209,6 +217,7 @@ function tileOf(stored: Stored, range: number, hard: boolean): Tile {
     category,
     icon,
     title: stored.title ?? title,
+    titleKey: stored.title ? null : `dashboard.widget.${key}`,
     color: stored.color ?? null,
     size: stored.size,
     config,
@@ -235,7 +244,11 @@ export const dashboardAnswers = (): FixtureAnswer[] => {
         } satisfies Answer<"getDashboard">);
       },
     ],
-    [listDashboardWidgets, () => ok({ widgets: ENTRIES } satisfies Answer<"listDashboardWidgets">)],
+    [
+      listDashboardWidgets,
+      () =>
+        ok({ widgets: ENTRIES, categories: categories() } satisfies Answer<"listDashboardWidgets">),
+    ],
     [
       getDashboardWidget,
       ({ params, query }) => {

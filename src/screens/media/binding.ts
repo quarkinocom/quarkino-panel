@@ -114,7 +114,7 @@ const list: ListBinding<Asset> = {
 
 interface Rendition {
   name: string;
-  url: string;
+  url: string | null;
   width: number;
   height: number;
 }

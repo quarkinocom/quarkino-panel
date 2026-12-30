@@ -26,6 +26,7 @@ const campaign = (
   badgeLabel: null,
   scope: "ALL",
   targets: [],
+  targetNames: [],
   startsAt: null,
   endsAt: null,
   priority: 0,

@@ -29,6 +29,7 @@ import type { Answer, Row } from "../shapes.ts";
 import { ok, refuse, type FixtureAnswer, type FixtureRequest } from "./screen-answers.ts";
 
 type Order = Answer<"getOrder">["order"];
+type Listed = Row<"listOrders", "orders">;
 type Line = Order["lines"][number];
 type Address = NonNullable<Order["shipTo"]>;
 type Customer = Answer<"lookupDeskCustomers">["customers"][number];
@@ -135,8 +136,8 @@ const FEE = 140_000;
 export interface OrderBook {
   find(id: string | undefined): Order | undefined;
   /** Gives back what a write answers, which is less than the read of one order. */
-  keep(order: Order): Partial<Order>;
-  listed(order: Order): Partial<Order>;
+  keep(order: Order): Listed;
+  listed(order: Order): Listed;
   add(more: Partial<Order>): Order;
   missing(): ReturnType<typeof refuse>;
 }
@@ -174,16 +175,19 @@ export function deskAnswers({ find, keep, listed, add, missing }: OrderBook): Fi
     if (!piece?.sellable) return null;
     const unit = piece.variants?.find(({ productUnitId }) => productUnitId === body.productUnitId);
     made += 1;
+    const quantity = Number(body.quantity ?? 1);
+    const unitPriceCents = Number(
+      body.unitPriceCents ?? unit?.unitPriceCents ?? piece.unitPriceCents ?? 0,
+    );
     return {
       id: `line_new_${made}`,
       title: (body.title as string | undefined) ?? piece.title,
       reference: piece.reference,
       kind: piece.kind,
       productEntryId: piece.productEntryId,
-      quantity: Number(body.quantity ?? 1),
-      unitPriceCents: Number(
-        body.unitPriceCents ?? unit?.unitPriceCents ?? piece.unitPriceCents ?? 0,
-      ),
+      quantity,
+      unitPriceCents,
+      lineTotalCents: quantity * unitPriceCents,
       overriddenUnitPriceCents: null,
       origin: "catalogue",
     };
@@ -229,7 +233,12 @@ export function deskAnswers({ find, keep, listed, add, missing }: OrderBook): Fi
       return ok(
         {
           order: keep(changed),
-          settlement: { owedCents: Math.max(0, over), refundableCents: Math.max(0, -over) },
+          settlement: {
+            owedCents: Math.max(0, over),
+            refundableCents: Math.max(0, -over),
+            gatewayRefundableCents: Math.max(0, -over),
+            handReturnableCents: 0,
+          },
         },
         status,
       );
@@ -291,7 +300,8 @@ export function deskAnswers({ find, keep, listed, add, missing }: OrderBook): Fi
       ({ body }) => {
         const email = String(body.email);
         const known = customers.find((one) => one.email === email);
-        if (known) return ok({ customer: { userId: known.userId, email } }, 201);
+        if (known)
+          return ok({ customer: { userId: known.userId, email, phone: known.phone } }, 201);
         made += 1;
         const customer: Customer = {
           userId: `usr_new_${made}`,
@@ -303,7 +313,7 @@ export function deskAnswers({ find, keep, listed, add, missing }: OrderBook): Fi
           lastOrderAt: null,
         };
         customers.push(customer);
-        return ok({ customer: { userId: customer.userId, email } }, 201);
+        return ok({ customer: { userId: customer.userId, email, phone: customer.phone } }, 201);
       },
     ],
     [
@@ -359,6 +369,7 @@ export function deskAnswers({ find, keep, listed, add, missing }: OrderBook): Fi
           reason: String(body.reason),
           taxClassKey: String(body.taxClassKey),
           unitPriceCents: Number(body.unitPriceCents),
+          lineTotalCents: Number(body.quantity ?? 1) * Number(body.unitPriceCents),
           overriddenUnitPriceCents: null,
         };
         return { lines: [...draft.lines, line] };

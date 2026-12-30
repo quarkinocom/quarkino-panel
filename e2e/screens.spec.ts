@@ -149,6 +149,8 @@ test("a role is opened, and its capabilities changed", async ({ page, consoleErr
   await page.getByRole("button", { name: "Save capabilities" }).click();
   expect((await saved).postDataJSON()).toEqual({
     capabilities: ["content:manage@own", "menus:manage", "media:manage"],
+    // What was read, so a colleague's save in between is refused rather than lost.
+    version: "2026-12-01T09:00:00.000Z",
   });
   expect(consoleErrors).toEqual([]);
 });
@@ -407,8 +409,11 @@ test("an entry is found, read, edited, laid out and compared", async ({ page, co
   const saved = page.waitForRequest((request) => request.method() === "PATCH");
   await title.fill("Spring, at last");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  // Only what was changed.
-  expect((await saved).postDataJSON()).toEqual({ title: "Spring, at last" });
+  // Only what was changed, and which version it was changed from.
+  expect((await saved).postDataJSON()).toEqual({
+    title: "Spring, at last",
+    version: "2026-06-10T09:00:00.000Z",
+  });
   await expect(page.getByText("Entry saved", { exact: true })).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });

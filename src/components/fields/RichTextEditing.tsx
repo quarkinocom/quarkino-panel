@@ -87,13 +87,22 @@ export default function RichTextEditing({
         ? async ({ query, signal }: { query: string; signal: AbortSignal }) =>
             (await library({ query, kind: "image", limit: LIBRARY_PAGE, signal }))
               .filter((asset) => asset.kind === "IMAGE")
-              .map((asset) => imageOf(asset, locale))
+              .flatMap((asset) => imageOf(asset, locale) ?? [])
         : undefined,
     [library, locale],
   );
   // The address the server hands back for a document, where it has one.
   const onUploadImage = React.useMemo(
-    () => embed ?? (upload ? async (file: File) => srcOf(await upload(file, {})) : undefined),
+    () =>
+      embed ??
+      (upload
+        ? async (file: File) => {
+            const src = srcOf(await upload(file, {}));
+            // A private file has none, and a text is read by people outside the panel.
+            if (src === null) throw new Error("The file has no public address.");
+            return src;
+          }
+        : undefined),
     [embed, upload],
   );
 
@@ -136,18 +145,21 @@ function alignmentsOf(raw: unknown): readonly EditorAlignment[] | undefined {
  * here: a server that finds a file's uses by its id inside a document's text
  * names the file in its own addresses, and a rebuilt one could drop that.
  */
-function srcOf(asset: MediaAsset): string {
+function srcOf(asset: MediaAsset): string | null {
   return asset.variants?.full?.url ?? asset.url;
 }
 
-function imageOf(asset: MediaAsset, locale: string): EditorImage {
+/** `null` for a private picture: there is no address to put in the text. */
+function imageOf(asset: MediaAsset, locale: string): EditorImage | null {
+  const src = srcOf(asset);
+  if (src === null) return null;
   const full = asset.variants?.full;
   const width = full?.width ?? asset.width ?? undefined;
   const height = full?.height ?? asset.height ?? undefined;
   return {
     id: asset.id,
-    src: srcOf(asset),
-    thumbnail: asset.variants?.thumb?.url ?? asset.variants?.card?.url ?? asset.url,
+    src,
+    thumbnail: asset.variants?.thumb?.url ?? asset.variants?.card?.url ?? src,
     name: asset.originalName,
     alt: asset.altText?.[locale] ?? undefined,
     ...(width ? { width } : {}),

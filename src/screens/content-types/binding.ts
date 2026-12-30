@@ -338,7 +338,9 @@ const settings: FormBinding<ContentType> = {
     operation: updateContentType,
     name: ({ name, key }) => name ?? key ?? "",
     initial: typeValues,
-    request: (values, _page, type) => ({ body: typeChanges(values, type) }),
+    request: (values, _page, type) => ({
+      body: { ...typeChanges(values, type), version: type.version },
+    }),
   },
 };
 
@@ -729,9 +731,9 @@ export const binding: PageBinding = {
     },
     deactivateType: {
       kind: "confirm",
-      request: ({ id }: ContentType) => ({
+      request: ({ id, version }: ContentType) => ({
         params: { id: id! },
-        body: { isActive: false } satisfies Body<"updateContentType">,
+        body: { isActive: false, version } satisfies Body<"updateContentType">,
       }),
     },
     deactivateField: byId,

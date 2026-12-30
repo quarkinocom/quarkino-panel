@@ -42,6 +42,9 @@ const NAME = "quarkino";
 /** The key a route of a switched-off feature is refused with (`feature.not_found`, 404). */
 const FEATURE_OFF_KEY = "feature.not_found";
 
+/** A write that named the version it was read at, over a newer one (409). */
+const CHANGED_KEY = "common.changed_since_read";
+
 /**
  * The 401s that are about the session, by `error.key`. The backend's guide
  * names these two as the only ones to refresh on; any other key (a wrong
@@ -154,6 +157,7 @@ export const quarkinoAdapter: ListAdapter = {
     // A route of a switched-off feature answers 404 with this key: the part is
     // off on this install, which is not the same as a record that is gone.
     if (error.key === FEATURE_OFF_KEY) error.switchedOff = true;
+    if (error.key === CHANGED_KEY) error.changedSinceRead = true;
 
     // `details` is `additionalProperties: true`, so it can carry more than
     // fields. Only the declared members are read; the rest is left where it

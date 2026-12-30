@@ -52,6 +52,12 @@ export interface AppError {
    * backend's own refusal.
    */
   switchedOff?: boolean;
+  /**
+   * The record was saved by somebody since it was read here, and this write was
+   * refused rather than put over theirs. What helps is reading it again, never
+   * sending the same thing twice.
+   */
+  changedSinceRead?: boolean;
 }
 
 /** Which of `ErrorState`'s kinds an error is. */
@@ -152,6 +158,17 @@ export const TRANSPORT_ERROR = {
   /** Something threw that we could not classify. Never leaks its own text. */
   UNKNOWN: "UNKNOWN_ERROR",
 } as const;
+
+/**
+ * Whether nobody knows what became of a write: no answer, or one that did not
+ * come from the backend itself. A 5xx that names its refusal **is** an answer:
+ * the gateway said no, or nothing was written, and pressing again would be a
+ * second attempt and not a question about the first.
+ */
+export const isUnanswered = (error: unknown): boolean =>
+  !isAppError(error) ||
+  error.status === 0 ||
+  (error.status >= 500 && (error.key === undefined || error.key === "error.internal"));
 
 export function isAppError(value: unknown): value is AppError {
   return (

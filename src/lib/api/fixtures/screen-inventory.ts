@@ -55,6 +55,9 @@ const listed = (
   isImplicit: false,
   lengthMm: null,
   lowStockThreshold: null,
+  maxPerOrder: null,
+  organizationId: "org_sample",
+  quantityAtLocation: null,
   optionValues: {},
   product: entryId === null ? null : { entryId, title: PRODUCTS[entryId]! },
   retiredAt: null,
@@ -115,13 +118,23 @@ const seedUnits = (): Listed[] => [
   listed("unit_gone", null, { code: "OLD-221", quantity: 7, position: 0 }),
 ];
 
-const KINDS: Answer<"listMovementKinds">["kinds"] = [
-  { key: "stock_in", sign: "in", meaning: "Stock arrived." },
-  { key: "sold_out", sign: "out", meaning: "A sale took it." },
-  { key: "returned_in", sign: "in", meaning: "A sale was undone." },
-  { key: "returned_to_supplier", sign: "out", meaning: "It went back to the supplier." },
-  { key: "written_off", sign: "out", meaning: "It is lost or broken." },
-  { key: "adjustment", sign: "either", meaning: "The figure was wrong." },
+type Kind = Answer<"listMovementKinds">["kinds"][number];
+const kind = (key: string, sign: Kind["sign"], label: string, meaning: string): Kind => ({
+  key,
+  sign,
+  label,
+  labelKey: `inventory.kind.${key}`,
+  meaning,
+  meaningKey: `inventory.kind.${key}.meaning`,
+});
+
+const KINDS: Kind[] = [
+  kind("stock_in", "in", "Stock in", "Stock arrived."),
+  kind("sold_out", "out", "Sold", "A sale took it."),
+  kind("returned_in", "in", "Returned by a customer", "A sale was undone."),
+  kind("returned_to_supplier", "out", "Returned to the supplier", "It went back to the supplier."),
+  kind("written_off", "out", "Written off", "It is lost or broken."),
+  kind("adjustment", "either", "Adjustment", "The figure was wrong."),
 ];
 
 const reason = (
@@ -131,7 +144,17 @@ const reason = (
   sortOrder: number,
   isSystem = true,
   isActive = true,
-): Reason => ({ id: `rsn_${key}`, key, kind, name, sortOrder, isSystem, isActive });
+): Reason => ({
+  id: `rsn_${key}`,
+  key,
+  kind,
+  name,
+  label: name,
+  labelKey: isSystem ? `inventory.reason.${key}` : null,
+  sortOrder,
+  isSystem,
+  isActive,
+});
 
 const seedReasons = (): Reason[] => [
   reason("delivery", "stock_in", "Delivery", 1),
@@ -149,6 +172,9 @@ const person = (id: string, displayName: string) => ({
   deleted: false,
 });
 
+/** Where stock is kept unless somebody says otherwise. */
+const MAIN = { id: "loc_main", key: "main", name: "Main store" };
+
 const seedStocktakes = (): Stocktake[] => [
   {
     id: "stk_back",
@@ -157,6 +183,7 @@ const seedStocktakes = (): Stocktake[] => [
     lines: 3,
     linesCounted: 2,
     linesAdjusted: 0,
+    location: MAIN,
     openedAt: "2026-12-19T06:42:00.000Z",
     openedBy: person("usr_sara", "Sara Mohammadi"),
     completedAt: null,
@@ -169,6 +196,7 @@ const seedStocktakes = (): Stocktake[] => [
     lines: 1,
     linesCounted: 1,
     linesAdjusted: 1,
+    location: null,
     openedAt: "2026-11-22T06:00:00.000Z",
     openedBy: person("usr_sara", "Sara Mohammadi"),
     completedAt: "2026-11-23T06:00:00.000Z",
@@ -181,6 +209,7 @@ const seedStocktakes = (): Stocktake[] => [
     lines: 0,
     linesCounted: 0,
     linesAdjusted: 0,
+    location: MAIN,
     openedAt: "2026-11-11T06:00:00.000Z",
     openedBy: person("usr_ali", "Ali Nouri"),
     completedAt: null,
@@ -211,6 +240,7 @@ const picture = (id: string, originalName: string): Asset => ({
   id,
   kind: "IMAGE",
   mimeType: "image/webp",
+  isPrivate: false,
   sizeBytes: 48_000,
   originalName,
   altText: {},
@@ -279,8 +309,8 @@ export function inventoryAnswers(): FixtureAnswer[] {
    * transfer's answer shows them.
    */
   const PLACES = [
-    { id: "loc_main", key: "main", name: "Main warehouse", isDefault: true },
-    { id: "loc_shop", key: "shop", name: "Shop floor", isDefault: false },
+    { id: "loc_main", key: "main", name: "Main warehouse", isDefault: true, retiredAt: null },
+    { id: "loc_shop", key: "shop", name: "Shop floor", isDefault: false, retiredAt: null },
   ].map((place) => ({ ...place, organizationId: "org_root" }));
   const LOCATIONS = PLACES.map(({ id }) => id);
   const held = new Map<string, Record<string, number>>();
@@ -291,7 +321,7 @@ export function inventoryAnswers(): FixtureAnswer[] {
   };
 
   /** The unit as every answer but the list has it: without its product. */
-  const alone = ({ product: _product, ...unit }: Listed): Unit => unit;
+  const alone = ({ product: _product, quantityAtLocation: _held, ...unit }: Listed): Unit => unit;
   const change = (id: string | undefined, next: (unit: Listed) => Listed) => {
     const found = units.find((unit) => unit.id === id);
     if (!found) return null;
@@ -578,6 +608,7 @@ export function inventoryAnswers(): FixtureAnswer[] {
           lines: counted.length,
           linesCounted: 0,
           linesAdjusted: 0,
+          location: MAIN,
           openedAt: at,
           openedBy: person("usr_sara", "Sara Mohammadi"),
           completedAt: null,

@@ -177,6 +177,8 @@ test("a type the summary has no phrase for is said by its settings", () => {
       labelKey: "loyalty.rule_type.LOYALTY_POINTS",
       descriptionKey: "loyalty.rule_type.LOYALTY_POINTS.description",
       legacy: false,
+      atLeastOneOf: [],
+      increasing: [],
       settings: [
         {
           name: "multiplier",

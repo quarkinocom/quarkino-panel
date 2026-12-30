@@ -120,11 +120,14 @@ const PANEL_PATH = /^\/(?:admin|me|reference)(?:\/|$)/;
  */
 const RECORDS = {
   "/admin/broadcasts/": "broadcasts",
+  "/admin/labels/": "labels",
   "/admin/payments/methods": "methods",
   "/admin/reports/{key}": "rows",
   "/admin/reports/{key}/drill-through": "records",
   "/admin/service-clients/": "serviceClients",
+  "/admin/settings/": "settings",
   "/admin/shipping/carriers": "carriers",
+  "/admin/wallet/top-up-products/": "products",
 };
 
 /** Every value the table holds, from one spec. Throws on what it cannot read. */

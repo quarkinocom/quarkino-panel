@@ -93,6 +93,12 @@ const seed = (): Product[] => [
   },
 ];
 
+/** The stores a product may be sold through: one connected, one not. */
+const STORES = [
+  { key: "cafebazaar", label: "Cafe Bazaar", ready: true },
+  { key: "myket", label: "Myket", ready: false },
+];
+
 export function walletTopUpAnswers(): FixtureAnswer[] {
   let products = seed();
 
@@ -111,7 +117,13 @@ export function walletTopUpAnswers(): FixtureAnswer[] {
     );
 
   return [
-    [listWalletTopUpProducts, (request) => paged("products", products, request)],
+    [
+      listWalletTopUpProducts,
+      (request) => {
+        const answer = paged("products", products, request);
+        return { ...answer, body: { ...(answer.body as object), receiptProviders: STORES } };
+      },
+    ],
     [
       getWalletTopUpProduct,
       ({ params }) => {

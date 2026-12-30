@@ -326,6 +326,7 @@ export function fixtureNavigation(locale: string): Navigation {
     icon,
     path,
     creatable: extra?.creatable ?? false,
+    readOnly: false,
     ...(extra?.badge === undefined ? {} : { badge: extra.badge }),
   });
   const rows = GROUPS.flatMap(([, , , , items]) => items);

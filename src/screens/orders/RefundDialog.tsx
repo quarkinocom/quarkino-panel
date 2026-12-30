@@ -4,13 +4,14 @@ import * as React from "react";
 
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { useToast } from "@/components/ui/toast";
+import { isUnanswered } from "@/lib/api/app-error";
 import { refundOrder } from "@/lib/api/generated/quarkino-operations";
 import type { CustomDialogProps } from "@/lib/pages/binding";
 import { Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 
+import { gatewaySilent } from "./money-back";
 import { amount, customerName, type Order } from "./orders";
-import { isUnanswered } from "./sent-once";
 
 /**
  * All that was paid, sent back once. A press that got no answer may be made
@@ -49,10 +50,15 @@ export function RefundDialog({ record, onClose }: CustomDialogProps) {
         try {
           await perform(refundOrder, { params: { id: order.id } });
         } catch (error) {
-          const unanswered = isUnanswered(error);
-          setSilent(unanswered);
-          // The order is read again, so the page says what became of it.
-          if (unanswered) tools.refresh();
+          setSilent(isUnanswered(error));
+          // The order is read again, so the page says what became of it: a
+          // refused refund may have moved a part, and money may just have come in.
+          tools.refresh();
+          if (gatewaySilent(error)) {
+            toast({ title: error.message, variant: "warning" });
+            onClose();
+            return;
+          }
           throw error;
         }
         toast({ title: t("dialogs.refund.toast"), variant: "success" });

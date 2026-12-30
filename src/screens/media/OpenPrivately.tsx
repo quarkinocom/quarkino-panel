@@ -5,6 +5,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { isAppError } from "@/lib/api/app-error";
 import { mintMediaPrivateLink } from "@/lib/api/generated/quarkino-operations";
+import { useBackendAddress } from "@/lib/api/react/backend-address";
 import { useApi } from "@/lib/api/react/hooks";
 import type { Answer } from "@/lib/api/shapes";
 import { usePage } from "@/lib/pages/PageProvider";
@@ -22,8 +23,9 @@ import { privateLinkHref, type Asset } from "./media";
  * never written on the page. A refusal closes the tab and is said as the server
  * words it: a public file, or a file opened from the record it belongs to.
  */
-export function OpenPrivately({ asset }: { asset: Pick<Asset, "id" | "url"> }) {
+export function OpenPrivately({ asset }: { asset: Pick<Asset, "id"> }) {
   const api = useApi();
+  const backend = useBackendAddress();
   const { offered, reading } = usePage();
   const { words } = reading;
   const [failure, setFailure] = React.useState<string | null>(null);
@@ -42,7 +44,7 @@ export function OpenPrivately({ asset }: { asset: Pick<Asset, "id" | "url"> }) {
         path: fillPath(mintMediaPrivateLink.path, { id: asset.id }),
         body: {},
       });
-      const href = privateLinkHref(link.url, asset, window.location.origin);
+      const href = privateLinkHref(link.url, backend, window.location.origin);
       if (!tab || !href) {
         tab?.close();
         setFailure(words(tab ? "private-unopenable" : "private-blocked"));

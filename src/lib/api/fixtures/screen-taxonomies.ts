@@ -38,6 +38,7 @@ const taxonomy = (
   name,
   description: null,
   hierarchical: true,
+  pathPattern: null,
   isActive: true,
   contentTypeKeys: [],
   terms: [],

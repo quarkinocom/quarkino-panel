@@ -34,7 +34,9 @@ const left = (hold: Hold, { words, locale }: Reading): Chip | null => {
   }
   const seconds = hold.remainingSeconds;
   const label =
-    seconds === undefined ? formatDate(hold.expiresAt, { locale }) : inSeconds(seconds, locale);
+    typeof seconds === "number"
+      ? inSeconds(seconds, locale)
+      : formatDate(hold.expiresAt, { locale });
   return { label, tone: hold.status === "expiring" ? "warning" : "success" };
 };
 

@@ -34,7 +34,10 @@ import { ShippingDialog } from "./ShippingDialog";
 /** The page a draft is written on. The server works its amounts out again at every read. */
 export const draft: RecordBinding<Order> = {
   kind: "record",
-  source: { operation: getOrderDraft, pick: ({ order }: Answer<"getOrderDraft">) => order },
+  source: {
+    operation: getOrderDraft,
+    pick: ({ order }: Answer<"getOrderDraft">) => order,
+  },
   title: orderTitle,
   subtitle: (order, reading) =>
     [

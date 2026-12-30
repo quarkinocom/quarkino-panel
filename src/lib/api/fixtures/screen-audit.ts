@@ -21,9 +21,19 @@ const actor = (id: string, displayName: string, deleted = false): Actor => ({
 const MARYAM = actor("usr_maryam", "Maryam Hosseini");
 const NEGAR = actor("usr_negar", "Negar Rezaei");
 
+/** As the server words them, in the request's language. An action it has no words for is its key. */
+const ACTION_LABELS: Record<string, string> = {
+  "role.capabilities_change": "Changed what a role may do",
+  "ip_block.lift": "Lifted an address block",
+  "setting.update": "Changed a setting",
+  "export.request": "Asked for an export",
+};
+
 const entry = (id: string, action: string, targetType: string, who: Actor | null, at: string) => ({
   id,
   action,
+  actionLabel: ACTION_LABELS[action] ?? action,
+  actionLabelKey: ACTION_LABELS[action] ? `audit.action.${action}` : null,
   targetType,
   targetId: `${targetType}_1`,
   actor: who,

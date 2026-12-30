@@ -97,7 +97,10 @@ test("saving capabilities sends the whole set, untouched ones as they were", asy
     `${saved!.method} ${saved!.path}`,
     "PUT /admin/roles/role_content_editor/capabilities",
   );
-  assert.deepEqual(saved!.body, { capabilities: ["content:manage@own", "media:manage"] });
+  assert.deepEqual(saved!.body, {
+    capabilities: ["content:manage@own", "media:manage"],
+    version: "2026-12-01T09:00:00.000Z",
+  });
 });
 
 test("a set the server refuses stays on the page, with its reason", async () => {
@@ -125,6 +128,7 @@ test("a role a module left behind keeps its capability", async () => {
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.deepEqual(writes(sent)[0]!.body, {
     capabilities: ["content:manage@own", "menus:manage@all_orgs"],
+    version: "2026-12-01T09:00:00.000Z",
   });
 });
 
@@ -184,4 +188,41 @@ test("the permission catalogue opens on its groups", async () => {
   assert.ok(await screen.findByRole("tree"));
   assert.ok(screen.getByText("Roles"));
   assert.ok(screen.getByText("Developer tools · Install tier only"));
+});
+
+test("an edit names the version its form opened on, and a newer one is read before it is gone over", async () => {
+  let refused = false;
+  const { sent } = show(<RolesScreen view="edit" params={at("content_editor")} />, {
+    answer: ({ method }) => {
+      if (method !== "PATCH" || refused) return null;
+      refused = true;
+      return {
+        ok: false,
+        status: 409,
+        body: {
+          error: {
+            code: "CONFLICT",
+            key: "common.changed_since_read",
+            message: "Somebody saved this after you opened it.",
+          },
+        },
+      };
+    },
+  });
+  const name = await screen.findByLabelText(/^Name/);
+  const was = (name as HTMLInputElement).value;
+  fireEvent.change(name, { target: { value: "Mine" } });
+  fireEvent.submit(document.querySelector("form")!);
+  assert.ok(await screen.findByText("Someone else saved this first"));
+  assert.equal((writes(sent)[0]!.body as { version: string }).version, "2026-12-01T09:00:00.000Z");
+  // What was typed stays until the operator asks for theirs.
+  assert.equal((screen.getByLabelText(/^Name/) as HTMLInputElement).value, "Mine");
+  const reads = () => sent.filter(({ method }) => method === "GET").length;
+  const before = reads();
+  fireEvent.click(screen.getByRole("button", { name: "See the new version" }));
+  await waitFor(() =>
+    assert.equal((screen.getByLabelText(/^Name/) as HTMLInputElement).value, was),
+  );
+  assert.ok(reads() > before, "the role is read again");
+  assert.ok(screen.queryByText("Someone else saved this first") === null);
 });
