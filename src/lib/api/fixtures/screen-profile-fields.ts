@@ -33,6 +33,8 @@ const field = (
   isUnique: false,
   isSearchable: false,
   isActive: true,
+  answerCount: 0,
+  createdAt: "2025-06-23T08:00:00.000Z",
   ...more,
 });
 
@@ -42,6 +44,8 @@ const seed = (): Field[] => [
     groupKey: "identity",
     isRequired: true,
     isUnique: true,
+    answerCount: 1942,
+    config: { maxLength: 10, checksum: "mod11_descending" },
   }),
   field("birth_date", "Date of birth", "date", { groupKey: "identity", sortOrder: 20 }),
   field("company_name", "Company name", "text", {
@@ -50,6 +54,8 @@ const seed = (): Field[] => [
     surfaces: ["profile", "operator"],
     requiredRoleIds: ["role_support"],
     isSearchable: true,
+    answerCount: 48,
+    createdAt: "2025-08-09T08:00:00.000Z",
     config: { maxLength: 120 },
   }),
   field("diet", "Dietary needs", "select", {
@@ -114,7 +120,7 @@ export function profileFieldAnswers(): FixtureAnswer[] {
   let fields = seed();
 
   const missing = () =>
-    refuse(404, "NOT_FOUND", "profile_fields.not_found", "There is no such field.");
+    refuse(404, "NOT_FOUND", "profile_field.not_found", "There is no such field.");
   const find = (id: string | undefined) => fields.find((one) => one.id === id);
   const keep = (next: Field): Field => {
     fields = fields.map((one) => (one.id === next.id ? next : one));
@@ -127,7 +133,11 @@ export function profileFieldAnswers(): FixtureAnswer[] {
       (request) =>
         paged(
           "fields",
-          fields.filter((one) => request.query.includeInactive === "true" || one.isActive),
+          fields.filter(({ isActive }) =>
+            request.query.isActive
+              ? String(isActive) === request.query.isActive
+              : request.query.includeInactive === "true" || isActive,
+          ),
           request,
         ),
     ],
@@ -147,7 +157,7 @@ export function profileFieldAnswers(): FixtureAnswer[] {
           return refuse(
             409,
             "CONFLICT",
-            "profile_fields.key_taken",
+            "profile_field.key_taken",
             "This key is taken, perhaps by a switched-off field.",
           );
         }
@@ -155,6 +165,7 @@ export function profileFieldAnswers(): FixtureAnswer[] {
           ...field(String(body.key), String(body.label), body.type as Field["type"]),
           id: `pf_${fields.length + 1}`,
           ...(body as Partial<Field>),
+          createdAt: new Date().toISOString(),
         };
         fields = [...fields, created];
         return ok({ field: created }, 201);
@@ -182,9 +193,13 @@ export function profileFieldAnswers(): FixtureAnswer[] {
       ({ params }) => {
         const found = find(params.id);
         if (!found) return missing();
-        // The one question of these that has been answered.
-        if (found.key === "company_name") {
-          return refuse(409, "CONFLICT", "profile_fields.has_answers", "People have answered it.");
+        if (found.answerCount) {
+          return refuse(
+            409,
+            "CONFLICT",
+            "profile_field.still_answered",
+            `${found.answerCount} account(s) still answer ${found.label}. Retire it instead, which keeps their answers.`,
+          );
         }
         fields = fields.filter((one) => one.id !== params.id);
         return ok(null, 204);

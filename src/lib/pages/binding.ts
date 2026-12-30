@@ -281,6 +281,12 @@ export interface FieldBinding {
   errors?: readonly string[];
   /** Which of its options a refusal is about, and how each is then called, under `words`, given `name`. */
   refusedOptions?: { of(error: AppError): readonly string[]; words: string };
+  /**
+   * For `choices` this role may not read: why its options are not there, and what
+   * each one it holds is called, by its `number`. Both are keys under `words`. The
+   * field is shown as it stands and left out of what is sent.
+   */
+  unread?: { help: string; name: string };
   /** Drawn, checked and sent only while the rest of the form, by request property, says so. */
   when?(values: FormValues): boolean;
   /** Shown and not to be changed while the rest of the form, by request property, says so. */

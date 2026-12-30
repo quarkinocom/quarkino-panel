@@ -120,7 +120,7 @@ export function PageForm({
   /** The values flat, by request property, whatever the sections were. */
   onSubmit: (values: FormValues) => Promise<void>;
 }) {
-  const { t, reading, leaving } = usePage();
+  const { t, reading, leaving, offered } = usePage();
   const flattened = (values: FormValues): FormValues =>
     Object.assign(
       {},
@@ -164,6 +164,11 @@ export function PageForm({
         : choice,
     );
 
+  /** Not this role's to read, and its field says so: nothing of it is sent. */
+  const unread = (binding: FieldBinding) =>
+    binding.unread && binding.choices && !offered(binding.choices.operation)
+      ? binding.unread
+      : undefined;
   const pathOf = new Map<string, string>();
   const drawn: FieldBinding[] = [];
   const fields = groups.flatMap((group): FieldMetadata[] => {
@@ -176,6 +181,7 @@ export function PageForm({
         t,
         editing,
         choices: marked(binding, byId[field.id]),
+        unread: unread(binding),
         chosen: binding.choices?.search?.chosen?.(about as never, reading),
         reading,
         about,
@@ -208,7 +214,9 @@ export function PageForm({
     setRefusal(null);
     setRefusedOptions({});
     try {
-      await onSubmit(flattened(values));
+      const own = flattened(values);
+      for (const binding of drawn) if (unread(binding)) delete own[binding.name];
+      await onSubmit(own);
     } catch (error) {
       if (isAppError(error) && error.fields) setInside(error.fields);
       if (isAppError(error)) {

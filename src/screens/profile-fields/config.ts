@@ -4,7 +4,9 @@ import {
   deactivateProfileField,
   deleteProfileField,
   getProfileField,
+  getTranslatableFields,
   listProfileFields,
+  saveTranslations,
   updateProfileField,
 } from "@/lib/api/generated/quarkino-operations";
 import type { PageConfig } from "@/lib/pages/schema";
@@ -18,7 +20,9 @@ export const config: PageConfig = {
     deactivateProfileField,
     deleteProfileField,
     getProfileField,
+    getTranslatableFields,
     listProfileFields,
+    saveTranslations,
     updateProfileField,
   ],
   views: {
@@ -79,11 +83,22 @@ export const config: PageConfig = {
           label: "views.list.columns.status.label",
           kind: "chip",
         },
+        {
+          id: "ans",
+          label: "views.list.columns.ans.label",
+          kind: "num",
+        },
+        {
+          id: "created",
+          label: "views.list.columns.created.label",
+          kind: "date",
+        },
       ],
       card: {
         title: "label",
         chips: ["status"],
         meta: ["type", "req"],
+        end: "ans",
       },
       rowActions: [
         {
@@ -113,7 +128,7 @@ export const config: PageConfig = {
           icon: "trash",
           tone: "danger",
           operation: deleteProfileField,
-          to: "dialog:delete",
+          to: "dialog:deleteEmpty",
         },
       ],
       open: "view:edit",
@@ -252,22 +267,43 @@ export const config: PageConfig = {
               label: "views.form.sections.type-settings.fields.minLength.label",
               kind: "number",
               width: "half",
-              help: "views.form.sections.type-settings.fields.minLength.help",
             },
             {
               id: "maxLength",
               label: "views.form.sections.type-settings.fields.maxLength.label",
               kind: "number",
               width: "half",
-              help: "views.form.sections.type-settings.fields.maxLength.help",
             },
             {
               id: "pattern",
               label: "views.form.sections.type-settings.fields.pattern.label",
               kind: "text",
               ltr: true,
+              width: "half",
               help: "views.form.sections.type-settings.fields.pattern.help",
-              placeholder: "views.form.sections.type-settings.fields.pattern.placeholder",
+            },
+            {
+              id: "checksum",
+              label: "views.form.sections.type-settings.fields.checksum.label",
+              kind: "select",
+              width: "half",
+              help: "views.form.sections.type-settings.fields.checksum.help",
+              options: [
+                {
+                  id: "none",
+                  label: "views.form.sections.type-settings.fields.checksum.options.none.label",
+                },
+                {
+                  id: "card-number-luhn",
+                  label:
+                    "views.form.sections.type-settings.fields.checksum.options.card-number-luhn.label",
+                },
+                {
+                  id: "weighted-remainder-by-11-mod11-descending",
+                  label:
+                    "views.form.sections.type-settings.fields.checksum.options.weighted-remainder-by-11-mod11-descending.label",
+                },
+              ],
             },
             {
               id: "min",
@@ -384,6 +420,45 @@ export const config: PageConfig = {
           tone: "warning",
           body: "views.form.side.the-person-sees-every-answer.body",
         },
+        {
+          id: "settings-of-each-type",
+          type: "list",
+          title: "views.form.side.settings-of-each-type.title",
+          items: [
+            {
+              id: "text-long-text",
+              label: "views.form.side.settings-of-each-type.items.text-long-text.label",
+              description: "views.form.side.settings-of-each-type.items.text-long-text.description",
+              icon: "fileText",
+            },
+            {
+              id: "number",
+              label: "views.form.side.settings-of-each-type.items.number.label",
+              description: "views.form.side.settings-of-each-type.items.number.description",
+              icon: "sliders",
+            },
+            {
+              id: "select-multi-select",
+              label: "views.form.side.settings-of-each-type.items.select-multi-select.label",
+              description:
+                "views.form.side.settings-of-each-type.items.select-multi-select.description",
+              icon: "list",
+            },
+            {
+              id: "image-file",
+              label: "views.form.side.settings-of-each-type.items.image-file.label",
+              description: "views.form.side.settings-of-each-type.items.image-file.description",
+              icon: "upload",
+            },
+            {
+              id: "every-other-type",
+              label: "views.form.side.settings-of-each-type.items.every-other-type.label",
+              description:
+                "views.form.side.settings-of-each-type.items.every-other-type.description",
+              icon: "check",
+            },
+          ],
+        },
       ],
       submit: {
         id: "submit",
@@ -398,6 +473,31 @@ export const config: PageConfig = {
       path: "/people/profile-fields/[id]/edit",
       back: "list",
       editPath: "/people/profile-fields/[id]/edit",
+      more: [
+        {
+          id: "switch-off",
+          label: "views.edit.more.switch-off.label",
+          icon: "eyeOff",
+          operation: deactivateProfileField,
+          to: "dialog:deactivate",
+        },
+        {
+          id: "delete",
+          label: "views.edit.more.delete.label",
+          icon: "trash",
+          tone: "danger",
+          operation: deleteProfileField,
+          to: "dialog:deleteEmpty",
+        },
+        {
+          id: "delete-answered",
+          label: "views.edit.more.delete-answered.label",
+          icon: "trash",
+          tone: "danger",
+          operation: deactivateProfileField,
+          to: "dialog:delete",
+        },
+      ],
       sections: [
         {
           id: "the-question",
@@ -445,29 +545,48 @@ export const config: PageConfig = {
         {
           id: "type-settings",
           title: "views.edit.sections.type-settings.title",
-          description: "views.edit.sections.type-settings.description",
           fields: [
             {
               id: "minLength",
               label: "views.edit.sections.type-settings.fields.minLength.label",
               kind: "number",
               width: "half",
-              help: "views.edit.sections.type-settings.fields.minLength.help",
             },
             {
               id: "maxLength",
               label: "views.edit.sections.type-settings.fields.maxLength.label",
               kind: "number",
               width: "half",
-              help: "views.edit.sections.type-settings.fields.maxLength.help",
             },
             {
               id: "pattern",
               label: "views.edit.sections.type-settings.fields.pattern.label",
               kind: "text",
               ltr: true,
-              help: "views.edit.sections.type-settings.fields.pattern.help",
+              width: "half",
               placeholder: "views.edit.sections.type-settings.fields.pattern.placeholder",
+            },
+            {
+              id: "checksum",
+              label: "views.edit.sections.type-settings.fields.checksum.label",
+              kind: "select",
+              width: "half",
+              options: [
+                {
+                  id: "none",
+                  label: "views.edit.sections.type-settings.fields.checksum.options.none.label",
+                },
+                {
+                  id: "card-number-luhn",
+                  label:
+                    "views.edit.sections.type-settings.fields.checksum.options.card-number-luhn.label",
+                },
+                {
+                  id: "weighted-remainder-by-11-mod11-descending",
+                  label:
+                    "views.edit.sections.type-settings.fields.checksum.options.weighted-remainder-by-11-mod11-descending.label",
+                },
+              ],
             },
             {
               id: "min",
@@ -572,6 +691,21 @@ export const config: PageConfig = {
           ],
         },
       ],
+      side: [
+        {
+          id: "earlier-answers-stay",
+          type: "callout",
+          title: "views.edit.side.earlier-answers-stay.title",
+          tone: "info",
+          body: "views.edit.side.earlier-answers-stay.body",
+        },
+        {
+          id: "translations",
+          type: "list",
+          title: "views.edit.side.translations.title",
+          items: [],
+        },
+      ],
       submit: {
         id: "submit",
         label: "views.edit.submit.label",
@@ -608,6 +742,42 @@ export const config: PageConfig = {
         operation: deactivateProfileField,
       },
       toast: "dialogs.delete.toast",
+    },
+    deleteEmpty: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.deleteEmpty.title",
+      body: "dialogs.deleteEmpty.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.deleteEmpty.confirm.label",
+        operation: deleteProfileField,
+      },
+      toast: "dialogs.deleteEmpty.toast",
+    },
+    translate: {
+      kind: "confirm",
+      icon: "languages",
+      title: "dialogs.translate.title",
+      body: "dialogs.translate.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.translate.confirm.label",
+        operation: saveTranslations,
+      },
+      toast: "dialogs.translate.toast",
+    },
+    clearTranslation: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.clearTranslation.title",
+      body: "dialogs.clearTranslation.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.clearTranslation.confirm.label",
+        operation: saveTranslations,
+      },
+      toast: "dialogs.clearTranslation.toast",
     },
   },
 };

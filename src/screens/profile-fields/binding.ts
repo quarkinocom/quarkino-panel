@@ -1,11 +1,10 @@
 import {
-  getProfileField,
   listProfileFields,
   listRoles,
   listUploadPolicies,
   updateProfileField,
 } from "@/lib/api/generated/quarkino-operations";
-import type { Answer, Body, Row } from "@/lib/api/shapes";
+import type { Body, Row } from "@/lib/api/shapes";
 import type { FormValues } from "@/lib/forms/types";
 import type {
   Chip,
@@ -15,19 +14,23 @@ import type {
   ListBinding,
   PageBinding,
   PageParams,
+  PageTools,
   Reading,
 } from "@/lib/pages/binding";
 import { roleName } from "@/screens/roles/system-roles";
 
-import { DeleteFieldDialog } from "./DeleteFieldDialog";
+import { ClearTranslationDialog, translateDialog } from "../translation/translate-dialogs";
+import { AnsweredFieldDialog } from "./AnsweredFieldDialog";
+import { FieldTranslations } from "./FieldTranslations";
+import { active, idOf, nameOf, thisField, type Field } from "./fields";
 
-type Field = Row<"listProfileFields", "fields">;
 type Role = Row<"listRoles", "roles">;
 type Created = Body<"createProfileField">;
 type Changes = Body<"updateProfileField">;
 
-const active = (field: Field) => field.isActive !== false;
-const idOf = (field: Field) => field.id ?? "";
+/** Nobody has answered it, as the server counts them. It counts only for the instance. */
+const unanswered = ({ answerCount }: Field) => answerCount === 0;
+const answered = ({ answerCount = 0 }: Field) => answerCount > 0;
 
 const state = (field: Field, { words }: Reading): Chip =>
   active(field)
@@ -52,7 +55,7 @@ const list: ListBinding<Field> = {
   kind: "list",
   operation: listProfileFields,
   rowId: idOf,
-  rowName: (field) => field.label ?? field.key ?? "",
+  rowName: nameOf,
   rowParams: (field) => ({ id: idOf(field) }),
   counts: [{ words: "count-total" }],
   figures: [
@@ -79,6 +82,9 @@ const list: ListBinding<Field> = {
     req: { value: required },
     uniq: { value: (field) => field.isUnique },
     status: { value: state },
+    // Absent for an operator of one organisation, who is not told.
+    ans: { value: ({ answerCount }) => answerCount, optional: true },
+    created: { value: ({ createdAt }) => createdAt, sort: "createdAt" },
   },
   filters: {
     "switched-off": {
@@ -120,6 +126,8 @@ const roles = {
   }),
 };
 
+const rolesUnread = { help: "roles-hidden", name: "role-numbered" };
+
 const shared: FieldBindings = {
   label: { name: "label", rules: { maxLength: 200 } },
   type: { name: "type", values: TYPES },
@@ -127,15 +135,20 @@ const shared: FieldBindings = {
   help: { name: "helpText", rules: { maxLength: 1000 } },
   order: { name: "sortOrder", rules: { min: 0, max: 100000 } },
   surfaces: { name: "surfaces", values: SURFACES },
-  roles: { name: "involvedRoleIds", choices: roles },
+  roles: { name: "involvedRoleIds", choices: roles, unread: rolesUnread },
   required: { name: "isRequired" },
-  reqRoles: { name: "requiredRoleIds", choices: roles },
+  reqRoles: { name: "requiredRoleIds", choices: roles, unread: rolesUnread },
   unique: { name: "isUnique" },
   search: { name: "isSearchable" },
 };
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 const ids = (value: unknown): string[] => (Array.isArray(value) ? (value as string[]) : []);
+/** Left out where the form could not read the roles: what is stored stays. */
+const rolesOf = (values: FormValues) => ({
+  ...("involvedRoleIds" in values && { involvedRoleIds: ids(values.involvedRoleIds) }),
+  ...("requiredRoleIds" in values && { requiredRoleIds: ids(values.requiredRoleIds) }),
+});
 const order = (value: unknown) => (typeof value === "number" ? { sortOrder: value } : {});
 
 /* ---- Type settings ------------------------------------------------------- */
@@ -148,14 +161,21 @@ type Settings = Record<string, unknown>;
  * server refuses any it is sent.
  */
 const SETTINGS: Readonly<Record<string, readonly string[]>> = {
-  text: ["minLength", "maxLength", "pattern"],
-  textarea: ["minLength", "maxLength", "pattern"],
+  text: ["minLength", "maxLength", "pattern", "checksum"],
+  textarea: ["minLength", "maxLength", "pattern", "checksum"],
   number: ["min", "max", "integer"],
   select: ["options"],
   multiselect: ["options"],
   image: ["uploadPolicyKey"],
   file: ["uploadPolicyKey"],
 };
+/** The check digits an answer can be held to, by the server's names for them. */
+const CHECKSUMS = {
+  none: "none",
+  "card-number-luhn": "luhn",
+  "weighted-remainder-by-11-mod11-descending": "mod11_descending",
+} as const;
+
 const KNOWN = new Set(Object.values(SETTINGS).flat());
 
 const takes =
@@ -197,6 +217,7 @@ function settingsValues(config: Field["config"]): FormValues {
     options: optionRows(own.options),
     uploadPolicyKey: typeof own.uploadPolicyKey === "string" ? own.uploadPolicyKey : undefined,
     pattern: typeof own.pattern === "string" ? own.pattern : undefined,
+    checksum: typeof own.checksum === "string" ? own.checksum : CHECKSUMS.none,
   };
 }
 
@@ -223,6 +244,8 @@ export function settingsFor(
     } else if (name === "options") {
       const options = optionsFrom(value);
       if (options.length > 0) out.options = options;
+    } else if (name === "checksum") {
+      if (text(value) && value !== CHECKSUMS.none) out.checksum = value;
     } else if (name === "uploadPolicyKey") {
       if (text(value)) out.uploadPolicyKey = text(value);
     } else if (name === "pattern") {
@@ -264,6 +287,12 @@ const settingsFields: FieldBindings = {
     errors: ["config.pattern", "profile_field.pattern_invalid"],
     when: takes("pattern"),
   },
+  checksum: {
+    name: "checksum",
+    values: CHECKSUMS,
+    errors: ["config.checksum", "profile_field.checksum_invalid"],
+    when: takes("checksum"),
+  },
   min: { name: "min", errors: ["config.min"], when: takes("min") },
   max: { name: "max", errors: ["config.max"], when: takes("max") },
   integer: { name: "integer", errors: ["config.integer"], when: takes("integer") },
@@ -299,7 +328,7 @@ const create: FormBinding<Field> = {
     ...settingsFields,
   },
   // Most questions are a line of text: the form starts there rather than at nothing.
-  initial: { type: TYPES.text },
+  initial: { type: TYPES.text, checksum: CHECKSUMS.none },
   request: (values: FormValues) => {
     const config = settingsFor(values);
     return {
@@ -313,9 +342,8 @@ const create: FormBinding<Field> = {
         ...order(values.sortOrder),
         ...(config !== undefined && { config }),
         surfaces: ids(values.surfaces) as Created["surfaces"],
-        involvedRoleIds: ids(values.involvedRoleIds),
         isRequired: Boolean(values.isRequired),
-        requiredRoleIds: ids(values.requiredRoleIds),
+        ...rolesOf(values),
         isUnique: Boolean(values.isUnique),
         isSearchable: Boolean(values.isSearchable),
       } satisfies Created,
@@ -342,12 +370,13 @@ const edit: FormBinding<Field> = {
     throw new Error("The edit page never creates.");
   },
   edit: {
-    source: {
-      operation: getProfileField,
-      pick: (answer: Answer<"getProfileField">) => answer.field,
-    },
+    source: thisField,
     operation: updateProfileField,
-    name: (field) => field.label ?? field.key ?? "",
+    name: nameOf,
+    chips: ({ answerCount }, { words }) =>
+      answerCount === undefined
+        ? []
+        : [{ label: words("answers", { count: answerCount }), tone: "info" }],
     initial: (field) => ({
       key: field.key,
       label: field.label,
@@ -377,9 +406,8 @@ const edit: FormBinding<Field> = {
           groupKey: text(values.groupKey) || null,
           ...order(values.sortOrder),
           surfaces: ids(values.surfaces) as Changes["surfaces"],
-          involvedRoleIds: ids(values.involvedRoleIds),
           isRequired: Boolean(values.isRequired),
-          requiredRoleIds: ids(values.requiredRoleIds),
+          ...rolesOf(values),
           isUnique: Boolean(values.isUnique),
           isSearchable: Boolean(values.isSearchable),
           isActive: Boolean(values.isActive),
@@ -391,13 +419,25 @@ const edit: FormBinding<Field> = {
     submit: "edit-submit",
     toast: "edit-toast",
   },
+  blocks: {
+    "earlier-answers-stay": { kind: "callout", source: thisField, when: answered },
+    translations: { kind: "custom", Component: FieldTranslations },
+  },
+};
+
+/** The edit form was opened on the field as it was before this. */
+const backToList = (_answer: never, tools: PageTools, _field: unknown, page: PageParams) => {
+  if (page.id) tools.go("list");
 };
 
 export const binding: PageBinding = {
-  recordName: (field: Field) => field.label ?? field.key ?? "",
+  recordName: nameOf,
   views: { list, form: create, edit },
   actions: {
     "switch-off": { when: active },
+    delete: { when: unanswered },
+    // The page says why it is not deleted, and offers the switch in its place.
+    "delete-answered": { when: (field: Field) => active(field) && answered(field) },
     "switch-back-on": {
       when: (field: Field) => !active(field),
       request: (field: Field) => ({
@@ -410,7 +450,17 @@ export const binding: PageBinding = {
     deactivate: {
       kind: "confirm",
       request: (field: Field) => ({ params: { id: idOf(field) } }),
+      after: backToList,
     },
-    delete: { kind: "custom", Component: DeleteFieldDialog },
+    deleteEmpty: {
+      kind: "confirm",
+      request: (field: Field) => ({ params: { id: idOf(field) } }),
+      after: backToList,
+      // Somebody answered it since it was counted.
+      refusals: { "profile_field.still_answered": "delete" },
+    },
+    delete: { kind: "custom", Component: AnsweredFieldDialog },
+    translate: { kind: "custom", Component: translateDialog("translate", "profileField") },
+    clearTranslation: { kind: "custom", Component: ClearTranslationDialog },
   },
 };

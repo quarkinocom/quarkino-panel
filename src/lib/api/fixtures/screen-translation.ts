@@ -120,7 +120,25 @@ const RECORDS: Record<string, Record<string, Field[]>> = {
   shippingMethod: {},
   currency: {},
   walletTopUpProduct: {},
-  profileField: {},
+  profileField: {
+    pf_national_id: [text("label", "کد ملی", "National ID"), text("helpText", "")],
+    pf_company_name: [
+      text("label", "نام شرکت", "Company name"),
+      text("helpText", "نام ثبت‌شدهٔ شرکت"),
+    ],
+    pf_birth_date: [text("label", "تاریخ تولد"), text("helpText", "")],
+    pf_diet: [
+      text("label", "نیاز غذایی", "Dietary needs"),
+      text("helpText", ""),
+      {
+        field: "options",
+        kind: "json-labels",
+        source: { none: "ندارد", vegetarian: "گیاه‌خوار" },
+        values: { en: { none: "None" } },
+      },
+    ],
+    pf_customer_notes: [text("label", "یادداشت"), text("helpText", "")],
+  },
   setting: {},
 };
 const TOO_LONG = 200;

@@ -1467,6 +1467,7 @@
       "field": {
         "name": "Name",
         "description": "Description",
+        "helpText": "Help text",
         "label": "Label",
         "unit": "Unit",
         "options": "Option labels"
@@ -5489,6 +5490,12 @@
             },
             "status": {
               "label": "Status"
+            },
+            "ans": {
+              "label": "Answers"
+            },
+            "created": {
+              "label": "Created"
             }
           },
           "rowActions": {
@@ -5521,6 +5528,31 @@
             "the-person-sees-every-answer": {
               "title": "The person sees every answer",
               "body": "Even an answer written only in the panel is returned on the person’s own profile and data copy. Do not keep notes here they must not read."
+            },
+            "settings-of-each-type": {
+              "title": "Settings of each type",
+              "items": {
+                "text-long-text": {
+                  "label": "Text, long text",
+                  "description": "Shortest and longest, pattern, check digit"
+                },
+                "number": {
+                  "label": "Number",
+                  "description": "Minimum, maximum, whole numbers only"
+                },
+                "select-multi-select": {
+                  "label": "Select, multi-select",
+                  "description": "The options: a value and a label"
+                },
+                "image-file": {
+                  "label": "Image, file",
+                  "description": "The upload policy"
+                },
+                "every-other-type": {
+                  "label": "Every other type",
+                  "description": "No settings"
+                }
+              }
             }
           },
           "sections": {
@@ -5594,20 +5626,32 @@
             },
             "type-settings": {
               "title": "Type settings",
-              "description": "Each type has its own settings. Yes/no, date, email, phone and link have none.",
+              "description": "This part changes with the type. Yes/no, date, email, phone and link have no settings.",
               "fields": {
                 "minLength": {
-                  "label": "Shortest answer",
-                  "help": "In characters. Leave empty for no limit."
+                  "label": "Shortest answer"
                 },
                 "maxLength": {
-                  "label": "Longest answer",
-                  "help": "In characters. Leave empty for no limit."
+                  "label": "Longest answer"
                 },
                 "pattern": {
-                  "label": "Answer format",
-                  "help": "A regular expression every answer must match; ^\\d+$, for one, takes digits only. Up to 200 characters. One that is not valid, or that could slow the server down, is refused. Leave empty to take any text.",
-                  "placeholder": "^\\d+$"
+                  "label": "Answer pattern",
+                  "help": "For text and long text; up to 200 characters. Add ^ and $ to match the whole answer."
+                },
+                "checksum": {
+                  "options": {
+                    "none": {
+                      "label": "None"
+                    },
+                    "card-number-luhn": {
+                      "label": "Card number (luhn)"
+                    },
+                    "weighted-remainder-by-11-mod11-descending": {
+                      "label": "Weighted, remainder by 11 (mod11_descending)"
+                    }
+                  },
+                  "label": "Check digit",
+                  "help": "A number whose last digit does not check is refused."
                 },
                 "min": {
                   "label": "Smallest number allowed",
@@ -5688,6 +5732,26 @@
         },
         "edit": {
           "title": "Edit field",
+          "side": {
+            "earlier-answers-stay": {
+              "title": "Earlier answers stay",
+              "body": "Changing the type or dropping an option leaves old answers as they are; each is checked when its owner next saves."
+            },
+            "translations": {
+              "title": "Translations"
+            }
+          },
+          "more": {
+            "switch-off": {
+              "label": "Switch off (answers are kept)"
+            },
+            "delete": {
+              "label": "Delete"
+            },
+            "delete-answered": {
+              "label": "Delete"
+            }
+          },
           "sections": {
             "the-question": {
               "title": "The question",
@@ -5715,20 +5779,30 @@
             },
             "type-settings": {
               "title": "Type settings",
-              "description": "Each type has its own settings. Yes/no, date, email, phone and link have none.",
               "fields": {
                 "minLength": {
-                  "label": "Shortest answer",
-                  "help": "In characters. Leave empty for no limit."
+                  "label": "Shortest answer"
                 },
                 "maxLength": {
-                  "label": "Longest answer",
-                  "help": "In characters. Leave empty for no limit."
+                  "label": "Longest answer"
                 },
                 "pattern": {
-                  "label": "Answer format",
-                  "help": "A regular expression every answer must match; ^\\d+$, for one, takes digits only. Up to 200 characters. One that is not valid, or that could slow the server down, is refused. Leave empty to take any text.",
-                  "placeholder": "^\\d+$"
+                  "label": "Answer pattern",
+                  "placeholder": "No pattern"
+                },
+                "checksum": {
+                  "options": {
+                    "none": {
+                      "label": "None"
+                    },
+                    "card-number-luhn": {
+                      "label": "Card number (luhn)"
+                    },
+                    "weighted-remainder-by-11-mod11-descending": {
+                      "label": "Weighted, remainder by 11 (mod11_descending)"
+                    }
+                  },
+                  "label": "Check digit"
                 },
                 "min": {
                   "label": "Smallest number allowed",
@@ -5816,12 +5890,36 @@
           "toast": "Field switched off; answers kept"
         },
         "delete": {
-          "title": "Delete “{name}” for good?",
-          "body": "Only a field nobody has answered is deleted, and it cannot be undone. If it has answers the server refuses and nothing changes; switch it off instead, and the answers stay.",
+          "title": "“{name}” cannot be deleted",
+          "body": "{count, plural, one {# person} other {# people}} answered this question. A field with answers can only be switched off; the answers stay.",
           "confirm": {
-            "label": "Delete for good"
+            "label": "Switch off instead"
+          },
+          "toast": "Field switched off; answers kept"
+        },
+        "deleteEmpty": {
+          "title": "Delete “{name}”?",
+          "body": "Nobody has answered this question, so it can be deleted. This cannot be undone.",
+          "confirm": {
+            "label": "Delete"
           },
           "toast": "Field deleted"
+        },
+        "translate": {
+          "title": "Translate “{name}”",
+          "body": "The label, the options and the help text in the other languages. The placeholder has no translation.",
+          "confirm": {
+            "label": "Save the translation"
+          },
+          "toast": "Translation saved"
+        },
+        "clearTranslation": {
+          "title": "Clear the {language} translation of “{name}”?",
+          "body": "Readers of this language will see the default language’s text from now on.",
+          "confirm": {
+            "label": "Clear the translation"
+          },
+          "toast": "Translation cleared"
         }
       },
       "words": {
@@ -5867,7 +5965,10 @@
         },
         "count-total": "{count, plural, one {# field} other {# fields}}",
         "figure-active": "Active",
-        "figure-inactive": "Switched off"
+        "figure-inactive": "Switched off",
+        "answers": "{count, plural, one {# answer} other {# answers}}",
+        "roles-hidden": "Your role may not see the roles. The present value stays as it is.",
+        "role-numbered": "Role {number, number}"
       }
     },
     "security": {

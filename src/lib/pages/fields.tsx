@@ -196,6 +196,7 @@ export function fieldMetadata(
     t,
     editing,
     choices,
+    unread,
     chosen,
     reading,
     about,
@@ -206,6 +207,8 @@ export function fieldMetadata(
     editing: boolean;
     /** Read from the server, for a field that names a source. */
     choices?: readonly FieldChoice[];
+    /** Its choices are not this role's to read: how it says so. */
+    unread?: FieldBinding["unread"];
     /** For a field that searches: what it opens on. */
     chosen?: FieldChoice | readonly FieldChoice[] | null;
     reading: Reading;
@@ -269,7 +272,18 @@ export function fieldMetadata(
       },
     };
   }
-  const locked = about ? binding.locked?.(about as never, reading) : null;
+  const locked = unread
+    ? reading.words(unread.help)
+    : about
+      ? binding.locked?.(about as never, reading)
+      : null;
+  // What it holds is named by its place, where its names are not told.
+  const nameless = unread
+    ? [values[binding.name] ?? []].flat().map((value, index) => ({
+        value: String(value),
+        label: reading.words(unread.name, { number: index + 1 }),
+      }))
+    : undefined;
   return {
     key: binding.name,
     type,
@@ -294,9 +308,11 @@ export function fieldMetadata(
             ? t(field.help)
             : undefined
         : undefined,
-      options: choices
-        ? withOwn([...(binding.values ? (own ?? []) : []), ...choices])
-        : (binding.options?.(reading) ?? own),
+      options:
+        nameless ??
+        (choices
+          ? withOwn([...(binding.values ? (own ?? []) : []), ...choices])
+          : (binding.options?.(reading) ?? own)),
       placeholder: field.placeholder ? t(field.placeholder) : undefined,
       autocomplete: binding.autocomplete,
       prefix: field.prefix,
