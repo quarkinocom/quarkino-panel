@@ -282,7 +282,7 @@
     "dl-signed-in": ["با این حساب وارد شده‌اید: {email}", "You are signed in as {email}"],
     "dl-other": ["ورود با حساب دیگر", "Sign in with another account"],
     "dl-expired": ["فایل دیگر در دسترس نیست", "The file is no longer available"],
-    "dl-not-recorded": ["فایل شما دریافت نشد", "Your file was not downloaded"],
+    "dl-not-recorded": ["فایل به دست شما نرسید", "Your file was not downloaded"],
     "dl-reports": ["رفتن به گزارش‌ها", "Go to reports"],
     "dl-jobs": ["کارهای من", "My jobs"],
     "dl-retry": ["تلاش دوباره", "Try again"],

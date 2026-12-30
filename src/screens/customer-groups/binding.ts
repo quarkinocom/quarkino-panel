@@ -41,9 +41,9 @@ import { DeleteGroupDialog } from "./DeleteGroupDialog";
 import { DeletePriceListDialog } from "./DeletePriceListDialog";
 import { GroupFigures } from "./GroupFigures";
 import { thisGroup, validity, type Group, type Membership, type PriceList } from "./groups";
-import { GroupHistory, PriceListHistory } from "./History";
-import { RemoveMemberDialog } from "./Members";
-import { RevokeDialog, UsageDialog } from "./MembershipDialogs";
+import { GroupHistory, PriceListHistory } from "./group-history";
+import { RemoveMemberDialog } from "./member-dialogs";
+import { RevokeDialog, UsageDialog } from "./membership-dialogs";
 
 type Currency = Row<"listCurrencies", "currencies">;
 type GroupChanges = Body<"updateCustomerGroup">;

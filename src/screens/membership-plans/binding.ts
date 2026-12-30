@@ -25,11 +25,11 @@ import type {
 import { Categories } from "./Categories";
 import { DeletePlanDialog } from "./DeletePlanDialog";
 import { entitlements } from "./entitlements";
-import { HolderFigures, HoldersNote } from "./Holders";
+import { HolderFigures, HoldersNote } from "./holder-blocks";
 import { holders, memberships, renews, type Membership } from "./memberships";
 import { PlanHistory } from "./PlanHistory";
 import { RenewalsDialog } from "./RenewalsDialog";
-import { EntitlementsDialog, PlanUnlocks } from "./Unlocks";
+import { EntitlementsDialog, PlanUnlocks } from "./plan-unlocks";
 
 type Listed = Row<"listMembershipPlans", "plans">;
 type Plan = Answer<"getMembershipPlan">["plan"];

@@ -6,7 +6,7 @@ import { PageFromSpec } from "@/lib/pages/PageFromSpec";
 
 import { binding } from "./binding";
 import { config } from "./config";
-import { registerImageField } from "../settings/ImageField";
+import { registerImageField } from "../settings/image-field";
 
 registerImageField();
 

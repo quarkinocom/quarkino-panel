@@ -19,7 +19,7 @@ import type {
 } from "@/lib/pages/binding";
 
 import { DeleteDestinationDialog } from "./DeleteDestinationDialog";
-import { DestinationHistory, SchedulesHere } from "./DestinationBlocks";
+import { DestinationHistory, SchedulesHere } from "./destination-blocks";
 
 type Listed = Row<"listExportDestinations", "destinations">;
 type Destination = NonNullable<Answer<"getExportDestination">["destination"]>;
