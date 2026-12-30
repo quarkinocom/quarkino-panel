@@ -269,16 +269,18 @@ export function fieldMetadata(
       },
     };
   }
+  const locked = about ? binding.locked?.(about as never, reading) : null;
   return {
     key: binding.name,
     type,
     label: t(field.label),
-    help: field.help ? t(field.help) : undefined,
+    help: locked ?? (field.help ? t(field.help) : undefined),
     required: binding.required ?? field.required ?? false,
     width: field.width,
     readOnly:
       field.kind === "readonly" ||
       (editing && binding.createOnly) ||
+      Boolean(locked) ||
       binding.held?.(values) ||
       undefined,
     config: {

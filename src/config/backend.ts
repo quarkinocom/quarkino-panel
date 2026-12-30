@@ -238,6 +238,13 @@ export const experimentalOperations: readonly string[] = [
   // Deleting a tax zone no rate names: without it a zone made by mistake stays
   // in every zone list for good. The server refuses a named or default zone.
   "deleteTaxZone",
+  // A class nothing names, and a rate made by mistake. The server refuses a class
+  // in use with what uses it, and an order keeps the tax it was placed with.
+  "deleteTaxClass",
+  "deleteTaxRate",
+  // The customers of the organisation an operator acts in: the tax check picks one
+  // of them where the users themselves are the instance's.
+  "listPeople",
   // Whether the signed-in account has a password: the account page says so beside
   // the roles. Nothing promised answers it.
   "getMyAccountSecurity",
@@ -304,6 +311,10 @@ export const sharedOperations: SharedOperations = {
     // Where notifications go through, and what was delivered.
     "listNotificationChannels",
     "listNotificationDeliveries",
+    // A customer's tax details are the account's own, and the accounts are the instance's.
+    "getCustomerTaxProfile",
+    "setCustomerTaxProfile",
+    "confirmCustomerVatId",
     // A new organisation.
     "createOrganization",
   ],

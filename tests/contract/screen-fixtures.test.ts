@@ -657,6 +657,19 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.createTaxZone, body: { key: "coast", name: "Coast" }, status: 201 },
   { operation: operations.createTaxZone, body: { key: "home", name: "x" }, status: 409 },
   { operation: operations.updateTaxZone, params: { id: "zon_home" }, body: { priority: 1 } },
+  { operation: operations.deleteTaxClass, params: { id: "cls_reduced" }, status: 409 },
+  { operation: operations.getTaxZone, params: { id: "zon_home" } },
+  {
+    operation: operations.updateTaxZone,
+    params: { id: "zon_world" },
+    body: { isDefault: false },
+    status: 409,
+  },
+  { operation: operations.getTaxRate, params: { id: "rat_2026" } },
+  { operation: operations.getTaxRate, params: { id: "nope" }, status: 404 },
+  { operation: operations.resolveTax, query: { country: "IR", userId: "usr_negar" } },
+  { operation: operations.resolveTax, query: { userId: "nobody" }, status: 404 },
+  { operation: operations.validateVatId, body: { vatId: "DE123456789" } },
   { operation: operations.listTaxRates },
   { operation: operations.listTaxRates, query: { classKey: "reduced" } },
   {
@@ -2733,6 +2746,8 @@ test("every answer has the shape the contract gives it", () => {
 test("what is deleted is answered with nothing, and is gone", () => {
   const answer = createScreenFixtures();
   for (const [operation, params] of [
+    [operations.deleteTaxClass, { id: "cls_books" }],
+    [operations.deleteTaxRate, { id: "rat_mistake" }],
     [operations.deleteDivision, { id: "div_4" }],
     [operations.deleteSetting, { key: "loyalty_season" }],
     [operations.deleteUploadPolicy, { id: "upl_3" }],

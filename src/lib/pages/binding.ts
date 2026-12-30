@@ -280,6 +280,11 @@ export interface FieldBinding {
   held?(values: FormValues): boolean;
   /** Shown and not sent when the form edits a record. */
   createOnly?: true;
+  /**
+   * Why this record holds the field as it is, in place of its help: the default
+   * one stays the default until another is made it. It is shown and not changed.
+   */
+  locked?(about: never, reading: Reading): string | null;
 }
 export type FieldBindings = Readonly<Record<string, FieldBinding>>;
 

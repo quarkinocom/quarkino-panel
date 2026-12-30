@@ -41,10 +41,20 @@ test("the classes and the zones have their own tabs", async () => {
   assert.ok(await screen.findByText("Rest of the world"));
 });
 
-test("two default zones are said, and nothing is said of one", async () => {
+test("one zone is the default, and its switch is held with the reason", async () => {
   renderScreen(hub, as);
   fireEvent.mouseDown(await screen.findByRole("tab", { name: /Zones/ }), { button: 0 });
-  assert.ok(await screen.findByText(/Rest of the world · Special zone are all default/));
+  assert.ok(await screen.findByText("One zone is the default"));
+
+  const { sent } = renderScreen(editZone("zon_world"), as);
+  await screen.findByDisplayValue("Rest of the world");
+  const held = screen.getByRole("switch", { name: /^Default zone/ });
+  assert.ok(screen.getByText(/To change that, make another zone the default/));
+  fireEvent.click(held);
+  assert.equal(held.getAttribute("aria-checked"), "true");
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal((writes(sent)[0]!.body as { isDefault: boolean }).isDefault, true);
 });
 
 test("switching a rate off asks first and sends only that", async () => {
@@ -232,7 +242,7 @@ test("a zone a rate names is refused with the server's reason", async () => {
   await openRowMenu("Home");
   fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
   fireEvent.click(await screen.findByRole("button", { name: "Delete zone" }));
-  assert.ok(await screen.findByText("1 rate still names this zone."));
+  assert.ok(await screen.findByText("Still referenced by 1 rate(s)."));
 });
 
 test("the rates sit in one card: their title at its head and a new rate at its foot", async () => {
@@ -245,4 +255,170 @@ test("the rates sit in one card: their title at its head and a new rate at its f
   const foot = within(card).getByRole("link", { name: /New rate/ });
   assert.ok(table.compareDocumentPosition(foot) & foot.DOCUMENT_POSITION_FOLLOWING);
   assert.equal(screen.getAllByRole("link", { name: /New rate/ }).length, 2);
+});
+
+/* ---- Classes: deleted while nothing names them, retired after ------------- */
+
+const classesTab = async () =>
+  fireEvent.mouseDown(await screen.findByRole("tab", { name: /Classes/ }), { button: 0 });
+
+test("a class nothing names is deleted, and the default one is not offered", async () => {
+  const { sent } = renderScreen(hub, as);
+  await classesTab();
+  await openRowMenu("Books");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Delete class" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(writes(sent)[0]!.path, "/admin/tax/classes/cls_books");
+  assert.equal(writes(sent)[0]!.method, "DELETE");
+});
+
+test("a class in use stays: the server says why, each use is a line, and retiring is offered", async () => {
+  const { sent } = renderScreen(hub, { permissions: ["tax.*", "content.*"] });
+  await classesTab();
+  await openRowMenu("Reduced");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Delete class" }));
+  const dialog = await screen.findByRole("dialog", { name: "The class was not deleted" });
+  assert.ok(within(dialog).getByText(/is still in use: 2 tax rate\(s\)/));
+  assert.ok(within(dialog).getByText("Rates: 2"));
+  assert.ok(within(dialog).getByText("Products: 14"));
+  assert.ok(within(dialog).getByText("The products’ trash: 1"));
+  // Nothing is said of what does not name it.
+  assert.equal(within(dialog).queryByText(/Delivery methods/), null);
+  fireEvent.click(within(dialog).getByRole("button", { name: "Retire instead" }));
+  const retire = await screen.findByRole("alertdialog");
+  fireEvent.click(within(retire).getByRole("button", { name: "Retire" }));
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.deepEqual(writes(sent)[1]!.body, { isActive: false });
+});
+
+test("a retired class is restored", async () => {
+  const { sent } = renderScreen(hub, as);
+  await classesTab();
+  const row = await screen.findByRole("row", { name: /Old class/ });
+  assert.ok(within(row).getByText("Retired"));
+  await openRowMenu("Old class");
+  assert.equal(screen.queryByRole("menuitem", { name: "Retire" }), null);
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Restore" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Restore" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { isActive: true });
+});
+
+/* ---- Rates ---------------------------------------------------------------- */
+
+test("a rate made by mistake is deleted, and its own page is left", async () => {
+  const { sent, pushed } = renderScreen(rate("rat_mistake"), as);
+  await screen.findByRole("heading", { level: 1, name: "Entered by mistake" });
+  const menu = screen
+    .getAllByRole("button")
+    .find((one) => one.getAttribute("aria-haspopup") === "menu")!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete rate" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Delete rate" }));
+  await waitFor(() => assert.deepEqual(pushed, ["/commerce/tax"]));
+  assert.equal(writes(sent)[0]!.path, "/admin/tax/rates/rat_mistake");
+});
+
+/** One rate that ends next year, and what follows it, if anything. */
+const rates = (...more: object[]) => ({
+  ok: true,
+  status: 200,
+  body: {
+    total: 1 + more.length,
+    page: 1,
+    pageSize: 100,
+    rates: [
+      {
+        id: "a",
+        name: "VAT A",
+        taxClassKey: "standard",
+        taxZoneKey: "home",
+        components: [],
+        isActive: true,
+        validFrom: "2020-01-01T00:00:00.000Z",
+        validTo: "2999-01-01T00:00:00.000Z",
+      },
+      ...more,
+    ],
+  },
+});
+const onRates = (answer: ReturnType<typeof rates>) => ({
+  ...as,
+  answer: ({ path }: RequestSpec) => (path === "/admin/tax/rates" ? answer : null),
+});
+
+test("a rate that ends with none after it is said, with the way to make the next", async () => {
+  renderScreen(hub, onRates(rates()));
+  assert.ok(await screen.findByText(/^From .* “Standard rate · home” is untaxed$/));
+  const next = screen.getByRole("link", { name: "Make the next rate" });
+  assert.equal(next.getAttribute("href"), "/commerce/tax/rates/new?from=a");
+});
+
+test("nothing is said of a rate another one takes over from", async () => {
+  const next = {
+    id: "b",
+    name: "VAT B",
+    taxClassKey: "standard",
+    taxZoneKey: "home",
+    components: [],
+    isActive: true,
+    validFrom: "2999-01-01T00:00:00.000Z",
+    validTo: null,
+  };
+  renderScreen(hub, onRates(rates(next)));
+  await screen.findByText("VAT B");
+  assert.equal(screen.queryByText(/is untaxed$/), null);
+});
+
+/* ---- Check ---------------------------------------------------------------- */
+
+test("the check asks the server and says what it answered", async () => {
+  const { sent } = renderScreen(hub, { ...asStaff, search: "?tab=check" });
+  fireEvent.change(await screen.findByLabelText(/^Country/), { target: { value: "ir" } });
+  fireEvent.submit(document.querySelector("form")!);
+  assert.ok(await screen.findByText(/VAT 2026 · home · Value added tax 6% \+ Duty 4%/));
+  assert.ok(screen.getByText("Include tax"));
+  assert.ok(screen.getByText("No customer chosen"));
+  const asked = sent.find(({ path }) => path === "/admin/tax/resolve")!;
+  assert.deepEqual(asked.query, { country: "IR", supplyKind: "PHYSICAL" });
+});
+
+test("the check opens on the customer it was reached from", async () => {
+  const { sent } = renderScreen(hub, { ...asStaff, search: "?tab=check&userId=usr_negar" });
+  assert.ok(await screen.findByDisplayValue(/^Negar Rezaei/));
+  fireEvent.submit(document.querySelector("form")!);
+  assert.ok(await screen.findByText("Business · unconfirmed VAT number"));
+  const asked = sent.find(({ path }) => path === "/admin/tax/resolve")!;
+  assert.equal(asked.query?.userId, "usr_negar");
+});
+
+test("a number's form is checked, and nothing is saved", async () => {
+  renderScreen(customer("usr_negar"), asStaff);
+  await screen.findByText("Number: form only");
+  const menu = screen
+    .getAllByRole("button")
+    .find((one) => one.getAttribute("aria-haspopup") === "menu")!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Check a number" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.change(await within(dialog).findByLabelText(/^Number/), {
+    target: { value: "DE123456789" },
+  });
+  fireEvent.submit(dialog.querySelector("form")!);
+  assert.ok(await within(dialog).findByText("Valid"));
+  assert.ok(within(dialog).getByText(/^Nothing is stored/));
+});
+
+test("the exemption is held for one who may not confirm tax details, and sent back as it is", async () => {
+  const { sent } = renderScreen(customer("usr_negar"), { permissions: ["users.*"] });
+  fireEvent.click(await screen.findByRole("button", { name: "Edit tax details" }));
+  const dialog = await screen.findByRole("dialog");
+  const exempt = await within(dialog).findByRole("switch", { name: /^Tax exempt/ });
+  assert.ok(within(dialog).getAllByText(/^Changed only by someone allowed/).length > 0);
+  fireEvent.click(exempt);
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal((writes(sent)[0]!.body as { taxExempt: boolean }).taxExempt, false);
 });

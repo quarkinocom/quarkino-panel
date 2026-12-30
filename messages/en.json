@@ -24939,6 +24939,9 @@
                     },
                     "switch-off": {
                       "label": "Switch off"
+                    },
+                    "delete": {
+                      "label": "Delete"
                     }
                   }
                 }
@@ -24947,9 +24950,11 @@
             "classes": {
               "label": "Classes",
               "main": {
+                "callout": {
+                  "body": "A class nothing names can be deleted. One in use is retired: it stays on what names it and is given to no new product. A “zero” or “exempt” class holds no rate above 0%."
+                },
                 "tax-classes": {
                   "title": "Tax classes",
-                  "note": "A class cannot be deleted or switched off.",
                   "actions": {
                     "new-class": {
                       "label": "New class"
@@ -24965,6 +24970,9 @@
                     "d": {
                       "label": "Default"
                     },
+                    "s": {
+                      "label": "State"
+                    },
                     "o": {
                       "label": "Order"
                     }
@@ -24972,6 +24980,16 @@
                   "rowActions": {
                     "edit": {
                       "label": "Edit"
+                    },
+                    "retire": {
+                      "label": "Retire"
+                    },
+                    "restore": {
+                      "label": "Restore",
+                      "toast": "The class can be chosen again"
+                    },
+                    "delete": {
+                      "label": "Delete"
                     }
                   }
                 }
@@ -24980,13 +24998,13 @@
             "zones": {
               "label": "Zones",
               "main": {
-                "two-default-zones": {
-                  "title": "Two default zones",
-                  "body": "{names} are all default; priority, then key, decides between them. Keep one."
+                "one-zone-is-the-default": {
+                  "title": "One zone is the default",
+                  "body": "An address outside every zone falls to the default. The default cannot be switched off: make another zone the default and this one stops being it."
                 },
                 "tax-zones": {
                   "title": "Tax zones",
-                  "note": "A zone may narrow by country, region or postcode prefix; the most specific match wins.",
+                  "note": "The most specific match wins: postcode prefix, then region, then country, then the default.",
                   "actions": {
                     "new-zone": {
                       "label": "New zone"
@@ -25016,6 +25034,45 @@
                   }
                 }
               }
+            },
+            "check": {
+              "label": "Check",
+              "main": {
+                "what-would-be-charged": {
+                  "title": "What would be charged?",
+                  "fields": {
+                    "country": {
+                      "label": "Country"
+                    },
+                    "region": {
+                      "label": "Region"
+                    },
+                    "post": {
+                      "label": "Postcode"
+                    },
+                    "class": {
+                      "label": "Class"
+                    },
+                    "type": {
+                      "label": "Content type",
+                      "help": "Always send it; without it the instance defaults apply."
+                    },
+                    "kind": {
+                      "label": "Kind of supply"
+                    },
+                    "at": {
+                      "label": "At"
+                    },
+                    "user": {
+                      "label": "Customer (optional)",
+                      "help": "Choose from the customers; in one organisation, only its own."
+                    }
+                  },
+                  "submit": {
+                    "label": "Check"
+                  }
+                }
+              }
             }
           }
         },
@@ -25034,6 +25091,9 @@
             },
             "switch-off": {
               "label": "Switch off"
+            },
+            "delete-rate": {
+              "label": "Delete rate"
             }
           },
           "tabs": {
@@ -25045,6 +25105,9 @@
                       "label": "Effective"
                     }
                   }
+                },
+                "callout": {
+                  "body": "Correcting the percent acts as if it had always been so; earlier orders keep the old rate, and nothing lists them."
                 }
               },
               "label": "Overview",
@@ -25093,12 +25156,29 @@
                   }
                 }
               }
+            },
+            "periods-of-this-class-and-zone": {
+              "label": "Periods of this class and zone",
+              "main": {
+                "periods": {
+                  "title": "Periods"
+                }
+              }
             }
           }
         },
         "rateForm": {
           "title": "New rate",
           "subtitle": "One class in one zone, from one moment to another.",
+          "side": {
+            "leave-no-gap": {
+              "title": "Leave no gap",
+              "body": "A day between two rates is a day untaxed. The email alert for it is off by default.",
+              "action": {
+                "label": "Rate-ending alert setting"
+              }
+            }
+          },
           "sections": {
             "where-and-what": {
               "title": "Where and what",
@@ -25117,7 +25197,7 @@
             },
             "components": {
               "title": "Components",
-              "description": "A compound component is charged on the ones before it.",
+              "description": "A compound component is charged on the ones before it. To change the percent of a rate in force, end it and make a new one: the earlier percent is kept nowhere.",
               "fields": {
                 "comp": {
                   "columns": {
@@ -25170,6 +25250,14 @@
         "zoneForm": {
           "title": "Zone",
           "subtitle": "Each list is sent as written. The key cannot be changed.",
+          "side": {
+            "callout": {
+              "body": "Moving a country between zones applies from the next sale. Try it in “Check”.",
+              "action": {
+                "label": "Check"
+              }
+            }
+          },
           "sections": {
             "zone": {
               "title": "Zone",
@@ -25194,7 +25282,7 @@
                 },
                 "def": {
                   "label": "Default zone",
-                  "help": "Makes this the default zone."
+                  "help": "An address in no zone falls to the default. Switching this on takes it from the earlier default."
                 }
               }
             }
@@ -25214,6 +25302,12 @@
             }
           },
           "more": {
+            "check-a-number": {
+              "label": "Check a number"
+            },
+            "what-is-this-customer-charged": {
+              "label": "What is this customer charged?"
+            },
             "user-page": {
               "label": "User page"
             }
@@ -25234,7 +25328,7 @@
                 },
                 "a-manual-confirmation-is-fragile": {
                   "title": "A manual confirmation is fragile",
-                  "body": "If the customer or a colleague saves the number again, the confirmation is cleared and the next basket is taxed; nobody is told."
+                  "body": "Saving the same number keeps the confirmation. If the number changes, or somebody asks for a re-check, it is cleared and the next basket is taxed; nobody is told."
                 }
               },
               "label": "Tax details",
@@ -25265,6 +25359,9 @@
                     },
                     "checked-on": {
                       "label": "Checked on"
+                    },
+                    "confirmation-note": {
+                      "label": "Confirmation note"
                     }
                   }
                 },
@@ -25303,19 +25400,19 @@
             },
             "kind": {
               "label": "Kind",
-              "help": "What sort of class this is."
+              "help": "A “zero” or “exempt” class holds no rate above 0%."
             },
             "order": {
               "label": "Order"
             },
             "def": {
               "label": "Default class",
-              "help": "Makes this the default class."
+              "help": "The earlier default stops being one."
             }
           },
           "title": "New class",
           "callout": {
-            "body": "A class cannot be deleted. Create it with care."
+            "body": "A class can be deleted only while nothing names it; after that it is retired."
           },
           "confirm": {
             "label": "Create class"
@@ -25331,14 +25428,19 @@
               "label": "Name"
             },
             "kind": {
-              "label": "Kind"
+              "label": "Kind",
+              "help": "Cannot become “zero” or “exempt” while an active rate above 0% uses it."
             },
             "order": {
               "label": "Order"
             },
             "def": {
               "label": "Default class",
-              "help": "Makes this the default class."
+              "help": "To remove the default, make another class the default."
+            },
+            "act": {
+              "label": "Active",
+              "help": "The default class cannot be retired; make another the default first."
             }
           },
           "title": "Edit {name}",
@@ -25388,20 +25490,47 @@
           },
           "title": "End {name}",
           "callout": {
-            "body": "From this moment the rate no longer applies. If another follows it, make that one yourself."
+            "body": "Make the next rate starting at this very moment; otherwise this class is untaxed here from then on."
           },
           "confirm": {
             "label": "Set the end"
           },
-          "toast": "End set"
+          "toast": "End set; now make the next rate"
         },
         "offRate": {
           "title": "Switch off {name}?",
-          "body": "A rate is not deleted, only switched off; what an order was taxed under is kept.",
+          "body": "The rate stays; it just leaves the working-out. Orders placed with it stay as they are.",
           "confirm": {
             "label": "Switch off"
           },
           "toast": "Rate switched off"
+        },
+        "deleteRate": {
+          "title": "Delete “{name}”?",
+          "body": "The rate is deleted for good. Placed orders keep the tax they had; the next order takes another rate of the zone, or none.",
+          "callout": {
+            "body": "Deleting is for a mistake. If the rate changes from a date on, end this one on that date and make the next."
+          },
+          "confirm": {
+            "label": "Delete rate"
+          },
+          "toast": "Rate deleted"
+        },
+        "deleteClass": {
+          "title": "Delete “{name}”?",
+          "body": "A class that a rate, a delivery method, a product or a sale rule names is not deleted.",
+          "confirm": {
+            "label": "Delete class"
+          },
+          "toast": "Class deleted"
+        },
+        "retireClass": {
+          "title": "Retire “{name}”?",
+          "body": "It stays on the rates, products and methods that name it, and their tax does not change. A product that does not have it yet can no longer choose it. You can restore it at any time.",
+          "confirm": {
+            "label": "Retire"
+          },
+          "toast": "Class retired"
         },
         "profile": {
           "fields": {
@@ -25414,11 +25543,12 @@
             },
             "vat": {
               "label": "VAT number",
-              "help": "Changing or saving it again clears the confirmation.",
+              "help": "Changing the number clears the confirmation.",
               "placeholder": "Type only to change the number"
             },
             "exempt": {
-              "label": "Tax exempt"
+              "label": "Tax exempt",
+              "help": "This and the next three fields are changed only by someone allowed to confirm tax details; for others they are read only."
             },
             "ref": {
               "label": "Exemption certificate",
@@ -25471,6 +25601,17 @@
           },
           "toast": "Number confirmed"
         },
+        "validate": {
+          "fields": {
+            "vat": {
+              "label": "Number"
+            }
+          },
+          "title": "Check a number’s form",
+          "confirm": {
+            "label": "Check"
+          }
+        },
         "lookup": {
           "fields": {
             "who": {
@@ -25481,6 +25622,12 @@
           "title": "Look up a customer",
           "confirm": {
             "label": "Open"
+          }
+        },
+        "classInUse": {
+          "title": "The class was not deleted",
+          "confirm": {
+            "label": "Close"
           }
         }
       },
@@ -25534,7 +25681,81 @@
         },
         "zone-name": {
           "world": "All destinations"
-        }
+        },
+        "active": "Active",
+        "retired": "Retired",
+        "any-class": "Any class",
+        "class": "Class",
+        "no-successor": "No successor",
+        "gap-title": "From {date}, “{class} · {zone}” is untaxed",
+        "gap-body": "The rate “{name}” ends and none follows it. From that moment nothing is charged and no error shows anywhere.",
+        "make-next": "Make the next rate",
+        "where-used": "Where to look",
+        "open": "Open",
+        "retire-instead": "Retire instead",
+        "use": {
+          "rates": "Rates: {count, number}",
+          "rates-how": "Delete them, or retire the class instead.",
+          "shippingMethods": "Delivery methods: {count, number}",
+          "shippingMethods-how": "Give them another class.",
+          "products": "Products: {count, number}",
+          "products-how": "Give them another class.",
+          "trashedProducts": "The products’ trash: {count, number}",
+          "trashedProducts-how": "A product in the trash keeps its class too, since it can be restored. Delete it for good, or restore it and change its class.",
+          "contentTypes": "Content types: {count, number}",
+          "contentTypes-how": "Give another class in their sale rules."
+        },
+        "locked-zone": "This is the default zone. To change that, make another zone the default.",
+        "locked-class": "This is the default class. To change that, make another class the default.",
+        "locked-active": "The default class cannot be retired; make another the default first.",
+        "locked-exemption": "Changed only by someone allowed to confirm tax details.",
+        "supply": {
+          "PHYSICAL": "Physical goods",
+          "DIGITAL": "Digital goods",
+          "SERVICE": "Service",
+          "SERVICE_IN_PERSON": "Service in person"
+        },
+        "country-code": "The country’s two letters, such as IR.",
+        "answer": "Answer",
+        "answer-first": "Fill in the form and press Check. The instance’s answer appears here.",
+        "answer-note": "Read zero-rated first; if so, the rate is only what comes out of the price. This does not tell what was charged in the past; the order keeps that.",
+        "treatment": {
+          "standard": "Standard",
+          "reverse_charge": "Reverse charge",
+          "export": "Export",
+          "exempt_customer": "Exempt customer",
+          "domestic": "Domestic"
+        },
+        "zero-rated": "Zero-rated?",
+        "destination-rate": "Destination rate",
+        "no-rate": "No rate",
+        "place": "Place of supply",
+        "no-place": "Not known",
+        "evidence": "Customer location evidence",
+        "evidence-enough": "{agreeing, number} of {total, number} agree · enough",
+        "evidence-short": "{agreeing, number} of {total, number} agree · not enough",
+        "evidence-none": "Not needed",
+        "prices": "Prices",
+        "behavior": {
+          "INCLUSIVE": "Include tax",
+          "EXCLUSIVE": "Tax is added on top",
+          "NONE": "Tax is off"
+        },
+        "buyer": "Buyer",
+        "buyer-business-confirmed": "Business · confirmed VAT number",
+        "buyer-business": "Business · unconfirmed VAT number",
+        "buyer-person": "A person",
+        "buyer-none": "No customer chosen",
+        "result": "Result",
+        "result-form": "Form",
+        "result-valid": "Valid",
+        "result-invalid": "Not valid",
+        "result-checksum": "Checksum",
+        "result-source": "Source",
+        "result-confirmed": "Confirmed",
+        "result-name": "Registered name",
+        "result-note": "Nothing is stored. An unconfirmed number never takes tax off.",
+        "treatment-label": "Treatment"
       }
     },
     "dashboard": {

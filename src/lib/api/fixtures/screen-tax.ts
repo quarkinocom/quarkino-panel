@@ -11,7 +11,13 @@ import {
   updateTaxClass,
   updateTaxRate,
   updateTaxZone,
+  deleteTaxClass,
+  deleteTaxRate,
   deleteTaxZone,
+  getTaxRate,
+  getTaxZone,
+  resolveTax,
+  validateVatId,
 } from "../generated/quarkino-operations.ts";
 import type { Answer } from "../shapes.ts";
 import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
@@ -61,6 +67,24 @@ const seedClasses = (): TaxClass[] => [
     isActive: true,
     sortOrder: 1,
   },
+  {
+    id: "cls_books",
+    key: "books",
+    name: "Books",
+    kind: "ZERO",
+    isDefault: false,
+    isActive: true,
+    sortOrder: 2,
+  },
+  {
+    id: "cls_old",
+    key: "old_class",
+    name: "Old class",
+    kind: "STANDARD",
+    isDefault: false,
+    isActive: false,
+    sortOrder: 3,
+  },
 ];
 
 const seedZones = (): Zone[] => [
@@ -87,7 +111,7 @@ const seedZones = (): Zone[] => [
     countryCodes: [],
     postcodePrefixes: ["11", "12"],
     priority: 5,
-    isDefault: true,
+    isDefault: false,
   },
   // Made and never used: no rate names it, so it can go.
   {
@@ -243,7 +267,38 @@ export function taxAnswers(): FixtureAnswer[] {
         return ok(receipt(next.id, next.key, next.name));
       },
     ],
+    [
+      deleteTaxClass,
+      ({ params }) => {
+        const found = classes.find((one) => one.id === params.id);
+        if (!found) return missing("class");
+        const uses = {
+          rates: rates.filter((rate) => rate.taxClassKey === found.key).length,
+          shippingMethods: 0,
+          products: found.key === "reduced" ? 14 : 0,
+          trashedProducts: found.key === "reduced" ? 1 : 0,
+          contentTypes: 0,
+        };
+        if (uses.rates > 0)
+          return refuse(
+            409,
+            "CONFLICT",
+            "tax.class_in_use",
+            `Tax class “${found.key}” is still in use: ${uses.rates} tax rate(s), ${uses.products} product(s), ${uses.trashedProducts} product(s) in the trash. Give those another class first.`,
+            { uses },
+          );
+        classes = classes.filter((one) => one.id !== found.id);
+        return ok(null, 204);
+      },
+    ],
     [listTaxZones, (request) => paged("zones", zones, request)],
+    [
+      getTaxZone,
+      ({ params }) => {
+        const found = zones.find((one) => one.id === params.id);
+        return found ? ok(found) : missing("zone");
+      },
+    ],
     [
       createTaxZone,
       (request) => {
@@ -268,7 +323,16 @@ export function taxAnswers(): FixtureAnswer[] {
         const found = zones.find((one) => one.id === params.id);
         if (!found) return missing("zone");
         const next = { ...found, ...(body as Partial<Zone>) };
-        zones = zones.map((one) => (one.id === found.id ? next : one));
+        if (found.isDefault && !next.isDefault)
+          return refuse(
+            409,
+            "CONFLICT",
+            "tax.default_zone_required",
+            "A default tax zone is required — promote another one first.",
+          );
+        zones = zones.map((one) =>
+          one.id === found.id ? next : next.isDefault ? { ...one, isDefault: false } : one,
+        );
         return ok(receipt(next.id, next.key, next.name));
       },
     ],
@@ -282,10 +346,10 @@ export function taxAnswers(): FixtureAnswer[] {
             409,
             "CONFLICT",
             "tax.default_zone_required",
-            "The default zone cannot be deleted.",
+            "A default tax zone is required — promote another one first.",
           );
         if (rates.some((rate) => rate.taxZoneKey === found.key))
-          return refuse(409, "CONFLICT", "tax.still_referenced", "1 rate still names this zone.");
+          return refuse(409, "CONFLICT", "tax.still_referenced", "Still referenced by 1 rate(s).");
         zones = zones.filter((one) => one.id !== found.id);
         return ok(null, 204);
       },
@@ -300,6 +364,71 @@ export function taxAnswers(): FixtureAnswer[] {
             (!zoneKey || rate.taxZoneKey === zoneKey),
         );
         return paged("rates", kept, request);
+      },
+    ],
+    [
+      getTaxRate,
+      ({ params }) => {
+        const found = rates.find((one) => one.id === params.id);
+        return found ? ok(found) : missing("rate");
+      },
+    ],
+    [
+      deleteTaxRate,
+      ({ params }) => {
+        if (!rates.some((one) => one.id === params.id)) return missing("rate");
+        rates = rates.filter((one) => one.id !== params.id);
+        return ok(null, 204);
+      },
+    ],
+    [
+      resolveTax,
+      ({ query }) => {
+        if (query.userId && !query.userId.startsWith("usr_")) return nobody();
+        const country = query.country ?? null;
+        const zone = zones.find((one) => country && one.countryCodes.includes(country));
+        const classKey = query.classKey ?? "standard";
+        const rate = rates.find(
+          (one) =>
+            one.isActive !== false && one.taxClassKey === classKey && one.taxZoneKey === zone?.key,
+        );
+        const buyer = query.userId ? profiles[query.userId] : undefined;
+        const answer: Answer<"resolveTax"> = {
+          behavior: "INCLUSIVE",
+          classKey,
+          supplyKind: query.supplyKind ?? "PHYSICAL",
+          zoneKey: zone?.key ?? null,
+          place: { countryCode: country, basisUsed: "shipping" },
+          treatment: { kind: "standard", reverseCharge: false, zeroRated: false },
+          ...(rate && {
+            rate: { id: rate.id, name: rate.name, components: rate.components },
+          }),
+          ...(buyer && {
+            buyer: {
+              isBusiness: buyer.isBusiness,
+              vatIdValid: buyer.vatIdValid ?? null,
+              vatIdUnverified: !buyer.vatIdConfirmed,
+            },
+          }),
+        };
+        return ok(answer);
+      },
+    ],
+    [
+      validateVatId,
+      ({ body }) => {
+        const vatId = String((body as { vatId?: string }).vatId ?? "");
+        const valid = /^[A-Z]{2}[0-9]{8,12}$/.test(vatId);
+        const answer: Answer<"validateVatId"> = {
+          vatId,
+          valid,
+          confirmed: false,
+          unverified: true,
+          checksumVerified: valid,
+          countryCode: valid ? vatId.slice(0, 2) : null,
+          source: "format",
+        };
+        return ok(answer);
       },
     ],
     [

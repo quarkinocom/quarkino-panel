@@ -1,5 +1,7 @@
 import {
   getCustomerTaxProfile,
+  getTaxRate,
+  getTaxZone,
   getUser,
   listTaxClasses,
   listTaxRates,
@@ -12,8 +14,6 @@ import { formatDate } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 import type {
   ActionBinding,
-  CalloutBlockBinding,
-  Chip,
   ChoiceSource,
   ConfirmDialogBinding,
   FieldBindings,
@@ -27,15 +27,18 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
-import { shippedName } from "@/lib/pages/shipped";
-
 import { pickUser } from "../users/pick";
 import { nameOf } from "../users/users";
 import { ComponentsBlock } from "./ComponentsBlock";
-import { SHIPPED_CLASSES, SHIPPED_ZONES } from "./shipped";
+import { ClassInUseDialog } from "./ClassInUseDialog";
 import { percent } from "./percent";
+import { AllGaps, OwnGap, Periods } from "./RateGaps";
+import { className, zoneName, type Rate } from "./rates";
+import { period, standing } from "./standing";
+import { TaxCheck } from "./TaxCheck";
+import { ValidateDialog } from "./ValidateDialog";
+import { sourceName } from "./vat-source";
 
-type Rate = Row<"listTaxRates", "rates">;
 type TaxClass = Row<"listTaxClasses", "classes">;
 type Zone = Row<"listTaxZones", "zones">;
 type Part = Rate["components"][number];
@@ -48,6 +51,9 @@ type ZoneChanges = Body<"updateTaxZone">;
 type Profile = Answer<"getCustomerTaxProfile">["profile"];
 type User = Answer<"getUser">["user"];
 
+/** Where the hub asks what would be charged. */
+const CHECK = "/commerce/tax?tab=check";
+
 const KINDS = ["STANDARD", "REDUCED", "ZERO", "EXEMPT"] as const;
 const PART_KINDS = ["ADD_ON", "WITHHOLDING"] as const;
 
@@ -55,45 +61,14 @@ const text = (value: unknown) => (typeof value === "string" ? value.trim() : "")
 const whole = (value: unknown) => (typeof value === "number" ? value : undefined);
 const moment = (value: unknown) => (typeof value === "string" && value !== "" ? value : undefined);
 
-/** Neither a rate nor a zone has a get-one that is not experimental: each is read out of its list. */
-const WHOLE_LIST = { pageSize: "100" };
-
-const rateWith = (idOf: (page: Readonly<Record<string, string>>) => string | undefined) =>
-  ({
-    operation: listTaxRates,
-    query: () => WHOLE_LIST,
-    pick: (answer: Answer<"listTaxRates">, page) => {
-      const id = idOf(page);
-      return id === undefined ? undefined : answer.rates.find((rate) => rate.id === id);
-    },
-  }) satisfies RecordSource<Rate>;
-
-const thisRate = rateWith((page) => page.id);
-const rateToFollow = rateWith((page) => page.from);
-
-const thisZone: RecordSource<Zone> = {
-  operation: listTaxZones,
-  query: () => WHOLE_LIST,
-  pick: (answer: Answer<"listTaxZones">, page) => answer.zones.find((zone) => zone.id === page.id),
+const thisRate: RecordSource<Rate> = { operation: getTaxRate };
+const rateToFollow: RecordSource<Rate> = {
+  operation: getTaxRate,
+  params: ({ from }) => ({ id: from! }),
 };
+const thisZone: RecordSource<Zone> = { operation: getTaxZone };
 
 const day = (value: string, { locale }: Reading) => formatDate(value, { locale });
-
-const period = (rate: Rate, reading: Reading) => {
-  const from = day(rate.validFrom, reading);
-  return rate.validTo
-    ? reading.words("period-between", { from, until: day(rate.validTo, reading) })
-    : reading.words("period-from", { from });
-};
-
-const standing = (rate: Rate, { words }: Reading): Chip => {
-  const now = Date.now();
-  if (rate.isActive === false) return { label: words("rate-off"), tone: "neutral" };
-  if (Date.parse(rate.validFrom) > now) return { label: words("scheduled"), tone: "info" };
-  if (rate.validTo && Date.parse(rate.validTo) <= now)
-    return { label: words("lapsed"), tone: "neutral" };
-  return { label: words("in-force"), tone: "success" };
-};
 
 const effective = (rate: Rate, { locale }: Reading) =>
   rate.effectivePercent === undefined ? null : percent(rate.effectivePercent, locale);
@@ -102,15 +77,6 @@ const kindOptions = ({ words }: Reading): FieldChoice[] =>
   KINDS.map((kind) => ({ value: kind, label: words(`kind.${kind}`) }));
 const partKindOptions = ({ words }: Reading): FieldChoice[] =>
   PART_KINDS.map((kind) => ({ value: kind, label: words(`component.${kind}`) }));
-
-/**
- * A class or a zone, in the panel's word while it keeps its shipped name. A rate
- * carries only their keys, so there a shipped key is named and another is shown as it is.
- */
-export const className = (key: string, name: string | undefined, { words }: Reading) =>
-  shippedName(words, "class-name", SHIPPED_CLASSES, key, name);
-export const zoneName = (key: string, name: string | undefined, { words }: Reading) =>
-  shippedName(words, "zone-name", SHIPPED_ZONES, key, name);
 
 const classes: ChoiceSource = {
   operation: listTaxClasses,
@@ -160,6 +126,7 @@ const rates: TableBlockBinding<Rate> = {
     w: { value: period },
     s: { value: standing },
   },
+  narrowedBy: { key: "classKey", label: "class", all: "any-class", choices: classes },
 };
 
 const taxClasses: TableBlockBinding<TaxClass> = {
@@ -178,6 +145,12 @@ const taxClasses: TableBlockBinding<TaxClass> = {
     },
     k: { value: (one, { words }) => ({ label: words(`kind.${one.kind}`), tone: "info" }) },
     d: { value: (one) => one.isDefault },
+    s: {
+      value: (one, { words }) =>
+        one.isActive
+          ? { label: words("active"), tone: "success" }
+          : { label: words("retired"), tone: "neutral" },
+    },
     o: { value: (one) => one.sortOrder },
   },
 };
@@ -209,28 +182,18 @@ const taxZones: TableBlockBinding<Zone> = {
   },
 };
 
-/** The tables read their own pages; the page itself reads the zones to look for a second default. */
+/** The tables read their own pages, and the page itself nothing of its own but what is the default. */
 const hub: RecordBinding<Answer<"listTaxZones">> = {
   kind: "record",
-  source: {
-    operation: listTaxZones,
-    query: () => WHOLE_LIST,
-    pick: (answer: Answer<"listTaxZones">) => answer,
-  },
+  source: { operation: listTaxZones, pick: (answer: Answer<"listTaxZones">) => answer },
   blocks: {
+    "rates.list": { kind: "custom", Component: AllGaps },
     "rates.rates": rates,
+    "classes.callout": { kind: "callout" },
     "classes.tax-classes": taxClasses,
-    "zones.two-default-zones": {
-      kind: "callout",
-      when: (answer) => answer.zones.filter((zone) => zone.isDefault).length > 1,
-      values: (answer) => ({
-        names: answer.zones
-          .filter((zone) => zone.isDefault)
-          .map((zone) => zone.name)
-          .join(" · "),
-      }),
-    } satisfies CalloutBlockBinding<Answer<"listTaxZones">>,
+    "zones.one-zone-is-the-default": { kind: "callout" },
     "zones.tax-zones": taxZones,
+    "check.what-would-be-charged": { kind: "custom", Component: TaxCheck },
   },
 };
 
@@ -252,6 +215,9 @@ const detail: RecordBinding<Rate> = {
     ];
   },
   blocks: {
+    "overview.list": { kind: "custom", Component: OwnGap },
+    "overview.callout": { kind: "callout" },
+    "periods-of-this-class-and-zone.periods": { kind: "custom", Component: Periods },
     "overview.components": { kind: "custom", Component: ComponentsBlock },
     "overview.period-and-choice": {
       kind: "fields",
@@ -393,6 +359,7 @@ const rateForm: FormBinding<Rate> = {
     submit: "save",
     toast: "rate-saved",
   },
+  blocks: { "leave-no-gap": { kind: "callout" } },
 };
 
 const codes = (value: unknown, upper = false) => [
@@ -411,7 +378,11 @@ const zoneFields: FieldBindings = {
   regions: { name: "regionCodes" },
   post: { name: "postcodePrefixes" },
   prio: { name: "priority" },
-  def: { name: "isDefault" },
+  // The server takes the default off no zone: another is made it instead.
+  def: {
+    name: "isDefault",
+    locked: ({ isDefault }: Zone, { words }) => (isDefault ? words("locked-zone") : null),
+  },
 };
 
 const zoneForm: FormBinding<Zone> = {
@@ -449,6 +420,7 @@ const zoneForm: FormBinding<Zone> = {
     submit: "save",
     toast: "zone-saved",
   },
+  blocks: { callout: { kind: "callout" } },
 };
 
 const classFields: FieldBindings = {
@@ -456,7 +428,10 @@ const classFields: FieldBindings = {
   name: { name: "name", rules: { maxLength: 200 } },
   kind: { name: "kind", options: kindOptions },
   order: { name: "sortOrder" },
-  def: { name: "isDefault" },
+  def: {
+    name: "isDefault",
+    locked: ({ isDefault }: TaxClass, { words }) => (isDefault ? words("locked-class") : null),
+  },
 };
 
 const kindOf = (value: unknown) => KINDS.find((kind) => kind === value);
@@ -478,19 +453,27 @@ const newClass: FormDialogBinding<unknown> = {
 
 const editClass: FormDialogBinding<TaxClass> = {
   kind: "form",
-  fields: classFields,
+  fields: {
+    ...classFields,
+    act: {
+      name: "isActive",
+      locked: ({ isDefault }: TaxClass, { words }) => (isDefault ? words("locked-active") : null),
+    },
+  },
   initial: (one) => ({
     key: one.key,
     name: one.name,
     kind: one.kind,
     sortOrder: one.sortOrder ?? 0,
     isDefault: one.isDefault,
+    isActive: one.isActive,
   }),
   request: (values, _page, one) => ({
     params: { id: one.id },
     body: {
       name: text(values.name),
       isDefault: values.isDefault === true,
+      isActive: values.isActive !== false,
       ...(kindOf(values.kind) ? { kind: kindOf(values.kind) } : {}),
       ...(whole(values.sortOrder) !== undefined ? { sortOrder: whole(values.sortOrder) } : {}),
     } satisfies ClassChanges,
@@ -533,6 +516,33 @@ const offRate: ConfirmDialogBinding<Rate> = {
   request: ({ id }) => ({ params: { id }, body: { isActive: false } satisfies RateChanges }),
 };
 
+/** A mistake, gone for good. On its own page there is nothing left to read. */
+const deleteRate: ConfirmDialogBinding<Rate> = {
+  kind: "confirm",
+  request: ({ id }) => ({ params: { id } }),
+  after: (_answer, tools, { id }, page) => {
+    if (page.id === id) tools.go("hub");
+  },
+};
+
+const nameClass = (one: TaxClass, reading: Reading) => ({
+  name: className(one.key, one.name, reading),
+});
+
+/** Refused while anything names the class, with what does. */
+const deleteClass: ConfirmDialogBinding<TaxClass> = {
+  kind: "confirm",
+  values: nameClass,
+  request: ({ id }) => ({ params: { id } }),
+  refusals: { "tax.class_in_use": "classInUse" },
+};
+
+const retireClass: ConfirmDialogBinding<TaxClass> = {
+  kind: "confirm",
+  values: nameClass,
+  request: ({ id }) => ({ params: { id }, body: { isActive: false } satisfies ClassChanges }),
+};
+
 /** A rate that is already off or over has nothing left to end. */
 const running: ActionBinding<Rate> = { when: (rate) => rate.isActive !== false };
 
@@ -542,8 +552,6 @@ const thisProfile: RecordSource<Profile> = {
   params: ({ userId }) => ({ userId: userId! }),
   pick: ({ profile }: Answer<"getCustomerTaxProfile">) => profile,
 };
-
-const SOURCES = new Set(["format", "vies", "manual"]);
 
 const customer: RecordBinding<Profile> = {
   kind: "record",
@@ -574,12 +582,15 @@ const customer: RecordBinding<Profile> = {
         "form-valid": { value: ({ vatIdValid }: Profile) => vatIdValid },
         confirmed: { value: ({ vatIdConfirmed }: Profile) => vatIdConfirmed },
         source: {
-          value: ({ vatIdValidationSource: source }: Profile, { words }) =>
-            source && SOURCES.has(source) ? words(`source-${source}`) : source,
+          value: ({ vatIdValidationSource: source }: Profile, reading) =>
+            sourceName(source, reading),
         },
         "checked-on": {
           value: ({ vatIdValidatedAt }: Profile, reading) =>
             vatIdValidatedAt ? day(vatIdValidatedAt, reading) : null,
+        },
+        "confirmation-note": {
+          value: ({ vatIdConfirmationNote }: Profile) => vatIdConfirmationNote,
         },
       },
     },
@@ -620,41 +631,46 @@ const lookup: FormDialogBinding<unknown> = {
 
 const optionalText = (value: unknown) => text(value) || null;
 
-const profileDialog: FormDialogBinding<Profile> = {
-  kind: "form",
-  fields: {
-    biz: { name: "isBusiness" },
-    bname: { name: "businessName", rules: { maxLength: 200 } },
-    vat: { name: "vatId", rules: { maxLength: 32 } },
-    exempt: { name: "taxExempt" },
-    ref: { name: "exemptionReference", rules: { maxLength: 120 } },
-    until: { name: "exemptionValidUntil" },
-    note: { name: "exemptionNote", rules: { maxLength: 500 } },
-    reval: { name: "revalidate" },
-  },
-  // The number is typed only to change it: left empty, the one there is kept.
-  initial: (profile) => ({
-    isBusiness: profile.isBusiness,
-    businessName: profile.businessName ?? "",
-    taxExempt: profile.taxExempt,
-    exemptionReference: profile.exemptionReference ?? "",
-    exemptionValidUntil: profile.exemptionValidUntil?.slice(0, 10) ?? "",
-    exemptionNote: profile.exemptionNote ?? "",
-    revalidate: false,
-  }),
-  request: (values, { userId }) => ({
-    params: { userId: userId! },
-    body: {
-      isBusiness: Boolean(values.isBusiness),
-      businessName: optionalText(values.businessName),
-      ...(text(values.vatId) ? { vatId: text(values.vatId) } : {}),
-      taxExempt: Boolean(values.taxExempt),
-      exemptionReference: optionalText(values.exemptionReference),
-      exemptionValidUntil: optionalText(values.exemptionValidUntil),
-      exemptionNote: optionalText(values.exemptionNote),
-      ...(values.revalidate ? { revalidate: true } : {}),
-    } satisfies Body<"setCustomerTaxProfile">,
-  }),
+/** The exemption takes a permission of its own, and is sent back unchanged without it. */
+const profileDialog = (mayExempt: boolean): FormDialogBinding<Profile> => {
+  const locked = (_profile: Profile, { words }: Reading) =>
+    mayExempt ? null : words("locked-exemption");
+  return {
+    kind: "form",
+    fields: {
+      biz: { name: "isBusiness" },
+      bname: { name: "businessName", rules: { maxLength: 200 } },
+      vat: { name: "vatId", rules: { maxLength: 32 } },
+      exempt: { name: "taxExempt", locked },
+      ref: { name: "exemptionReference", rules: { maxLength: 120 }, locked },
+      until: { name: "exemptionValidUntil", locked },
+      note: { name: "exemptionNote", rules: { maxLength: 500 }, locked },
+      reval: { name: "revalidate" },
+    },
+    // The number is typed only to change it: left empty, the one there is kept.
+    initial: (profile) => ({
+      isBusiness: profile.isBusiness,
+      businessName: profile.businessName ?? "",
+      taxExempt: profile.taxExempt,
+      exemptionReference: profile.exemptionReference ?? "",
+      exemptionValidUntil: profile.exemptionValidUntil?.slice(0, 10) ?? "",
+      exemptionNote: profile.exemptionNote ?? "",
+      revalidate: false,
+    }),
+    request: (values, { userId }) => ({
+      params: { userId: userId! },
+      body: {
+        isBusiness: Boolean(values.isBusiness),
+        businessName: optionalText(values.businessName),
+        ...(text(values.vatId) ? { vatId: text(values.vatId) } : {}),
+        taxExempt: Boolean(values.taxExempt),
+        exemptionReference: optionalText(values.exemptionReference),
+        exemptionValidUntil: optionalText(values.exemptionValidUntil),
+        exemptionNote: optionalText(values.exemptionNote),
+        ...(values.revalidate ? { revalidate: true } : {}),
+      } satisfies Body<"setCustomerTaxProfile">,
+    }),
+  };
 };
 
 const confirmVat: FormDialogBinding<Profile> = {
@@ -672,7 +688,7 @@ const confirmVat: FormDialogBinding<Profile> = {
   }),
 };
 
-export const binding: PageBinding = {
+export const bindingFor = (mayExempt: boolean): PageBinding => ({
   recordName: (record: Rate | TaxClass | Zone | Profile) =>
     "name" in record ? record.name : (record.businessName ?? undefined),
   views: {
@@ -691,8 +707,26 @@ export const binding: PageBinding = {
     "confirm-the-number": {
       when: ({ vatId }: Profile) => Boolean(vatId),
     } as ActionBinding<unknown>,
-    // The server refuses the default zone, so it is not offered.
-    delete: { when: (zone: Zone) => !zone.isDefault } as ActionBinding<unknown>,
+    // The server refuses the default zone and the default class, so neither is offered.
+    delete: {
+      when: (one: Zone | TaxClass | Rate) => !("isDefault" in one && one.isDefault),
+    } as ActionBinding<unknown>,
+    retire: {
+      when: ({ isActive, isDefault }: TaxClass) => isActive && !isDefault,
+    } as ActionBinding<unknown>,
+    restore: {
+      when: ({ isActive }: TaxClass) => !isActive,
+      request: ({ id }: TaxClass) => ({
+        params: { id },
+        body: { isActive: true } satisfies ClassChanges,
+      }),
+    } as ActionBinding<unknown>,
+    check: { href: () => CHECK } as ActionBinding<unknown>,
+    "what-is-this-customer-charged": {
+      href: (_profile: unknown, { userId }) =>
+        userId ? `${CHECK}&${new URLSearchParams({ userId })}` : CHECK,
+    } as ActionBinding<unknown>,
+    "rate-ending-alert-setting": { href: () => "/system/settings" } as ActionBinding<unknown>,
     "user-page": {
       href: (_profile: unknown, { userId }) =>
         userId ? `/people/users/${encodeURIComponent(userId)}` : null,
@@ -705,8 +739,16 @@ export const binding: PageBinding = {
     endRate: endRate as FormDialogBinding<unknown>,
     offRate: offRate as ConfirmDialogBinding<unknown>,
     lookup,
-    profile: profileDialog as FormDialogBinding<unknown>,
+    deleteRate: deleteRate as ConfirmDialogBinding<unknown>,
+    deleteClass: deleteClass as ConfirmDialogBinding<unknown>,
+    retireClass: retireClass as ConfirmDialogBinding<unknown>,
+    classInUse: { kind: "custom", Component: ClassInUseDialog },
+    validate: { kind: "custom", Component: ValidateDialog },
+    profile: profileDialog(mayExempt) as FormDialogBinding<unknown>,
     confirmVat: confirmVat as FormDialogBinding<unknown>,
     deleteZone: deleteZone as ConfirmDialogBinding<unknown>,
   },
-};
+});
+
+/** The page of whoever may do all of it: the shape every screen's check reads. */
+export const binding: PageBinding = bindingFor(true);

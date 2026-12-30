@@ -14,38 +14,31 @@
       "at": "views.hub.tabs.rates.main.rates.columns.w",
       "kind": "text",
       "why": "A rate's period is one or two dates, which the binding writes as a phrase: from one day, or from one day to another."
+    },
+    {
+      "at": "views.hub.tabs.check.main.what-would-be-charged.fields.country",
+      "kind": "text",
+      "why": "No operation lists the countries, and the request takes two letters."
     }
   ],
   "ops": [
     {
-      "at": "views.hub.tabs.0.blocks.1.rowActions.0",
-      "op": "listTaxRates",
-      "why": "getTaxRate is experimental, so a button asking for it is offered to nobody; the rate is read out of the list, which asks for the same tax.list."
-    },
-    {
-      "at": "views.hub.tabs.1.blocks.0.rowActions.0",
+      "at": "views.hub.tabs.1.blocks.1.rowActions.0",
       "op": "updateTaxClass",
-      "why": "The button opens the edit dialog, which saves with updateTaxClass; the contract asks tax.edit for that, as the spec draws, while getTaxClass asks only tax.list and is experimental."
+      "why": "The button opens the edit dialog, which saves with updateTaxClass; the contract asks tax.edit for that, as the spec draws, while getTaxClass asks only tax.list."
     },
     {
       "at": "views.hub.tabs.2.blocks.1.rowActions.0",
       "op": "updateTaxZone",
-      "why": "The button opens the zone form, which saves with updateTaxZone; the contract asks tax.edit for that, as the spec draws, while getTaxZone asks only tax.list and is experimental."
+      "why": "The button opens the zone form, which saves with updateTaxZone; the contract asks tax.edit for that, as the spec draws, while getTaxZone asks only tax.list."
+    },
+    {
+      "at": "views.hub.tabs.2.blocks.1.rowActions.1",
+      "op": "updateTaxZone",
+      "why": "As the one above it."
     }
   ],
   "omit": [
-    {
-      "at": "views.rate.callout",
-      "why": "The warning is computed from the other rates, which no read gives; the contract has no coverage check."
-    },
-    {
-      "at": "views.hub.tabs.check",
-      "why": "The check form needs an answer drawn beside the form, which no block does; it is the one place resolveTax is read."
-    },
-    {
-      "at": "views.hub.tabs.rates.main.from-1-jan-standard-home-is-untaxed",
-      "why": "It is computed from rates having no successor; no read gives that and the contract has no coverage check."
-    },
     {
       "at": "views.hub.tabs.rates.main.rates.actions.class-any-zone-any",
       "why": "A table block has no filters; the class and zone filters of listTaxRates cannot be drawn there."
@@ -59,40 +52,12 @@
       "why": "A table block has no search."
     },
     {
-      "at": "views.rate.tabs.periods-of-this-class-and-zone",
-      "why": "Reading the other rates of this class and zone needs filters from the record, which a block cannot take; the design says the periods come from the rates themselves."
-    },
-    {
-      "at": "views.rate.tabs.overview.side.callout",
-      "why": "What a correction does to earlier orders is not in the contract."
-    },
-    {
-      "at": "views.zoneForm.side.callout",
-      "why": "Its only content is a link to the check, which is left out."
-    },
-    {
       "at": "views.rateForm.side.stats",
       "why": "The effective percent is worked out from the form as it is typed, which no block does."
     },
     {
-      "at": "views.rateForm.side.leave-no-gap",
-      "why": "That a day between two rates is untaxed is not in the contract."
-    },
-    {
       "at": "views.hub.actions.look-up-a-customer-2",
       "why": "A customer is chosen first, in a dialog that searches the users; the page then opens on the one chosen."
-    },
-    {
-      "at": "views.customer.more.check-a-number",
-      "why": "Its result is drawn beside the form after the answer, which a form dialog does not do yet."
-    },
-    {
-      "at": "dialogs.validate",
-      "why": "Its result is drawn beside the form after the answer, which a form dialog does not do yet."
-    },
-    {
-      "at": "views.customer.more.what-is-this-customer-charged",
-      "why": "It leads to the check, which is left out."
     },
     {
       "at": "views.customer.tabs.history",
@@ -103,30 +68,50 @@
       "why": "Whether the instance has a registry service is not in the contract; the source row of the number says where its form was checked."
     },
     {
+      "at": "views.hub.tabs.rates.main.from-1-jan-standard-home-is-untaxed",
+      "why": "Worked out from the rates of the class and zone, so it is drawn by hand and only when there is such a gap."
+    },
+    {
+      "at": "views.rate.callout",
+      "why": "Worked out from the rates of the class and zone, so it is drawn by hand and only when there is such a gap."
+    },
+    {
+      "at": "views.rate.tabs.periods-of-this-class-and-zone.main.timeline",
+      "why": "The periods are the rates of the same class and zone, which a block cannot be asked for by the record, so a list drawn by hand reads them."
+    },
+    {
+      "at": "views.hub.tabs.check.main.answer",
+      "why": "It answers the form beside it, which draws it when the answer comes."
+    },
+    {
+      "at": "views.hub.tabs.zones.main.tax-zones.rowActions.edit-2",
+      "why": "The same form as the first, which locks the switch on the default zone itself."
+    },
+    {
+      "at": "dialogs.deleteClass.callout",
+      "why": "The refusal has a dialog of its own, with the server's sentence and a line for each use."
+    },
+    {
+      "at": "dialogs.deleteClass.blocks",
+      "why": "Sample counts. The refusal's own dialog draws a line for each use the server counts."
+    },
+    {
+      "at": "dialogs.validate.blocks",
+      "why": "It is drawn when the answer comes."
+    },
+    {
       "at": "dialogs.deleteZone.callout",
       "why": "It counts the rates that name the zone, which the zone list does not carry; the server refuses a zone a rate names and says so."
     }
   ],
   "text": {
-    "views.hub.tabs.zones.main.two-default-zones.body": [
-      "«{names}» همه پیش‌فرض‌اند؛ اولویت و سپس کلید میان آن‌ها تصمیم می‌گیرد. یکی را نگه دارید.",
-      "{names} are all default; priority, then key, decides between them. Keep one."
-    ],
-    "views.hub.tabs.classes.main.tax-classes.note": [
-      "یک کلاس را نمی‌توان حذف یا خاموش کرد.",
-      "A class cannot be deleted or switched off."
-    ],
-    "views.hub.tabs.zones.main.tax-zones.note": [
-      "هر منطقه می‌تواند با کشور، استان یا پیش‌شمارهٔ کدپستی محدود شود؛ دقیق‌ترین تطبیق برنده است.",
-      "A zone may narrow by country, region or postcode prefix; the most specific match wins."
-    ],
     "views.rate.tabs.overview.main.period-and-choice.rows.until-not-included.label": [
       "تا",
       "Until"
     ],
     "views.rateForm.sections.components.description": [
-      "یک مؤلفهٔ مرکب روی مؤلفه‌های پیش از خود محاسبه می‌شود.",
-      "A compound component is charged on the ones before it."
+      "یک مؤلفهٔ مرکب روی مؤلفه‌های پیش از خود محاسبه می‌شود. برای عوض کردن درصدِ نرخی که در جریان است، آن را تمام کنید و نرخ تازه بسازید؛ درصد قبلی جایی نگه داشته نمی‌شود.",
+      "A compound component is charged on the ones before it. To change the percent of a rate in force, end it and make a new one: the earlier percent is kept nowhere."
     ],
     "views.rateForm.sections.period.description": [
       "نرخ از یک لحظه تا لحظهٔ دیگر اعمال می‌شود؛ پایان را خالی بگذارید تا پایان نداشته باشد.",
@@ -137,22 +122,9 @@
       "هر فهرست همان‌طور که نوشته شود فرستاده می‌شود. کلید را نمی‌توان تغییر داد.",
       "Each list is sent as written. The key cannot be changed."
     ],
-    "views.zoneForm.sections.zone.fields.def.help": [
-      "این منطقه را منطقهٔ پیش‌فرض می‌کند.",
-      "Makes this the default zone."
-    ],
     "dialogs.newClass.fields.key.help": [
       "تا ۶۴ نویسه؛ پس از ذخیره تغییر نمی‌کند.",
       "Up to 64 characters; it cannot be changed once saved."
-    ],
-    "dialogs.newClass.fields.kind.help": ["نوع این کلاس.", "What sort of class this is."],
-    "dialogs.newClass.fields.def.help": [
-      "این کلاس را کلاس پیش‌فرض می‌کند.",
-      "Makes this the default class."
-    ],
-    "dialogs.class.fields.def.help": [
-      "این کلاس را کلاس پیش‌فرض می‌کند.",
-      "Makes this the default class."
     ],
     "dialogs.class.title": ["ویرایش «{name}»", "Edit {name}"],
     "dialogs.newZone.body": [
@@ -162,14 +134,17 @@
     "dialogs.endRate.title": ["پایان دادن به «{name}»", "End {name}"],
     "dialogs.endRate.fields.to.label": ["تا", "Until"],
     "dialogs.endRate.callout.body": [
-      "از این لحظه نرخ دیگر اعمال نمی‌شود. اگر نرخ دیگری پس از آن می‌آید، خودتان آن را بسازید.",
-      "From this moment the rate no longer applies. If another follows it, make that one yourself."
+      "نرخ بعدی را درست از همین لحظه بسازید؛ وگرنه از آن پس این کلاس در این منطقه بی‌مالیات است.",
+      "Make the next rate starting at this very moment; otherwise this class is untaxed here from then on."
     ],
-    "dialogs.endRate.toast": ["پایان تعیین شد", "End set"],
+    "dialogs.endRate.toast": [
+      "پایان تعیین شد؛ حالا نرخ بعدی را بسازید",
+      "End set; now make the next rate"
+    ],
     "dialogs.offRate.title": ["«{name}» خاموش شود؟", "Switch off {name}?"],
     "dialogs.offRate.body": [
-      "نرخ حذف نمی‌شود، فقط خاموش می‌شود؛ آنچه سفارش‌ها با آن مالیات خورده‌اند حفظ می‌شود.",
-      "A rate is not deleted, only switched off; what an order was taxed under is kept."
+      "نرخ می‌ماند و فقط از محاسبه بیرون می‌رود. سفارش‌هایی که با آن ثبت شده‌اند همان‌طور می‌مانند.",
+      "The rate stays; it just leaves the working-out. Orders placed with it stay as they are."
     ],
     "dialogs.offRate.confirm.label": ["خاموش کردن", "Switch off"],
     "dialogs.profile.fields.vat.placeholder": [
@@ -181,7 +156,17 @@
     "dialogs.deleteZone.body": [
       "منطقه‌ای که نرخی (حتی خاموش یا پایان‌یافته) نامش را ببرد حذف نمی‌شود، و منطقهٔ پیش‌فرض هم. حذف فقط از جانب کل سامانه مجاز است، نه یک سازمان.",
       "A zone any rate names, even one switched off or lapsed, cannot be deleted, and nor can the default zone. Only the whole instance may delete a zone, not one organisation."
-    ]
+    ],
+    "views.hub.tabs.zones.main.one-zone-is-the-default.body": [
+      "نشانی‌ای که در هیچ منطقه‌ای نباشد به منطقهٔ پیش‌فرض می‌رسد. پیش‌فرض خاموش نمی‌شود؛ منطقهٔ دیگری را پیش‌فرض کنید تا این یکی دیگر پیش‌فرض نباشد.",
+      "An address outside every zone falls to the default. The default cannot be switched off: make another zone the default and this one stops being it."
+    ],
+    "dialogs.deleteRate.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
+    "dialogs.deleteRate.confirm.label": ["حذف نرخ", "Delete rate"],
+    "dialogs.deleteClass.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
+    "dialogs.deleteClass.confirm.label": ["حذف کلاس", "Delete class"],
+    "dialogs.retireClass.title": ["«{name}» بازنشسته شود؟", "Retire “{name}”?"],
+    "dialogs.retireClass.confirm.label": ["بازنشسته کردن", "Retire"]
   },
   "words": {
     "in-force": ["در جریان", "In force"],
@@ -213,7 +198,7 @@
     ],
     "no-places": ["بدون مکان", "No places"],
     "no-rates": ["هنوز نرخی نیست.", "There are no rates yet."],
-    "no-classes": ["هنوز طبقه‌ای نیست.", "There are no classes yet."],
+    "no-classes": ["هنوز کلاسی نیست.", "There are no classes yet."],
     "no-zones": ["هنوز منطقه‌ای نیست.", "There are no zones yet."],
     "no-components": ["مؤلفه‌ای نیست.", "There are no components."],
     "rate-edit-title": ["ویرایش «{name}»", "Edit {name}"],
@@ -234,7 +219,118 @@
     "class-name.standard": ["نرخ استاندارد", "Standard rate"],
     "class-name.zero": ["نرخ صفر", "Zero-rated"],
     "class-name.exempt": ["معاف", "Exempt"],
-    "zone-name.world": ["همهٔ مقصدها", "All destinations"]
+    "zone-name.world": ["همهٔ مقصدها", "All destinations"],
+    "active": ["فعال", "Active"],
+    "retired": ["بازنشسته", "Retired"],
+    "any-class": ["هر کلاس", "Any class"],
+    "class": ["کلاس", "Class"],
+    "no-successor": ["بدون نرخ بعدی", "No successor"],
+    "gap-title": [
+      "از {date}، «{class} · {zone}» بی‌مالیات است",
+      "From {date}, “{class} · {zone}” is untaxed"
+    ],
+    "gap-body": [
+      "نرخ «{name}» تمام می‌شود و نرخ دیگری پس از آن نیست. از آن لحظه مالیاتی گرفته نمی‌شود و هیچ خطایی هم دیده نمی‌شود.",
+      "The rate “{name}” ends and none follows it. From that moment nothing is charged and no error shows anywhere."
+    ],
+    "make-next": ["ساختن نرخ بعدی", "Make the next rate"],
+    "where-used": ["کجا را ببینید", "Where to look"],
+    "open": ["باز کردن", "Open"],
+    "retire-instead": ["بازنشسته کردن به‌جای حذف", "Retire instead"],
+    "use.rates": ["نرخ‌ها: {count, number}", "Rates: {count, number}"],
+    "use.rates-how": [
+      "آن‌ها را حذف کنید، یا به‌جایش کلاس را بازنشسته کنید.",
+      "Delete them, or retire the class instead."
+    ],
+    "use.shippingMethods": ["روش‌های ارسال: {count, number}", "Delivery methods: {count, number}"],
+    "use.shippingMethods-how": ["به آن‌ها کلاس دیگری بدهید.", "Give them another class."],
+    "use.products": ["محصول‌ها: {count, number}", "Products: {count, number}"],
+    "use.products-how": ["به آن‌ها کلاس دیگری بدهید.", "Give them another class."],
+    "use.trashedProducts": [
+      "سطل زبالهٔ محصول‌ها: {count, number}",
+      "The products’ trash: {count, number}"
+    ],
+    "use.trashedProducts-how": [
+      "محصول در سطل زباله هم کلاسش را نگه می‌دارد، چون می‌شود بازگرداندش. برای همیشه حذفش کنید، یا بازگردانید و کلاسش را عوض کنید.",
+      "A product in the trash keeps its class too, since it can be restored. Delete it for good, or restore it and change its class."
+    ],
+    "use.contentTypes": ["نوع‌های محتوا: {count, number}", "Content types: {count, number}"],
+    "use.contentTypes-how": [
+      "در قاعدهٔ فروش آن‌ها کلاس دیگری بگذارید.",
+      "Give another class in their sale rules."
+    ],
+    "locked-zone": [
+      "منطقهٔ پیش‌فرض است. برای عوض کردنش، منطقهٔ دیگری را پیش‌فرض کنید.",
+      "This is the default zone. To change that, make another zone the default."
+    ],
+    "locked-class": [
+      "کلاس پیش‌فرض است. برای عوض کردنش، کلاس دیگری را پیش‌فرض کنید.",
+      "This is the default class. To change that, make another class the default."
+    ],
+    "locked-active": [
+      "کلاس پیش‌فرض بازنشسته نمی‌شود؛ اول کلاس دیگری را پیش‌فرض کنید.",
+      "The default class cannot be retired; make another the default first."
+    ],
+    "locked-exemption": [
+      "فقط کسی عوضش می‌کند که اجازهٔ تأیید اطلاعات مالیاتی را دارد.",
+      "Changed only by someone allowed to confirm tax details."
+    ],
+    "supply.PHYSICAL": ["کالای فیزیکی", "Physical goods"],
+    "supply.DIGITAL": ["کالای دیجیتال", "Digital goods"],
+    "supply.SERVICE": ["خدمت", "Service"],
+    "supply.SERVICE_IN_PERSON": ["خدمت حضوری", "Service in person"],
+    "country-code": ["کد دوحرفی کشور، مانند IR.", "The country’s two letters, such as IR."],
+    "answer": ["پاسخ", "Answer"],
+    "answer-first": [
+      "فرم را پر کنید و «بررسی» را بزنید تا پاسخ سامانه اینجا بیاید.",
+      "Fill in the form and press Check. The instance’s answer appears here."
+    ],
+    "answer-note": [
+      "اول «بدون مالیات» را بخوانید؛ اگر بله باشد، نرخ فقط همان است که از قیمت کم می‌شود. این پاسخ نمی‌گوید در گذشته چه گرفته شده؛ آن را خود سفارش نگه می‌دارد.",
+      "Read zero-rated first; if so, the rate is only what comes out of the price. This does not tell what was charged in the past; the order keeps that."
+    ],
+    "treatment.standard": ["عادی", "Standard"],
+    "treatment.reverse_charge": ["پرداخت با خریدار", "Reverse charge"],
+    "treatment.export": ["صادرات", "Export"],
+    "treatment.exempt_customer": ["مشتری معاف", "Exempt customer"],
+    "treatment.domestic": ["داخلی", "Domestic"],
+    "zero-rated": ["بدون مالیات؟", "Zero-rated?"],
+    "destination-rate": ["نرخ مقصد", "Destination rate"],
+    "no-rate": ["نرخی نیست", "No rate"],
+    "place": ["محل عرضه", "Place of supply"],
+    "no-place": ["معلوم نیست", "Not known"],
+    "evidence": ["نشانه‌های محل مشتری", "Customer location evidence"],
+    "evidence-enough": [
+      "{agreeing, number} از {total, number} هم‌خوان · کافی",
+      "{agreeing, number} of {total, number} agree · enough"
+    ],
+    "evidence-short": [
+      "{agreeing, number} از {total, number} هم‌خوان · ناکافی",
+      "{agreeing, number} of {total, number} agree · not enough"
+    ],
+    "evidence-none": ["لازم نیست", "Not needed"],
+    "prices": ["قیمت‌ها", "Prices"],
+    "behavior.INCLUSIVE": ["مالیات در قیمت است", "Include tax"],
+    "behavior.EXCLUSIVE": ["مالیات به قیمت افزوده می‌شود", "Tax is added on top"],
+    "behavior.NONE": ["مالیات خاموش است", "Tax is off"],
+    "buyer": ["خریدار", "Buyer"],
+    "buyer-business-confirmed": ["کسب‌وکار · شماره تأییدشده", "Business · confirmed VAT number"],
+    "buyer-business": ["کسب‌وکار · شماره تأییدنشده", "Business · unconfirmed VAT number"],
+    "buyer-person": ["شخص", "A person"],
+    "buyer-none": ["مشتری‌ای انتخاب نشده", "No customer chosen"],
+    "result": ["نتیجه", "Result"],
+    "result-form": ["شکل", "Form"],
+    "result-valid": ["درست", "Valid"],
+    "result-invalid": ["نادرست", "Not valid"],
+    "result-checksum": ["رقم کنترل", "Checksum"],
+    "result-source": ["منبع", "Source"],
+    "result-confirmed": ["تأییدشده", "Confirmed"],
+    "result-name": ["نام ثبت‌شده", "Registered name"],
+    "result-note": [
+      "چیزی ذخیره نمی‌شود. شمارهٔ تأییدنشده هرگز مالیات را برنمی‌دارد.",
+      "Nothing is stored. An unconfirmed number never takes tax off."
+    ],
+    "treatment-label": ["رفتار مالیاتی", "Treatment"]
   },
   "add": [
     {
@@ -283,6 +379,56 @@
         ]
       },
       "why": "The tax details do not carry whose they are; the customer is read beside them."
+    },
+    {
+      "to": "views.hub.tabs.0.blocks",
+      "index": 0,
+      "entry": {
+        "type": "list",
+        "items": []
+      },
+      "why": "The rates that end with none after them."
+    },
+    {
+      "to": "views.rate.tabs.0.main",
+      "index": 0,
+      "entry": {
+        "type": "list",
+        "items": []
+      },
+      "why": "Whether this rate ends with none after it."
+    },
+    {
+      "to": "views.rate.tabs.1.main",
+      "entry": {
+        "type": "list",
+        "title": ["دوره‌ها", "Periods"],
+        "items": []
+      },
+      "why": "The rates of the same class and zone, one after another."
+    },
+    {
+      "to": "dialogs",
+      "key": "classInUse",
+      "entry": {
+        "tone": "bad",
+        "icon": "trash",
+        "title": ["کلاس حذف نشد", "The class was not deleted"],
+        "noConfirm": true
+      },
+      "why": "The refusal says what uses the class, and each use is a line that leads to it."
+    }
+  ],
+  "same": [
+    {
+      "at": "rateEdit",
+      "as": "rateForm",
+      "why": "One form makes and edits a rate, with the class and the zone locked in an edit."
+    },
+    {
+      "at": "zoneDefault",
+      "as": "zoneForm",
+      "why": "One form for every zone, with the default switch locked on the default zone."
     }
   ]
 }

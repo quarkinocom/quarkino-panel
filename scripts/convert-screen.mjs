@@ -274,10 +274,10 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
   const card = (at, entry, drawn) => {
     if (!entry.card) return undefined;
     const place = (key) => {
-      // The boards write "-" for a place they leave empty.
-      if (key === undefined || key === "-") return undefined;
-      if (!entry.cols?.some((col) => col.k === key))
-        errors.push(`${at}.card: there is no column "${key}"`);
+      const there = entry.cols?.some((col) => col.k === key);
+      // The boards write "-", or "none", for a place they leave empty.
+      if (key === undefined || key === "-" || (key === "none" && !there)) return undefined;
+      if (!there) errors.push(`${at}.card: there is no column "${key}"`);
       const id = recipe.ids?.[`${at}.columns.${key}`] ?? key;
       return drawn.some((column) => column.id === id) ? id : undefined;
     };
