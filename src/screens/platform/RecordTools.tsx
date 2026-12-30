@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
@@ -30,7 +31,9 @@ import {
   getRecordHistory,
   getTimeline,
   listRemarks,
+  recordTimelineNode,
   restoreHistoryValue,
+  searchChangeHistory,
 } from "@/lib/api/generated/quarkino-operations";
 import type { RowSource } from "@/lib/pages/binding";
 import { usePage } from "@/lib/pages/PageProvider";
@@ -67,53 +70,66 @@ const HISTORY: RowSource<Change> = {
 };
 
 function Timeline() {
-  const { offered, reading, tools } = usePage();
+  const { offered, params, reading, tools } = usePage();
   const { words } = reading;
   return (
-    <Paged source={TIMELINE} empty="no-timeline">
-      {(nodes) => (
-        <ItemGroup separated>
-          {nodes.map((node) => (
-            <Item key={node.id} className="flex-wrap">
-              <ItemContent>
-                <ItemTitle>
-                  <bdi>{node.label}</bdi>
-                </ItemTitle>
-                <ItemDescription>
-                  <bdi>{node.actor?.displayName ?? words("system")}</bdi>{" "}
-                  <RelativeTime value={node.occurredAt} />
-                </ItemDescription>
-              </ItemContent>
-              {node.confirmable && (
-                <ItemActions>
-                  {node.confirmedAt ? (
-                    <StatusChip tone="success">
-                      {words("confirmed-by", {
-                        name: node.confirmedBy?.displayName ?? words("someone"),
-                      })}
-                    </StatusChip>
-                  ) : (
-                    <>
-                      <StatusChip tone="warning">{words("waits")}</StatusChip>
-                      {offered(confirmTimelineNode) && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() => tools.open("confirmNode", node, node.label)}
-                        >
-                          {words("confirm-step")}
-                        </Button>
-                      )}
-                    </>
-                  )}
-                </ItemActions>
-              )}
-            </Item>
-          ))}
-        </ItemGroup>
+    <div className="flex flex-col gap-4">
+      {offered(recordTimelineNode) && (
+        <div>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => tools.open("recordNode", params.targetType)}
+          >
+            {words("record-step")}
+          </Button>
+        </div>
       )}
-    </Paged>
+      <Paged source={TIMELINE} empty="no-timeline">
+        {(nodes) => (
+          <ItemGroup separated>
+            {nodes.map((node) => (
+              <Item key={node.id} className="flex-wrap">
+                <ItemContent>
+                  <ItemTitle>
+                    <bdi>{node.label}</bdi>
+                  </ItemTitle>
+                  <ItemDescription>
+                    <bdi>{node.actor?.displayName ?? words("system")}</bdi>{" "}
+                    <RelativeTime value={node.occurredAt} />
+                  </ItemDescription>
+                </ItemContent>
+                {node.confirmable && (
+                  <ItemActions>
+                    {node.confirmedAt ? (
+                      <StatusChip tone="success">
+                        {words("confirmed-by", {
+                          name: node.confirmedBy?.displayName ?? words("someone"),
+                        })}
+                      </StatusChip>
+                    ) : (
+                      <>
+                        <StatusChip tone="warning">{words("waits")}</StatusChip>
+                        {offered(confirmTimelineNode) && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => tools.open("confirmNode", node, node.label)}
+                          >
+                            {words("confirm-step")}
+                          </Button>
+                        )}
+                      </>
+                    )}
+                  </ItemActions>
+                )}
+              </Item>
+            ))}
+          </ItemGroup>
+        )}
+      </Paged>
+    </div>
   );
 }
 
@@ -222,7 +238,7 @@ const PARTS: Readonly<Record<Tool, React.ComponentType>> = {
 
 /** What the panel keeps beside any record: its timeline, what staff wrote on it, its changes. */
 export function RecordTools() {
-  const { params, reading } = usePage();
+  const { offered, params, reading, viewHref } = usePage();
   const { words } = reading;
   const { targetType = "", targetId = "" } = params;
   const tools = toolsOf(targetType);
@@ -230,9 +246,16 @@ export function RecordTools() {
   if (tools.length === 0) return <ErrorState kind="not-found" message={words("unknown-type")} />;
   return (
     <div className="flex flex-col gap-5">
-      <Heading className="text-foreground text-lg font-semibold">
-        {typeName(targetType, reading)} <bdi>{targetId}</bdi>
-      </Heading>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Heading className="text-foreground text-lg font-semibold">
+          {typeName(targetType, reading)} <bdi>{targetId}</bdi>
+        </Heading>
+        {offered(searchChangeHistory) && (
+          <Button asChild size="sm" variant="outline">
+            <Link href={viewHref("history")}>{words("search-history")}</Link>
+          </Button>
+        )}
+      </div>
       {owner && <RecordLabels ownerType={owner} />}
       <Tabs defaultValue={tools[0]}>
         <TabsList>

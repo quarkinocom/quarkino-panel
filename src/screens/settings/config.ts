@@ -243,11 +243,10 @@ export const config: PageConfig = {
       toast: "dialogs.define.toast",
     },
     override: {
-      kind: "form",
+      kind: "confirm",
       icon: "undo",
       title: "dialogs.override.title",
       body: "dialogs.override.body",
-      design: ["fields"],
       confirm: {
         id: "confirm",
         label: "dialogs.override.confirm.label",

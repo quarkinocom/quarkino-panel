@@ -26,6 +26,8 @@ const TOOLS = {
     "role_capability",
     "claim_item",
     "subscription",
+    "address",
+    "message_override",
   ],
 } as const;
 export type Tool = keyof typeof TOOLS;
@@ -41,6 +43,16 @@ export const toolsOf = (targetType: string): Tool[] =>
 const KNOWN = new Set<string>(Object.values(TOOLS).flat());
 export const typeName = (targetType: string, { words }: Reading) =>
   KNOWN.has(targetType) ? words(`type-${targetType}`) : targetType;
+
+/** The steps an operator may record by hand, as the server declares them for each kind. */
+export const STEPS: Readonly<Record<string, readonly string[]>> = {
+  order: ["fulfilment.packed", "fulfilment.handed_to_courier", "note.recorded"],
+  case: ["review.documents_received", "note.recorded"],
+  entry: ["review.requested", "review.approved", "note.recorded"],
+};
+
+/** The kinds the server puts an earlier value back on. */
+const RESTORED = ["setting", "message_override"];
 
 /** What a label may be put on, by the names the server takes. */
 export const OWNERS = [
@@ -100,7 +112,7 @@ export function restorable(
   operation: Change["operation"] | undefined,
   { words }: Reading,
 ): Restorable | null {
-  if (targetType !== "setting" || !change.valuesRecorded || change.truncated) return null;
+  if (!RESTORED.includes(targetType) || !change.valuesRecorded || change.truncated) return null;
   if (operation === "CREATE") return null;
   return {
     targetType,

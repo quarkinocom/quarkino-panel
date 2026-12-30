@@ -3166,7 +3166,7 @@
               "label": "Queues",
               "main": {
                 "callout": {
-                  "body": "A waiting count that grows while active stays 0 means the worker is not running. Failed jobs are kept 7 days."
+                  "body": "If a queue is not paused and its oldest job has waited some minutes, the worker may be down. Failed jobs are kept 7 days. A failure in domain-events is mailed to the admin; for other queues nobody is told. When the queues cannot be read the page says so, not “no failed jobs”."
                 },
                 "background-queues": {
                   "title": "Background queues",
@@ -27036,7 +27036,7 @@
       "views": {
         "list": {
           "title": "Audit log",
-          "subtitle": "Who did what, to what, and when. Read only: nothing here can be edited or deleted through the API. A missing row is weak evidence: not every act is recorded.",
+          "subtitle": "Who did what, to what, and when. Read only: nothing here can be edited or deleted through the API. These rows are never cleared. A missing row is weak evidence: not every act is recorded.",
           "actions": {
             "support-visits": {
               "label": "Support visits"
@@ -27048,6 +27048,9 @@
           "filters": {
             "actor": {
               "label": "Actor"
+            },
+            "action": {
+              "label": "Action"
             },
             "target-type": {
               "label": "Target type"
@@ -27082,6 +27085,12 @@
             },
             "everything-this-actor-did": {
               "label": "Everything this actor did"
+            },
+            "everything-done-to-this-record-2": {
+              "label": "Everything done to this record"
+            },
+            "target-s-change-history": {
+              "label": "Target’s change history"
             }
           },
           "empty": {
@@ -27093,6 +27102,9 @@
           "title": "Support visits",
           "subtitle": "Each row is one time an operator went into somebody’s account. The action count is recorded acts only; reads are not in it.",
           "filters": {
+            "operator": {
+              "label": "Operator"
+            },
             "started": {
               "label": "Started"
             }
@@ -27123,6 +27135,12 @@
           "rowActions": {
             "acts-of-this-visit": {
               "label": "Acts of this visit"
+            },
+            "visits-by-this-operator-2": {
+              "label": "Visits by this operator"
+            },
+            "visits-to-this-person-2": {
+              "label": "Visits to this person"
             }
           },
           "empty": {
@@ -27131,8 +27149,13 @@
           }
         },
         "visit": {
+          "actions": {
+            "all-visits-to-this-person": {
+              "label": "All visits to this person"
+            }
+          },
           "callout": {
-            "title": "Acts recorded: {acts}; reads are not recorded",
+            "title": "Acts recorded: {acts}; reads are only counted",
             "body": "This visit read {reads} records, {personal} of them personal. The list below is recorded acts only, oldest first, without the visit’s own start and end."
           },
           "tabs": {
@@ -27171,9 +27194,6 @@
                     },
                     "visit-id": {
                       "label": "Visit id"
-                    },
-                    "reason": {
-                      "label": "Reason"
                     }
                   }
                 },
@@ -27205,6 +27225,11 @@
                     "m": {
                       "label": "Details"
                     }
+                  },
+                  "rowActions": {
+                    "entry-details": {
+                      "label": "Entry details"
+                    }
                   }
                 }
               }
@@ -27228,6 +27253,10 @@
                       "description": "They bound the visit; not counted as acts"
                     }
                   }
+                },
+                "note-from-the-system": {
+                  "title": "Note from the system",
+                  "body": "{note}"
                 }
               }
             }
@@ -27242,12 +27271,68 @@
           }
         },
         "export": {
+          "fields": {
+            "fmt": {
+              "options": {
+                "csv": {
+                  "label": "CSV"
+                },
+                "xlsx": {
+                  "label": "XLSX"
+                }
+              },
+              "label": "Format"
+            },
+            "personal": {
+              "options": {
+                "actor": {
+                  "label": "Actor"
+                },
+                "acting-operator": {
+                  "label": "Acting operator"
+                },
+                "metadata": {
+                  "label": "Metadata"
+                }
+              },
+              "label": "Personal columns",
+              "help": "These columns need a reason."
+            },
+            "reason": {
+              "label": "Reason",
+              "help": "3 to 500 characters; only with a personal column."
+            }
+          },
           "title": "Export the audit log",
-          "body": "The file is built as an export job, and followed under Exports.",
+          "body": "The file uses the current filters, and is followed under Exports. Making it is itself recorded.",
           "confirm": {
             "label": "Build the file"
           },
-          "toast": "Queued"
+          "toast": "Queued; it will be ready under Exports"
+        },
+        "exportPlain": {
+          "fields": {
+            "fmt": {
+              "options": {
+                "csv": {
+                  "label": "CSV"
+                },
+                "xlsx": {
+                  "label": "XLSX"
+                }
+              },
+              "label": "Format"
+            }
+          },
+          "title": "Export the audit log",
+          "body": "The file uses the current filters, and is followed under Exports. Making it is itself recorded.",
+          "callout": {
+            "body": "The actor’s name and the details are not in the file."
+          },
+          "confirm": {
+            "label": "Build the file"
+          },
+          "toast": "Queued; it will be ready under Exports"
         }
       },
       "words": {
@@ -27260,7 +27345,6 @@
         "unknown-count": "an unknown number of",
         "not-counted": "Not counted",
         "read-detail": "{personal} personal · {models} models",
-        "not-asked": "Not asked for",
         "recorded": "Recorded",
         "not-recorded": "Not recorded",
         "boundary": "Boundary",
@@ -27276,7 +27360,6 @@
         "no-details": "Nothing recorded",
         "entry-note": "This row says that something changed. It does not say from what to what.",
         "close": "Close",
-        "export-note": "The file is built as an export job.",
         "no-acts": "No act was recorded",
         "activity": {
           "act": {
@@ -27441,7 +27524,42 @@
           }
         },
         "count-total": "{count, plural, one {# entry} other {# entries}}",
-        "count-visits": "{count, plural, one {# visit} other {# visits}}"
+        "count-visits": "{count, plural, one {# visit} other {# visits}}",
+        "outside": "What the instance’s administrator does from outside this organisation is not here.",
+        "target-id": "Target id",
+        "target-id-help": "To see everything done to one record; choose its type as well.",
+        "target-id-show": "Show",
+        "zero-title": "Zero means “nothing recorded”, not “did nothing”",
+        "zero-body": "An operator can read every order and document of a person and leave a visit that looks empty. Read the “Records read” column beside the count.",
+        "visited": "Person",
+        "visited-help": "Find them by name, email or phone.",
+        "in-visit": "Support visit",
+        "in-visit-by": "by {name}",
+        "only-counted": "Count only",
+        "f-code": "Action code",
+        "f-operator": "Acting operator (support visit)",
+        "f-organisation": "Organisation",
+        "f-cause": "Why it was deleted",
+        "f-file-type": "File type",
+        "f-file-size": "Size",
+        "f-file-name": "File name",
+        "file-name-none": "Not recorded",
+        "file-note": "The file’s name appears only when an operator deleted it. Older entries stay as they were.",
+        "cause": {
+          "operator": "An operator deleted it",
+          "owner": "Its owner deleted it",
+          "redaction": "The message that held it was redacted",
+          "purge": "An automatic purge",
+          "erasure": "A person or an organisation was erased"
+        },
+        "f-shape": "Row layout",
+        "gone-blocks": "{count, plural, one {# block} other {# blocks}} went with the row",
+        "gone-place": "Column {column, number}, place {place, number}",
+        "gone-held": "What the blocks held",
+        "gone-note": "The row does not come back. You can build it again from what is written here.",
+        "same-day-visits": "{name}’s visits to this account on that day",
+        "export-none": "Your role or this instance has no file of the audit log.",
+        "export-every-record": "The file cannot be narrowed to one target id: it also holds the entries of other records."
       }
     },
     "imports": {

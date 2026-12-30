@@ -2,7 +2,8 @@
   "paths": {
     "record": "/system/records/[targetType]/[targetId]",
     "labels": "/system/labels",
-    "history": "/system/history"
+    "history": "/system/history",
+    "vendors": "/system/assistant"
   },
   "custom": [
     {
@@ -24,6 +25,11 @@
       "at": "dialogs.newLabel.fields.key",
       "why": "The server takes lower_snake_case, and a slug is written with hyphens.",
       "kind": "text"
+    },
+    {
+      "at": "views.vendors.tabs.suggestion-quality.main.how-much-of-each-action-was-kept.columns.m",
+      "kind": "text",
+      "why": "It is said with the unit it is in, or that nothing was kept."
     }
   ],
   "ids": {},
@@ -171,6 +177,30 @@
     {
       "at": "dialogs.applyLabel.fields.label.options.waiting-for-stock",
       "why": "A sample; the dialog offers the labels this operator may put on this kind of record."
+    },
+    {
+      "at": "dialogs.bulkParams",
+      "why": "It opens over a list with bulk actions and saved views."
+    },
+    {
+      "at": "dialogs.bulkAdvance",
+      "why": "It opens over a list with bulk actions and saved views."
+    },
+    {
+      "at": "dialogs.assistFailed",
+      "why": "It opens over an editor's field."
+    },
+    {
+      "at": "dialogs.assistRefused",
+      "why": "It opens over an editor's field."
+    },
+    {
+      "at": "dialogs.optionSource",
+      "why": "It belongs to the form that builds a choice field, on the pages that have one."
+    },
+    {
+      "at": "views.vendors.tabs.suggestion-quality.main.how-much-of-each-action-was-kept.actions.reload",
+      "why": "The page reads it when the tab opens."
     }
   ],
   "text": {
@@ -184,10 +214,6 @@
     "dialogs.confirmNode.body": [
       "با نام شما ثبت می‌شود که این مرحله انجام شده است. تأیید پس گرفته نمی‌شود.",
       "It is recorded in your name that this step happened. A confirmation cannot be taken back."
-    ],
-    "dialogs.deleteRemark.body": [
-      "حذف برگشت ندارد. پاسخ‌های آن می‌مانند.",
-      "It cannot be brought back. Its replies stay."
     ],
     "dialogs.deleteLabel.title": ["برچسب «{name}» حذف شود؟", "Delete the “{name}” label?"],
     "dialogs.deleteLabel.body": [
@@ -214,7 +240,25 @@
       "فقط برچسب‌هایی که اجازهٔ گذاشتنشان روی این نوع رکورد را دارید",
       "Only the labels you may put on this kind of record"
     ],
-    "dialogs.renameLabel.title": ["تغییر نام برچسب «{name}»", "Rename the “{name}” label"]
+    "dialogs.renameLabel.title": ["تغییر نام «{name}»", "Rename “{name}”"],
+    "dialogs.vendorEdit.title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "dialogs.vendorDelete.title": ["حذف «{name}»؟", "Remove “{name}”?"],
+    "dialogs.vendorDelete.body": [
+      "کلیدش هم پاک می‌شود. اگر ارائه‌دهنده‌ی دیگری برای «{purpose}» نباشد، این بخش از دستیار کار نمی‌کند. گزارش هزینه‌های قبلی می‌ماند.",
+      "Its key goes too. With no other vendor for “{purpose}”, that part of the assistant stops. The record of past costs stays."
+    ],
+    "dialogs.vendorNew.fields.endpoint.help": [
+      "نشانی‌ای که قالب JSON خود هسته را می‌فهمد. سرویس‌های معمول هوش مصنوعی این قالب را ندارند و یک پل کوچک جلوی آن‌ها لازم است.",
+      "An address that speaks the core’s own JSON. An ordinary AI service does not, and needs a small bridge in front of it."
+    ],
+    "dialogs.vendorEdit.fields.endpoint.help": [
+      "نشانی‌ای که قالب JSON خود هسته را می‌فهمد. سرویس‌های معمول هوش مصنوعی این قالب را ندارند و یک پل کوچک جلوی آن‌ها لازم است.",
+      "An address that speaks the core’s own JSON. An ordinary AI service does not, and needs a small bridge in front of it."
+    ],
+    "dialogs.recordNode.body": [
+      "مرحله در خط زمان همین رکورد ثبت می‌شود. تا کسی تأییدش نکند، به مشتری خبری نمی‌رود.",
+      "The step goes on this record’s timeline. The customer is told nothing until somebody confirms it."
+    ]
   },
   "words": {
     "type-user": ["کاربر", "User"],
@@ -308,54 +352,135 @@
     "count-labels": [
       "{count, plural, other {# برچسب}}",
       "{count, plural, one {# label} other {# labels}}"
-    ]
+    ],
+    "type-address": ["نشانی", "Address"],
+    "type-message_override": ["متن بازنویسی‌شده", "Reworded text"],
+    "record-step": ["ثبت یک مرحله", "Record a step"],
+    "step.fulfilment.packed": ["بسته‌بندی شد", "Packed"],
+    "step.fulfilment.handed_to_courier": ["تحویل پیک شد", "Handed to the courier"],
+    "step.note.recorded": ["یادداشت ثبت شد", "Note recorded"],
+    "step.review.documents_received": ["مدارک رسید", "Documents received"],
+    "step.review.requested": ["درخواست بازبینی", "Review requested"],
+    "step.review.approved": ["بازبینی تأیید شد", "Review approved"],
+    "pin": ["سنجاق کردن", "Pin"],
+    "unpin": ["برداشتن سنجاق", "Unpin"],
+    "remark-pinned": ["یادداشت سنجاق شد", "Remark pinned"],
+    "remark-unpinned": ["سنجاق برداشته شد", "Unpinned"],
+    "purpose.translation": ["ترجمه", "Translation"],
+    "purpose.assist": ["پیشنهاد متن", "Assist"],
+    "purpose.vision": ["توضیح تصویر", "Vision"],
+    "for.translation": [
+      "ترجمهٔ محتوا به زبان‌های دیگر",
+      "Translating content into other languages"
+    ],
+    "for.assist": [
+      "پیش‌نویس، خلاصه، عنوان و دسته برای نوشته‌ها",
+      "Drafts, summaries, titles and terms for entries"
+    ],
+    "for.vision": ["متن جایگزین تصویرها", "Alternative text for images"],
+    "ready.on": ["آماده", "Ready"],
+    "ready.none": ["ارائه‌دهنده ندارد", "No vendor"],
+    "ready.off": ["ارائه‌دهنده خاموش است", "Its vendor is off"],
+    "ready.key": ["کلید وارد نشده", "Its key is missing"],
+    "ready.feature": ["قابلیت خاموش است", "Its feature is off"],
+    "add-for": ["افزودن", "Add"],
+    "to-features": ["رفتن به قابلیت‌ها", "Go to Features"],
+    "switch-on": ["روشن کردن", "Switch on"],
+    "enter-key": ["وارد کردن کلید", "Enter the key"],
+    "no-test": [
+      "درخواست آزمایشی وجود ندارد. وقتی همه آماده شد، روی یک نوشتهٔ پیش‌نویس یک پیشنهاد بگیرید: هر درخواست هزینه دارد.",
+      "There is no test request. Once ready, ask for one suggestion on a draft entry: each request costs money."
+    ],
+    "stored": ["ذخیره شده · {fields}", "Stored · {fields}"],
+    "missing": ["وارد نشده · {fields}", "Missing · {fields}"],
+    "no-credentials": ["لازم ندارد", "None needed"],
+    "no-vendors": ["هنوز ارائه‌دهنده‌ای نیست", "No vendor yet"],
+    "position": ["{provider} · جایگزین {place, number}", "{provider} · fallback {place, number}"],
+    "quality.none": ["هنوز درخواستی نبوده است", "Nothing has been asked yet"],
+    "quality.minor": [
+      "{amount}، به کوچک‌ترین واحد ارز گزارش",
+      "{amount}, in the smallest unit of the reporting currency"
+    ],
+    "quality.nothing-kept": ["چیزی پذیرفته نشده", "Nothing kept"],
+    "ready.unknown": ["روشن؛ قابلیتش را نمی‌بینید", "On; you may not see its feature"],
+    "endpoint-shape": [
+      "یک نشانی کامل که با https:// شروع می‌شود.",
+      "A whole address that starts with https://."
+    ],
+    "search-history": ["جستجو در تاریخچه‌ی تغییرات", "Search change history"]
   },
   "add": [
     {
-      "to": "views.labels.rowActions",
-      "index": 0,
+      "to": "views.vendors.tabs.0.main.0.rowActions",
       "entry": {
-        "label": ["تغییر نام", "Rename"],
-        "icon": "edit",
-        "to": "dialog:renameLabel",
-        "op": "updateLabel"
+        "label": ["روشن کردن", "Switch on"],
+        "icon": "play",
+        "op": "updateAutomationProvider",
+        "perm": "settings.edit",
+        "toast": ["ارائه‌دهنده روشن شد", "Vendor switched on"]
       },
-      "why": "A label's name and its translations can be changed; its key cannot, so saved filters keep working."
+      "why": "The switch in the row needs something to call."
     },
     {
-      "to": "dialogs",
-      "key": "renameLabel",
+      "to": "views.vendors.tabs.0.main.0.rowActions",
       "entry": {
-        "icon": "edit",
-        "title": ["تغییر نام برچسب", "Rename label"],
-        "body": [
-          "کلید برچسب عوض نمی‌شود و فیلترهای ذخیره‌شده کار می‌کنند.",
-          "The key stays the same, so saved filters keep working."
-        ],
-        "fields": [
-          {
-            "k": "name",
-            "label": ["نام", "Name"],
-            "type": "text",
-            "req": true
-          },
-          {
-            "k": "translations",
-            "label": ["نام در هر زبان", "Name in each language"],
-            "type": "translations",
-            "help": [
-              "زبانی که خالی بماند همان نام بالا را نشان می‌دهد.",
-              "A language left empty shows the name above."
-            ]
-          }
-        ],
-        "confirm": {
-          "label": ["ذخیرهٔ نام", "Save name"],
-          "op": "updateLabel"
-        },
-        "toast": ["نام برچسب ذخیره شد", "Label renamed"]
+        "label": ["خاموش کردن", "Switch off"],
+        "icon": "pause",
+        "op": "updateAutomationProvider",
+        "perm": "settings.edit",
+        "toast": ["ارائه‌دهنده خاموش شد", "Vendor switched off"]
       },
-      "why": "Renaming a label was not in the design: the contract had no way to do it."
+      "why": "The switch in the row needs something to call."
+    },
+    {
+      "to": "views.vendors.tabs.0.main",
+      "index": 0,
+      "entry": {
+        "type": "list",
+        "title": ["برای کار کردن دستیار", "What the assistant needs"],
+        "items": []
+      },
+      "why": "A vendor alone does nothing: its feature has to be on too. Each of the three uses says what it still lacks, and leads there."
+    },
+    {
+      "to": "dialogs.vendorEdit.fields",
+      "index": 0,
+      "entry": {
+        "k": "name",
+        "label": ["نام", "Name"],
+        "type": "text",
+        "req": true
+      },
+      "why": "The operation takes it, and a name typed wrong has nowhere else to be put right."
+    },
+    {
+      "to": "dialogs.vendorEdit.fields",
+      "entry": {
+        "k": "timeoutMs",
+        "label": ["مهلت پاسخ (میلی‌ثانیه)", "Timeout (ms)"],
+        "type": "number"
+      },
+      "why": "Set when it was added, and changed only here."
+    },
+    {
+      "to": "dialogs.vendorEdit.fields",
+      "entry": {
+        "k": "pricePerMillionMinor",
+        "label": ["قیمت هر یک میلیون واحد", "Price per million units"],
+        "type": "number",
+        "help": ["به کوچک‌ترین واحد پول", "In minor units of the currency"]
+      },
+      "why": "Set when it was added, and changed only here."
+    },
+    {
+      "to": "dialogs.vendorEdit.fields",
+      "entry": {
+        "k": "position",
+        "label": ["ترتیب", "Position"],
+        "type": "number",
+        "help": ["۰ یعنی اصلی؛ بقیه جایگزین‌اند", "0 is the primary; the rest are fallbacks"]
+      },
+      "why": "Which one is the primary is changed only here."
     }
   ]
 }

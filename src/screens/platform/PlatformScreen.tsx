@@ -21,7 +21,7 @@ export function PlatformScreen({
   view,
   params,
 }: {
-  view: "record" | "labels" | "history";
+  view: "record" | "labels" | "history" | "vendors";
   params?: PageParams;
 }) {
   const t = useTranslations("screens.platform");

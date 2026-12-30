@@ -26,6 +26,10 @@
     {
       "at": "views.support",
       "why": "The switch is a setting of the core's own group, on the page every group is on; what it needs is said there, above it."
+    },
+    {
+      "at": "dialogs.override.blocks",
+      "why": "Both values stand in the sentence of the question itself."
     }
   ],
   "text": {

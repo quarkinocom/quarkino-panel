@@ -252,7 +252,8 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
   const card = (at, entry, drawn) => {
     if (!entry.card) return undefined;
     const place = (key) => {
-      if (key === undefined) return undefined;
+      // The boards write "-" for a place they leave empty.
+      if (key === undefined || key === "-") return undefined;
       if (!entry.cols?.some((col) => col.k === key))
         errors.push(`${at}.card: there is no column "${key}"`);
       const id = recipe.ids?.[`${at}.columns.${key}`] ?? key;
