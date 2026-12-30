@@ -3622,6 +3622,13 @@
           "tabs": {
             "rules": {
               "side": {
+                "stats": {
+                  "items": {
+                    "assets-accepted-in-every-organisation": {
+                      "label": "Assets accepted, in every organisation"
+                    }
+                  }
+                },
                 "callout": {
                   "body": "A change applies to later uploads only. Accepted assets keep the policy they passed. Every change is audited with before and after."
                 }
@@ -3659,10 +3666,19 @@
                     },
                     "s": {
                       "label": "Size"
+                    },
+                    "fit": {
+                      "label": "Fit"
+                    },
+                    "f": {
+                      "label": "Format"
                     }
                   }
                 }
               }
+            },
+            "history": {
+              "label": "History"
             }
           }
         },
@@ -3720,9 +3736,17 @@
                   "label": "Size (MB)",
                   "help": "At most 10,240 MB (10 GB)."
                 },
-                "kmax": {
-                  "label": "Per-kind ceiling",
-                  "help": "Write the kind as IMAGE, VIDEO, RAW or SVG, and the ceiling in megabytes."
+                "max-image": {
+                  "label": "Image, at most (MB)"
+                },
+                "max-video": {
+                  "label": "Video, at most (MB)"
+                },
+                "max-raw": {
+                  "label": "Raw file, at most (MB)"
+                },
+                "max-svg": {
+                  "label": "SVG, at most (MB)"
                 },
                 "files": {
                   "label": "Files"
@@ -3736,9 +3760,14 @@
                   "label": "Keep the files private",
                   "help": "A private file has no public address, so no page can show it. It opens only through a link that lasts a few minutes, which someone allowed to see it asks for in the panel."
                 },
-                "store": {
-                  "label": "Storage target",
-                  "placeholder": "Default"
+                "location": {
+                  "options": {
+                    "default": {
+                      "label": "Default"
+                    }
+                  },
+                  "label": "Storage location",
+                  "help": "The locations are those on the Storage screen. A private policy needs a private location."
                 },
                 "renditions": {
                   "columns": {
@@ -3772,6 +3801,121 @@
             "label": "Create policy",
             "toast": "Policy created"
           }
+        },
+        "edit": {
+          "title": "Edit “{name}”",
+          "subtitle": "A change of the rules applies to later uploads only.",
+          "sections": {
+            "identity": {
+              "title": "Identity",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "The key never changes."
+                },
+                "desc": {
+                  "label": "Description"
+                }
+              }
+            },
+            "what-is-accepted": {
+              "title": "What is accepted",
+              "fields": {
+                "kinds": {
+                  "options": {
+                    "image": {
+                      "label": "Image · IMAGE"
+                    },
+                    "video": {
+                      "label": "Video · VIDEO"
+                    },
+                    "raw": {
+                      "label": "Raw file · RAW"
+                    },
+                    "svg": {
+                      "label": "SVG"
+                    }
+                  },
+                  "label": "Kinds"
+                },
+                "ext": {
+                  "label": "Extensions"
+                },
+                "mime": {
+                  "label": "MIME types"
+                },
+                "size": {
+                  "label": "Size (MB)",
+                  "help": "At most 10,240 MB (10 GB)."
+                },
+                "max-image": {
+                  "label": "Image, at most (MB)"
+                },
+                "max-video": {
+                  "label": "Video, at most (MB)"
+                },
+                "max-raw": {
+                  "label": "Raw file, at most (MB)"
+                },
+                "max-svg": {
+                  "label": "SVG, at most (MB)"
+                },
+                "files": {
+                  "label": "Files"
+                }
+              }
+            },
+            "storage-and-renditions": {
+              "title": "Storage and renditions",
+              "fields": {
+                "priv": {
+                  "label": "Keep the files private",
+                  "help": "A private file has no public address, so no page can show it. It opens only through a link that lasts a few minutes, which someone allowed to see it asks for in the panel."
+                },
+                "location": {
+                  "options": {
+                    "default": {
+                      "label": "Default"
+                    }
+                  },
+                  "label": "Storage location",
+                  "help": "The locations are those on the Storage screen. A private policy needs a private location."
+                },
+                "renditions": {
+                  "columns": {
+                    "rendition": {
+                      "label": "Rendition"
+                    },
+                    "width-px": {
+                      "label": "Width (px)"
+                    },
+                    "height-px": {
+                      "label": "Height (px)"
+                    },
+                    "video-second": {
+                      "label": "Video second"
+                    },
+                    "fit": {
+                      "label": "Fit"
+                    },
+                    "format": {
+                      "label": "Format"
+                    }
+                  },
+                  "label": "Renditions",
+                  "help": "Each row is a smaller copy made of every picture. Name it in small English letters, digits and _, such as card_small. Give a width alone to keep the picture’s shape. Give a height too, and the fit says whether the picture is cropped to fill that size or shrunk to fit inside it. The format is WebP unless you choose another. For a video, give the second the poster frame is taken from, and leave the fit and the format empty.",
+                  "add": "Add a rendition"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Policy saved"
+          }
         }
       },
       "dialogs": {
@@ -3796,15 +3940,15 @@
         },
         "regenerate": {
           "title": "Rebuild the renditions of “{name}”?",
-          "body": "{count, plural, one {# file was} other {# files were}} accepted under this policy. This is a long background job: files that already have the renditions are skipped and originals are never changed. You are notified at the end, and it is safe to run again.",
+          "body": "{running, select, yes {A rebuild is running now, and yours runs after it ends. } other {}}{count, plural, one {# file was} other {# files were}} accepted under this policy. This is a long background job: files that already have the renditions are skipped and originals are never changed. This page shows how it stands, and a notification also tells you when it ends.",
           "confirm": {
             "label": "Start"
           },
-          "toast": "Queued; you’ll be notified when done"
+          "toast": "Request recorded; a notification will tell you when it ends."
         },
         "delete": {
           "title": "Delete “{name}”?",
-          "body": "A system policy, or one still in use, cannot be deleted. This cannot be undone.",
+          "body": "A system policy, or one still in use, cannot be deleted; the fields that use it are named. This cannot be undone.",
           "confirm": {
             "label": "Delete"
           },
@@ -3830,11 +3974,6 @@
         "height": "{height} high",
         "from-second": "from second {second, number} of the video",
         "no-renditions": "No renditions are defined",
-        "kind-column": "Kind",
-        "ceiling-column": "Ceiling (MB)",
-        "edit-title": "Edit {name}",
-        "edit-submit": "Save",
-        "edit-toast": "Policy saved",
         "would": "“{file}” would be accepted",
         "would-body": "No rule that can be checked without the file refuses it.",
         "would-not": "“{file}” would not be accepted",
@@ -3857,8 +3996,32 @@
           "payment_receipt": "Payment receipt",
           "ugc_attachment": "Public-post attachment"
         },
-        "key-and-count": "{key} · {count, plural, one {# file accepted} other {# files accepted}}",
-        "count-total": "{count, plural, one {# policy} other {# policies}}"
+        "count-total": "{count, plural, one {# policy} other {# policies}}",
+        "history": "History",
+        "history-by": "{name}: {what}",
+        "history-system": "The system",
+        "history-none": "Nothing recorded yet",
+        "history-hidden": "Your role does not read the audit log.",
+        "public-location": "{name} · public",
+        "rebuild": "Last rebuild of renditions",
+        "rebuild-refresh": "Refresh",
+        "rebuild-again": "Rebuild again",
+        "rebuild-status": "Status",
+        "rebuild-requested": "Requested",
+        "rebuild-started": "Started",
+        "rebuild-finished": "Finished",
+        "not-started": "Not started yet",
+        "not-finished": "Not finished yet",
+        "no-counts": "Not counted",
+        "rebuild-built": "Built",
+        "rebuild-skipped": "Already had them",
+        "rebuild-failed": "Failed",
+        "files": "{count, plural, one {# file} other {# files}}",
+        "state-queued": "Queued",
+        "state-running": "Running",
+        "state-done": "Done",
+        "state-failed": "Failed",
+        "accepted": "Assets accepted, in every organisation"
       }
     },
     "documents": {
@@ -4521,7 +4684,6 @@
         "experimental": "Experimental",
         "live-keys-limit": "{count, plural, other {# live keys}} (the limit)",
         "state-ending": "Live · ends soon",
-        "access": "Access",
         "scopes": "Scopes",
         "no-scopes": "None",
         "scope-off": "{key} · its module is off",
@@ -4529,8 +4691,7 @@
         "any-ip": "From anywhere",
         "rate": "Rate per minute",
         "rate-default": "The instance default",
-        "description": "Description",
-        "edit": "Edit"
+        "description": "Description"
       }
     },
     "users": {
@@ -20293,10 +20454,8 @@
         "history": "History",
         "every-status": "Every status",
         "resent": "{status} · {count, plural, one {re-sent once} other {re-sent # times}}",
-        "subscribed": "Events of this subscription",
         "since-version": "since {version}",
-        "not-composed": "This instance does not compose this event any more.",
-        "change-events": "Change"
+        "not-composed": "This instance does not compose this event any more."
       }
     },
     "claims": {

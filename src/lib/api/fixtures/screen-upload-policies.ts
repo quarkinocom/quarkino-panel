@@ -11,6 +11,7 @@ import type { Answer, Body, Row } from "../shapes.ts";
 import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
 type Policy = Row<"listUploadPolicies", "policies">;
+type Regeneration = NonNullable<Answer<"getUploadPolicy">["policy"]>["regeneration"];
 type Asked = Body<"simulateUploadPolicy">;
 type Verdict = Answer<"simulateUploadPolicy">;
 
@@ -114,10 +115,22 @@ function verdict(one: Policy, { originalName, declaredMime, sizeBytes }: Asked):
 }
 
 const missing = () =>
-  refuse(404, "NOT_FOUND", "media.policy_not_found", "There is no such policy.");
+  refuse(404, "NOT_FOUND", "upload_policy.not_found", "That upload policy does not exist.");
 
 export function uploadPolicyAnswers(): FixtureAnswer[] {
   let policies = structuredClone(POLICIES);
+  const rebuilds = new Map<string, Regeneration>([
+    [
+      "upl_1",
+      {
+        status: "done",
+        requestedAt: "2026-12-19T09:08:00.000Z",
+        startedAt: "2026-12-19T09:10:00.000Z",
+        finishedAt: "2026-12-19T09:14:00.000Z",
+        counts: { processed: 2400, skipped: 77, failed: 3 },
+      },
+    ],
+  ]);
   const find = (id: unknown) => policies.find((one) => one.id === id);
 
   return [
@@ -126,7 +139,9 @@ export function uploadPolicyAnswers(): FixtureAnswer[] {
       getUploadPolicy,
       ({ params }) => {
         const found = find(params.id);
-        return found ? ok({ policy: found }) : missing();
+        return found
+          ? ok({ policy: { ...found, regeneration: rebuilds.get(found.id!) ?? null } })
+          : missing();
       },
     ],
     [
@@ -136,7 +151,7 @@ export function uploadPolicyAnswers(): FixtureAnswer[] {
         const unfit = framed(wanted.renditionSet);
         if (unfit) return unfit;
         if (policies.some(({ key }) => key === wanted.key)) {
-          return refuse(409, "CONFLICT", "media.policy_key_taken", "This key is already taken.");
+          return refuse(409, "CONFLICT", "upload_policy.key_taken", "This key is already taken.");
         }
         const made = policy(`upl_${Date.now().toString(36)}`, wanted.key, wanted.name, wanted);
         policies.push(made);
@@ -167,7 +182,15 @@ export function uploadPolicyAnswers(): FixtureAnswer[] {
       regenerateUploadPolicyRenditions,
       ({ params }) => {
         const found = find(params.id);
-        return found ? ok({ policyId: found.id, assetCount: found.assetCount }, 202) : missing();
+        if (!found) return missing();
+        rebuilds.set(found.id!, {
+          status: "queued",
+          requestedAt: new Date().toISOString(),
+          startedAt: null,
+          finishedAt: null,
+          counts: null,
+        });
+        return ok({ policyId: found.id, assetCount: found.assetCount }, 202);
       },
     ],
     [
@@ -179,8 +202,8 @@ export function uploadPolicyAnswers(): FixtureAnswer[] {
           return refuse(
             409,
             "CONFLICT",
-            "media.policy_in_use",
-            "Files were accepted under this policy, so it cannot be deleted.",
+            "upload_policy.in_use_by_fields",
+            "1 field(s) still name this policy: ticket.attachment. Point them elsewhere first.",
           );
         }
         policies = policies.filter((one) => one.id !== found.id);

@@ -135,12 +135,10 @@
       "{status} · {count, plural, other {# بار ارسال دوباره}}",
       "{status} · {count, plural, one {re-sent once} other {re-sent # times}}"
     ],
-    "subscribed": ["رویدادهای این اشتراک", "Events of this subscription"],
     "since-version": ["از نسخه‌ی {version}", "since {version}"],
     "not-composed": [
       "این سامانه دیگر این رویداد را ندارد.",
       "This instance does not compose this event any more."
-    ],
-    "change-events": ["تغییر", "Change"]
+    ]
   }
 }

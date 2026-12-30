@@ -1,11 +1,11 @@
 import {
+  getStorageStatus,
   getUploadPolicy,
   listUploadPolicies,
   updateUploadPolicy,
 } from "@/lib/api/generated/quarkino-operations";
-import type { Answer, Body, Row } from "@/lib/api/shapes";
-import { formatBytes, formatList, formatNumber, toLatinDigits } from "@/lib/format";
-import { toPairs } from "@/lib/forms/key-value";
+import type { Answer, Body } from "@/lib/api/shapes";
+import { formatBytes, formatList, formatNumber } from "@/lib/format";
 import { toRange } from "@/lib/forms/range";
 import type { FormValues } from "@/lib/forms/types";
 import type {
@@ -20,9 +20,11 @@ import type {
 } from "@/lib/pages/binding";
 import { isBlankRow, type RowValue } from "@/lib/pages/rows-field";
 
+import type { Policy, PolicyDetail } from "./policies";
+import { PolicyFigures } from "./PolicyFigures";
+import { PolicyHistory } from "./PolicyHistory";
 import { SimulateDialog } from "./SimulateDialog";
 
-type Policy = Row<"listUploadPolicies", "policies">;
 type Limits = Omit<Body<"createUploadPolicy">, "key">;
 type Rendition = NonNullable<Policy["renditionSet"]>[string] & { name: string };
 
@@ -75,7 +77,7 @@ const list: ListBinding<Policy> = {
     kinds: { value: kinds },
     max: { value: ({ maxBytes }, { locale }) => formatBytes(maxBytes, { locale }) },
     priv: { value: (policy) => policy.isPrivate },
-    used: { value: (policy) => policy.assetCount },
+    used: { value: (policy) => policy.assetCount, optional: true },
   },
 };
 
@@ -90,7 +92,7 @@ const renditions: TableBlockBinding<Rendition> = {
   columns: {
     n: { value: ({ name }) => name },
     s: {
-      value: ({ width, height, fromVideoAtSec: second, fit, format }, { words, locale }) => {
+      value: ({ width, height, fromVideoAtSec: second }, { words, locale }) => {
         const pixels = (count: number) => formatNumber(count, { locale });
         const size =
           width && height
@@ -101,14 +103,21 @@ const renditions: TableBlockBinding<Rendition> = {
                 ? words("height", { height: pixels(height) })
                 : null;
         const from = second === undefined ? null : words("from-second", { second });
-        // Said only where it was chosen: absent, the server's default stands.
-        const filled = fit && width && height ? words(`fit.${fit}`) : null;
-        const encoded = format ? words(`format.${format}`) : null;
         return formatList(
-          [size, from, filled, encoded].filter((part) => part !== null),
+          [size, from].filter((part) => part !== null),
           { locale },
         );
       },
+    },
+    // Left out, the server's own default stands, and the contract names it. A frame
+    // of a video has neither, and one side alone leaves nothing to fill.
+    fit: {
+      value: ({ width, height, fromVideoAtSec, fit = "cover" }, { words }) =>
+        width && height && fromVideoAtSec === undefined ? words(`fit.${fit}`) : null,
+    },
+    f: {
+      value: ({ fromVideoAtSec, format = "webp" }, { words }) =>
+        fromVideoAtSec === undefined ? words(`format.${format}`) : null,
     },
   },
 };
@@ -117,11 +126,7 @@ const detail: RecordBinding<Policy> = {
   kind: "record",
   source: thisPolicy,
   title: nameOf,
-  // How many files it took, where the server counted them.
-  subtitle: ({ key, assetCount }, { words }) =>
-    assetCount === undefined
-      ? (key ?? "")
-      : words("key-and-count", { key: key ?? "", count: assetCount }),
+  subtitle: ({ key }) => key ?? "",
   chips: ({ isSystem, isPrivate }, { words }) => [
     ...(isSystem ? [{ label: words("system"), tone: "neutral" as const }] : []),
     isPrivate
@@ -178,6 +183,8 @@ const detail: RecordBinding<Policy> = {
       },
     },
     "rules.renditions": renditions,
+    "rules.stats": { kind: "custom", Component: PolicyFigures },
+    "history.timeline": { kind: "custom", Component: PolicyHistory },
   },
 };
 
@@ -186,6 +193,16 @@ const MEGABYTE = 1024 * 1024;
 const LARGEST = 10_240;
 const bytes = (megabytes: number) => Math.round(megabytes * MEGABYTE);
 const megabytes = (count: number | undefined) => (count === undefined ? null : count / MEGABYTE);
+
+/** The ceiling of one kind has a field of its own. */
+const KINDS = (["IMAGE", "VIDEO", "RAW", "SVG"] as const).map((kind) => ({
+  kind,
+  id: `max-${kind.toLowerCase()}`,
+  field: `max${kind}`,
+}));
+
+/** No location can be called this, so it is the field's word for none named. */
+const DEFAULT_STORE = "@default";
 
 const fields: FieldBindings = {
   name: { name: "name", rules: { maxLength: 200 } },
@@ -206,20 +223,39 @@ const fields: FieldBindings = {
     errors: ["minBytes", "maxBytes"],
     config: () => ({ min: 0, max: LARGEST }),
   },
-  kmax: {
-    name: "kindMaxBytes",
-    config: ({ words }) => ({
-      keyLabel: words("kind-column"),
-      valueLabel: words("ceiling-column"),
-    }),
-  },
+  ...Object.fromEntries(
+    KINDS.map(({ id, field }, index) => [
+      id,
+      {
+        name: field,
+        // The server complains of the four together: said once, at the first.
+        ...(index === 0 && { errors: ["kindMaxBytes"] }),
+        config: () => ({ min: 0, max: LARGEST }),
+      },
+    ]),
+  ),
   files: {
     name: "files",
     errors: ["minFiles", "maxFiles"],
     config: () => ({ min: 0, max: 1000 }),
   },
   priv: { name: "isPrivate" },
-  store: { name: "storageTarget" },
+  location: {
+    name: "storageTarget",
+    values: { default: DEFAULT_STORE },
+    keepsOwn: true,
+    choices: {
+      operation: getStorageStatus,
+      pick: ({ locations }: Answer<"getStorageStatus">) =>
+        locations.filter(({ configured }) => configured),
+      choice: (
+        { name, isPublic }: Answer<"getStorageStatus">["locations"][number],
+        _page,
+        _about,
+        { words },
+      ) => ({ value: name, label: isPublic ? words("public-location", { name }) : name }),
+    },
+  },
   renditions: {
     name: "renditionSet",
     // The server's own rules for a rendition: a name it can store under, sizes
@@ -286,12 +322,6 @@ function renditionSetOf(rows: unknown): Limits["renditionSet"] {
 const renditionRows = (set: Policy["renditionSet"]): RowValue[] =>
   Object.entries(set ?? {}).map(([name, sizes]) => ({ name, ...sizes }));
 
-/** What was typed as a ceiling. What does not read as one goes as it is, for the server to refuse. */
-function ceilingOf(text: string): number {
-  const typed = Number(toLatinDigits(text).trim() || Number.NaN);
-  return Number.isFinite(typed) ? bytes(typed) : (text as unknown as number);
-}
-
 /**
  * What the form holds, as the contract has it. An emptied "at most" is sent as
  * `null`, which the server refuses beside its field: left out, an edit would
@@ -310,14 +340,18 @@ function limits(values: FormValues): Limits {
     minBytes: bytes(size.from ?? 0),
     maxBytes: size.to === null ? open : bytes(size.to),
     kindMaxBytes: Object.fromEntries(
-      toPairs(values.kindMaxBytes)
-        .filter(({ key }) => key.trim())
-        .map(({ key, value }) => [key.trim().toUpperCase(), ceilingOf(value)]),
+      KINDS.flatMap(({ kind, field }) => {
+        const typed = values[field];
+        return typeof typed === "number" ? [[kind, bytes(typed)]] : [];
+      }),
     ),
     minFiles: files.from ?? 0,
     maxFiles: files.to ?? open,
     isPrivate: values.isPrivate === true,
-    storageTarget: String(values.storageTarget ?? "").trim() || null,
+    storageTarget:
+      values.storageTarget && values.storageTarget !== DEFAULT_STORE
+        ? String(values.storageTarget)
+        : null,
     renditionSet: renditionSetOf(values.renditionSet),
   };
 }
@@ -325,7 +359,11 @@ function limits(values: FormValues): Limits {
 const form: FormBinding<Policy> = {
   kind: "form",
   fields,
-  initial: { size: { from: 0, to: null }, files: { from: 1, to: 1 } },
+  initial: {
+    size: { from: 0, to: null },
+    files: { from: 1, to: 1 },
+    storageTarget: DEFAULT_STORE,
+  },
   request: (values) => ({
     body: {
       key: String(values.key).trim(),
@@ -334,6 +372,12 @@ const form: FormBinding<Policy> = {
   }),
   after: ({ policy }: Answer<"createUploadPolicy">, tools) =>
     policy?.id ? tools.go("detail", { id: policy.id }) : tools.go("list"),
+};
+
+/** The same fields on a policy that is there: its key is shown and not sent. */
+const edit: FormBinding<Policy> = {
+  kind: "form",
+  fields,
   edit: {
     source: thisPolicy,
     operation: updateUploadPolicy,
@@ -345,27 +389,25 @@ const form: FormBinding<Policy> = {
       minFiles,
       maxFiles,
       renditionSet,
+      storageTarget,
       ...policy
     }) => ({
       ...policy,
       size: { from: megabytes(minBytes), to: megabytes(maxBytes) },
-      kindMaxBytes: Object.entries(kindMaxBytes ?? {}).map(([key, size]) => ({
-        key,
-        value: String(size / MEGABYTE),
-      })),
+      ...Object.fromEntries(
+        KINDS.map(({ kind, field }) => [field, megabytes(kindMaxBytes?.[kind])]),
+      ),
+      storageTarget: storageTarget ?? DEFAULT_STORE,
       files: { from: minFiles ?? null, to: maxFiles ?? null },
       renditionSet: renditionRows(renditionSet),
     }),
     request: (values) => ({ body: limits(values) satisfies Body<"updateUploadPolicy"> }),
-    title: "edit-title",
-    submit: "edit-submit",
-    toast: "edit-toast",
   },
 };
 
 export const binding: PageBinding = {
   recordName: nameOf,
-  views: { list, detail, form },
+  views: { list, detail, form, edit },
   actions: {
     delete: { when: ({ isSystem }: Policy) => !isSystem },
     "rebuild-renditions": {
@@ -376,7 +418,10 @@ export const binding: PageBinding = {
     simulate: { kind: "custom", Component: SimulateDialog },
     regenerate: {
       kind: "confirm",
-      values: ({ assetCount }: Policy) => ({ count: String(assetCount ?? 0) }),
+      values: ({ assetCount, regeneration }: PolicyDetail) => ({
+        count: String(assetCount ?? 0),
+        running: regeneration?.status === "running" ? "yes" : "no",
+      }),
       request: ({ id }: Policy) => ({ params: { id: id! } }),
     },
     delete: {

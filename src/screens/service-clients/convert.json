@@ -75,7 +75,6 @@
       "{count, plural, other {# live keys}} (the limit)"
     ],
     "state-ending": ["زنده · به‌زودی تمام می‌شود", "Live · ends soon"],
-    "access": ["دسترسی", "Access"],
     "scopes": ["دامنه‌ها", "Scopes"],
     "no-scopes": ["هیچ", "None"],
     "scope-off": ["{key} · ماژولش خاموش است", "{key} · its module is off"],
@@ -83,8 +82,7 @@
     "any-ip": ["از هر جا", "From anywhere"],
     "rate": ["درخواست در دقیقه", "Rate per minute"],
     "rate-default": ["پیش‌فرض سامانه", "The instance default"],
-    "description": ["شرح", "Description"],
-    "edit": ["ویرایش", "Edit"]
+    "description": ["شرح", "Description"]
   },
   "kinds": []
 }

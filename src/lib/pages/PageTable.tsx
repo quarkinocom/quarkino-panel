@@ -201,6 +201,20 @@ export function PageTable({
   );
   const known = JSON.stringify(byId);
 
+  // What the server told of no row here. As text too, for the same reason.
+  const shown = rows.result?.items;
+  const untold = JSON.stringify(
+    shown?.length
+      ? columns.flatMap(({ id }) => {
+          const binding = bindings[id];
+          return binding?.optional &&
+            shown.every((row) => binding.value(row, reading) === undefined)
+            ? [id]
+            : [];
+        })
+      : [],
+  );
+
   // Kept between renders: the table's rows are memoised on it.
   const drawn = React.useMemo(() => {
     const subjectOf = (row: unknown): Subject => ({
@@ -225,6 +239,7 @@ export function PageTable({
     const made: DataColumn<unknown>[] = columns.flatMap((column) => {
       const binding = bindings[column.id];
       if (!binding) return [];
+      if ((JSON.parse(untold) as string[]).includes(column.id)) return [];
       if (binding.tellsApart && (names[column.id]?.length ?? 0) < 2) return [];
       return {
         id: column.id,
@@ -309,6 +324,7 @@ export function PageTable({
     t,
     tPages,
     known,
+    untold,
   ]);
 
   return (

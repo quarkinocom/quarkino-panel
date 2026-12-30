@@ -2,28 +2,21 @@
   "paths": {
     "list": "/system/upload-policies",
     "detail": "/system/upload-policies/[id]",
-    "form": "/system/upload-policies/new"
-  },
-  "editPaths": {
-    "form": "/system/upload-policies/[id]/edit"
+    "form": "/system/upload-policies/new",
+    "edit": "/system/upload-policies/[id]/edit"
   },
   "ids": {
     "views.form.sections.what-is-accepted.fields.kinds.options.image-image": "image",
     "views.form.sections.what-is-accepted.fields.kinds.options.video-video": "video",
-    "views.form.sections.what-is-accepted.fields.kinds.options.raw-file-raw": "raw"
+    "views.form.sections.what-is-accepted.fields.kinds.options.raw-file-raw": "raw",
+    "views.edit.sections.what-is-accepted.fields.kinds.options.image-image": "image",
+    "views.edit.sections.what-is-accepted.fields.kinds.options.video-video": "video",
+    "views.edit.sections.what-is-accepted.fields.kinds.options.raw-file-raw": "raw"
   },
   "omit": [
     {
       "at": "views.list.filters.created",
       "why": "The page draws select filters only; a date-range filter on createdFrom and createdTo needs a kind the page does not draw yet."
-    },
-    {
-      "at": "views.detail.tabs.rules.main.renditions.columns.f",
-      "why": "The size column says a rendition's format and fit beside its size."
-    },
-    {
-      "at": "views.detail.tabs.history",
-      "why": "No operation answers the history of one policy."
     },
     {
       "at": "dialogs.simulate.blocks",
@@ -32,6 +25,38 @@
     {
       "at": "views.form.sections.storage-and-renditions.fields.rend",
       "why": "Written as JSON in the design. The renditions are rows instead, drawn by the field added in its place."
+    },
+    {
+      "at": "views.rebuilt",
+      "why": "The policy's own page, with the last rebuild ended."
+    },
+    {
+      "at": "dialogs.regenerateNow",
+      "why": "The same dialog, for another policy."
+    },
+    {
+      "at": "dialogs.regenerate.callout",
+      "why": "Said in the dialog's own sentence, and only while a rebuild runs."
+    },
+    {
+      "at": "views.form.sections.what-is-accepted.fields.kmax",
+      "why": "One number for each kind: the four fields added in its place, so no kind is typed or named twice."
+    },
+    {
+      "at": "views.edit.sections.storage-and-renditions.fields.rend",
+      "why": "Written as JSON in the design. The renditions are rows instead, drawn by the field added in its place."
+    },
+    {
+      "at": "views.detail.tabs.rules.side.last-rebuild-of-renditions",
+      "why": "Drawn under the figure by the screen's own component: there is none where nothing is remembered, and a block of the page keeps its title."
+    },
+    {
+      "at": "views.form.sections.storage-and-renditions.fields.store",
+      "why": "Its options are samples. The field added in its place has the default alone, and the rest are the instance's own."
+    },
+    {
+      "at": "views.edit.sections.storage-and-renditions.fields.store",
+      "why": "Its options are samples. The field added in its place has the default alone, and the rest are the instance's own."
     }
   ],
   "text": {
@@ -40,14 +65,10 @@
       "Rebuild the renditions of “{name}”?"
     ],
     "dialogs.regenerate.body": [
-      "{count, plural, one {# فایل} other {# فایل}} با این سیاست پذیرفته شده است. کاری طولانی در پس‌زمینه است: فایل‌هایی که نسخه‌ها را دارند رد می‌شوند و اصل‌ها هرگز تغییر نمی‌کنند. پایان کار به شما اعلام می‌شود و تکرارش امن است.",
-      "{count, plural, one {# file was} other {# files were}} accepted under this policy. This is a long background job: files that already have the renditions are skipped and originals are never changed. You are notified at the end, and it is safe to run again."
+      "{running, select, yes {یک ساخت دوباره همین حالا در جریان است و مال شما پس از آن اجرا می‌شود. } other {}}{count, plural, other {# فایل}} با این سیاست پذیرفته شده است. کاری طولانی در پس‌زمینه است: فایل‌هایی که نسخه‌ها را دارند رد می‌شوند و اصل‌ها هرگز تغییر نمی‌کنند. همین صفحه وضعیتش را نشان می‌دهد و پایان کار به شما اعلام می‌شود.",
+      "{running, select, yes {A rebuild is running now, and yours runs after it ends. } other {}}{count, plural, one {# file was} other {# files were}} accepted under this policy. This is a long background job: files that already have the renditions are skipped and originals are never changed. This page shows how it stands, and a notification also tells you when it ends."
     ],
     "dialogs.delete.title": ["حذف «{name}»؟", "Delete “{name}”?"],
-    "views.form.sections.what-is-accepted.fields.kmax.help": [
-      "نوع را IMAGE، VIDEO، RAW یا SVG بنویسید و سقف را به مگابایت.",
-      "Write the kind as IMAGE, VIDEO, RAW or SVG, and the ceiling in megabytes."
-    ],
     "views.form.sections.what-is-accepted.fields.size.help": [
       "حداکثر ۱۰٬۲۴۰ مگابایت (۱۰ گیگابایت).",
       "At most 10,240 MB (10 GB)."
@@ -63,7 +84,24 @@
     "views.form.sections.storage-and-renditions.fields.priv.help": [
       "فایل خصوصی نشانی عمومی ندارد و هیچ صفحه‌ای نمی‌تواند آن را نشان دهد. فقط با پیوندی باز می‌شود که چند دقیقه کار می‌کند و کسی که اجازه دارد آن را از پنل می‌گیرد.",
       "A private file has no public address, so no page can show it. It opens only through a link that lasts a few minutes, which someone allowed to see it asks for in the panel."
-    ]
+    ],
+    "views.edit.sections.what-is-accepted.fields.size.help": [
+      "حداکثر ۱۰٬۲۴۰ مگابایت (۱۰ گیگابایت).",
+      "At most 10,240 MB (10 GB)."
+    ],
+    "views.edit.sections.storage-and-renditions.fields.renditions.help": [
+      "هر ردیف یک نسخهٔ کوچک‌تر است که از هر تصویر ساخته می‌شود. نام را با حروف کوچک انگلیسی، رقم و _ بنویسید، مثل card_small. فقط عرض بدهید تا نسبت تصویر حفظ شود. اگر ارتفاع هم بدهید، «جاگیری» تعیین می‌کند که تصویر برای پر کردن آن اندازه بریده شود یا کوچک شود تا درون آن جا بگیرد. قالب WebP است، مگر قالب دیگری انتخاب کنید. برای ویدیو، ثانیه‌ای را بدهید که قاب پوستر از آن گرفته می‌شود و جاگیری و قالب را خالی بگذارید.",
+      "Each row is a smaller copy made of every picture. Name it in small English letters, digits and _, such as card_small. Give a width alone to keep the picture’s shape. Give a height too, and the fit says whether the picture is cropped to fill that size or shrunk to fit inside it. The format is WebP unless you choose another. For a video, give the second the poster frame is taken from, and leave the fit and the format empty."
+    ],
+    "views.edit.sections.storage-and-renditions.fields.priv.label": [
+      "فایل‌ها خصوصی بمانند",
+      "Keep the files private"
+    ],
+    "views.edit.sections.storage-and-renditions.fields.priv.help": [
+      "فایل خصوصی نشانی عمومی ندارد و هیچ صفحه‌ای نمی‌تواند آن را نشان دهد. فقط با پیوندی باز می‌شود که چند دقیقه کار می‌کند و کسی که اجازه دارد آن را از پنل می‌گیرد.",
+      "A private file has no public address, so no page can show it. It opens only through a link that lasts a few minutes, which someone allowed to see it asks for in the panel."
+    ],
+    "views.edit.title": ["ویرایش «{name}»", "Edit “{name}”"]
   },
   "words": {
     "system": ["سیستمی", "System"],
@@ -85,11 +123,6 @@
       "from second {second, number} of the video"
     ],
     "no-renditions": ["نسخه‌ای تعریف نشده", "No renditions are defined"],
-    "kind-column": ["نوع", "Kind"],
-    "ceiling-column": ["سقف (مگابایت)", "Ceiling (MB)"],
-    "edit-title": ["ویرایش {name}", "Edit {name}"],
-    "edit-submit": ["ذخیره", "Save"],
-    "edit-toast": ["سیاست ذخیره شد", "Policy saved"],
     "would": ["«{file}» پذیرفته می‌شود", "“{file}” would be accepted"],
     "would-body": [
       "هیچ قاعده‌ای که بدون خود فایل سنجیده می‌شود آن را رد نمی‌کند.",
@@ -109,14 +142,38 @@
     "policy.claim_evidence": ["مدرک مرجوعی", "Return evidence"],
     "policy.payment_receipt": ["رسید پرداخت", "Payment receipt"],
     "policy.ugc_attachment": ["پیوست دیدگاه", "Public-post attachment"],
-    "key-and-count": [
-      "{key} · {count, number} فایل پذیرفته",
-      "{key} · {count, plural, one {# file accepted} other {# files accepted}}"
-    ],
     "count-total": [
       "{count, plural, other {# سیاست}}",
       "{count, plural, one {# policy} other {# policies}}"
-    ]
+    ],
+    "history": ["تاریخچه", "History"],
+    "history-by": ["{name}: {what}", "{name}: {what}"],
+    "history-system": ["سیستم", "The system"],
+    "history-none": ["هنوز چیزی ثبت نشده است", "Nothing recorded yet"],
+    "history-hidden": [
+      "نقش شما گزارش رویدادها را نمی‌خواند.",
+      "Your role does not read the audit log."
+    ],
+    "public-location": ["{name} · عمومی", "{name} · public"],
+    "rebuild": ["آخرین ساخت دوباره‌ی نسخه‌ها", "Last rebuild of renditions"],
+    "rebuild-refresh": ["بازخوانی", "Refresh"],
+    "rebuild-again": ["ساخت دوباره", "Rebuild again"],
+    "rebuild-status": ["وضعیت", "Status"],
+    "rebuild-requested": ["درخواست", "Requested"],
+    "rebuild-started": ["آغاز", "Started"],
+    "rebuild-finished": ["پایان", "Finished"],
+    "not-started": ["هنوز آغاز نشده", "Not started yet"],
+    "not-finished": ["هنوز تمام نشده", "Not finished yet"],
+    "no-counts": ["شمرده نشده", "Not counted"],
+    "rebuild-built": ["ساخته شد", "Built"],
+    "rebuild-skipped": ["از پیش داشتند", "Already had them"],
+    "rebuild-failed": ["ناموفق", "Failed"],
+    "files": ["{count, plural, other {# فایل}}", "{count, plural, one {# file} other {# files}}"],
+    "state-queued": ["در صف", "Queued"],
+    "state-running": ["در جریان", "Running"],
+    "state-done": ["انجام شد", "Done"],
+    "state-failed": ["ناموفق", "Failed"],
+    "accepted": ["فایل پذیرفته در همه‌ی سازمان‌ها", "Assets accepted, in every organisation"]
   },
   "add": [
     {
@@ -137,6 +194,144 @@
         ],
         "add": ["افزودن نسخه", "Add a rendition"],
         "help": ["x", "x"]
+      }
+    },
+    {
+      "to": "views.form.sections.1.fields",
+      "index": 4,
+      "why": "The contract holds one ceiling for each kind, and the design draws them as rows of one box.",
+      "entry": {
+        "k": "max-image",
+        "label": ["سقف تصویر (مگابایت)", "Image, at most (MB)"],
+        "type": "number",
+        "w": "half"
+      }
+    },
+    {
+      "to": "views.form.sections.1.fields",
+      "index": 5,
+      "why": "The contract holds one ceiling for each kind, and the design draws them as rows of one box.",
+      "entry": {
+        "k": "max-video",
+        "label": ["سقف ویدیو (مگابایت)", "Video, at most (MB)"],
+        "type": "number",
+        "w": "half"
+      }
+    },
+    {
+      "to": "views.form.sections.1.fields",
+      "index": 6,
+      "why": "The contract holds one ceiling for each kind, and the design draws them as rows of one box.",
+      "entry": {
+        "k": "max-raw",
+        "label": ["سقف فایل خام (مگابایت)", "Raw file, at most (MB)"],
+        "type": "number",
+        "w": "half"
+      }
+    },
+    {
+      "to": "views.form.sections.1.fields",
+      "index": 7,
+      "why": "The contract holds one ceiling for each kind, and the design draws them as rows of one box.",
+      "entry": {
+        "k": "max-svg",
+        "label": ["سقف SVG (مگابایت)", "SVG, at most (MB)"],
+        "type": "number",
+        "w": "half"
+      }
+    },
+    {
+      "to": "views.edit.sections.2.fields",
+      "index": 2,
+      "why": "The renditions as rows of a name, its sizes, its fit and its format, in place of the design’s JSON.",
+      "entry": {
+        "k": "renditions",
+        "label": ["نسخه‌ها", "Renditions"],
+        "type": "repeater",
+        "cols": [
+          ["نسخه", "Rendition"],
+          ["عرض (پیکسل)", "Width (px)"],
+          ["ارتفاع (پیکسل)", "Height (px)"],
+          ["ثانیهٔ ویدیو", "Video second"],
+          ["جاگیری", "Fit"],
+          ["قالب", "Format"]
+        ],
+        "add": ["افزودن نسخه", "Add a rendition"],
+        "help": ["x", "x"]
+      }
+    },
+    {
+      "to": "views.edit.sections.1.fields",
+      "index": 4,
+      "why": "The contract holds one ceiling for each kind, and the design draws them as rows of one box.",
+      "entry": {
+        "k": "max-image",
+        "label": ["سقف تصویر (مگابایت)", "Image, at most (MB)"],
+        "type": "number",
+        "w": "half"
+      }
+    },
+    {
+      "to": "views.edit.sections.1.fields",
+      "index": 5,
+      "why": "The contract holds one ceiling for each kind, and the design draws them as rows of one box.",
+      "entry": {
+        "k": "max-video",
+        "label": ["سقف ویدیو (مگابایت)", "Video, at most (MB)"],
+        "type": "number",
+        "w": "half"
+      }
+    },
+    {
+      "to": "views.edit.sections.1.fields",
+      "index": 6,
+      "why": "The contract holds one ceiling for each kind, and the design draws them as rows of one box.",
+      "entry": {
+        "k": "max-raw",
+        "label": ["سقف فایل خام (مگابایت)", "Raw file, at most (MB)"],
+        "type": "number",
+        "w": "half"
+      }
+    },
+    {
+      "to": "views.edit.sections.1.fields",
+      "index": 7,
+      "why": "The contract holds one ceiling for each kind, and the design draws them as rows of one box.",
+      "entry": {
+        "k": "max-svg",
+        "label": ["سقف SVG (مگابایت)", "SVG, at most (MB)"],
+        "type": "number",
+        "w": "half"
+      }
+    },
+    {
+      "to": "views.form.sections.2.fields",
+      "index": 1,
+      "why": "The storage location, with the default as its one fixed option.",
+      "entry": {
+        "k": "location",
+        "label": ["محل ذخیره", "Storage location"],
+        "type": "select",
+        "options": [["پیش‌فرض", "Default"]],
+        "help": [
+          "محل‌ها همان‌هایی است که در صفحه‌ی ذخیره‌سازی آمده. سیاست خصوصی محل خصوصی می‌خواهد.",
+          "The locations are those on the Storage screen. A private policy needs a private location."
+        ]
+      }
+    },
+    {
+      "to": "views.edit.sections.2.fields",
+      "index": 1,
+      "why": "The storage location, with the default as its one fixed option.",
+      "entry": {
+        "k": "location",
+        "label": ["محل ذخیره", "Storage location"],
+        "type": "select",
+        "options": [["پیش‌فرض", "Default"]],
+        "help": [
+          "محل‌ها همان‌هایی است که در صفحه‌ی ذخیره‌سازی آمده. سیاست خصوصی محل خصوصی می‌خواهد.",
+          "The locations are those on the Storage screen. A private policy needs a private location."
+        ]
       }
     }
   ]

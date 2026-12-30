@@ -132,6 +132,8 @@ export interface ColumnBinding<Row> extends Fact<Row> {
    * tells the rows of several owners apart and says nothing to one of them.
    */
   tellsApart?: true;
+  /** Left out where no row has it: the server does not tell everybody. */
+  optional?: true;
   /** The field the server sorts by. Left out where it does not sort by this. */
   sort?: string;
   /** For a `toggle`: the row actions that switch it on and off. */
@@ -197,6 +199,11 @@ export interface FieldBinding {
    * the ones named here stand before those the server gives.
    */
   values?: Readonly<Record<string, string>>;
+  /**
+   * With `choices`, for a value that is its own name: one they do not hold, or
+   * that this role may not read, stays among them instead of showing as empty.
+   */
+  keepsOwn?: true;
   /** Options the binding itself makes, where neither the config nor a read has them. */
   options?(reading: Reading): FieldChoice[];
   /** Options read from another operation. */
