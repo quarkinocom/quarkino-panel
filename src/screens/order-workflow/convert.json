@@ -44,6 +44,18 @@
     {
       "at": "views.graph.tabs.effects.main.effect-registry-from-the-code.items.post-notify-event",
       "why": "A sample. The list is the server's."
+    },
+    {
+      "at": "views.graph.tabs.effects.main.effect-registry-from-the-code.items.effect-issue-invoice",
+      "why": "The list is the server's. The sentence stands beside this effect in it, and on a move's form."
+    },
+    {
+      "at": "dialogs.retireRefused.body",
+      "why": "The server's own sentence stands there, with how many orders."
+    },
+    {
+      "at": "dialogs.draftMove.body",
+      "why": "The server's own sentence stands there, with the move it is about."
     }
   ],
   "text": {
@@ -54,8 +66,8 @@
     "views.graph.tabs.graph.label": ["نمودار", "Graph"],
     "views.graph.tabs.graph.main.the-order-s-path.title": ["مسیر سفارش", "The order’s path"],
     "views.graph.tabs.graph.main.callout.body": [
-      "رفتار سفارش در هر وضعیت را پرچم‌هایش تعیین می‌کند، نه نامش.",
-      "An order behaves by the flags of the state it is in, not by its name."
+      "رفتار سفارش در هر وضعیت را پرچم‌هایش تعیین می‌کند، نه نامش. گزارش‌ها بر پایهٔ دسته گروه‌بندی می‌کنند. هر تغییر تا ۳۰ ثانیه طول می‌کشد تا همه‌جا برسد.",
+      "An order behaves by the flags of the state it is in, not by its name. Reports group by category. A change takes up to 30 seconds to reach every process."
     ],
     "views.graph.tabs.graph.main.callout.title": ["پرچم‌ها تعیین می‌کنند", "The flags decide"],
     "views.graph.tabs.moves.main.moves.columns.path.label": ["از / به", "From / to"],
@@ -81,8 +93,8 @@
     ],
     "dialogs.retire.title": ["«{name}» کنار گذاشته شود؟", "Retire “{name}”?"],
     "dialogs.retire.body": [
-      "این وضعیت از گردش‌کار برداشته می‌شود. تا سفارشی در آن باشد سرور نمی‌پذیرد؛ اول آن سفارش‌ها را جابه‌جا کنید.",
-      "The state leaves the workflow. While an order sits in it the server refuses: move those orders first."
+      "وضعیت با همهٔ حرکت‌های ورودی و خروجی‌اش حذف می‌شود. اگر سفارشی در آن باشد، حتی تمام‌شده، سرور نمی‌پذیرد. برگرداندنش یعنی ساختن دوبارهٔ آن با همان کلید و ساختن دستی حرکت‌ها.",
+      "The state goes with every move into and out of it. If any order sits in it, finished ones included, the server refuses. Bringing it back means making it again under the same key and rebuilding the moves by hand."
     ],
     "dialogs.retire.callout.body": [
       "اگر گردش‌کار بدون آن درست نماند هم رد می‌شود.",
@@ -94,6 +106,16 @@
     "dialogs.removeMove.body": [
       "سفارش‌ها دیگر از این راه جابه‌جا نمی‌شوند. اگر گردش‌کار بدون آن درست نماند سرور نمی‌پذیرد.",
       "Orders can no longer go this way. The server refuses if the workflow would not hold together without it."
+    ],
+    "dialogs.retireRefused.title": ["«{name}» کنار گذاشته نشد", "“{name}” was not retired"],
+    "dialogs.changed.body": [
+      "شما نسخهٔ {read, number} را خوانده بودید و حالا {now, number} است. دوباره بخوانید؛ وگرنه ذخیرهٔ شما جای تغییر همکارتان را می‌گیرد.",
+      "You read version {read, number} and it is now {now, number}. Read it again; otherwise your save replaces your colleague’s change."
+    ],
+    "dialogs.changed.confirm.label": ["خواندن دوباره", "Read again"],
+    "dialogs.draftMove.title": [
+      "انجام نشد: پیش‌نویس‌ها به این حرکت نیاز دارند",
+      "Not saved: drafts need this move"
     ]
   },
   "words": {
@@ -103,7 +125,7 @@
     "category.CANCELLED": ["لغو", "Cancelled"],
     "category.REFUNDED": ["بازپرداخت", "Refunded"],
     "flag.isInitial": ["آغازین", "Initial"],
-    "flag.isEntry": ["ورودی", "Entry"],
+    "flag.isEntry": ["ورودی میز سفارش", "Order desk entry"],
     "flag.paid": ["پرداخت‌شده", "Paid"],
     "flag.fulfilled": ["ارسال‌شده", "Fulfilled"],
     "flag.stockCommitted": ["کالا قطعی", "Stock committed"],
@@ -165,19 +187,25 @@
     "field.paid": ["پرداخت‌شده", "Paid"],
     "field.paid-help": ["پول رسیده است.", "The money has arrived."],
     "field.fulfilled": ["ارسال‌شده", "Fulfilled"],
-    "field.fulfilled-help": ["کالا دیگر دست فروشگاه نیست.", "The goods have left the shop."],
+    "field.fulfilled-help": [
+      "از اینجا مشتری نمی‌تواند لغو کند و نشانی و ردیف‌ها قفل می‌شوند.",
+      "From here the customer cannot cancel, and the lines and the address are locked."
+    ],
     "field.stock": ["کالا قطعی", "Stock committed"],
     "field.terminal": ["پایانی", "Terminal"],
     "field.terminal-help": [
-      "سفارش اینجا به پایان می‌رسد و می‌تواند بسته شود.",
-      "An order ends here, and can be closed."
+      "سفارش پایانی را می‌شود بست و دیگر ویرایش نمی‌پذیرد.",
+      "A terminal order can be closed, and takes no edits."
     ],
     "field.initial": ["آغازین", "Initial"],
-    "field.initial-help": ["سفارش ثبت‌شده از اینجا شروع می‌کند.", "A placed order starts here."],
-    "field.entry": ["ورودی", "Entry"],
+    "field.initial-help": [
+      "سفارش‌ها از اینجا شروع می‌شوند. فقط یکی؛ روشن کردنش بقیه را خاموش می‌کند.",
+      "Orders start here. Only one: turning it on turns the others off."
+    ],
+    "field.entry": ["ورودی میز سفارش", "Order desk entry"],
     "field.entry-help": [
-      "سفارش پیش از ثبت از اینجا وارد گردش‌کار می‌شود.",
-      "An order enters the workflow here, before it is placed."
+      "پیش‌نویس‌های میز سفارش در این وضعیت نوشته می‌شوند.",
+      "The order desk’s drafts are written in this state."
     ],
     "field.visible": ["مشتری می‌بیند", "The customer sees it"],
     "field.label": ["برچسب دکمه", "Button label"],
@@ -187,11 +215,14 @@
     "field.customer": ["مشتری می‌تواند بزند", "The customer may do it"],
     "field.capability": ["توانایی لازم", "Required capability"],
     "field.capability-help": [
-      "مانند orders:manage. خالی یعنی توانایی جداگانه‌ای لازم نیست.",
-      "Such as orders:manage. Empty asks for none of its own."
+      "مانند orders:manage. کسی که این توانایی را ندارد، دکمهٔ این حرکت را نمی‌بیند. خالی یعنی توانایی جداگانه‌ای لازم نیست.",
+      "Such as orders:manage. Whoever lacks it does not see this move’s button. Empty asks for none of its own."
     ],
     "field.auto": ["خودکار پس از (دقیقه)", "By itself after (minutes)"],
-    "field.auto-help": ["خالی یعنی هرگز.", "Empty means never."],
+    "field.auto-help": [
+      "خالی یعنی هرگز. هر دقیقه حداکثر ۵۰ سفارش، قدیمی‌ترین اول.",
+      "Empty means never. Up to 50 orders a minute, the oldest first."
+    ],
     "field.guards": ["نگهبان‌ها", "Guards"],
     "field.pre": ["پیش از ثبت", "Before"],
     "field.effects": ["هنگام ثبت", "During"],
@@ -202,8 +233,8 @@
     ],
     "state-note-title": ["اول وضعیت، بعد حرکت", "The state first, then a move"],
     "state-note": [
-      "سفارش تنها با یک حرکت به وضعیت تازه می‌رسد. تا وقتی حرکتی به آن نباشد، میان مشکل‌ها می‌آید.",
-      "An order reaches a new state only by a move. Until one leads to it, it stands among the problems."
+      "سفارش تنها با یک حرکت به وضعیت تازه می‌رسد. تا وقتی حرکتی به آن نباشد، میان مشکل‌ها می‌آید؛ این مجاز است.",
+      "An order reaches a new state only by a move. Until one leads to it, it stands among the problems. That is allowed."
     ],
     "used-title": ["کجا به کار رفته", "Where it is used"],
     "moves-in": ["حرکت‌های ورودی", "Moves in"],
@@ -415,7 +446,49 @@
     "subtitle-version": [
       "وضعیت‌های سفارش و حرکت‌های میان آن‌ها. یک گردش‌کار برای کل سامانه است. نسخهٔ {version, number}",
       "The states of an order and the moves between them. There is one workflow for the whole instance. Version {version, number}"
-    ]
+    ],
+    "point": ["ویرایش «{name}»", "Edit “{name}”"],
+    "invoice-title": ["صدور فاکتور", "Issuing the invoice"],
+    "invoice-note": [
+      "تا وقتی فاکتور صادر نشده، مبلغ سفارش قابل ویرایش است. اگر سفارش‌ها را بعد از پرداخت ویرایش می‌کنید، صدور فاکتور را به تحویل به پیک ببرید.",
+      "An order’s amount can be edited until its invoice is issued. If you edit orders after they are paid, move issuing the invoice to Hand to courier."
+    ],
+    "invoice-order": [
+      "اول آن را به حرکت تازه اضافه و ذخیره کنید، بعد از حرکت قبلی بردارید؛ وگرنه سفارشی که در این میان جابه‌جا شود بی‌فاکتور می‌ماند.",
+      "Add it to the new move and save that first, then take it off the old one. Otherwise an order that moves in between has no invoice."
+    ],
+    "meaning-title": ["معنای دسته‌ها پشتوانه می‌خواهد", "A category needs its effect"],
+    "meaning-note": [
+      "حرکت به وضعیتی با دستهٔ بازپرداخت باید بازپرداخت در درگاه را داشته باشد و حرکت به وضعیت پرداخت‌شده ثبت پرداخت را؛ وگرنه ذخیره رد می‌شود.",
+      "A move into a refunded state needs the refund at the gateway, and one into a paid state needs the payment recorded; otherwise the save is refused."
+    ],
+    "drafts-title": ["دو حرکت پیش‌نویس همیشه می‌مانند", "A draft’s two moves always stay"],
+    "drafts-note": [
+      "بدون abandon_draft هیچ پیش‌نویسی رها نمی‌شود و بدون finalise_draft هیچ پیش‌نویسی سفارش نمی‌شود. تغییری که یکی از این دو را از کار بیندازد رد می‌شود.",
+      "Without abandon_draft no draft can be given up, and without finalise_draft no draft becomes an order. A change that takes either away is refused."
+    ],
+    "terminal-note": [
+      "سفارش از وضعیت پایانی بیرون نمی‌رود. برای کنار گذاشتنش، در حرکت‌هایی که به آن می‌رسند «اپراتور می‌تواند بزند» را خاموش کنید.",
+      "Orders do not leave a terminal state. To stop using it, switch off “An operator may do it” on the moves that lead to it."
+    ],
+    "back": ["برگشت به گردش‌کار", "Back to the workflow"],
+    "unchanged": [
+      "گردش‌کار همان است که بود. برچسب، ترتیب و اثرهای این حرکت را می‌شود عوض کرد.",
+      "The workflow is as it was. The move’s label, order and effects can still be changed."
+    ],
+    "changed-form": [
+      "گردش‌کار در این میان عوض شده است. چیزی ذخیره نشد.",
+      "The workflow has changed meanwhile. Nothing was saved."
+    ],
+    "field.category-help": [
+      "گزارش‌ها و اینکه سفارش قابل پرداخت است یا نه، از روی دسته خوانده می‌شود.",
+      "Reports, and whether an order can be paid, read the category."
+    ],
+    "field.name-help": [
+      "نامی که می‌نویسید برای همه همین‌طور دیده می‌شود.",
+      "The name you type is shown to everybody as it is."
+    ],
+    "field.sort": ["ترتیب", "Order"]
   },
   "custom": [
     {

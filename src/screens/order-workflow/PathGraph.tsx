@@ -26,10 +26,12 @@ import {
   moveName,
   movesIn,
   nameIn,
+  ISSUES_INVOICE,
   PHASES,
   phaseOf,
   stateName,
   statesIn,
+  subjectOf,
   timerWords,
   type Workflow,
 } from "./workflow";
@@ -46,6 +48,22 @@ export function PathGraph({ record: workflow }: { record: Workflow }) {
   const moves = movesIn(workflow);
   const problems = workflow.problems ?? [];
   const editable = offered(saveOrderWorkflowTransition);
+  /** The way to what a problem is about, for whoever may mend it. */
+  const pointer = (detail: string | undefined) => {
+    const about = editable ? subjectOf(detail, states, moves) : null;
+    if (!about) return null;
+    const isState = "state" in about;
+    const { key } = isState ? about.state : about.move;
+    const name = isState ? stateName(about.state, reading) : moveName(about.move, reading);
+    return (
+      <Link
+        href={`${viewHref(isState ? "state" : "transition")}?${new URLSearchParams({ key })}`}
+        className="font-medium underline underline-offset-4"
+      >
+        {words("point", { name })}
+      </Link>
+    );
+  };
   return (
     <div className="flex flex-col gap-4">
       {problems.length > 0 && (
@@ -54,9 +72,10 @@ export function PathGraph({ record: workflow }: { record: Workflow }) {
           title={words("problems", { count: problems.length })}
           message={
             <ul className="flex flex-col gap-1">
-              {problems.map(({ code, detail }, index) => (
-                <li key={index} dir="auto">
-                  {detail || code}
+              {problems.map(({ code, detail, message }, index) => (
+                <li key={index} className="flex flex-wrap items-center gap-x-2">
+                  <span dir="auto">{message || detail || code}</span>
+                  {pointer(detail)}
                 </li>
               ))}
             </ul>
@@ -154,6 +173,9 @@ export function EffectList({ record: { effects } }: { record: Workflow }) {
                     <ItemDescription>
                       <span dir="auto">{help}</span>
                     </ItemDescription>
+                  )}
+                  {key === ISSUES_INVOICE && (
+                    <ItemDescription>{words("invoice-note")}</ItemDescription>
                   )}
                 </ItemContent>
                 <ItemActions>

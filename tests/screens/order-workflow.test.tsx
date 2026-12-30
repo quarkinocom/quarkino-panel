@@ -62,12 +62,21 @@ test("the server's problems are said in its own words", async () => {
         states: [{ key: "paid", name: "Paid" }],
         transitions: [],
         effects: [],
-        problems: [{ code: "unreachable_state", detail: "Nothing leads to Paid." }],
+        problems: [
+          {
+            code: "unreachable_state",
+            detail: "paid",
+            message: "Nothing leads to Paid.",
+            messageKey: "order_workflow.unreachable_state",
+          },
+        ],
       },
     }),
   });
   assert.ok(await screen.findByText("The workflow has 1 problem"));
   assert.ok(screen.getByText("Nothing leads to Paid."));
+  const link = screen.getByRole("link", { name: "Edit “Paid”" });
+  assert.equal(link.getAttribute("href"), "/commerce/order-workflow/state?key=paid");
 });
 
 test("who may only look is offered no change", async () => {
@@ -190,10 +199,12 @@ test("a state with orders in it stays, and the dialog says so", async () => {
   renderScreen(graph, as);
   await tab("States");
   await onRow(/Awaiting payment/, "Retire");
-  const dialog = await screen.findByRole("alertdialog");
-  fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "pending_payment" } });
-  fireEvent.click(within(dialog).getByRole("button", { name: "Retire" }));
-  assert.ok(await within(dialog).findByText("There are orders in this state."));
+  const asked = await screen.findByRole("alertdialog");
+  fireEvent.change(within(asked).getByRole("textbox"), { target: { value: "pending_payment" } });
+  fireEvent.click(within(asked).getByRole("button", { name: "Retire" }));
+  const dialog = await screen.findByRole("dialog", { name: "“Awaiting payment” was not retired" });
+  assert.ok(within(dialog).getByText("64 order(s) are in this state — move them first."));
+  assert.equal(within(dialog).queryByText(/do not leave a terminal state/), null);
 });
 
 test("a move is removed by its key", async () => {
@@ -303,4 +314,67 @@ test("an edited state whose name stays keeps the shipped name's key", async () =
   submit();
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.equal((writes(sent)[0]!.body as { nameKey?: string }).nameKey, "order_state.paid");
+});
+
+test("a terminal state with orders in it is closed at the moves that lead to it", async () => {
+  renderScreen(graph, as);
+  await tab("States");
+  await onRow(/^Delivered/, "Retire");
+  const asked = await screen.findByRole("alertdialog");
+  fireEvent.change(within(asked).getByRole("textbox"), { target: { value: "delivered" } });
+  fireEvent.click(within(asked).getByRole("button", { name: "Retire" }));
+  const dialog = await screen.findByRole("dialog", { name: "“Delivered” was not retired" });
+  assert.ok(within(dialog).getByText(/do not leave a terminal state/));
+  const link = within(dialog).getByRole("link", { name: "Edit “Mark as delivered”" });
+  assert.equal(link.getAttribute("href"), "/commerce/order-workflow/move?key=deliver");
+});
+
+test("the two moves every draft needs cannot be removed", async () => {
+  renderScreen(graph, as);
+  await tab("Moves");
+  const row = await screen.findByRole("row", { name: /abandon_draft/ });
+  fireEvent.keyDown(within(row).getByRole("button"), { key: "Enter" });
+  assert.ok(await screen.findByRole("menuitem", { name: "Edit" }));
+  assert.equal(screen.queryByRole("menuitem", { name: "Remove move" }), null);
+});
+
+test("a save that would leave drafts stuck is said in a dialog, with the way back", async () => {
+  const { pushed } = renderScreen(moveForm, { ...as, search: "?key=finalise_draft" });
+  await type(/^To/, "cancelled");
+  submit();
+  const dialog = await screen.findByRole("dialog", { name: "Not saved: drafts need this move" });
+  assert.ok(within(dialog).getByText(/Drafts need the move “finalise_draft”/));
+  assert.deepEqual(pushed, []);
+  fireEvent.click(within(dialog).getByRole("button", { name: "Back to the workflow" }));
+  await waitFor(() => assert.deepEqual(pushed, ["/commerce/order-workflow"]));
+});
+
+test("a workflow somebody changed meanwhile is read again before anything is saved", async () => {
+  let version = 1;
+  const { sent } = renderScreen(stateForm, {
+    ...as,
+    search: "?key=paid",
+    answer: ({ method }) =>
+      method === "GET" ? { ...shipped(), body: { ...shipped().body, version } } : null,
+  });
+  await type(/^Name/, "Mine");
+  version = 2;
+  submit();
+  const dialog = await screen.findByRole("alertdialog");
+  assert.ok(within(dialog).getByText(/You read version 1 and it is now 2/));
+  assert.equal(writes(sent).length, 0);
+  fireEvent.click(within(dialog).getByRole("button", { name: "Read again" }));
+  await waitFor(() =>
+    assert.equal((screen.getByLabelText(/^Name/) as HTMLInputElement).value, "Settled"),
+  );
+  submit();
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+});
+
+test("what moving the invoice decides is said beside the effect and on a move's form", async () => {
+  renderScreen(graph, as);
+  await tab("Effects");
+  assert.ok(await screen.findByText(/amount can be edited until its invoice is issued/));
+  renderScreen(moveForm, { ...as, search: "?key=settle_payment" });
+  assert.ok(await screen.findByText(/save that first, then take it off/));
 });

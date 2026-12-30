@@ -20320,7 +20320,7 @@
                 },
                 "callout": {
                   "title": "The flags decide",
-                  "body": "An order behaves by the flags of the state it is in, not by its name."
+                  "body": "An order behaves by the flags of the state it is in, not by its name. Reports group by category. A change takes up to 30 seconds to reach every process."
                 }
               }
             },
@@ -20431,7 +20431,7 @@
       "dialogs": {
         "retire": {
           "title": "Retire “{name}”?",
-          "body": "The state leaves the workflow. While an order sits in it the server refuses: move those orders first.",
+          "body": "The state goes with every move into and out of it. If any order sits in it, finished ones included, the server refuses. Bringing it back means making it again under the same key and rebuilding the moves by hand.",
           "callout": {
             "body": "It is refused too if the workflow would not hold together without it."
           },
@@ -20439,6 +20439,26 @@
             "label": "Retire"
           },
           "toast": "State retired"
+        },
+        "retireRefused": {
+          "title": "“{name}” was not retired",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "draftMove": {
+          "title": "Not saved: drafts need this move",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "changed": {
+          "title": "The workflow has changed since you read it",
+          "body": "You read version {read, number} and it is now {now, number}. Read it again; otherwise your save replaces your colleague’s change.",
+          "confirm": {
+            "label": "Read again"
+          },
+          "toast": "Workflow reloaded"
         },
         "removeMove": {
           "title": "Remove the move “{name}”?",
@@ -20459,7 +20479,7 @@
         },
         "flag": {
           "isInitial": "Initial",
-          "isEntry": "Entry",
+          "isEntry": "Order desk entry",
           "paid": "Paid",
           "fulfilled": "Fulfilled",
           "stockCommitted": "Stock committed",
@@ -20503,14 +20523,14 @@
           "paid": "Paid",
           "paid-help": "The money has arrived.",
           "fulfilled": "Fulfilled",
-          "fulfilled-help": "The goods have left the shop.",
+          "fulfilled-help": "From here the customer cannot cancel, and the lines and the address are locked.",
           "stock": "Stock committed",
           "terminal": "Terminal",
-          "terminal-help": "An order ends here, and can be closed.",
+          "terminal-help": "A terminal order can be closed, and takes no edits.",
           "initial": "Initial",
-          "initial-help": "A placed order starts here.",
-          "entry": "Entry",
-          "entry-help": "An order enters the workflow here, before it is placed.",
+          "initial-help": "Orders start here. Only one: turning it on turns the others off.",
+          "entry": "Order desk entry",
+          "entry-help": "The order desk’s drafts are written in this state.",
           "visible": "The customer sees it",
           "label": "Button label",
           "from": "From",
@@ -20518,17 +20538,20 @@
           "admin": "An operator may do it",
           "customer": "The customer may do it",
           "capability": "Required capability",
-          "capability-help": "Such as orders:manage. Empty asks for none of its own.",
+          "capability-help": "Such as orders:manage. Whoever lacks it does not see this move’s button. Empty asks for none of its own.",
           "auto": "By itself after (minutes)",
-          "auto-help": "Empty means never.",
+          "auto-help": "Empty means never. Up to 50 orders a minute, the oldest first.",
           "guards": "Guards",
           "pre": "Before",
           "effects": "During",
           "post": "After",
-          "post-help": "A message is named after the colon, such as post.notify:order.shipped"
+          "post-help": "A message is named after the colon, such as post.notify:order.shipped",
+          "category-help": "Reports, and whether an order can be paid, read the category.",
+          "name-help": "The name you type is shown to everybody as it is.",
+          "sort": "Order"
         },
         "state-note-title": "The state first, then a move",
-        "state-note": "An order reaches a new state only by a move. Until one leads to it, it stands among the problems.",
+        "state-note": "An order reaches a new state only by a move. Until one leads to it, it stands among the problems. That is allowed.",
         "used-title": "Where it is used",
         "moves-in": "Moves in",
         "moves-out": "Moves out",
@@ -20635,7 +20658,19 @@
         "handler-with-event": "{handler}: {event}",
         "states-in-order": "The states, in order",
         "moves-between": "The moves from one state to another",
-        "subtitle-version": "The states of an order and the moves between them. There is one workflow for the whole instance. Version {version, number}"
+        "subtitle-version": "The states of an order and the moves between them. There is one workflow for the whole instance. Version {version, number}",
+        "point": "Edit “{name}”",
+        "invoice-title": "Issuing the invoice",
+        "invoice-note": "An order’s amount can be edited until its invoice is issued. If you edit orders after they are paid, move issuing the invoice to Hand to courier.",
+        "invoice-order": "Add it to the new move and save that first, then take it off the old one. Otherwise an order that moves in between has no invoice.",
+        "meaning-title": "A category needs its effect",
+        "meaning-note": "A move into a refunded state needs the refund at the gateway, and one into a paid state needs the payment recorded; otherwise the save is refused.",
+        "drafts-title": "A draft’s two moves always stay",
+        "drafts-note": "Without abandon_draft no draft can be given up, and without finalise_draft no draft becomes an order. A change that takes either away is refused.",
+        "terminal-note": "Orders do not leave a terminal state. To stop using it, switch off “An operator may do it” on the moves that lead to it.",
+        "back": "Back to the workflow",
+        "unchanged": "The workflow is as it was. The move’s label, order and effects can still be changed.",
+        "changed-form": "The workflow has changed meanwhile. Nothing was saved."
       }
     },
     "realtime": {

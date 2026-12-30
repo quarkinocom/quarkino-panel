@@ -175,6 +175,25 @@ export const flagChips = (state: State, { words }: Reading): Chip[] =>
     tone: "neutral",
   }));
 
+/** The two moves every draft of the order desk needs: the server lets neither go. */
+const DRAFT_MOVES: readonly string[] = ["abandon_draft", "finalise_draft"];
+export const canGo = ({ key }: Pick<Move, "key">) => !DRAFT_MOVES.includes(key);
+
+/** The effect that decides how long a paid order's amount can be edited. */
+export const ISSUES_INVOICE = "effect.issue_invoice";
+
+/** What a problem is about, out of the detail that names it by key: a state, or a move. */
+export const subjectOf = (
+  detail: string | undefined,
+  states: readonly State[],
+  moves: readonly Move[],
+): { state: State } | { move: Move } | null => {
+  const state = states.find(({ key }) => key === detail);
+  if (state) return { state };
+  const move = moves.find(({ fromKey, toKey }) => `${fromKey}→${toKey}` === detail);
+  return move ? { move } : null;
+};
+
 /** Who sets a move off. One nobody may press is the system's own. */
 export const whoChips = ({ allowAdmin, allowCustomer }: Move, { words }: Reading): Chip[] => {
   const who: Chip[] = [

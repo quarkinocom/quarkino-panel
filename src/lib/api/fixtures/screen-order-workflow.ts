@@ -87,6 +87,9 @@ export const seedWorkflow = (): OrderWorkflow => ({
       requiredCapability: "order_desk:manage",
       effectKeys: ["effect.release_reservations"],
     }),
+    move("finalise_draft", "Order finalised", "draft", "pending_payment", 5, {
+      requiredCapability: "order_desk:manage",
+    }),
     move("settle_payment", "Payment received", "pending_payment", "paid", 10, {
       allowAdmin: false,
       requiredCapability: null,
@@ -153,10 +156,22 @@ const problemsOf = ({ states, transitions }: OrderWorkflow): OrderWorkflow["prob
       ({ key, isEntry, isInitial }) =>
         !isEntry && !isInitial && !transitions.some(({ toKey }) => toKey === key),
     )
-    .map(({ name }) => ({
+    .map(({ key }) => ({
       code: "unreachable_state",
-      detail: `No move leads to “${name}”.`,
+      detail: key,
+      message: `The state ${key} cannot be reached: no move leads into it.`,
+      messageKey: "order_workflow.unreachable_state",
     }));
+
+/** The move of a draft that a changed graph would be without. */
+const draftMoveLost = ({ states, transitions }: Pick<OrderWorkflow, "states" | "transitions">) => {
+  const entry = states.find(({ isEntry }) => isEntry)?.key;
+  const initial = states.find(({ isInitial }) => isInitial)?.key;
+  if (!entry) return null;
+  if (!transitions.some(({ fromKey, toKey }) => fromKey === entry && toKey === initial))
+    return "finalise_draft";
+  return transitions.some(({ key }) => key === "abandon_draft") ? null : "abandon_draft";
+};
 
 export function orderWorkflowAnswers(): FixtureAnswer[] {
   let workflow = seedWorkflow();
@@ -164,6 +179,15 @@ export function orderWorkflowAnswers(): FixtureAnswer[] {
     refuse(404, "NOT_FOUND", "order_workflow.not_found", "That is not in the workflow.");
   const change = (next: Partial<OrderWorkflow>) => {
     const whole = { ...workflow, ...next, version: workflow.version + 1 };
+    const lost = draftMoveLost(whole);
+    if (lost)
+      return refuse(
+        409,
+        "CONFLICT",
+        "order_workflow.draft_move_required",
+        `Drafts need the move “${lost}”: without it a draft could not be placed or given up, and would keep its pieces.`,
+        { move: lost },
+      );
     workflow = { ...whole, problems: problemsOf(whole) };
     return ok(workflow);
   };
@@ -187,12 +211,12 @@ export function orderWorkflowAnswers(): FixtureAnswer[] {
       retireOrderWorkflowState,
       ({ params: { key } }) => {
         if (!workflow.states.some((one) => one.key === key)) return missing();
-        if (key === "pending_payment")
+        if (key === "pending_payment" || key === "delivered")
           return refuse(
             409,
             "CONFLICT",
             "order_workflow.state_in_use",
-            "There are orders in this state.",
+            "64 order(s) are in this state — move them first.",
           );
         return change({
           states: workflow.states.filter((one) => one.key !== key),

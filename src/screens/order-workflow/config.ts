@@ -284,6 +284,38 @@ export const config: PageConfig = {
       },
       toast: "dialogs.retire.toast",
     },
+    retireRefused: {
+      kind: "form",
+      tone: "danger",
+      title: "dialogs.retireRefused.title",
+      design: ["callout"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.retireRefused.confirm.label",
+      },
+    },
+    draftMove: {
+      kind: "form",
+      tone: "danger",
+      title: "dialogs.draftMove.title",
+      design: ["list"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.draftMove.confirm.label",
+      },
+    },
+    changed: {
+      kind: "confirm",
+      icon: "refresh",
+      title: "dialogs.changed.title",
+      body: "dialogs.changed.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.changed.confirm.label",
+        operation: getOrderWorkflow,
+      },
+      toast: "dialogs.changed.toast",
+    },
     removeMove: {
       kind: "confirm",
       tone: "danger",
