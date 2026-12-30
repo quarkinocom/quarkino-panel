@@ -467,8 +467,9 @@ export function ImportPage() {
       readAgain();
     } catch (refusal) {
       if (!isAppError(refusal)) throw refusal;
-      setPass({ small });
-      if (refusal.key === NOT_PREVIEWABLE) {
+      const gone = refusal.key === NOT_PREVIEWABLE;
+      setPass({ small, ...(!gone && { refused: refusal.message }) });
+      if (gone) {
         tools.open("notPreviewable", { again: another, message: refusal.message });
       }
       readAgain();
@@ -611,6 +612,10 @@ export function ImportPage() {
         </>
       )}
 
+      {pass.refused && !going && (
+        <Alert variant="danger" title={words("check-refused")} message={pass.refused} />
+      )}
+
       {job.status === "QUEUED" && (
         <>
           {job.errorKey === FORBIDDEN ? (
@@ -619,7 +624,7 @@ export function ImportPage() {
               title={words("forbidden-title")}
               message={words("forbidden-body")}
             />
-          ) : pass.stopping ? (
+          ) : pass.refused ? null : pass.stopping ? (
             <Alert
               variant="info"
               title={words("stopped-preview")}

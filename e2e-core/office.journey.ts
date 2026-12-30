@@ -15,7 +15,10 @@ test("an entry is written, published and found", async ({ page }) => {
   const dialog = page.locator("[role=dialog], [role=alertdialog]").last();
   await dialog.getByRole("button", { name: /^Publish/ }).click();
   await expect(page.getByText("Published", { exact: true }).first()).toBeVisible();
-  await page.goto(`/content/entries?q=${encodeURIComponent(title)}`);
+  // The server searches one language at a time: the entry's own is the one asked for.
+  const id = /entries\/([^/?]+)/.exec(page.url())![1]!;
+  const { entry } = await read<{ entry: { locale: string } }>(page, `/admin/entries/${id}`);
+  await page.goto(`/content/entries?q=${encodeURIComponent(title)}&locale=${entry.locale}`);
   await expect(page.getByRole("link", { name: title })).toBeVisible();
 });
 
@@ -38,11 +41,12 @@ test("a file is uploaded, previewed and applied", async ({ page }) => {
   await page.locator("input[type=file]").setInputFiles({
     name: "redirects.csv",
     mimeType: "text/csv",
-    buffer: Buffer.from(`sourcePath,target,statusCode,enabled\n${from},/new-page,301,true\n`),
+    buffer: Buffer.from(
+      `sourcePath,target,statusCode,matchKind,enabled,sortOrder,note\n${from},/new-page,301,exact,true,0,Moved\n`,
+    ),
   });
   await page.getByRole("button", { name: "Upload and check" }).click();
   await expect(page).toHaveURL(/\/data\/imports\/seo\.redirects\/jobs\/[^/?]+/);
-  await page.getByRole("button", { name: "Check the file" }).click();
   await page.getByRole("button", { name: "Apply", exact: true }).click();
   const dialog = page.getByRole("alertdialog");
   await dialog.getByRole("textbox").fill("Apply");

@@ -57,6 +57,13 @@ export async function act(page: Page, name: string) {
   await page.getByRole("menuitem", { name, exact: true }).click();
 }
 
+/** Presses an entry of the `⋯` of the row that names this. */
+export async function rowAct(page: Page, row: string, name: string) {
+  const found = page.getByRole("row").filter({ hasText: row }).first();
+  await found.getByRole("button", { name: /^Actions/ }).click();
+  await page.getByRole("menuitem", { name, exact: true }).click();
+}
+
 /** Answers the dialog that is open by its last button, and waits for it to go. */
 export async function confirm(page: Page, name?: string | RegExp) {
   const dialog = page.locator("[role=dialog], [role=alertdialog]").last();

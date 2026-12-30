@@ -555,6 +555,7 @@
       "فایل همین‌جاست؛ لازم نیست دوباره بارگذاری‌اش کنید.",
       "The file is still here; you do not need to upload it again."
     ],
+    "check-refused": ["فایل بررسی نشد", "The file was not checked"],
     "check-ended": ["بررسی به پایان نرسید", "The check did not finish"],
     "check-ended-body": [
       "چیزی نوشته نشده و فایل همین‌جاست. دوباره بررسی کنید.",

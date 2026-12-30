@@ -1,8 +1,30 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
-import { act, expect, read, test } from "./support";
+import { act, confirm, expect, read, rowAct, test } from "./support";
 
 let orderId = "";
+
+/** Types into a search box and takes the first answer, once the answers stand still. */
+async function choose(page: Page, box: Locator, words: string) {
+  await box.fill(words);
+  const options = page.getByRole("option");
+  await expect(options.first()).toContainText(new RegExp(words.slice(0, 6), "i"));
+  await box.press("ArrowDown");
+  await box.press("Enter");
+}
+
+/** The name of a piece the demo shop can sell. */
+async function sellable(page: Page): Promise<string> {
+  for (const q of ["ta", "de", "an", "er", "ro", "in", "ch"]) {
+    const { pieces } = await read<{ pieces: { title: string; sellable: boolean }[] }>(
+      page,
+      `/admin/orders/drafts/lookup/pieces?q=${q}`,
+    );
+    const found = pieces.find((one) => one.sellable);
+    if (found) return found.title;
+  }
+  throw new Error("the demo shop has nothing to sell");
+}
 
 /** Moves an order by the button its workflow gives, until it stands where it is wanted. */
 async function move(page: Page, wanted: RegExp) {
@@ -27,10 +49,9 @@ async function move(page: Page, wanted: RegExp) {
 
 test("an order is taken at the desk, finalised, paid by hand and edited", async ({ page }) => {
   await page.goto("/commerce/orders/new");
-  await page.getByRole("combobox", { name: /^Find a customer/ }).fill("customer.one");
-  await page.getByRole("option").first().click();
-  await page.getByRole("combobox", { name: /^Find a piece/ }).fill("a");
-  await page.getByRole("option").first().click();
+  await choose(page, page.getByRole("combobox", { name: /^Find a customer/ }), "customer.one");
+  const piece = await sellable(page);
+  await choose(page, page.getByRole("combobox", { name: /^Find a piece/ }), piece);
   await page.getByRole("button", { name: "Open the draft" }).click();
   await expect(page).toHaveURL(/\/commerce\/orders\/drafts\/[^/?]+/);
   orderId = /drafts\/([^/?]+)/.exec(page.url())![1]!;
@@ -84,8 +105,7 @@ test("an order is taken at the desk, finalised, paid by hand and edited", async 
   await page.goto(`/commerce/orders/${orderId}/edit`);
   await page.getByRole("button", { name: "Add a line" }).click();
   const line = page.getByRole("dialog");
-  await line.getByRole("combobox").first().fill("a");
-  await page.getByRole("option").first().click();
+  await choose(page, line.getByRole("combobox").first(), piece);
   await line.getByRole("button").last().click();
   await expect(line).toHaveCount(0);
   await page.goto(`/commerce/orders/${orderId}`);
@@ -103,11 +123,55 @@ test("a paid order is delivered, sent back and refunded", async ({ page }) => {
     `/admin/orders/${orderId}`,
   );
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox").fill(order.orderNumber);
-  await page.getByRole("option").first().click();
+  await choose(page, dialog.getByRole("combobox"), order.orderNumber);
   await dialog.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/return/i);
   await page.getByLabel(/^Reason/).selectOption({ index: 1 });
   await page.getByRole("button", { name: "Open the return" }).click();
   await expect(page).toHaveURL(/\/commerce\/claims\/[^/?]+(\?|$)/);
+  const claim = /claims\/([^/?]+)/.exec(page.url())![1]!;
+  const stands = async () =>
+    (await read<{ claim: { stateKey: string } }>(page, `/admin/claims/${claim}`)).claim.stateKey;
+
+  await page.goto("/commerce/claims");
+  await rowAct(page, order.orderNumber, "Mark received");
+  await confirm(page, "Mark received");
+  await expect.poll(stands).toBe("received");
+
+  await page.goto(`/commerce/claims/${claim}`);
+  await act(page, "Record inspection");
+  await confirm(page, "Save inspection");
+  await act(page, "Decide");
+  const decision = page.getByRole("dialog");
+  await decision.getByRole("radio", { name: /^Accept/ }).click();
+  await decision.getByRole("button", { name: "Continue" }).click();
+  await confirm(page, "Save decision");
+
+  await page.goto("/commerce/claims");
+  await rowAct(page, order.orderNumber, "Inspection complete");
+  await confirm(page, "Mark inspected");
+  await expect.poll(stands).toBe("inspected");
+  await page.goto(`/commerce/claims/${claim}`);
+  await act(page, "Finalise and refund");
+  await confirm(page, "Finalise");
+  await expect.poll(stands).toBe("finalised");
+});
+
+test("money taken by hand is given back by hand, and written down", async ({ page }) => {
+  expect(orderId, "the order of the journeys before").not.toBe("");
+  const money = async () =>
+    (
+      await read<{ order: { moneyByHand: { heldCents: number; dueCents: number } | null } }>(
+        page,
+        `/admin/orders/${orderId}`,
+      )
+    ).order.moneyByHand;
+  const before = await money();
+  expect(before?.dueCents ?? 0, "what the return left to give back").toBeGreaterThan(0);
+  await page.goto(`/commerce/orders/${orderId}`);
+  await act(page, "Record money given back");
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel(/^Reason/).fill("Goods came back");
+  await dialog.getByRole("button", { name: "Record", exact: true }).click();
+  await expect.poll(async () => (await money())?.dueCents ?? 0).toBe(0);
 });
