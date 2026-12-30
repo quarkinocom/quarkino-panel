@@ -160,16 +160,18 @@ export function PresenceControl() {
   const standing = useStanding();
   useHeartbeat(standing?.agent.heartbeat.intervalSeconds);
   if (!standing) return null;
-  const { agent, said, tone, label } = standing;
+  const { agent, said, tone } = standing;
   const { load, limit } = agent.chat;
   return (
     <div className="contents max-lg:hidden">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button type="button" size="sm" variant="outline" aria-label={label}>
+          <Button type="button" size="sm" variant="outline">
             <Headset aria-hidden="true" className="size-4" />
             <span aria-hidden="true" className={cn("size-2 rounded-full", DOT[tone])} />
-            <span className="max-xl:sr-only">{said}</span>
+            {/* The name is what is seen, with what it is about before it. */}
+            <span className="sr-only">{t("status")}:</span>{" "}
+            <span className="max-xl:sr-only">{said}</span>{" "}
             <span className="tabular-nums">{t("load", { load, limit })}</span>
           </Button>
         </DropdownMenuTrigger>

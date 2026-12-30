@@ -35,7 +35,7 @@ test("the status is shown with the chats of the limit, and a change is sent", as
     as,
   );
   const trigger = await screen.findByRole("button", {
-    name: "Helpdesk status: Online, 2 of 3 chats",
+    name: "Helpdesk status: Online 2/3",
   });
   await waitFor(() => assert.ok(sent.some(({ path }) => path.endsWith("/heartbeat"))));
   fireEvent.keyDown(trigger, { key: "Enter" });
