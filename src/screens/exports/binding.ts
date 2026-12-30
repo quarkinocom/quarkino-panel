@@ -27,7 +27,6 @@ import type {
 
 import { namedColumns, namedFilters } from "@/lib/pages/named-filters";
 
-import type { Exporter } from "./export-fields";
 import { collectable, directionChip, nameOf, running, stateChip, type Listed } from "./jobs";
 import { DownloadPage } from "./DownloadPage";
 import { JobPage } from "./JobPage";
