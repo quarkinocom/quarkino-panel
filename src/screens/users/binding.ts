@@ -2,7 +2,8 @@ import {
   getRecordHistory,
   getUser,
   listRemarks,
-  listRoles,
+  listCustomerGroups,
+  listLabels,
   listUserActivity,
   listUsers,
   listUserSessions,
@@ -11,7 +12,7 @@ import {
 } from "@/lib/api/generated/quarkino-operations";
 import { localeNames, locales } from "@/i18n/config";
 import type { Answer, Body } from "@/lib/api/shapes";
-import { formatDate, formatList, isoDayIn, metaLine } from "@/lib/format";
+import { formatDate, formatDateTime, formatList, isoDayIn, metaLine } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 import type {
   Chip,
@@ -21,7 +22,6 @@ import type {
   FormDialogBinding,
   ListBinding,
   PageBinding,
-  PageParams,
   Reading,
   RecordBinding,
   RecordSource,
@@ -29,28 +29,27 @@ import type {
   TimelineBlockBinding,
 } from "@/lib/pages/binding";
 import { instantOf } from "@/lib/instant";
-import { roleName } from "@/screens/roles/system-roles";
 
 import { savedViewsFor } from "../saved-views";
 
+import { AbsorbDialog } from "./AbsorbDialog";
+import { DeactivateDialog, DemoteDialog } from "./AccountDialogs";
 import { AddressBook } from "./AddressBook";
 import { DeleteUserDialog } from "./DeleteUserDialog";
 import { CustomerGroups } from "./CustomerGroups";
 import { Identities } from "./Identities";
 import { MakeAdminDialog } from "./MakeAdminDialog";
+import { MergedAccount } from "./MergedAccount";
+import { PersonFigures } from "./PersonFigures";
 import { PrivacyRequests } from "./PrivacyRequests";
+import { RolesDialog } from "./RolesDialog";
+import { ordersOf } from "./summaries";
 import { UserRoles } from "./UserRoles";
-import {
-  deviceName,
-  nameOf,
-  type Address,
-  type HeldRole,
-  type HeldRoles,
-  type Identity,
-  type User,
-} from "./users";
+import { deviceName, nameOf, type Address, type HeldRole, type Identity, type User } from "./users";
 
 type Row = Answer<"listUsers">["users"][number];
+type LabelRow = Answer<"listLabels">["labels"][number];
+type GroupRow = Answer<"listCustomerGroups">["groups"][number];
 type Order = Answer<"listOrders">["orders"][number];
 
 /** The states every store starts with; one of the owner's own is drawn by its key. */
@@ -74,6 +73,9 @@ const source: RecordSource<User> = {
   operation: getUser,
   pick: (answer: Answer<"getUser">) => answer.user,
 };
+
+const day = (at: string | null | undefined, { locale }: Reading) =>
+  at ? formatDate(at, { locale }) : null;
 
 const called = (user: Row | User, { words }: Reading) => nameOf(user) || words("no-name");
 
@@ -124,7 +126,8 @@ const list: ListBinding<Row> = {
   ],
   columns: {
     name: { value: called },
-    email: { value: ({ email }) => email, sort: "email" },
+    // A person without an email is reached by phone, and never an empty cell.
+    email: { value: ({ email, phone }) => email ?? phone, sort: "email" },
     role: { value: role },
     status: {
       value: (user, reading) => [
@@ -132,6 +135,7 @@ const list: ListBinding<Row> = {
         ...(user.emailVerifiedAt ? [] : verified(user, reading)),
       ],
     },
+    orders: { value: ({ summaries }) => ordersOf(summaries) },
     // A day, as the design has it: when somebody joined is not news.
     joined: {
       value: ({ createdAt }, { locale }) => formatDate(createdAt, { locale }),
@@ -155,6 +159,26 @@ const list: ListBinding<Row> = {
       ],
     },
     joined: { key: "created", range: true },
+    label: {
+      key: "label",
+      choices: {
+        operation: listLabels,
+        query: () => ({ filters: { ownerType: "users" } }),
+        choice: ({ key, name, displayName }: LabelRow) => ({
+          value: key,
+          label: displayName ?? name,
+        }),
+      },
+    },
+    group: {
+      key: "group",
+      choices: {
+        operation: listCustomerGroups,
+        // Nobody is put in the default group: whoever is in no other falls into it.
+        choice: ({ id, name, isDefault }: GroupRow) =>
+          isDefault ? null : { value: id, label: name },
+      },
+    },
   },
 };
 
@@ -267,6 +291,7 @@ const recentOrders: TableBlockBinding<Order> = {
 const detail: RecordBinding<User> = {
   kind: "record",
   source,
+  refused: { "user.merged": MergedAccount },
   title: called,
   subtitle: ({ email, phone, createdAt }, { words, locale }) =>
     metaLine([email, phone, words("since", { date: formatDate(createdAt, { locale }) })], {
@@ -278,13 +303,25 @@ const detail: RecordBinding<User> = {
     role(user, reading),
   ],
   blocks: {
+    "overview.stats": { kind: "custom", Component: PersonFigures },
     "overview.profile": {
       kind: "fields",
       rows: {
         "first-name": { value: ({ firstName }: User) => firstName },
         "last-name": { value: ({ lastName }: User) => lastName },
         email: { value: ({ email }: User) => email },
+        "email-verified-on": { value: ({ emailVerifiedAt }: User, r) => day(emailVerifiedAt, r) },
         phone: { value: ({ phone }: User) => phone },
+        "phone-verified-on": { value: ({ phoneVerifiedAt }: User, r) => day(phoneVerifiedAt, r) },
+        "phone-waiting-for-its-code": {
+          value: ({ pendingPhone }: User, { words, locale }) =>
+            pendingPhone && {
+              title: pendingPhone.phone,
+              subtitle: words("waiting-until", {
+                when: formatDateTime(pendingPhone.expiresAt, { locale }),
+              }),
+            },
+        },
         language: {
           value: (user: User, { locale }) =>
             new Intl.DisplayNames([locale], { type: "language" }).of(user.locale),
@@ -310,7 +347,7 @@ const fields = {
   phone: {
     name: "phone",
     rules: { pattern: "^\\+[1-9]\\d{6,14}$" },
-    errors: ["account.phone_in_use"],
+    errors: ["account.phone_in_use", "account.phone_verification_unavailable"],
   },
   consent: { name: "marketingConsent" },
 } satisfies FieldBindings;
@@ -400,39 +437,50 @@ const grant: FormDialogBinding<HeldRole> = {
   }),
 };
 
-const roles: FormDialogBinding<HeldRoles> = {
-  kind: "form",
-  fields: {
-    roles: {
-      name: "roleIds",
-      choices: {
-        operation: listRoles,
-        choice: (
-          role: Answer<"listRoles">["roles"][number],
-          _page: PageParams,
-          _about: unknown,
-          { words }: Reading,
-        ) => ({ value: role.id, label: roleName(role, words) }),
-      },
-    },
-  },
-  initial: (held) => ({ roleIds: held.roles.map(({ id }) => id) }),
-  request: ({ roleIds }, _page, { userId }) => ({
-    params: { id: userId },
-    body: { roleIds: (roleIds ?? []) as string[] } satisfies Body<"replaceUserRoles">,
-  }),
-};
-
 const email: FormDialogBinding<User> = {
   kind: "form",
   fields: {
     cur: { name: "current" },
     new: { name: "email", errors: ["account.email_in_use"] },
+    known: { name: "markVerified" },
   },
-  initial: (user) => ({ current: user.email ?? "", email: "" }),
+  initial: (user) => ({ current: user.email ?? "", email: "", markVerified: false }),
   request: (values, _page, { id }) => ({
     params: { id },
-    body: { email: text(values.email) } satisfies Body<"changeUserEmail">,
+    body: {
+      email: text(values.email),
+      markVerified: values.markVerified === true,
+    } satisfies Body<"changeUserEmail">,
+  }),
+};
+
+/** For somebody who has lost the number: in force at once, and signed out everywhere. */
+const phoneOverride: FormDialogBinding<User> = {
+  kind: "form",
+  fields: {
+    cur: { name: "current" },
+    phone: {
+      name: "phone",
+      rules: { pattern: "^\\+[1-9]\\d{6,14}$" },
+      errors: ["account.phone_in_use"],
+    },
+    reason: { name: "reason", rules: { maxLength: 500 } },
+  },
+  initial: (user) => ({ current: user.phone ?? "", phone: "", reason: "" }),
+  request: (values, _page, { id }) => ({
+    params: { id },
+    body: {
+      phone: text(values.phone) ?? "",
+      reason: text(values.reason) ?? "",
+    } satisfies Body<"overrideUserPhone">,
+  }),
+};
+
+const secondFactor: ConfirmDialogBinding<User> = {
+  kind: "confirm",
+  request: ({ id }) => ({ params: { id } }),
+  answered: ({ changed }: Answer<"removeUserSecondFactor">) => ({
+    changed: changed ? "yes" : "no",
   }),
 };
 
@@ -451,12 +499,14 @@ const delAddress: ConfirmDialogBinding<Address> = {
 const exportList: ConfirmDialogBinding<undefined> = {
   kind: "confirm",
   request: (_none, _page, asked) => {
-    const { role, status } = asked?.filters ?? {};
+    const { role, status, label, group } = asked?.filters ?? {};
     return {
       query: {
         ...(asked?.search ? { q: asked.search } : {}),
         ...(role ? { role: String(role) } : {}),
         ...(status ? { status: String(status) } : {}),
+        ...(label ? { label: String(label) } : {}),
+        ...(group ? { group: String(group) } : {}),
         // The file holds the people the list shows, so it is asked with the same dates.
         ...(asked?.range?.from ? { createdFrom: asked.range.from } : {}),
         ...(asked?.range?.to ? { createdTo: asked.range.to } : {}),
@@ -474,7 +524,12 @@ export const binding: PageBinding = {
       href: ({ email }: User) => (email ? `/commerce/orders?q=${encodeURIComponent(email)}` : null),
     },
     "make-admin": { when: ({ role }: User) => role === "CUSTOMER" },
+    "remove-admin-access": { when: ({ role }: User) => role === "ADMIN" },
     deactivate: { when: ({ status }: User) => status === "ACTIVE" },
+    reactivate: {
+      when: ({ status }: User) => status === "DISABLED",
+      request: ({ id }: User) => ({ params: { id } }),
+    },
     "reactivate-disabled-accounts": {
       when: ({ status }: User) => status === "DISABLED",
       request: ({ id }: User) => ({ params: { id } }),
@@ -484,13 +539,17 @@ export const binding: PageBinding = {
   dialogs: {
     export: exportList,
     grant,
-    roles,
+    roles: { kind: "custom", Component: RolesDialog },
     email,
     unlink,
     delAddress,
     delete: { kind: "custom", Component: DeleteUserDialog },
     role: { kind: "custom", Component: MakeAdminDialog },
-    deactivate: onUser,
+    demote: { kind: "custom", Component: DemoteDialog },
+    deactivate: { kind: "custom", Component: DeactivateDialog },
+    absorbPick: { kind: "custom", Component: AbsorbDialog },
+    phoneOverride,
+    secondFactor,
     revokeAll: onUser,
   },
 };

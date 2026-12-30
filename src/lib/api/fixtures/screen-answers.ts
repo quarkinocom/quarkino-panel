@@ -28,7 +28,12 @@ export const refuse = (
   code: string,
   key: string,
   message: string,
-): RawResponse => ({ ok: false, status, body: { error: { code, key, message } } });
+  details?: Readonly<Record<string, unknown>>,
+): RawResponse => ({
+  ok: false,
+  status,
+  body: { error: { code, key, message, ...(details && { details }) } },
+});
 
 /** One page of these rows, in the envelope a list answers in. */
 export function paged<Row extends object>(

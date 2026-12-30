@@ -4,10 +4,13 @@ import * as React from "react";
 
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { useToast } from "@/components/ui/toast";
+import type { AppError } from "@/lib/api/app-error";
 import { deleteUser } from "@/lib/api/generated/quarkino-operations";
 import type { CustomDialogProps } from "@/lib/pages/binding";
 import { usePage } from "@/lib/pages/PageProvider";
 
+import { takenOver } from "../orders/DialogForm";
+import { leavesNoAdministrator, NoAdministrator } from "./no-administrator";
 import { nameOf, type User } from "./users";
 
 /** Erasing somebody cannot be taken back, so it asks for a word and not for a click. */
@@ -16,6 +19,8 @@ export function DeleteUserDialog({ record, onClose }: CustomDialogProps) {
   const { params, perform, reading, t, tools } = usePage();
   const tPages = useTranslations("pages");
   const toast = useToast();
+  const [refused, setRefused] = React.useState<AppError>();
+  if (refused) return <NoAdministrator error={refused} onClose={onClose} />;
   return (
     <ConfirmDialog
       open
@@ -31,9 +36,18 @@ export function DeleteUserDialog({ record, onClose }: CustomDialogProps) {
       typed={reading.words("delete-word")}
       typedAlso={["DELETE"]}
       onConfirm={async () => {
-        await perform(deleteUser, { params: { id: user.id } });
+        try {
+          await perform(deleteUser, {
+            params: { id: user.id },
+            // On their own page there is nobody left to read.
+            leaves: params.id === user.id,
+          });
+        } catch (error) {
+          if (!leavesNoAdministrator(error)) throw error;
+          setRefused(error);
+          return takenOver();
+        }
         toast({ title: t("dialogs.delete.toast"), variant: "success" });
-        // On their own page there is nobody left to read.
         if (params.id === user.id) tools.go("list");
       }}
     />

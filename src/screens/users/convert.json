@@ -16,11 +16,7 @@
   "omit": [
     {
       "at": "views.list.views",
-      "why": "Saved views come with their own control; the role and status filters reach the same rows until then."
-    },
-    {
-      "at": "views.list.columns.orders",
-      "why": "listUsers does not count orders."
+      "why": "The server filters by role and status, which the figures and filters ask; it has no filter for an unverified email."
     },
     {
       "at": "views.list.rowActions.read-only-support-visit",
@@ -35,18 +31,6 @@
       "why": "The same as the read-only visit."
     },
     {
-      "at": "views.detail.more.merge-another-account-into-this-one",
-      "why": "absorbUser is experimental and cannot be undone, and no operation says what would move, which the design shows first."
-    },
-    {
-      "at": "dialogs.absorb",
-      "why": "The same as its menu entry."
-    },
-    {
-      "at": "dialogs.export.fields.cols",
-      "why": "exportUsers answers a fixed set of columns."
-    },
-    {
       "at": "dialogs.delete.typed",
       "why": "The dialog is the screen's own and asks for the word."
     },
@@ -57,10 +41,6 @@
     {
       "at": "dialogs.roles.fields.until",
       "why": "replaceUserRoles takes the roles and no dates; an end date is set on one role at a time."
-    },
-    {
-      "at": "views.detail.tabs.overview.main.stats",
-      "why": "getUser counts addresses and submissions only. Orders, spending and the wallet come with the store's screens."
     },
     {
       "at": "views.detail.tabs.overview.main.profile.rows.custom-profile-field",
@@ -129,21 +109,33 @@
     {
       "at": "views.detail.tabs.overview.side.customer-groups.items.loyal-customers",
       "why": "A sample; the person's groups are read from listCustomerGroupMemberships."
+    },
+    {
+      "at": "views.merged",
+      "why": "It is what the person's own page says when the server answers that they were merged, so it has no address of its own."
+    },
+    {
+      "at": "dialogs.noAdmin",
+      "why": "Drawn by the dialog that was refused, from the organisations the refusal names."
+    },
+    {
+      "at": "views.detail.tabs.overview.main.stats.items.reviews",
+      "why": "Neither the person nor their summaries count reviews."
+    },
+    {
+      "at": "dialogs.absorb.dry",
+      "why": "A sample. What would move is the server's own answer to the dry run."
     }
   ],
   "text": {
     "dialogs.export.body": [
-      "همه‌ی کسانی که با جست‌وجو و فیلترهای فعلی می‌خوانند در یک فایل CSV می‌آیند، نه فقط این صفحه. ستون‌ها را سرور تعیین می‌کند و رمز یا کلیدی در آن نیست.",
-      "Everyone who matches the current search and filters comes in one CSV file, not only this page. The server decides the columns, and no password or key is among them."
+      "همین فیلترهای فهرست روی فایل CSV اعمال می‌شود و فایل همین حالا دانلود می‌شود. ستون‌ها: شناسه، ایمیل، نام، نقش، وضعیت، تأیید ایمیل، تعداد نشانی، تعداد فرم، تاریخ عضویت، تلفن.",
+      "The list’s filters apply to the CSV, and it downloads right away. Columns: id, email, name, role, status, email verified, number of addresses, number of forms, joined, phone."
     ],
     "dialogs.export.confirm.label": ["دریافت فایل", "Download the file"],
     "views.edit.title": ["ویرایش {name}", "Edit {name}"],
     "views.form.sections.identity.fields.phone.placeholder": ["+989120000000", "+989120000000"],
     "views.form.sections.identity.fields.phone.help": [
-      "با کد کشور و بی‌فاصله، مثل +989120000000.",
-      "With the country code and no spaces, like +989120000000."
-    ],
-    "views.edit.sections.profile.fields.phone.help": [
       "با کد کشور و بی‌فاصله، مثل +989120000000.",
       "With the country code and no spaces, like +989120000000."
     ],
@@ -161,10 +153,6 @@
     "dialogs.unlink.toast": ["حساب جدا شد", "The account was unlinked"],
     "dialogs.delAddress.title": ["حذف نشانی «{name}»؟", "Delete the “{name}” address?"],
     "dialogs.delete.title": ["حذف و پاک کردن دادهٔ {name}؟", "Delete and erase {name}?"],
-    "dialogs.deactivate.body": [
-      "این شخص دیگر نمی‌تواند وارد شود و همهٔ نشست‌هایش پایان می‌یابد. هر وقت بخواهید دوباره فعالش می‌کنید.",
-      "This person can no longer sign in and every session ends. You can reactivate them any time."
-    ],
     "dialogs.role.title": ["مدیر کردن {name}؟", "Make {name} an admin?"],
     "dialogs.role.body": [
       "این شخص به پنل دسترسی پیدا می‌کند. کارهایی که می‌تواند بکند را نقش‌ها تعیین می‌کنند.",
@@ -174,10 +162,6 @@
     "dialogs.revokeAll.body": [
       "این شخص از همهٔ دستگاه‌ها خارج می‌شود و باید دوباره وارد شود.",
       "This person is signed out on every device and must sign in again."
-    ],
-    "dialogs.email.body": [
-      "ایمیل همین حالا عوض می‌شود و یک پیوند تأیید به نشانی تازه می‌رود. نشست‌های باز سر جایشان می‌مانند.",
-      "The email changes right away, and a verification link goes to the new address. Open sessions stay signed in."
     ],
     "dialogs.email.confirm.label": ["تغییر ایمیل", "Change email"],
     "dialogs.email.toast": [
@@ -191,7 +175,23 @@
     ],
     "dialogs.unlink.confirm.label": ["جدا کردن", "Unlink"],
     "dialogs.deactivate.confirm.label": ["غیرفعال‌سازی", "Deactivate"],
-    "dialogs.role.confirm.label": ["تبدیل به مدیر", "Make admin"]
+    "dialogs.role.confirm.label": ["تبدیل به مدیر", "Make admin"],
+    "dialogs.deactivate.body": [
+      "او دیگر نمی‌تواند وارد شود و همه‌ی نشست‌هایش پایان می‌یابد. دیدگاه‌ها و نظرهایش هم تا فعال شدن دوباره از سایت و از میانگین امتیازها برداشته می‌شود. هر وقت بخواهید دوباره فعالش می‌کنید.",
+      "They can no longer sign in and every session ends. Their comments and reviews also leave the site and the averages until the account is reactivated. You can reactivate it any time."
+    ],
+    "dialogs.demote.title": ["برداشتن مدیریت {name}؟", "Remove {name}’s admin access?"],
+    "dialogs.phoneOverride.title": ["جایگزینی تلفن گم‌شده‌ی {name}", "Replace {name}’s lost phone"],
+    "dialogs.secondFactor.title": ["برداشتن مرحله‌ی دوم {name}؟", "Remove {name}’s second step?"],
+    "dialogs.secondFactor.toast": [
+      "{changed, select, yes {مرحله‌ی دوم برداشته شد} other {چیزی برای برداشتن نبود}}",
+      "{changed, select, yes {Second step removed} other {There was nothing to remove}}"
+    ],
+    "dialogs.absorb.title": ["ادغام {name} در این حساب؟", "Merge {name} into this account?"],
+    "views.edit.submit.toast": [
+      "ذخیره شد. شماره‌ی تازه، اگر داده باشید، منتظر کدی است که خود شخص وارد می‌کند",
+      "Saved. A new number, if you gave one, waits for the code the person enters"
+    ]
   },
   "words": {
     "active": ["فعال", "Active"],
@@ -277,7 +277,131 @@
     ],
     "figure-customers": ["مشتریان", "Customers"],
     "figure-operators": ["اپراتورها", "Operators"],
-    "figure-disabled": ["غیرفعال", "Disabled"]
+    "figure-disabled": ["غیرفعال", "Disabled"],
+    "merged": ["این حساب ادغام شده است", "This account was merged"],
+    "merged-title": [
+      "حساب دیگری جای این حساب را گرفته است",
+      "Another account took this one’s place"
+    ],
+    "merged-body": [
+      "سفارش‌ها، نشانی‌ها و موجودی کیف پولش به آن حساب رفته است.",
+      "Its orders, addresses and wallet balance moved there."
+    ],
+    "merged-open": ["باز کردن حساب باقی‌مانده", "Open the surviving account"],
+    "refused": ["این کار پذیرفته نشد", "This was refused"],
+    "refused-ways": ["دو راه دارید", "Two ways on"],
+    "refused-ways-body": [
+      "در هر سازمان کس دیگری را مدیر بی‌تاریخ کنید. اگر کس دیگری نیست، سازمان را بایگانی کنید. بعد دوباره امتحان کنید؛ تا الان چیزی عوض نشده است.",
+      "Make somebody else an administrator there, with no end date. If there is nobody else, archive the organisation. Then try again; nothing has changed so far."
+    ],
+    "refused-list": [
+      "سازمان‌هایی که بی‌مدیر می‌مانند",
+      "Organisations that would have no administrator"
+    ],
+    "refused-more": ["و {count, number} سازمان دیگر", "and {count, number} more"],
+    "members-of": ["اعضای {name}", "Members of {name}"],
+    "members": ["اعضا", "Members"],
+    "close": ["بستن", "Close"],
+    "orders": ["سفارش‌ها", "Orders"],
+    "spent": ["مجموع خرید", "Total spent"],
+    "wallet": ["کیف پول", "Wallet"],
+    "refunded": ["{amount} برگشت خورده", "{amount} went back"],
+    "waiting-until": [
+      "تا {when}؛ تا آن وقت شماره‌ی قبلی برقرار است",
+      "Until {when}; the old number stands until then"
+    ],
+    "phone-of": ["تلفن {phone}", "phone {phone}"],
+    "second-phone": ["تلفن دوم {phone}", "second phone {phone}"],
+    "map": ["نمایش روی نقشه", "Show on map"],
+    "map-of": ["نمایش {name} روی نقشه", "Show {name} on the map"],
+    "would-move": ["اجرای آزمایشی: این‌ها منتقل می‌شود", "Dry run: this would move"],
+    "nothing-moves": ["چیزی برای انتقال نیست.", "There is nothing to move."],
+    "merge-lost": ["برگشت ندارد", "This cannot be undone"],
+    "moved.Order": [
+      "{count, plural, other {# سفارش}}",
+      "{count, plural, one {# order} other {# orders}}"
+    ],
+    "moved.Claim": [
+      "{count, plural, other {# مرجوعی}}",
+      "{count, plural, one {# return} other {# returns}}"
+    ],
+    "moved.PaymentTransaction": [
+      "{count, plural, other {# پرداخت}}",
+      "{count, plural, one {# payment} other {# payments}}"
+    ],
+    "moved.PaymentMandate": [
+      "{count, plural, other {# مجوز پرداخت}}",
+      "{count, plural, one {# payment mandate} other {# payment mandates}}"
+    ],
+    "moved.CouponRedemption": [
+      "{count, plural, other {# استفاده از کوپن}}",
+      "{count, plural, one {# coupon use} other {# coupon uses}}"
+    ],
+    "moved.StockWaitlistEntry": [
+      "{count, plural, other {# خبرم کن موجودی}}",
+      "{count, plural, one {# stock waitlist entry} other {# stock waitlist entries}}"
+    ],
+    "moved.WarrantyRegistration": [
+      "{count, plural, other {# ضمانت}}",
+      "{count, plural, one {# warranty} other {# warranties}}"
+    ],
+    "moved.Case": [
+      "{count, plural, other {# پرونده}}",
+      "{count, plural, one {# case} other {# cases}}"
+    ],
+    "moved.CaseDocument": [
+      "{count, plural, other {# سند پرونده}}",
+      "{count, plural, one {# case document} other {# case documents}}"
+    ],
+    "moved.FormSubmission": [
+      "{count, plural, other {# فرم فرستاده‌شده}}",
+      "{count, plural, one {# form submission} other {# form submissions}}"
+    ],
+    "moved.UgcPost": [
+      "{count, plural, other {# دیدگاه}}",
+      "{count, plural, one {# comment or review} other {# comments and reviews}}"
+    ],
+    "moved.HelpdeskConversation": [
+      "{count, plural, other {# گفتگوی پشتیبانی}}",
+      "{count, plural, one {# helpdesk conversation} other {# helpdesk conversations}}"
+    ],
+    "moved.HelpdeskVisitor": [
+      "{count, plural, other {# بازدیدکننده‌ی پشتیبانی}}",
+      "{count, plural, one {# helpdesk visitor} other {# helpdesk visitors}}"
+    ],
+    "moved.ChatBotUpdate": [
+      "{count, plural, other {# پیام بات}}",
+      "{count, plural, one {# bot update} other {# bot updates}}"
+    ],
+    "moved.EntryVisit": [
+      "{count, plural, other {# بازدید محتوا}}",
+      "{count, plural, one {# content visit} other {# content visits}}"
+    ],
+    "moved.PushSubscription": [
+      "{count, plural, other {# مرورگر ثبت‌شده برای اعلان فوری}}",
+      "{count, plural, one {# browser registered for push} other {# browsers registered for push}}"
+    ],
+    "moved.UserNotification": [
+      "{count, plural, other {# اعلان}}",
+      "{count, plural, one {# notification} other {# notifications}}"
+    ],
+    "moved.addressesMoved": [
+      "{count, plural, other {# نشانی}}",
+      "{count, plural, one {# address} other {# addresses}}"
+    ],
+    "moved.phonesMoved": [
+      "{count, plural, other {# تلفن}}",
+      "{count, plural, one {# phone} other {# phones}}"
+    ],
+    "moved.sessionsRevoked": [
+      "{count, plural, other {# نشست که پایان می‌یابد}}",
+      "{count, plural, one {# session that ends} other {# sessions that end}}"
+    ],
+    "moved.other": [
+      "سایر: {count, plural, other {# مورد}}",
+      "Other: {count, plural, one {# record} other {# records}}"
+    ],
+    "other-account": ["حساب دیگر", "the other account"]
   },
   "kinds": [
     {

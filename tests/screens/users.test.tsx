@@ -10,7 +10,10 @@ import { UsersScreen } from "../../src/screens/users/UsersScreen.tsx";
 import { refusal, renderScreen, type ScreenOptions } from "../support/screen.tsx";
 
 const show = (ui: React.ReactElement, options: ScreenOptions = {}) =>
-  renderScreen(ui, { permissions: ["users.*", "roles.*"], ...options });
+  renderScreen(ui, {
+    permissions: ["users.*", "users.*.*", "user_merges.*", "roles.*"],
+    ...options,
+  });
 const negar = { id: "usr_negar" };
 const writes = (sent: readonly RequestSpec[]) =>
   sent
@@ -336,4 +339,126 @@ test("a person's subtitle keeps the page's direction, so their address comes fir
   assert.equal(line.getAttribute("dir"), null);
   assert.equal(line.closest("[dir='auto'], [dir='ltr']"), null);
   assert.ok(line.textContent!.indexOf("reza@example.com") < line.textContent!.indexOf("•"));
+});
+
+const refusedWith = (status: number, key: string, message: string, details = {}) => ({
+  ok: false as const,
+  status,
+  body: { error: { code: "CONFLICT", key, message, details } },
+});
+
+test("what somebody spent and what their wallets hold are a line for each currency", async () => {
+  show(<UsersScreen view="detail" params={negar} />);
+  assert.ok(await screen.findByText("12,400,000 Toman"));
+  assert.ok(screen.getByText("€86.00"));
+  assert.ok(screen.getByText("€20.00"));
+  assert.ok(screen.getByText("640,000 Toman went back"));
+});
+
+test("a person the modules say nothing of has no figures", async () => {
+  show(<UsersScreen view="detail" params={{ id: "usr_amir" }} />);
+  await screen.findByRole("heading", { level: 1, name: "Amir Kazemi" });
+  await waitFor(() => assert.equal(screen.queryByText("Total spent"), null));
+});
+
+test("a new number waits beside the old one, and says until when", async () => {
+  show(<UsersScreen view="detail" params={negar} />);
+  assert.ok(await screen.findByText(/\+989120000009/));
+  assert.ok(screen.getByText(/the old number stands until then/));
+});
+
+test("an account that was merged leads to the one that took its place", async () => {
+  show(<UsersScreen view="detail" params={{ id: "usr_merged" }} />);
+  const link = await screen.findByRole("link", { name: "Open the surviving account" });
+  assert.equal(link.getAttribute("href"), "/people/users/usr_negar");
+});
+
+test("the last administrator of an organisation is not taken away, and it says of which", async () => {
+  show(<UsersScreen view="detail" params={negar} />, {
+    permissions: ["users.*", "roles.*", "organizations.*", "memberships.*", "organizations.*.*"],
+    answer: ({ path }) =>
+      path.endsWith("/deactivate")
+        ? refusedWith(
+            409,
+            "organization.would_leave_no_administrator",
+            "This would leave the organization with no administrator.",
+            { organizations: [{ id: "org_1", key: "north", name: "North branch" }], total: 3 },
+          )
+        : null,
+  });
+  await screen.findByRole("heading", { level: 1 });
+  fireEvent.keyDown(await screen.findByRole("button", { name: /more|actions/i }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Deactivate" }));
+  const ask = await screen.findByRole("alertdialog");
+  assert.match(ask.textContent!, /comments and reviews also leave/);
+  fireEvent.click(within(ask).getByRole("button", { name: "Deactivate" }));
+  const link = await screen.findByRole("link", { name: "Members of North branch" });
+  assert.equal(link.getAttribute("href"), "/people/organizations/org_1");
+  assert.ok(screen.getByText("and 2 more"));
+});
+
+test("a merge shows what would move before it is sent for good", async () => {
+  const { sent } = await choose("Merge another account into this one");
+  const dialog = await screen.findByRole("dialog");
+  const box = await within(dialog).findByRole("combobox", { name: /^The account to merge in/ });
+  fireEvent.focus(box);
+  fireEvent.change(box, { target: { value: "maryam" } });
+  fireEvent.pointerDown(await screen.findByRole("option", { name: /^Maryam/ }));
+  fireEvent.change(within(dialog).getByLabelText(/^Reason/), { target: { value: "Same person" } });
+  fireEvent.submit(dialog.querySelector("form")!);
+  const ask = await screen.findByRole("alertdialog");
+  assert.ok(within(ask).getByText("2 orders"));
+  assert.ok(within(ask).getByText("1 address"));
+  assert.ok(within(ask).getByText("Other: 4 records"));
+  const body = { fromUserId: "usr_maryam", reason: "Same person" };
+  assert.deepEqual(writes(sent), [
+    { call: "POST /admin/users/usr_negar/absorb", body: { ...body, dryRun: true } },
+  ]);
+  fireEvent.click(within(ask).getByRole("button", { name: "Merge" }));
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.deepEqual(writes(sent)[1]!.body, body);
+});
+
+test("a lost phone is replaced with how the caller was verified", async () => {
+  const { sent } = await choose("Replace a lost phone");
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.change(within(dialog).getByLabelText(/^New number/), {
+    target: { value: "+989120000010" },
+  });
+  fireEvent.change(within(dialog).getByLabelText(/^How did you verify/), {
+    target: { value: "Called back" },
+  });
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0], {
+    call: "POST /admin/users/usr_negar/phone-override",
+    body: { phone: "+989120000010", reason: "Called back" },
+  });
+});
+
+test("a second step that was not there is said so, and not called removed", async () => {
+  await choose("Remove a lost second step");
+  const ask = await screen.findByRole("alertdialog");
+  fireEvent.click(within(ask).getByRole("button", { name: "Remove" }));
+  assert.ok((await screen.findAllByText("There was nothing to remove")).length > 0);
+});
+
+test("only the roles whose every capability is held are offered, beside those already given", async () => {
+  show(<UsersScreen view="detail" params={negar} />, { capabilities: ["content:manage"] });
+  fireEvent.click(await screen.findByRole("button", { name: "Change roles" }));
+  const dialog = await screen.findByRole("dialog");
+  assert.ok(await within(dialog).findByLabelText(/Support/));
+  assert.equal(within(dialog).queryByLabelText(/Super/), null);
+});
+
+test("an address says its second phone, and its point only as a way to a map", async () => {
+  show(<UsersScreen view="detail" params={negar} />);
+  const tab = await screen.findByRole("tab", { name: "Addresses" });
+  fireEvent.mouseDown(tab);
+  fireEvent.click(tab);
+  assert.ok(await screen.findByText(/second phone \+982100000000/));
+  const map = screen.getByRole("link", { name: "Show Home on the map" });
+  assert.match(map.getAttribute("href")!, /mlat=35\.7/);
+  assert.equal(screen.queryByText(/35\.7/), null);
+  assert.equal(screen.queryByRole("link", { name: "Show Work on the map" }), null);
 });

@@ -4339,6 +4339,12 @@
             },
             "joined": {
               "label": "Joined"
+            },
+            "label": {
+              "label": "Label"
+            },
+            "group": {
+              "label": "Group"
             }
           },
           "search": "Search by name, email or phone",
@@ -4355,6 +4361,9 @@
             "status": {
               "label": "Status"
             },
+            "orders": {
+              "label": "Orders"
+            },
             "joined": {
               "label": "Joined"
             },
@@ -4369,8 +4378,15 @@
             "edit": {
               "label": "Edit"
             },
+            "remove-admin-access": {
+              "label": "Remove admin access"
+            },
             "deactivate": {
               "label": "Deactivate"
+            },
+            "reactivate": {
+              "label": "Reactivate",
+              "toast": "Account reactivated; its comments and reviews are back on the site"
             },
             "delete-and-erase": {
               "label": "Delete and erase"
@@ -4394,8 +4410,17 @@
             "change-email": {
               "label": "Change email"
             },
+            "replace-a-lost-phone": {
+              "label": "Replace a lost phone"
+            },
+            "remove-a-lost-second-step": {
+              "label": "Remove a lost second step"
+            },
             "make-admin": {
               "label": "Make admin"
+            },
+            "merge-another-account-into-this-one": {
+              "label": "Merge another account into this one"
             },
             "end-all-sessions": {
               "label": "End all sessions"
@@ -4405,7 +4430,7 @@
             },
             "reactivate-disabled-accounts": {
               "label": "Reactivate",
-              "toast": "Account reactivated"
+              "toast": "Account reactivated; its comments and reviews are back on the site"
             },
             "delete-and-erase": {
               "label": "Delete and erase"
@@ -4430,6 +4455,19 @@
               },
               "label": "Overview",
               "main": {
+                "stats": {
+                  "items": {
+                    "orders": {
+                      "label": "Orders"
+                    },
+                    "total-spent": {
+                      "label": "Total spent"
+                    },
+                    "wallet": {
+                      "label": "Wallet"
+                    }
+                  }
+                },
                 "profile": {
                   "title": "Profile",
                   "actions": {
@@ -4447,8 +4485,17 @@
                     "email": {
                       "label": "Email"
                     },
+                    "email-verified-on": {
+                      "label": "Email verified on"
+                    },
                     "phone": {
                       "label": "Phone"
+                    },
+                    "phone-verified-on": {
+                      "label": "Phone verified on"
+                    },
+                    "phone-waiting-for-its-code": {
+                      "label": "Phone waiting for its code"
                     },
                     "language": {
                       "label": "Language"
@@ -4608,10 +4655,11 @@
                 },
                 "phone": {
                   "label": "Mobile",
-                  "help": "With the country code and no spaces, like +989120000000."
+                  "help": "A new number does not take effect at once: a code goes to it, and the person enters it signed in. The email and the old number are told. Clearing the number is immediate."
                 },
                 "locale": {
-                  "label": "Language"
+                  "label": "Language",
+                  "help": "Only languages the instance has enabled."
                 },
                 "consent": {
                   "label": "Newsletter consent"
@@ -4621,7 +4669,7 @@
           },
           "submit": {
             "label": "Save",
-            "toast": "Changes saved"
+            "toast": "Saved. A new number, if you gave one, waits for the code the person enters"
           }
         },
         "privacy": {
@@ -4662,6 +4710,9 @@
         "delete": {
           "title": "Delete and erase {name}?",
           "body": "The account is disabled, personal data is scrubbed and every session ends. Orders stay, anonymised, for the books. This cannot be undone.",
+          "callout": {
+            "body": "If this is an organisation’s only administrator, it is refused."
+          },
           "confirm": {
             "label": "Delete forever"
           },
@@ -4669,7 +4720,10 @@
         },
         "deactivate": {
           "title": "Deactivate this account?",
-          "body": "This person can no longer sign in and every session ends. You can reactivate them any time.",
+          "body": "They can no longer sign in and every session ends. Their comments and reviews also leave the site and the averages until the account is reactivated. You can reactivate it any time.",
+          "callout": {
+            "body": "If this is an organisation’s only administrator, it is refused."
+          },
           "confirm": {
             "label": "Deactivate"
           },
@@ -4683,22 +4737,43 @@
             "new": {
               "label": "New email",
               "placeholder": "name@example.com"
+            },
+            "known": {
+              "label": "I know that it is theirs",
+              "help": "On: it counts as verified now. Off: a verification link goes to it."
             }
           },
           "title": "Change email",
-          "body": "The email changes right away, and a verification link goes to the new address. Open sessions stay signed in.",
+          "body": "The email changes now, and the new address signs in. The old address is told.",
           "confirm": {
             "label": "Change email"
           },
           "toast": "Email changed; the verification link is on its way"
         },
         "role": {
+          "fields": {
+            "password": {
+              "label": "Password for the panel",
+              "help": "An admin signs in with an email and a password, so one is needed."
+            }
+          },
           "title": "Make {name} an admin?",
           "body": "They get into the panel. Their roles decide what they can do there.",
           "confirm": {
             "label": "Make admin"
           },
           "toast": "This person is an admin now"
+        },
+        "demote": {
+          "title": "Remove {name}’s admin access?",
+          "body": "The account stays and works as a customer’s, but no longer opens the panel. Its roles are not erased: made an admin again, it gets them all back.",
+          "callout": {
+            "body": "If this is the last administrator of an organisation, it is refused. Give that organisation another administrator first."
+          },
+          "confirm": {
+            "label": "Remove"
+          },
+          "toast": "Admin access removed; the roles are kept"
         },
         "roles": {
           "fields": {
@@ -4707,10 +4782,68 @@
             }
           },
           "title": "{name}’s roles",
+          "body": "Only roles below your level whose every capability you hold yourself are offered.",
           "confirm": {
             "label": "Save roles"
           },
           "toast": "Roles saved"
+        },
+        "absorbPick": {
+          "fields": {
+            "src": {
+              "label": "The account to merge in"
+            },
+            "reason": {
+              "label": "Reason",
+              "help": "Up to 500 characters."
+            }
+          },
+          "title": "Merge an account into this one",
+          "body": "First we only show what would move. This step changes nothing and tells nobody.",
+          "confirm": {
+            "label": "See the result"
+          }
+        },
+        "absorb": {
+          "title": "Merge {name} into this account?",
+          "callout": {
+            "body": "The merged account loses its name, profile answers, marketing consent and language. Its password, passkeys, recovery codes and sessions end. Its email, phone and outside sign-in move only where this account has none."
+          },
+          "confirm": {
+            "label": "Merge"
+          },
+          "toast": "The accounts were merged"
+        },
+        "phoneOverride": {
+          "fields": {
+            "cur": {
+              "label": "Current number"
+            },
+            "phone": {
+              "label": "New number"
+            },
+            "reason": {
+              "label": "How did you verify the caller?",
+              "help": "Kept in the audit log."
+            }
+          },
+          "title": "Replace {name}’s lost phone",
+          "body": "Only when the person no longer has the old number and cannot sign in to enter a code.",
+          "callout": {
+            "body": "The number is in force now, but unverified until a code sent to it signs the person in. Every session and remembered browser ends. The email and the lost number are told."
+          },
+          "confirm": {
+            "label": "Replace it"
+          },
+          "toast": "Number replaced; every session ended"
+        },
+        "secondFactor": {
+          "title": "Remove {name}’s second step?",
+          "body": "First make sure who is asking. The authenticator, every passkey and every recovery code go together, and the next sign-in takes the password alone. Sessions stay. The person is told by email and can turn it on again. If they have no second step, nothing changes.",
+          "confirm": {
+            "label": "Remove"
+          },
+          "toast": "{changed, select, yes {Second step removed} other {There was nothing to remove}}"
         },
         "revokeAll": {
           "title": "End every session?",
@@ -4722,11 +4855,14 @@
         },
         "export": {
           "title": "Export users",
-          "body": "Everyone who matches the current search and filters comes in one CSV file, not only this page. The server decides the columns, and no password or key is among them.",
+          "body": "The list’s filters apply to the CSV, and it downloads right away. Columns: id, email, name, role, status, email verified, number of addresses, number of forms, joined, phone.",
+          "callout": {
+            "body": "The addresses themselves are not in this file. For the default address, export the list “Customers” under Exports."
+          },
           "confirm": {
             "label": "Download the file"
           },
-          "toast": "The file is ready; get it from the inbox"
+          "toast": "Download started"
         }
       },
       "words": {
@@ -4827,7 +4963,55 @@
         "count-total": "{count, plural, one {# account} other {# accounts}}",
         "figure-customers": "Customers",
         "figure-operators": "Operators",
-        "figure-disabled": "Disabled"
+        "figure-disabled": "Disabled",
+        "merged": "This account was merged",
+        "merged-title": "Another account took this one’s place",
+        "merged-body": "Its orders, addresses and wallet balance moved there.",
+        "merged-open": "Open the surviving account",
+        "refused": "This was refused",
+        "refused-ways": "Two ways on",
+        "refused-ways-body": "Make somebody else an administrator there, with no end date. If there is nobody else, archive the organisation. Then try again; nothing has changed so far.",
+        "refused-list": "Organisations that would have no administrator",
+        "refused-more": "and {count, number} more",
+        "members-of": "Members of {name}",
+        "members": "Members",
+        "close": "Close",
+        "orders": "Orders",
+        "spent": "Total spent",
+        "wallet": "Wallet",
+        "refunded": "{amount} went back",
+        "waiting-until": "Until {when}; the old number stands until then",
+        "phone-of": "phone {phone}",
+        "second-phone": "second phone {phone}",
+        "map": "Show on map",
+        "map-of": "Show {name} on the map",
+        "would-move": "Dry run: this would move",
+        "nothing-moves": "There is nothing to move.",
+        "merge-lost": "This cannot be undone",
+        "moved": {
+          "Order": "{count, plural, one {# order} other {# orders}}",
+          "Claim": "{count, plural, one {# return} other {# returns}}",
+          "PaymentTransaction": "{count, plural, one {# payment} other {# payments}}",
+          "PaymentMandate": "{count, plural, one {# payment mandate} other {# payment mandates}}",
+          "CouponRedemption": "{count, plural, one {# coupon use} other {# coupon uses}}",
+          "StockWaitlistEntry": "{count, plural, one {# stock waitlist entry} other {# stock waitlist entries}}",
+          "WarrantyRegistration": "{count, plural, one {# warranty} other {# warranties}}",
+          "Case": "{count, plural, one {# case} other {# cases}}",
+          "CaseDocument": "{count, plural, one {# case document} other {# case documents}}",
+          "FormSubmission": "{count, plural, one {# form submission} other {# form submissions}}",
+          "UgcPost": "{count, plural, one {# comment or review} other {# comments and reviews}}",
+          "HelpdeskConversation": "{count, plural, one {# helpdesk conversation} other {# helpdesk conversations}}",
+          "HelpdeskVisitor": "{count, plural, one {# helpdesk visitor} other {# helpdesk visitors}}",
+          "ChatBotUpdate": "{count, plural, one {# bot update} other {# bot updates}}",
+          "EntryVisit": "{count, plural, one {# content visit} other {# content visits}}",
+          "PushSubscription": "{count, plural, one {# browser registered for push} other {# browsers registered for push}}",
+          "UserNotification": "{count, plural, one {# notification} other {# notifications}}",
+          "addressesMoved": "{count, plural, one {# address} other {# addresses}}",
+          "phonesMoved": "{count, plural, one {# phone} other {# phones}}",
+          "sessionsRevoked": "{count, plural, one {# session that ends} other {# sessions that end}}",
+          "other": "Other: {count, plural, one {# record} other {# records}}"
+        },
+        "other-account": "the other account"
       }
     },
     "profile-fields": {

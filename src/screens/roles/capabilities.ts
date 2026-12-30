@@ -29,6 +29,19 @@ export const scopesOf = (capabilities: readonly string[]): ReadonlyMap<string, S
     }),
   );
 
+const REACH: Record<Scope, number> = { none: 0, own: 1, org: 2, all: 3 };
+
+/** Whether somebody who holds `mine` holds each of these too, at least as far. */
+export function holdsAll(mine: readonly string[] | undefined, wanted: readonly string[]): boolean {
+  if (!mine) return true;
+  if (mine.includes("*")) return true;
+  const reach = scopesOf(mine);
+  return wanted.every((capability) => {
+    const { key, scope } = read(capability);
+    return REACH[reach.get(key) ?? "none"] >= REACH[scope];
+  });
+}
+
 /** Every capability there is, with what the server calls it. */
 export const everyCapability = {
   operation: listGrantableCapabilities,

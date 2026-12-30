@@ -30,6 +30,12 @@ export interface AppError {
    */
   fields?: Record<string, string>;
   /**
+   * What the backend said beside the refusal, for a screen that knows this
+   * `key` and reads one member of it. Never drawn whole: it can carry internal
+   * names.
+   */
+  details?: Readonly<Record<string, unknown>>;
+  /**
    * A request id, where the backend sends one. It correlates the response
    * with a server log line, so it is shown, not swallowed.
    */

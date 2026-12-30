@@ -566,6 +566,15 @@ export function RecordView({
             ? "error"
             : "loading";
 
+  const Refused = !ready && error?.key ? binding.refused?.[error.key] : undefined;
+  if (Refused && error) {
+    return (
+      <PageFrame view={{ ...view, actions: undefined, more: undefined }} title={title}>
+        <Refused error={error} />
+      </PageFrame>
+    );
+  }
+
   const [first, ...rest] = ready ? (binding.chips?.(record, reading) ?? []) : [];
   const words =
     ready && binding.subtitle

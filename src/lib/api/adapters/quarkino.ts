@@ -189,6 +189,9 @@ export const quarkinoAdapter: ListAdapter = {
     const details = isRecord(inner.details) ? inner.details : null;
     const fields = flattenFields(details?.fields);
     if (fields) error.fields = fields;
+    // Kept beside the key that says what is in it: a screen that branches on the
+    // key reads its own member, and nothing draws the rest.
+    if (error.key && details) error.details = details;
 
     // The same number as the `Retry-After` header, which wins where it is read
     // (`withRetryAfter`). Bounded the same way, on the same argument.

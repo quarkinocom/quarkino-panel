@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 
 import type { StatusTone } from "@/components/ui/status-chip";
+import type { AppError } from "@/lib/api/app-error";
 import type { BulkRecordResult } from "@/lib/api/bulk";
 import type { ListQuery } from "@/lib/api/list-query";
 import type { Operation } from "@/lib/api/operations";
@@ -459,6 +460,11 @@ export interface RecordBinding<T> {
    * the reason alone, with nothing offered to do on it; a page of blocks only.
    */
   useClosed?(record: T, reading: Reading): string | null | undefined;
+  /**
+   * Refusals to read the record that are a page of their own, by `error.key`: one
+   * that was merged into another, say. Drawn in place of the record.
+   */
+  refused?: Readonly<Record<string, ComponentType<{ error: AppError }>>>;
   /**
    * How many each tab holds, by the tab's id, drawn beside its name. Read on its
    * own, so a tab whose count failed is still a tab. `null` shows no number.
