@@ -33,10 +33,14 @@ import {
   type Opened,
   type Thread,
 } from "./desk";
+import { useDeskLive } from "./live";
 
 /** How often each is asked again while the page is on the screen. */
 const THREAD_MS = 5_000;
 const DESK_MS = 15_000;
+/** And while a stream says what happens, in case it leaves something out. */
+const LIVE_MS = 60_000;
+const useEvery = (every: number) => (useDeskLive().live ? LIVE_MS : every);
 /** How long the newest page may go without being read whole. */
 const WHOLE_MS = 60_000;
 
@@ -68,17 +72,20 @@ function useAsked<T>(
 }
 
 export const useCounts = () =>
-  useAsked<Answer<"countHelpdeskConversations">>(countHelpdeskConversations, { every: DESK_MS });
+  useAsked<Answer<"countHelpdeskConversations">>(countHelpdeskConversations, {
+    every: useEvery(DESK_MS),
+  });
 
 export function useQueue(query: ListQuery) {
   const { config } = usePage();
   const { path, list } = listHelpdeskConversations;
+  const every = useEvery(DESK_MS);
   return useList<Conversation>(
     `${resourceOf(config, listHelpdeskConversations)}#${path}`,
     path,
     list,
     query,
-    { refetchInterval: DESK_MS, placeholderData: (before) => before },
+    { refetchInterval: every, placeholderData: (before) => before },
   );
 }
 
@@ -86,9 +93,10 @@ export function useQueue(query: ListQuery) {
 export const useOpened = (id: string | undefined) => {
   const { config, offered } = usePage();
   const path = fillPath(getHelpdeskConversation.path, { id: id ?? "" });
+  const every = useEvery(DESK_MS);
   return useDetail<Opened>(resourceOf(config, getHelpdeskConversation), path, path, {
     enabled: id !== undefined && offered(getHelpdeskConversation),
-    refetchInterval: ({ state }) => (state.error ? false : DESK_MS),
+    refetchInterval: ({ state }) => (state.error ? false : every),
   });
 };
 
@@ -158,6 +166,7 @@ export function useThread(id: string | undefined) {
   const client = useQueryClient();
   const { config, offered } = usePage();
   const path = fillPath(listHelpdeskConversationMessages.path, { id: id ?? "" });
+  const every = useEvery(THREAD_MS);
   const queryKey = queryKeys.detail(
     root,
     resourceOf(config, listHelpdeskConversationMessages),
@@ -169,7 +178,7 @@ export function useThread(id: string | undefined) {
   const thread = useQuery<Thread, AppError>({
     queryKey,
     enabled: id !== undefined && offered(listHelpdeskConversationMessages),
-    refetchInterval: ({ state }) => (state.error ? false : THREAD_MS),
+    refetchInterval: ({ state }) => (state.error ? false : every),
     queryFn: async ({ signal }) => {
       const state = client.getQueryState<Thread>(queryKey);
       const held = state?.data;

@@ -27,6 +27,7 @@ import {
   type Opened,
 } from "./desk";
 import type { useThread } from "./desk-reads";
+import { useDeskLive } from "./live";
 import { OpenAttachment } from "./OpenAttachment";
 
 function EventLine({ message, names }: { message: Message; names: Names }) {
@@ -168,12 +169,13 @@ export function ThreadView({
   const { data, error, refetch, older, readingOlder, olderFailed } = thread;
   const box = React.useRef<HTMLDivElement>(null);
   const atEnd = React.useRef(true);
+  const typing = useDeskLive().attention.requesterTyping;
   const last = data?.messages.at(-1)?.seq;
 
   React.useLayoutEffect(() => {
     const node = box.current;
     if (node && atEnd.current) node.scrollTop = node.scrollHeight;
-  }, [last]);
+  }, [last, typing]);
 
   if (error && !data) return <ReadFailure error={error} onRetry={() => void refetch()} />;
   if (!data) {
@@ -232,6 +234,11 @@ export function ThreadView({
       </ol>
       {data.messages.length === 0 && (
         <p className="text-theme-sm text-foreground-muted text-center">{words("no-messages")}</p>
+      )}
+      {typing && (
+        <p className="text-theme-xs text-foreground-muted mt-4">
+          {words("is-typing", { name: requesterOf(opened.conversation, reading) })}
+        </p>
       )}
     </div>
   );

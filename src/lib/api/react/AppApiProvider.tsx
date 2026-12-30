@@ -21,7 +21,7 @@ import {
 } from "@/lib/api/session/capabilities";
 import type { Answer } from "@/lib/api/shapes";
 import { panelRouteAdapter } from "@/lib/api/session/route-adapter";
-import { ApiClient, DATA_ROUTE, fetchTransport } from "@/lib/api/transport";
+import { ApiClient, DATA_ROUTE, fetchStream, fetchTransport } from "@/lib/api/transport";
 import { transportFor } from "@/lib/api/fixtures";
 import { adapter, experimentalOperations, extendFixtures, stepUp } from "@/config/backend";
 import { actingWorkspace } from "@/lib/workspace/resolve";
@@ -103,6 +103,7 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
       baseUrl: DATA_ROUTE,
       adapter,
       transport: fetchTransport,
+      stream: fetchStream,
       fallbackMessage: t("backend-unavailable"),
       offlineMessage: t("offline"),
       refresh,

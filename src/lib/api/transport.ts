@@ -66,10 +66,18 @@ const probablyOffline = (): boolean =>
 /** What a transport must do. Everything else here is built on it. */
 export type Transport = (spec: RequestSpec, baseUrl: string) => Promise<RawResponse>;
 
+/** Opens an answer that is read as it arrives, and is not JSON. */
+export type StreamTransport = (
+  spec: Pick<RequestSpec, "path" | "query" | "signal" | "workspace">,
+  baseUrl: string,
+) => Promise<Response>;
+
 export interface ApiClientOptions {
   baseUrl: string;
   adapter: ListAdapter;
   transport: Transport;
+  /** Left out where nothing can be streamed, as under fixtures. */
+  stream?: StreamTransport;
   /**
    * The message shown when the backend gave us nothing usable.
    *
@@ -248,6 +256,20 @@ export class ApiClient {
     return response.body as T;
   }
 
+  /**
+   * An answer that goes on arriving, as it came: a stream has no body to wait for and
+   * no error to normalise until it is read. `null` where nothing can be streamed.
+   */
+  async stream(
+    path: string,
+    query: Record<string, string>,
+    signal: AbortSignal,
+  ): Promise<Response | null> {
+    const { baseUrl, stream, workspace } = this.options;
+    if (!stream) return null;
+    return stream({ path, query, signal, ...(workspace && { workspace }) }, baseUrl);
+  }
+
   /** A page of records, normalised on both sides of the request. */
   async list<T>(
     path: string,
@@ -315,6 +337,17 @@ export function requestUrl(spec: Pick<RequestSpec, "path" | "query">, baseUrl: s
   }
   return url;
 }
+
+export const fetchStream: StreamTransport = (spec, baseUrl) =>
+  fetch(requestUrl(spec, baseUrl), {
+    signal: spec.signal,
+    headers: {
+      accept: "text/event-stream",
+      ...(spec.workspace && { [WORKSPACE_HEADER]: encodeURIComponent(spec.workspace) }),
+    },
+    credentials: "same-origin",
+    cache: "no-store",
+  });
 
 export const fetchTransport: Transport = async (spec, baseUrl) => {
   const url = requestUrl(spec, baseUrl);

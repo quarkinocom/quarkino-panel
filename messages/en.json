@@ -33946,7 +33946,10 @@
         "state-active": "Active",
         "state-expired": "Expired",
         "shortcut-help": "Lower-case letters, digits, a hyphen or an underscore only.",
-        "unnamed": "Unnamed person"
+        "unnamed": "Unnamed person",
+        "is-typing": "{name} is typing…",
+        "also-open": "{names} {count, plural, one {has this open} other {have this open}} too.",
+        "also-typing": "{names} {count, plural, one {has this open too and is} other {have this open too and are}} typing."
       }
     },
     "helpdesk-settings": {

@@ -15,9 +15,10 @@ import { usePage } from "@/lib/pages/PageProvider";
 import { ConversationList } from "./ConversationList";
 import { ConversationPane } from "./ConversationPane";
 import { isQueue, queueFilters, type Queue } from "./desk";
-import { useMe, useOpened } from "./desk-reads";
+import { useAgent, useMe, useOpened } from "./desk-reads";
 import { useAnyDraft } from "./drafts";
 import { HelpdeskTabs } from "./HelpdeskTabs";
+import { DeskLiveContext, useFollowedDesk } from "./live";
 import { setDeparture, useDeparture } from "./moved";
 import { QueueFigures } from "./QueueFigures";
 
@@ -42,6 +43,15 @@ const PAGE_SIZE = 25;
  * conversation are a page each.
  */
 export function Desk() {
+  const { params } = usePage();
+  return (
+    <DeskLiveContext.Provider value={useFollowedDesk(useAgent(), params.id)}>
+      <Board />
+    </DeskLiveContext.Provider>
+  );
+}
+
+function Board() {
   const { params, reading, tools, viewHref } = usePage();
   const { words } = reading;
   const router = useRouter();

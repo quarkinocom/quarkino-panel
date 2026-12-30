@@ -277,6 +277,8 @@ export const experimentalOperations: readonly string[] = [
   // Whether the signed-in account has a password: the account page says so beside
   // the roles. Nothing promised answers it.
   "getMyAccountSecurity",
+  // What happens as it happens. Where it is off, the page goes on asking.
+  "subscribeRealtimeSse",
   // The helpdesk: the module itself is experimental, so all of it is.
   "assignHelpdeskConversation",
   "bulkHelpdeskConversations",

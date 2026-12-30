@@ -33946,7 +33946,10 @@
         "state-active": "برقرار",
         "state-expired": "پایان‌یافته",
         "shortcut-help": "فقط حروف کوچک لاتین، رقم، خط تیره و زیرخط.",
-        "unnamed": "شخص بی‌نام"
+        "unnamed": "شخص بی‌نام",
+        "is-typing": "{name} می‌نویسد…",
+        "also-open": "{names} هم این گفتگو را {count, plural, one {باز کرده است} other {باز کرده‌اند}}.",
+        "also-typing": "{names} هم این گفتگو را باز {count, plural, one {کرده و در حال نوشتن است} other {کرده‌اند و در حال نوشتن‌اند}}."
       }
     },
     "helpdesk-settings": {

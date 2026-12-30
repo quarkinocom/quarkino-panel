@@ -550,6 +550,15 @@
       "فقط حروف کوچک لاتین، رقم، خط تیره و زیرخط.",
       "Lower-case letters, digits, a hyphen or an underscore only."
     ],
-    "unnamed": ["شخص بی‌نام", "Unnamed person"]
+    "unnamed": ["شخص بی‌نام", "Unnamed person"],
+    "is-typing": ["{name} می‌نویسد…", "{name} is typing…"],
+    "also-open": [
+      "{names} هم این گفتگو را {count, plural, one {باز کرده است} other {باز کرده‌اند}}.",
+      "{names} {count, plural, one {has this open} other {have this open}} too."
+    ],
+    "also-typing": [
+      "{names} هم این گفتگو را باز {count, plural, one {کرده و در حال نوشتن است} other {کرده‌اند و در حال نوشتن‌اند}}.",
+      "{names} {count, plural, one {has this open too and is} other {have this open too and are}} typing."
+    ]
   }
 }

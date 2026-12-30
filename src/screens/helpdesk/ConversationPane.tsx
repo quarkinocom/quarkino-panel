@@ -29,9 +29,11 @@ import {
   lastSeqOf,
   nameOf,
   statusChip,
+  type Names,
   type Opened,
 } from "./desk";
 import { useMe, useNames, useThread } from "./desk-reads";
+import { useDeskLive, useToldAttention } from "./live";
 import { RequesterPanel } from "./RequesterPanel";
 import { ThreadView } from "./ThreadView";
 import { useConversationActs, type Act } from "./useConversationActs";
@@ -193,6 +195,27 @@ function More({ acts, busy }: { acts: readonly Act[]; busy: boolean }) {
   );
 }
 
+/** Colleagues who have the same conversation open, before two of them answer it. */
+function AlsoHere({ names }: { names: Names }) {
+  const { words, locale } = usePage().reading;
+  const { looking, typing } = useDeskLive().attention;
+  const who = typing.length > 0 ? typing : looking;
+  if (who.length === 0) return null;
+  return (
+    <div role="status">
+      <Note tone="warning">
+        {words(typing.length > 0 ? "also-typing" : "also-open", {
+          names: formatList(
+            who.map((id) => names.person(id) ?? words("a-colleague")),
+            { locale },
+          ),
+          count: who.length,
+        })}
+      </Note>
+    </div>
+  );
+}
+
 /** One conversation: its thread and what may be written to it, with who is asking beside it. */
 export function ConversationPane({ opened }: { opened: Opened }) {
   const { offered, reading, tools } = usePage();
@@ -205,6 +228,7 @@ export function ConversationPane({ opened }: { opened: Opened }) {
   const [sheet, setSheet] = React.useState(false);
   const readTo = lastSeqOf(thread.data);
   useReceipt(opened, readTo);
+  const tellTyping = useToldAttention(conversation.id);
 
   const title = headlineOf(conversation, ticket, reading);
   const closed = isClosed(opened);
@@ -215,6 +239,7 @@ export function ConversationPane({ opened }: { opened: Opened }) {
     <>
       <div className="flex min-h-0 min-w-0 flex-col gap-3 lg:col-span-8 lg:max-h-(--pane-height) xl:col-span-6">
         <Related opened={opened} />
+        <AlsoHere names={names} />
         <Card className="min-h-0 min-w-0 flex-1 gap-0 overflow-hidden py-0">
           <BlockHeadRow ruled className="shrink-0 pt-3">
             <div className="min-w-0">
@@ -293,7 +318,12 @@ export function ConversationPane({ opened }: { opened: Opened }) {
               </div>
             )}
             {offers.write && offered(postHelpdeskConversationMessage) && (
-              <Composer key={conversation.id} opened={opened} readTo={readTo} />
+              <Composer
+                key={conversation.id}
+                opened={opened}
+                readTo={readTo}
+                onTyping={tellTyping}
+              />
             )}
           </>
         )}
