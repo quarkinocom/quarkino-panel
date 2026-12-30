@@ -7,6 +7,7 @@ import type { Answer, Row } from "@/lib/api/shapes";
 import { formatList } from "@/lib/format";
 import type { Chip, ListBinding, Reading } from "@/lib/pages/binding";
 
+import { providerNames } from "./providers";
 import { kindChip, KINDS, type NotificationEvent } from "./notifications";
 
 export type Delivery = Row<"listNotificationDeliveries", "deliveries">;
@@ -113,7 +114,10 @@ export const deliveries: ListBinding<Delivery> = {
     ev: { value: (one) => one.eventKey },
     to: { value: (one) => one.recipient },
     kind: { value: (one, reading) => kindOf(one.channelKind, reading) },
-    ch: { value: (one) => one.channelType },
+    ch: {
+      value: ({ channelType }) => (channelType ? [{ label: channelType, tone: "neutral" }] : null),
+      names: providerNames,
+    },
     s: { value: statusChips },
     tries: { value: (one) => one.attempts },
     at: { value: (one) => one.createdAt, sort: "createdAt" },

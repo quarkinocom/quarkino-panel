@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Page({ params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;
   return (
-    <RouteMessages namespaces={["screens.notification-groups", "screens.notifications"]}>
+    <RouteMessages namespaces={["screens.notifications"]}>
       <NotificationsScreen view="event" params={{ key: decodeURIComponent(key) }} />
     </RouteMessages>
   );

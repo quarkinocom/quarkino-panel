@@ -1,7 +1,6 @@
 import { locales } from "@/i18n/config";
 import {
   getNotificationEvent,
-  listNotificationChannelPatterns,
   listNotificationChannels,
   listNotificationReminderOccurrences,
   listNotificationReminders,
@@ -23,6 +22,8 @@ import { perAnswer } from "@/lib/pages/per-answer";
 
 import {
   BindPatternDialog,
+  BotUpdateDialog,
+  BotWebhookDialog,
   DeleteChannelDialog,
   DeliveryDialog,
   EditChannel,
@@ -30,7 +31,10 @@ import {
   NewChannel,
   OrderDialog,
   PreviewDialog,
+  ProvidersDialog,
+  RecheckDialog,
   ResetDialog,
+  RouteTestDialog,
   Template,
   TestDialog,
   TestSendDialog,
@@ -38,10 +42,16 @@ import {
 } from "./lazy";
 import { Configuration } from "./Configuration";
 import { deliveries } from "./deliveries";
+import { Bots } from "./Bots";
+import { unsettled, type Update } from "./bots";
 import { EventAbout } from "./EventAbout";
 import { Events } from "./Events";
+import { ChannelHistory, EventHistory } from "./History";
+import { BoundPatterns, MissingPatterns } from "./Patterns";
+import type { Pattern } from "./patterns";
+import { providerNames } from "./providers";
 import {
-  audienceChip,
+  hasRoute,
   health,
   inTrouble,
   kindChip,
@@ -55,6 +65,7 @@ import {
   thisReminder,
   when,
   type Channel,
+  type EventRow,
   type NotificationEvent,
   type Reminder,
   type Route,
@@ -64,7 +75,6 @@ import {
 import { Routes } from "./Routes";
 import { Variables } from "./Variables";
 
-type Pattern = Row<"listNotificationChannelPatterns", "patterns">;
 type Occurrence = Row<"listNotificationReminderOccurrences", "occurrences">;
 
 /* ---- Channels ----------------------------------------------------------- */
@@ -120,39 +130,27 @@ const channels: ListBinding<Channel> = {
       },
     },
     kind: { value: (channel, reading) => kindChip(channel.kind, reading) },
-    type: { value: (channel) => channel.type },
+    // A chip keeps its code where nobody knows its name: a module that is not installed.
+    type: { value: ({ type }) => [{ label: type, tone: "neutral" }], names: providerNames },
     health: { value: health },
     def: { value: (channel) => channel.isDefault },
-    on: { value: (channel) => channel.isActive },
+    on: {
+      value: (channel) => channel.isActive,
+      toggle: { on: "switch-on", off: "deactivate" },
+    },
   },
+};
+
+/** Why a provider last failed. The server names the reason by a key, never in the provider's words. */
+const REASONS = ["auth", "connection", "timeout", "refused", "unknown"];
+const failureWord = (key: string | null | undefined, { words }: Reading): string | null => {
+  if (!key) return null;
+  const reason = REASONS.find((one) => key.endsWith(`provider_failed_${one}`));
+  return words(`reason.${reason ?? "unknown"}`);
 };
 
 const counted = (value: number | undefined, { locale }: Reading) =>
   value === undefined ? null : formatNumber(value, { locale });
-
-const patterns: TableBlockBinding<Pattern> = {
-  kind: "table",
-  operation: listNotificationChannelPatterns,
-  pick: (answer: Answer<"listNotificationChannelPatterns">) => answer.patterns,
-  rowId: (pattern) => pattern.id,
-  rowName: (pattern) => `${pattern.eventKey} · ${pattern.locale}`,
-  empty: "no-patterns",
-  columns: {
-    ev: { value: (pattern) => pattern.eventKey },
-    aud: { value: (pattern, reading) => audienceChip(pattern.audience, reading) },
-    loc: { value: (pattern) => pattern.locale },
-    ref: { value: (pattern) => pattern.patternRef },
-    p: {
-      value: ({ params }, { words, locale }) =>
-        params.length === 0
-          ? null
-          : formatList(
-              params.map(({ param, variable }) => words("parameter", { param, variable })),
-              { locale },
-            ),
-    },
-  },
-};
 
 const channel: RecordBinding<Channel> = {
   kind: "record",
@@ -160,7 +158,8 @@ const channel: RecordBinding<Channel> = {
   title: (one) => one.name,
   subtitle: (one, reading) => {
     const list = destinations(one, reading);
-    return list === null ? one.type : `${one.type} · ${reading.words("destinations", { list })}`;
+    const kind = reading.words(`kind.${one.kind}`);
+    return list === null ? kind : `${kind} · ${reading.words("destinations", { list })}`;
   },
   chips: (one, reading) => {
     const { words } = reading;
@@ -189,7 +188,7 @@ const channel: RecordBinding<Channel> = {
       values: ({ deliveryHealth, health: connection }: Channel, reading) => ({
         accepted: counted(deliveryHealth?.accepted, reading) ?? "",
         delivered: counted(deliveryHealth?.delivered, reading) ?? "",
-        error: connection?.lastError || reading.words("no-error"),
+        error: failureWord(connection?.lastError, reading) ?? reading.words("no-error"),
       }),
     },
     "overview.stats": {
@@ -235,13 +234,24 @@ const channel: RecordBinding<Channel> = {
         "last-failure": {
           value: ({ health: connection }: Channel, reading) => {
             const at = when(connection?.lastFailureAt, reading);
-            return at && connection?.lastError ? `${at} · ${connection.lastError}` : at;
+            const why = failureWord(connection?.lastError, reading);
+            return at && why ? `${at} · ${why}` : at;
           },
         },
       },
     },
-    "approved-patterns.patterns": patterns,
+    "approved-patterns.patterns": { kind: "custom", Component: BoundPatterns },
+    "approved-patterns.no-pattern": { kind: "custom", Component: MissingPatterns },
+    "history.timeline": { kind: "custom", Component: ChannelHistory },
   },
+};
+
+const switchOn: ConfirmDialogBinding<Channel> = {
+  kind: "confirm",
+  request: ({ id }) => ({
+    params: { id },
+    body: { isActive: true } satisfies Body<"updateNotificationChannel">,
+  }),
 };
 
 const deactivate: ConfirmDialogBinding<Channel> = {
@@ -283,7 +293,7 @@ const event: RecordBinding<NotificationEvent> = {
   kind: "record",
   source: thisEvent,
   title: (one) => one.label,
-  subtitle: (one) => [one.key, readableDescription(one.description)].filter(Boolean).join(" · "),
+  subtitle: (one) => [one.key, one.description].filter(Boolean).join(" · "),
   chips: (one, { words }) => [
     one.isEnabled
       ? { label: words("on"), tone: "success" }
@@ -300,14 +310,18 @@ const event: RecordBinding<NotificationEvent> = {
   blocks: {
     "routes.routes": { kind: "custom", Component: Routes },
     "routes.variables": { kind: "custom", Component: Variables },
-    // The server has a name for the group only in the list of events.
     "routes.about": { kind: "custom", Component: EventAbout },
     "texts.texts": texts,
+    "history.timeline": { kind: "custom", Component: EventHistory },
   },
 };
 
 const eventSettings: FormDialogBinding<NotificationEvent> = {
   kind: "form",
+  overtaken: [
+    "notification.event_without_route_cannot_switch_on",
+    "notification.event_mandatory_cannot_switch_off",
+  ],
   fields: {
     on: { name: "isEnabled" },
     sms: {
@@ -325,9 +339,18 @@ const eventSettings: FormDialogBinding<NotificationEvent> = {
   }),
 };
 
+const eventOn: ConfirmDialogBinding<NotificationEvent> = {
+  kind: "confirm",
+  request: ({ key }) => ({
+    params: { key },
+    body: { isEnabled: true } satisfies Body<"updateNotificationEvent">,
+  }),
+};
+
 const eventOff: ConfirmDialogBinding<NotificationEvent> = {
   kind: "confirm",
-  typed: ({ key }) => key,
+  // What sends it and who gets it: what stops with it.
+  values: ({ description }) => ({ what: description ?? "" }),
   request: ({ key }) => ({
     params: { key },
     body: { isEnabled: false } satisfies Body<"updateNotificationEvent">,
@@ -346,6 +369,7 @@ const channelsOfKind: ChoiceSource = {
 
 const route: FormDialogBinding<Step> = {
   kind: "form",
+  overtaken: ["notification.event_last_route_cannot_switch_off"],
   fields: {
     on: { name: "isEnabled" },
     ch: {
@@ -529,10 +553,24 @@ export const binding: PageBinding = {
     reminders,
     reminder,
     deliveries,
+    bots: { kind: "custom", Component: Bots },
   },
   actions: {
     deactivate: { when: (one: Channel) => one.isActive },
-    "switch-the-event-off": { when: (one: NotificationEvent) => one.isEnabled },
+    "switch-on": { when: (one: Channel) => !one.isActive },
+    // Only the list says whether an event's group is mandatory; on its own page the server does.
+    "switch-the-event-off": {
+      when: (one: EventRow) => one.isEnabled && !one.mandatory,
+      held: (one: EventRow, { words }) =>
+        one.isEnabled && one.mandatory ? words("held-mandatory") : null,
+    },
+    "switch-the-event-on": {
+      when: (one: EventRow) => !one.isEnabled && hasRoute(one),
+      held: (one: EventRow, { words }) =>
+        !one.isEnabled && !hasRoute(one) ? words("held-no-route") : null,
+    },
+    "bot-retry": { when: unsettled },
+    "bot-settle": { when: unsettled },
     "switch-off": { when: (one: Reminder) => one.isEnabled },
     "remove-step": { when: (step: Step) => !step.primary && step.stepId !== undefined },
     "edit-text": { query: ({ audience, locale }: TextOf) => ({ audience, locale }) },
@@ -545,7 +583,16 @@ export const binding: PageBinding = {
     bindPattern: { kind: "custom", Component: BindPatternDialog },
     unbindPattern,
     eventSettings,
+    eventOn,
     eventOff,
+    inboxOn: switchOn,
+    recheck: { kind: "custom", Component: RecheckDialog },
+    providers: { kind: "custom", Component: ProvidersDialog },
+    routeTest: { kind: "custom", Component: RouteTestDialog },
+    botWebhook: { kind: "custom", Component: BotWebhookDialog },
+    botUpdate: { kind: "custom", Component: BotUpdateDialog },
+    botRetry: { kind: "confirm", request: ({ id }: Update) => ({ params: { id } }) },
+    botSettle: { kind: "confirm", request: ({ id }: Update) => ({ params: { id } }) },
     eventTest: { kind: "custom", Component: EventTestDialog },
     route,
     order: { kind: "custom", Component: OrderDialog },

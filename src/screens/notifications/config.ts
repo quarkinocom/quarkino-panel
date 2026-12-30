@@ -9,17 +9,22 @@ import {
   getNotificationEvent,
   getNotificationReminder,
   getNotificationTemplate,
+  listChatBotUpdates,
   listNotificationChannelPatterns,
   listNotificationChannels,
   listNotificationDeliveries,
   listNotificationEvents,
+  listNotificationProviders,
   listNotificationReminderOccurrences,
   listNotificationReminders,
   previewNotificationTemplate,
+  registerChatBotWebhook,
   removeNotificationRouteStep,
   resetNotificationTemplate,
+  retryChatBotUpdate,
   saveNotificationTemplate,
   setNotificationRouteOrder,
+  settleChatBotUpdate,
   testNotificationChannel,
   testNotificationEvent,
   testSendNotificationTemplate,
@@ -46,17 +51,22 @@ export const config: PageConfig = {
     getNotificationEvent,
     getNotificationReminder,
     getNotificationTemplate,
+    listChatBotUpdates,
     listNotificationChannelPatterns,
     listNotificationChannels,
     listNotificationDeliveries,
     listNotificationEvents,
+    listNotificationProviders,
     listNotificationReminderOccurrences,
     listNotificationReminders,
     previewNotificationTemplate,
+    registerChatBotWebhook,
     removeNotificationRouteStep,
     resetNotificationTemplate,
+    retryChatBotUpdate,
     saveNotificationTemplate,
     setNotificationRouteOrder,
+    settleChatBotUpdate,
     testNotificationChannel,
     testNotificationEvent,
     testSendNotificationTemplate,
@@ -122,7 +132,7 @@ export const config: PageConfig = {
         {
           id: "type",
           label: "views.channels.columns.type.label",
-          kind: "code",
+          kind: "text",
         },
         {
           id: "health",
@@ -156,6 +166,13 @@ export const config: PageConfig = {
           to: "view:channel",
         },
         {
+          id: "switch-on",
+          label: "views.channels.rowActions.switch-on.label",
+          icon: "toggle",
+          operation: updateNotificationChannel,
+          to: "dialog:inboxOn",
+        },
+        {
           id: "check",
           label: "views.channels.rowActions.check.label",
           icon: "check",
@@ -184,6 +201,13 @@ export const config: PageConfig = {
           operation: deleteNotificationChannel,
           to: "dialog:deleteChannel",
         },
+        {
+          id: "deactivate",
+          label: "views.channels.rowActions.deactivate.label",
+          icon: "pause",
+          operation: updateNotificationChannel,
+          to: "dialog:deactivate",
+        },
       ],
       open: "view:channel",
       empty: {
@@ -204,6 +228,13 @@ export const config: PageConfig = {
       path: "/system/notifications/channels/[id]",
       back: "channels",
       actions: [
+        {
+          id: "switch-on",
+          label: "views.channel.actions.switch-on.label",
+          icon: "toggle",
+          operation: updateNotificationChannel,
+          to: "dialog:inboxOn",
+        },
         {
           id: "check-connection",
           label: "views.channel.actions.check-connection.label",
@@ -302,7 +333,7 @@ export const config: PageConfig = {
                 {
                   id: "provider",
                   label: "views.channel.tabs.overview.main.configuration.rows.provider.label",
-                  kind: "code",
+                  kind: "text",
                 },
                 {
                   id: "destinations",
@@ -387,7 +418,7 @@ export const config: PageConfig = {
                 {
                   id: "ev",
                   label: "views.channel.tabs.approved-patterns.main.patterns.columns.ev.label",
-                  kind: "code",
+                  kind: "title",
                 },
                 {
                   id: "aud",
@@ -412,6 +443,14 @@ export const config: PageConfig = {
               ],
               rowActions: [
                 {
+                  id: "check-again",
+                  label:
+                    "views.channel.tabs.approved-patterns.main.patterns.rowActions.check-again.label",
+                  icon: "refresh",
+                  operation: bindNotificationChannelPattern,
+                  to: "dialog:recheck",
+                },
+                {
                   id: "change",
                   label:
                     "views.channel.tabs.approved-patterns.main.patterns.rowActions.change.label",
@@ -430,6 +469,53 @@ export const config: PageConfig = {
                 },
               ],
             },
+            {
+              id: "no-pattern",
+              type: "table",
+              title: "views.channel.tabs.approved-patterns.main.no-pattern.title",
+              columns: [
+                {
+                  id: "ev",
+                  label: "views.channel.tabs.approved-patterns.main.no-pattern.columns.ev.label",
+                  kind: "title",
+                },
+                {
+                  id: "v",
+                  label: "views.channel.tabs.approved-patterns.main.no-pattern.columns.v.label",
+                  kind: "code",
+                },
+                {
+                  id: "on",
+                  label: "views.channel.tabs.approved-patterns.main.no-pattern.columns.on.label",
+                  kind: "chip",
+                },
+              ],
+              card: {
+                title: "ev",
+                chips: ["on"],
+                meta: ["v"],
+              },
+              rowActions: [
+                {
+                  id: "bind-a-pattern",
+                  label:
+                    "views.channel.tabs.approved-patterns.main.no-pattern.rowActions.bind-a-pattern.label",
+                  icon: "link",
+                  operation: bindNotificationChannelPattern,
+                  to: "dialog:bindPattern",
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "history",
+          label: "views.channel.tabs.history.label",
+          main: [
+            {
+              id: "timeline",
+              type: "timeline",
+            },
           ],
         },
       ],
@@ -440,6 +526,15 @@ export const config: PageConfig = {
       subtitle: "views.channelNew.subtitle",
       path: "/system/notifications/channels/new",
       back: "channels",
+      actions: [
+        {
+          id: "providers-and-limits",
+          label: "views.channelNew.actions.providers-and-limits.label",
+          icon: "list",
+          operation: listNotificationProviders,
+          to: "dialog:providers",
+        },
+      ],
       submit: {
         id: "submit",
         label: "views.channelNew.submit.label",
@@ -487,13 +582,6 @@ export const config: PageConfig = {
       back: "events",
       actions: [
         {
-          id: "send-me-a-test",
-          label: "views.event.actions.send-me-a-test.label",
-          icon: "send",
-          operation: testNotificationEvent,
-          to: "dialog:eventTest",
-        },
-        {
           id: "event-settings",
           label: "views.event.actions.event-settings.label",
           icon: "sliders",
@@ -503,6 +591,13 @@ export const config: PageConfig = {
         },
       ],
       more: [
+        {
+          id: "test-the-event",
+          label: "views.event.more.test-the-event.label",
+          icon: "send",
+          operation: testNotificationEvent,
+          to: "dialog:eventTest",
+        },
         {
           id: "switch-the-event-off",
           label: "views.event.more.switch-the-event-off.label",
@@ -517,6 +612,11 @@ export const config: PageConfig = {
           id: "routes",
           label: "views.event.tabs.routes.label",
           main: [
+            {
+              id: "text",
+              type: "custom",
+              design: "text",
+            },
             {
               id: "callout",
               type: "callout",
@@ -622,7 +722,24 @@ export const config: PageConfig = {
                   operation: getNotificationTemplate,
                   to: "view:template",
                 },
+                {
+                  id: "send-it-to-me",
+                  label: "views.event.tabs.texts.main.texts.rowActions.send-it-to-me.label",
+                  icon: "send",
+                  operation: testSendNotificationTemplate,
+                  to: "dialog:testSend",
+                },
               ],
+            },
+          ],
+        },
+        {
+          id: "history",
+          label: "views.event.tabs.history.label",
+          main: [
+            {
+              id: "timeline",
+              type: "timeline",
             },
           ],
         },
@@ -865,7 +982,7 @@ export const config: PageConfig = {
         {
           id: "ch",
           label: "views.deliveries.columns.ch.label",
-          kind: "code",
+          kind: "text",
         },
         {
           id: "s",
@@ -905,6 +1022,23 @@ export const config: PageConfig = {
         body: "views.deliveries.empty.body",
         icon: "history",
       },
+    },
+    bots: {
+      kind: "custom",
+      title: "views.bots.title",
+      subtitle: "views.bots.subtitle",
+      path: "/system/notifications/bots",
+      back: "channels",
+      actions: [
+        {
+          id: "register-bot-webhook",
+          label: "views.bots.actions.register-bot-webhook.label",
+          icon: "link",
+          primary: true,
+          operation: registerChatBotWebhook,
+          to: "dialog:botWebhook",
+        },
+      ],
     },
   },
   dialogs: {
@@ -1007,6 +1141,7 @@ export const config: PageConfig = {
           id: "params",
           label: "dialogs.bindPattern.fields.params.label",
           kind: "repeater",
+          help: "dialogs.bindPattern.fields.params.help",
           columns: [
             {
               id: "pattern-parameter",
@@ -1028,6 +1163,19 @@ export const config: PageConfig = {
       },
       toast: "dialogs.bindPattern.toast",
     },
+    recheck: {
+      kind: "form",
+      icon: "refresh",
+      title: "dialogs.recheck.title",
+      body: "dialogs.recheck.body",
+      design: ["callout"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.recheck.confirm.label",
+        operation: bindNotificationChannelPattern,
+      },
+      toast: "dialogs.recheck.toast",
+    },
     unbindPattern: {
       kind: "confirm",
       tone: "danger",
@@ -1044,6 +1192,7 @@ export const config: PageConfig = {
       kind: "form",
       icon: "sliders",
       title: "dialogs.eventSettings.title",
+      body: "dialogs.eventSettings.body",
       fields: [
         {
           id: "on",
@@ -1082,11 +1231,11 @@ export const config: PageConfig = {
       toast: "dialogs.eventSettings.toast",
     },
     eventOff: {
-      kind: "confirm",
+      kind: "form",
       tone: "danger",
       title: "dialogs.eventOff.title",
       body: "dialogs.eventOff.body",
-      typed: true,
+      design: ["text"],
       confirm: {
         id: "confirm",
         label: "dialogs.eventOff.confirm.label",
@@ -1107,10 +1256,43 @@ export const config: PageConfig = {
       },
       toast: "dialogs.eventTest.toast",
     },
+    routeTest: {
+      kind: "form",
+      icon: "send",
+      title: "dialogs.routeTest.title",
+      body: "dialogs.routeTest.body",
+      callout: {
+        tone: "info",
+        body: "dialogs.routeTest.callout.body",
+      },
+      design: ["fields"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.routeTest.confirm.label",
+        operation: testNotificationEvent,
+      },
+      toast: "dialogs.routeTest.toast",
+    },
+    inboxOn: {
+      kind: "confirm",
+      icon: "inbox",
+      title: "dialogs.inboxOn.title",
+      body: "dialogs.inboxOn.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.inboxOn.confirm.label",
+        operation: updateNotificationChannel,
+      },
+      toast: "dialogs.inboxOn.toast",
+    },
     route: {
       kind: "form",
       icon: "sliders",
       title: "dialogs.route.title",
+      callout: {
+        tone: "warning",
+        body: "dialogs.route.callout.body",
+      },
       fields: [
         {
           id: "on",
@@ -1267,6 +1449,101 @@ export const config: PageConfig = {
         id: "confirm",
         label: "dialogs.delivery.confirm.label",
       },
+    },
+    botWebhook: {
+      kind: "form",
+      icon: "link",
+      title: "dialogs.botWebhook.title",
+      body: "dialogs.botWebhook.body",
+      callout: {
+        tone: "warning",
+        body: "dialogs.botWebhook.callout.body",
+      },
+      fields: [
+        {
+          id: "ch",
+          label: "dialogs.botWebhook.fields.ch.label",
+          kind: "select",
+        },
+      ],
+      design: ["fields"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.botWebhook.confirm.label",
+        operation: registerChatBotWebhook,
+      },
+      toast: "dialogs.botWebhook.toast",
+    },
+    botUnanswered: {
+      kind: "confirm",
+      icon: "alert",
+      title: "dialogs.botUnanswered.title",
+      body: "dialogs.botUnanswered.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.botUnanswered.confirm.label",
+        operation: registerChatBotWebhook,
+      },
+      toast: "dialogs.botUnanswered.toast",
+    },
+    botUpdate: {
+      kind: "form",
+      title: "dialogs.botUpdate.title",
+      design: ["fields", "callout", "form"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.botUpdate.confirm.label",
+      },
+    },
+    botRetry: {
+      kind: "confirm",
+      icon: "refresh",
+      title: "dialogs.botRetry.title",
+      body: "dialogs.botRetry.body",
+      callout: {
+        tone: "warning",
+        body: "dialogs.botRetry.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.botRetry.confirm.label",
+        operation: retryChatBotUpdate,
+      },
+      toast: "dialogs.botRetry.toast",
+    },
+    botSettle: {
+      kind: "confirm",
+      icon: "check",
+      title: "dialogs.botSettle.title",
+      body: "dialogs.botSettle.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.botSettle.confirm.label",
+        operation: settleChatBotUpdate,
+      },
+      toast: "dialogs.botSettle.toast",
+    },
+    providers: {
+      kind: "form",
+      icon: "list",
+      title: "dialogs.providers.title",
+      design: ["fields", "fields", "fields", "fields", "fields", "text"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.providers.confirm.label",
+      },
+    },
+    eventOn: {
+      kind: "confirm",
+      icon: "toggle",
+      title: "dialogs.eventOn.title",
+      body: "dialogs.eventOn.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.eventOn.confirm.label",
+        operation: updateNotificationEvent,
+      },
+      toast: "dialogs.eventOn.toast",
     },
   },
 };

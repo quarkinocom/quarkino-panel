@@ -10,6 +10,7 @@ import { blocksOf } from "@/lib/pages/schema";
 import { BlockCard } from "@/lib/pages/block-card";
 
 import { useHasWords } from "./channel-form";
+import { useProviderName } from "./providers";
 import { fieldLabel, holdsSecret, type Channel } from "./notifications";
 
 /** A value a plugin's own settings hold, where it is one a person can read. */
@@ -28,12 +29,16 @@ export function Configuration({ record: channel }: { record: Channel }) {
   const { words } = reading;
   const tPages = useTranslations("pages");
   const has = useHasWords();
+  const providerName = useProviderName();
   const block = blocksOf(config.views.channel!).find(({ id }) => id === "configuration");
   if (block?.type !== "fields") return null;
 
   const own: Record<string, CellValue> = {
     name: channel.name,
-    provider: channel.type,
+    provider:
+      channel.available === false
+        ? words("unavailable-provider", { type: channel.type })
+        : providerName(channel.type),
     destinations: channel.destinationMatch?.map((label) => ({ label, tone: "neutral" as const })),
     "default-for-its-kind": channel.isDefault,
   };

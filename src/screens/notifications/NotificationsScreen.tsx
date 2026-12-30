@@ -7,7 +7,7 @@ import type { PageConfig } from "@/lib/pages/schema";
 
 import { binding } from "./binding";
 import { config } from "./config";
-import { TO_REMINDERS } from "./notifications";
+import { TO_BOTS, TO_REMINDERS } from "./notifications";
 
 const { channels } = config.views;
 /** The page as it was converted, with the way to the reminders its first list lacks. */
@@ -17,7 +17,7 @@ const page: PageConfig =
         ...config,
         views: {
           ...config.views,
-          channels: { ...channels, actions: [TO_REMINDERS, ...(channels.actions ?? [])] },
+          channels: { ...channels, actions: [TO_REMINDERS, TO_BOTS, ...(channels.actions ?? [])] },
         },
       }
     : config;
@@ -36,7 +36,8 @@ export function NotificationsScreen({
     | "template"
     | "reminders"
     | "reminder"
-    | "deliveries";
+    | "deliveries"
+    | "bots";
   params?: PageParams;
 }) {
   const t = useTranslations("screens.notifications");

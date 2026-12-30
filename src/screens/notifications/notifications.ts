@@ -3,6 +3,7 @@ import {
   getNotificationChannel,
   getNotificationEvent,
   getNotificationReminder,
+  listChatBotUpdates,
   listNotificationEvents,
   listNotificationReminders,
   setNotificationRouteOrder,
@@ -116,6 +117,13 @@ export const fieldLabel = (name: string, { words }: Reading, has: (key: string) 
   has(`field.${name}`) ? words(`field.${name}`) : humanised(name);
 
 /** The design has it in a menu above the list, and a list has only buttons there. */
+export const TO_BOTS: PageAction = {
+  id: "bots",
+  label: "words.bots",
+  icon: "message",
+  operation: listChatBotUpdates,
+  to: "view:bots",
+};
 export const TO_REMINDERS: PageAction = {
   id: "reminders",
   label: "words.reminders",
@@ -128,7 +136,6 @@ export const TO_REMINDERS: PageAction = {
 
 /** An event with what only its group says. */
 export type EventRow = NotificationEvent & {
-  groupLabel: string;
   mandatory: boolean;
   marketing: boolean;
 };
@@ -148,9 +155,20 @@ export const eventRows: RowSource<EventRow> = {
 };
 
 export const flatten = (groups: readonly EventGroup[]): EventRow[] =>
-  groups.flatMap(({ label, mandatory, marketing, events }) =>
-    events.map((event) => ({ ...event, groupLabel: label, mandatory, marketing })),
+  groups.flatMap(({ mandatory, marketing, events }) =>
+    events.map((event) => ({ ...event, mandatory, marketing })),
   );
+
+/** Whether any of its routes would carry it. One without cannot be switched on. */
+export const hasRoute = ({ channels }: Pick<NotificationEvent, "channels">) =>
+  channels.some(({ isEnabled }) => isEnabled !== false);
+
+/** The events narrowed to, as the board's tabs have them. */
+export const EVENT_STATES: Record<string, (event: EventRow) => boolean> = {
+  off: ({ isEnabled }) => !isEnabled,
+  on: ({ isEnabled }) => isEnabled,
+  mandatory: ({ mandatory }) => mandatory,
+};
 
 export const EVENT_COLUMNS: readonly PageColumn[] = [
   { id: "event", label: "words.col.event", kind: "title" },
@@ -191,6 +209,13 @@ export const EVENT_ACTIONS: readonly PageAction[] = [
     to: "dialog:eventTest",
   },
   {
+    id: "switch-the-event-on",
+    label: "words.switch-on",
+    icon: "toggle",
+    operation: updateNotificationEvent,
+    to: "dialog:eventOn",
+  },
+  {
     id: "switch-the-event-off",
     label: "words.switch-off",
     icon: "toggle",
@@ -207,7 +232,11 @@ const routedKinds = (event: NotificationEvent) =>
   );
 
 export const eventColumns: ColumnBindings<EventRow> = {
-  event: { value: (event) => ({ title: event.label, subtitle: event.key }), sort: "key" },
+  // What sends it and who gets it, in the core's own words, beside its switch.
+  event: {
+    value: (event) => ({ title: event.label, subtitle: event.description || event.key }),
+    sort: "key",
+  },
   group: {
     value: (event, { words }) => [
       { label: event.groupLabel, tone: "neutral" },
@@ -221,12 +250,16 @@ export const eventColumns: ColumnBindings<EventRow> = {
       ...(event.audienceAdmin ? [audienceChip("ADMIN", reading)] : []),
     ],
   },
-  routes: { value: (event, reading) => routedKinds(event).map((kind) => kindChip(kind, reading)) },
+  routes: {
+    value: (event, reading) =>
+      hasRoute(event)
+        ? routedKinds(event).map((kind) => kindChip(kind, reading))
+        : [{ label: reading.words("routes-off"), tone: "warning" as const }],
+  },
   sms: { value: (event, { words }) => event.smsForm && words(`sms.${event.smsForm}`) },
-  // Off is a question of its own, and on is one of the event's settings.
   on: {
     value: (event) => event.isEnabled,
-    toggle: { on: "event-settings", off: "switch-the-event-off" },
+    toggle: { on: "switch-the-event-on", off: "switch-the-event-off" },
   },
 };
 
@@ -315,6 +348,14 @@ export const stepColumns: ColumnBindings<Step> = {
   },
 };
 
+/** A route as its own test is told of it: only the first step that is on is tried. */
+export const TEST_ROUTE: PageAction = {
+  id: "test-route",
+  label: "words.test-route",
+  icon: "send",
+  operation: testNotificationEvent,
+  to: "dialog:routeTest",
+};
 /** What each route offers. The page draws every one, so the config has no one place for them. */
 export const ORDER_STEPS: PageAction = {
   id: "order-steps",

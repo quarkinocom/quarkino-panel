@@ -1,6 +1,8 @@
 "use client";
+import Link from "next/link";
 import * as React from "react";
 
+import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { ErrorState } from "@/components/ui/error-state";
 import { FormField } from "@/components/ui/form-field";
@@ -10,6 +12,7 @@ import { SkeletonText } from "@/components/ui/skeleton";
 import { isAppError, type AppError } from "@/lib/api/app-error";
 import {
   createNotificationChannel,
+  listFeatures,
   listNotificationProviders,
   updateNotificationChannel,
 } from "@/lib/api/generated/quarkino-operations";
@@ -19,6 +22,7 @@ import type { Answer, Body } from "@/lib/api/shapes";
 import { humanised } from "@/lib/pages/described-fields";
 import type { FormValues } from "@/lib/forms/types";
 import { PageColumns, ReadFailure } from "@/lib/pages/blocks";
+import { useChoices } from "@/lib/pages/choices";
 import { registerPageFields } from "@/lib/pages/fields";
 import { placeRefusal } from "@/lib/pages/PageForm";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
@@ -30,7 +34,6 @@ import {
   connectionOf,
   nameField,
   providerAbout,
-  providerName,
   providersOf,
   routingFields,
   routingOf,
@@ -40,9 +43,22 @@ import {
   useHasWords,
   type ProviderChoice,
 } from "./channel-form";
+import { useProviderName } from "./providers";
 import { KINDS, ownFields, thisChannel, type ConfigField, type Kind } from "./notifications";
 
 registerPageFields();
+
+type Feature = Answer<"listFeatures">["features"][number];
+const FEATURES = [
+  {
+    id: "feature",
+    choices: {
+      operation: listFeatures,
+      pick: ({ features }: Answer<"listFeatures">) => features,
+      choice: ({ key, label }: Feature) => ({ value: key, label }),
+    },
+  },
+];
 
 /** The server names the provider's fields bare, and here they stand under `config`. */
 const placed =
@@ -89,7 +105,13 @@ export function NewChannel() {
   if (!read.record) return <Waiting read={read} />;
 
   const providers = read.record;
-  const provider = providers.find(({ type }) => type === chosen) ?? providers[0];
+  const open = providers.filter(({ featureOff }) => featureOff === null);
+  const provider = open.find(({ type }) => type === chosen) ?? open[0];
+  const closed = [
+    ...new Map(
+      providers.flatMap(({ kind, featureOff }) => (featureOff ? [[kind, featureOff]] : [])),
+    ),
+  ];
   if (!provider) {
     return (
       <Alert variant="info" title={words("no-providers")} message={words("no-providers-body")} />
@@ -133,9 +155,9 @@ export function NewChannel() {
                 >
                   {providers
                     .filter((one) => one.kind === kind)
-                    .map(({ type }) => (
-                      <option key={type} value={type}>
-                        {providerName(type, reading, has)}
+                    .map(({ type, name, featureOff }) => (
+                      <option key={type} value={type} disabled={featureOff !== null}>
+                        {featureOff === null ? name : words("kind-off", { provider: name })}
                       </option>
                     ))}
                 </optgroup>
@@ -148,7 +170,7 @@ export function NewChannel() {
             fields={[
               nameField(reading),
               ...connectionFields(declared, reading, { has }),
-              ...routingFields(reading),
+              ...routingFields(reading, provider.kind),
             ]}
             defaultValues={{ isActive: true }}
             submitLabel={t(view.submit.label)}
@@ -160,7 +182,45 @@ export function NewChannel() {
         </div>
       }
       side={
-        <Alert variant="info" title={words("after-saving")} message={words("after-saving-body")} />
+        <div className="flex flex-col gap-5">
+          {closed.map(([kind, feature]) => (
+            <FeatureFirst key={kind} kind={kind} feature={feature} />
+          ))}
+          <Alert
+            variant="info"
+            title={words("after-saving")}
+            message={words("after-saving-body")}
+          />
+        </div>
+      }
+    />
+  );
+}
+
+/** A kind that cannot have a channel yet, and where what it waits for is switched on. */
+function FeatureFirst({ kind, feature }: { kind: string; feature: string }) {
+  const { offered, reading } = usePage();
+  const { words } = reading;
+  const has = useHasWords();
+  const { byId } = useChoices(FEATURES);
+  return (
+    <Alert
+      variant="info"
+      title={has(`kind.${kind}`) ? words(`kind.${kind}`) : humanised(kind)}
+      message={
+        <div className="flex flex-col items-start gap-3">
+          <p>
+            {words("feature-first", {
+              kind: has(`kind.${kind}`) ? words(`kind.${kind}`) : humanised(kind),
+              feature: byId.feature!.find(({ value }) => value === feature)?.label ?? feature,
+            })}
+          </p>
+          {offered(listFeatures) && (
+            <Button asChild size="sm" variant="outline">
+              <Link href="/system/features">{words("to-features")}</Link>
+            </Button>
+          )}
+        </div>
       }
     />
   );
@@ -173,6 +233,7 @@ export function EditChannel() {
   const { words } = reading;
   const refused = useRefused(updateNotificationChannel);
   const has = useHasWords();
+  const providerName = useProviderName();
   const read = useRecord(thisChannel);
   // What is typed, for what it changes about the secrets held.
   const [typed, setTyped] = React.useState<unknown>(undefined);
@@ -207,7 +268,7 @@ export function EditChannel() {
       main={
         <div className="flex flex-col gap-5">
           <p className="text-theme-sm text-foreground-muted">
-            <bdi>{providerName(channel.type, reading, has)}</bdi>
+            <bdi>{providerName(channel.type)}</bdi>
             {" · "}
             {words("provider-fixed")}
           </p>
@@ -215,7 +276,7 @@ export function EditChannel() {
             fields={[
               nameField(reading),
               ...connectionFields(declared, reading, { stored: channel, has }),
-              ...routingFields(reading),
+              ...routingFields(reading, channel.kind),
             ]}
             defaultValues={{
               name: channel.name,

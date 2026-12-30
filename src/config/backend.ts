@@ -188,6 +188,11 @@ export const experimentalOperations: readonly string[] = [
   // The deposits screen: every wallet's top-ups, read-only. Nothing promised lists them.
   "listWalletDeposits",
   "countWalletDeposits",
+  // The chat bots' page: a webhook told to a messenger, and what to do with what it posted.
+  "listChatBotUpdates",
+  "registerChatBotWebhook",
+  "retryChatBotUpdate",
+  "settleChatBotUpdate",
   "getWalletDeposit",
   // What shipping's registries hold: the product kinds, the time zones, the rule
   // types and the carrier providers. The rule builder and the carrier and window
@@ -202,6 +207,11 @@ export const experimentalOperations: readonly string[] = [
   // first or does the second.
   "listLabelsOnRecord",
   "updateLabel",
+  // A step recorded by hand on an order's, a case's or an entry's timeline.
+  "recordTimelineNode",
+  // What each of the assistant's actions is called, beside how many of its
+  // suggestions were kept. Without it the table shows bare keys.
+  "listAssistActions",
   // The stock locations a transfer moves between: without the list, the move of
   // stock asks for raw location ids. It does not yet say what each one holds.
   "listStockLocations",
@@ -267,6 +277,13 @@ export const sharedOperations: SharedOperations = {
     "updateLabel",
     "deleteLabel",
     "setLabelOperators",
+    "listLabelOperators",
+    // The assistant's model vendors, and what they cost.
+    "listAutomationProviders",
+    "createAutomationProvider",
+    "updateAutomationProvider",
+    "deleteAutomationProvider",
+    "getSuggestionQuality",
     // Where notifications go through, and what was delivered.
     "listNotificationChannels",
     "listNotificationDeliveries",

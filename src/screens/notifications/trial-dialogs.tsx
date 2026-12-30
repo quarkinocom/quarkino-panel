@@ -1,5 +1,6 @@
 "use client";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import * as React from "react";
 
 import { Alert } from "@/components/ui/alert";
@@ -19,8 +20,20 @@ import type { CustomDialogProps, RequestParts } from "@/lib/pages/binding";
 import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 
-import type { Channel, NotificationEvent, OpenText } from "./notifications";
+import {
+  routeName,
+  type Channel,
+  type NotificationEvent,
+  type OpenText,
+  type Route,
+} from "./notifications";
 import { outcomeOf, sentTextOutcome, type Outcome } from "./trials";
+
+/** What only the operator can put right, on their own account. */
+const MINE_TO_FIX: ReadonlySet<string> = new Set([
+  "notification.test_send_phone_unverified",
+  "notification.test_send_no_push_device",
+]);
 
 /**
  * Something tried once, and what came of it.
@@ -38,7 +51,7 @@ function TrialDialog({
   read,
   onClose,
 }: {
-  id: "verify" | "test" | "eventTest" | "testSend";
+  id: "verify" | "test" | "eventTest" | "routeTest" | "testSend";
   name: string;
   /** Whether people get a message from it. */
   sends: boolean;
@@ -72,6 +85,7 @@ function TrialDialog({
               tone: "danger",
               title: words(sends ? "test-bad" : "check-bad"),
               lines: [isAppError(error) ? error.message : tPages("not-saved-body")],
+              toAccount: isAppError(error) && MINE_TO_FIX.has(error.key ?? ""),
             },
       );
     } finally {
@@ -95,11 +109,20 @@ function TrialDialog({
             <Alert
               variant={outcome.tone}
               title={outcome.title}
-              message={outcome.lines.map((line) => (
-                <span key={line} dir="auto" className="block wrap-anywhere">
-                  {line}
-                </span>
-              ))}
+              message={
+                <>
+                  {outcome.lines.map((line) => (
+                    <span key={line} dir="auto" className="block wrap-anywhere">
+                      {line}
+                    </span>
+                  ))}
+                  {outcome.toAccount && (
+                    <Button asChild size="sm" variant="outline" className="mt-3">
+                      <Link href="/account">{words("to-my-account")}</Link>
+                    </Button>
+                  )}
+                </>
+              }
             />
           )}
         </div>
@@ -166,9 +189,27 @@ export function EventTestDialog({ record, onClose }: CustomDialogProps) {
   );
 }
 
+/** One route's own test: its first step that is on, and never a fallback. */
+export function RouteTestDialog({ record, onClose }: CustomDialogProps) {
+  const { audience, kind } = record as Route;
+  const { reading } = usePage();
+  return (
+    <TrialDialog
+      id="routeTest"
+      name={routeName({ audience, kind }, reading)}
+      sends
+      operation={testNotificationEvent}
+      parts={{ body: { audience, channelKind: kind } satisfies Body<"testNotificationEvent"> }}
+      read={(answer) => outcomeOf(answer as Answer<"testNotificationEvent">, reading, "test")}
+      onClose={onClose}
+    />
+  );
+}
+
 /** One text as it is saved. There is no place for an address, and the server refuses one. */
 export function TestSendDialog({ record, onClose }: CustomDialogProps) {
-  const { audience, locale, name } = record as OpenText;
+  const { audience, eventKey, kind, locale, name } = record as OpenText;
+  const { params } = usePage();
   const { reading } = usePage();
   return (
     <TrialDialog
@@ -176,7 +217,10 @@ export function TestSendDialog({ record, onClose }: CustomDialogProps) {
       name={name}
       sends
       operation={testSendNotificationTemplate}
-      parts={{ body: { audience, locale } satisfies Body<"testSendNotificationTemplate"> }}
+      parts={{
+        params: { key: eventKey ?? params.key ?? "", channelKind: kind },
+        body: { audience, locale } satisfies Body<"testSendNotificationTemplate">,
+      }}
       read={(answer) => sentTextOutcome(answer as Answer<"testSendNotificationTemplate">, reading)}
       onClose={onClose}
     />

@@ -21,6 +21,8 @@ import "../../src/screens/notifications/OrderDialog.tsx";
 import "../../src/screens/notifications/PreviewDialog.tsx";
 import "../../src/screens/notifications/trial-dialogs.tsx";
 import "../../src/screens/notifications/typed-dialogs.tsx";
+import "../../src/screens/notifications/bot-dialogs.tsx";
+import "../../src/screens/notifications/RecheckDialog.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
 const as = { permissions: ["notifications.*"] };
@@ -278,15 +280,15 @@ test("every provider is offered by name, and nothing asks for JSON", async () =>
   const provider = (await screen.findByLabelText(/^Provider/)) as HTMLSelectElement;
   const names = [...provider.options].map(({ textContent }) => textContent);
   assert.deepEqual(names, [
-    "Email through an SMTP server",
-    "SMS through IPPanel",
-    "SMS through Twilio",
-    // A module's own provider, which the panel has no words for, is still offered.
+    "Email (SMTP)",
+    "SMS (IPPanel)",
+    "SMS (Twilio)",
+    // One the core has no name for is offered by its code.
     "SMS_EXAMPLE",
     "Browser notifications (Web Push)",
-    "App notifications (Firebase)",
-    "Telegram or Bale bot",
-    "Inbox in the account",
+    "Phone app notifications (Firebase)",
+    "Messenger bot (Telegram or Bale)",
+    "In-app inbox",
   ]);
   assert.ok(screen.queryByText(/JSON/) === null);
   assert.ok(screen.queryByText("Another provider") === null);
@@ -428,15 +430,10 @@ test("somebody who may only look is offered no change and no test", async () => 
 
 /* ---- Events -------------------------------------------------------------- */
 
-test("an event's group is named in the reader's language, not by its key", async () => {
+test("an event's group is said in the core's own words", async () => {
   renderScreen(event("auth.otp"), as);
   assert.ok(await screen.findByText("Account security"));
   assert.ok(screen.queryByText("account_security") === null);
-});
-
-test("an event's group is named in Persian for a Persian reader", async () => {
-  renderScreen(event("auth.otp"), { ...as, locale: "fa" });
-  assert.ok(await screen.findByText("امنیت حساب"));
 });
 
 test("the events of every group are drawn, with what their group says", async () => {
@@ -507,18 +504,248 @@ test("a route a channel can carry says nothing of it", async () => {
   assert.ok(screen.queryByText("No active SMS channel") === null);
 });
 
-test("switching an event off asks for its key", async () => {
+test("an event of a mandatory group keeps its switch on, and says why", async () => {
+  renderScreen(<NotificationsScreen view="events" />, as);
+  const row = await screen.findByRole("row", { name: /Sign-in code/ });
+  assert.ok(within(row).getByText(/^This group is mandatory/));
+  await openMenuOf(row);
+  assert.ok(await screen.findByRole("menuitem", { name: "Open" }));
+  assert.equal(screen.queryByRole("menuitem", { name: "Switch the event off" }), null);
+});
+
+test("an event with no route on cannot be switched on, and says so", async () => {
+  renderScreen(<NotificationsScreen view="events" />, as);
+  const row = await screen.findByRole("row", { name: /Abandoned cart/ });
+  assert.ok(within(row).getByText("Every route off"));
+  assert.ok(within(row).getByText(/^It has no route that is on/));
+});
+
+test("an event is switched off once it is asked about", async () => {
   const { sent } = renderScreen(<NotificationsScreen view="events" />, as);
-  await chooseIn(/Sign-in code/, "Switch the event off");
+  await chooseIn(/Order placed/, "Switch the event off");
   const dialog = await screen.findByRole("alertdialog");
-  const off = within(dialog).getByRole("button", { name: "Switch off" }) as HTMLButtonElement;
-  assert.equal(off.disabled, true);
-  fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "auth.otp" } });
-  fireEvent.click(off);
+  assert.equal(writes(sent).length, 0);
+  fireEvent.click(within(dialog).getByRole("button", { name: "Switch off" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
-  assert.equal(call(writes(sent)[0]!), "PATCH /admin/notifications/events/auth.otp");
+  assert.equal(call(writes(sent)[0]!), "PATCH /admin/notifications/events/order.placed");
   assert.deepEqual(writes(sent)[0]!.body, { isEnabled: false });
 });
+
+test("the events can be narrowed to a group without asking the server again", async () => {
+  const { sent } = renderScreen(<NotificationsScreen view="events" />, {
+    ...as,
+    search: "?f.group=marketing",
+  });
+  assert.ok(await screen.findByRole("row", { name: /Abandoned cart/ }));
+  assert.equal(screen.queryByRole("row", { name: /Order placed/ }), null);
+  assert.equal(
+    sent.some(({ query }) => query && "group" in query),
+    false,
+  );
+});
+
+test("each route has a test of its own, told which it is", async () => {
+  const { sent } = renderScreen(event(), as);
+  await screen.findByRole("heading", { name: "SMS · user" });
+  const buttons = screen.getAllByRole("button", { name: "Test this route" });
+  fireEvent.click(buttons[1]!);
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Send test" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(call(writes(sent)[0]!), "POST /admin/notifications/events/order.placed/test");
+  assert.deepEqual(writes(sent)[0]!.body, { audience: "USER", channelKind: "sms" });
+});
+
+test("a test only the operator's own phone stands in the way of leads to their account", async () => {
+  renderScreen(channel("ntc_sms"), {
+    ...as,
+    answer: ({ method }) =>
+      method === "POST"
+        ? {
+            ok: false,
+            status: 400,
+            body: {
+              error: {
+                code: "BAD_REQUEST",
+                key: "notification.test_send_phone_unverified",
+                message: "Verify your own phone first.",
+              },
+            },
+          }
+        : null,
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Send a test" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Send to me" }));
+  assert.ok(await within(dialog).findByText("Verify your own phone first."));
+  assert.equal(
+    within(dialog).getByRole("link", { name: "Open My account" }).getAttribute("href"),
+    "/account",
+  );
+});
+
+/* ---- Patterns ------------------------------------------------------------ */
+
+test("the events with no pattern yet are listed, and one is bound from its row", async () => {
+  renderScreen(channel("ntc_sms"), as);
+  fireEvent.mouseDown(await screen.findByRole("tab", { name: /Approved patterns/ }), { button: 0 });
+  const row = await screen.findByRole("row", { name: /Order shipped/ });
+  assert.ok(within(row).getByText("On, not arriving"));
+  await openMenuOf(row);
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Bind a pattern" }));
+  const dialog = await screen.findByRole("dialog");
+  assert.ok(await within(dialog).findByText("This event’s variables: orderNumber"));
+});
+
+test("checking a pattern again sends the same binding", async () => {
+  const { sent } = renderScreen(channel("ntc_sms"), as);
+  fireEvent.mouseDown(await screen.findByRole("tab", { name: /Approved patterns/ }), { button: 0 });
+  await openMenuOf(await screen.findByRole("row", { name: /otp-fa-1/ }));
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Check again" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Check" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(call(writes(sent)[0]!), "PUT /admin/notifications/channels/ntc_sms/patterns");
+  assert.ok(await within(dialog).findByText(/waiting/));
+});
+
+/* ---- Switching a channel on, and kinds that are off ----------------------- */
+
+test("a channel that is off is switched on from its own page", async () => {
+  const { sent } = renderScreen(channel("ntc_sms"), {
+    ...as,
+    answer: ({ method, path }) =>
+      method === "GET" && path === "/admin/notifications/channels/ntc_sms"
+        ? {
+            ok: true,
+            status: 200,
+            body: {
+              id: "ntc_sms",
+              name: "Pattern SMS",
+              type: "SMS_IPPANEL",
+              kind: "sms",
+              isActive: false,
+              isDefault: false,
+              config: {},
+              configFields: [],
+            },
+          }
+        : null,
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Switch on" }));
+  const dialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Switch on" }));
+  await waitFor(() => assert.deepEqual(writes(sent)[0]?.body, { isActive: true }));
+});
+
+test("a kind whose feature is off cannot be chosen, and says what to switch on", async () => {
+  const provider = (
+    kind: string,
+    type: string,
+    localizedLabel: string,
+    featureOff: string | null,
+  ) => ({
+    kind,
+    featureOff,
+    limits: { bodyMaxChars: null, buttonDataMaxBytes: null, buttonsMax: null, smsParts: null },
+    providers: [{ type, kind, labelKey: null, localizedLabel, configFields: [] }],
+  });
+  renderScreen(<NotificationsScreen view="channelNew" />, {
+    permissions: [...as.permissions, "features.list"],
+    answer: ({ path }) =>
+      path === "/admin/notifications/providers/"
+        ? {
+            ok: true,
+            status: 200,
+            body: {
+              channels: [
+                provider("chat", "CHAT_BOT_API", "Messenger bot", "chat_notifications"),
+                provider("inbox", "INBOX", "In-app inbox", null),
+              ],
+            },
+          }
+        : null,
+  });
+  const off = (await screen.findByRole("option", {
+    name: "Messenger bot · its feature is off",
+  })) as HTMLOptionElement;
+  assert.equal(off.disabled, true);
+  assert.equal(
+    screen.getByRole("link", { name: "Features" }).getAttribute("href"),
+    "/system/features",
+  );
+  // The inbox asks for a name, and has no destinations to choose among.
+  assert.ok(screen.getByLabelText(/^Name/));
+  assert.equal(screen.queryByLabelText(/^Destinations/), null);
+});
+
+/* ---- Chat bots ------------------------------------------------------------ */
+
+const bots = <NotificationsScreen view="bots" />;
+
+test("a kept payment says what was paid and where to look for it, and is put aside once", async () => {
+  const { sent } = renderScreen(bots, { permissions: [...as.permissions, "payments.*"] });
+  await chooseIn(/payment/, "Details");
+  const dialog = await screen.findByRole("dialog");
+  assert.ok(within(dialog).getByText("250,000 Toman"));
+  assert.equal(
+    within(dialog).getByRole("link", { name: "Find the payment" }).getAttribute("href"),
+    "/commerce/payment-transactions?q=REF-77",
+  );
+  fireEvent.click(within(dialog).getByRole("button", { name: "Settle" }));
+  const ask = await screen.findByRole("alertdialog");
+  fireEvent.click(within(ask).getByRole("button", { name: "Settle" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(call(writes(sent)[0]!), "POST /admin/chat-bots/updates/cbu_1/settle");
+});
+
+test("an update that was handled is not offered to be tried again", async () => {
+  renderScreen(bots, as);
+  await openMenuOf(await screen.findByRole("row", { name: /message/ }));
+  assert.ok(await screen.findByRole("menuitem", { name: "Details" }));
+  assert.equal(screen.queryByRole("menuitem", { name: "Retry" }), null);
+});
+
+test("a webhook the messenger never answered about is finished by asking again", async () => {
+  let posts = 0;
+  const { sent } = renderScreen(bots, {
+    ...as,
+    answer: ({ method, path }) => {
+      if (method === "GET" && path === "/admin/notifications/channels/") {
+        const body = {
+          channels: [
+            {
+              id: "ntc_bot",
+              name: "Support bot",
+              kind: "chat",
+              type: "CHAT_BOT_API",
+              isActive: true,
+              isDefault: true,
+              config: {},
+            },
+          ],
+        };
+        return { ok: true, status: 200, body };
+      }
+      if (method !== "POST" || (posts += 1) > 1) return null;
+      const error = {
+        code: "BAD_GATEWAY",
+        key: "chat_bots.webhook.unanswered",
+        message: "The messenger did not answer.",
+      };
+      return { ok: false, status: 502, body: { error } };
+    },
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Register bot webhook" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.click(await within(dialog).findByRole("button", { name: "Register and rotate" }));
+  assert.ok(await within(dialog).findByText("The messenger did not answer."));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Try again" }));
+  assert.ok(await within(dialog).findByText("https://api.example.test/webhooks/chat/ntc_bot"));
+  assert.equal(writes(sent).length, 2);
+});
+
+/* ---- Routes and texts ----------------------------------------------------- */
 
 test("a route’s step is changed where it stands, and the primary is not removed", async () => {
   const { sent } = renderScreen(event(), as);

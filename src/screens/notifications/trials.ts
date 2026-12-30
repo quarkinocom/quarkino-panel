@@ -6,6 +6,8 @@ export interface Outcome {
   tone: "success" | "warning" | "danger";
   title: string;
   lines: readonly string[];
+  /** The operator's own phone or browser is what is missing, and is set up on their account. */
+  toAccount?: boolean;
 }
 
 type Trial = Answer<"testNotificationChannel">;
@@ -16,18 +18,18 @@ export function outcomeOf(
   { words }: Reading,
   said: "check" | "test",
 ): Outcome {
+  // What stopped it is the server's own sentence, in the reader's language.
   const why = ok
     ? words(`${said}-ok-body`)
-    : // What stopped it says more than what went wrong after.
-      blockedBy
-      ? words(`blocked.${blockedBy}`)
+    : blockedBy
+      ? error || words(`blocked.${blockedBy}`)
       : words(`reason.${reason ?? "unknown"}`);
   return {
     tone: ok ? "success" : "danger",
     title: words(`${said}-${ok ? "ok" : "bad"}`),
     lines: [
       why,
-      ...(!ok && error ? [error] : []),
+      ...(!ok && error && !blockedBy ? [error] : []),
       ...(correlationId ? [words("correlation", { id: correlationId })] : []),
     ],
   };
