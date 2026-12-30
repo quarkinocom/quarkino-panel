@@ -11,7 +11,7 @@ import {
   ItemGroup,
   ItemTitle,
 } from "@/components/ui/item";
-import { Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle } from "@/components/ui/modal";
+import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/ui/modal";
 import { isAppError, type AppError } from "@/lib/api/app-error";
 import { listOrganizationMembers } from "@/lib/api/generated/quarkino-operations";
 import { Note } from "@/lib/pages/PageDialogs";
@@ -45,9 +45,7 @@ export function NoAdministrator({ error, onClose }: { error: AppError; onClose: 
   const more = typeof total === "number" ? total - named.length : 0;
   return (
     <Modal isOpen onClose={onClose} layout="sections">
-      <ModalHeader>
-        <ModalTitle>{words("refused-title")}</ModalTitle>
-      </ModalHeader>
+      <ModalHeader title={words("refused-title")} />
       <ModalBody scroll className="flex flex-col gap-5">
         <p className="text-theme-sm text-foreground">{error.message}</p>
         {named.length > 0 && (

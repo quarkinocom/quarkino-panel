@@ -29,7 +29,7 @@ import {
   type Entry,
   type Visit,
 } from "./audit";
-import { LogAbove, VisitsAbove } from "./Above";
+import { LogAbove, VisitsAbove } from "./above-the-log";
 import { knownType } from "./activity";
 import { EntryDialog } from "./EntryDialog";
 import { ExportDialog } from "./ExportDialog";

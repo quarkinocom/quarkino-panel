@@ -67,13 +67,13 @@ function boundsOf({ key, type, config }: Setting, { words, locale }: Reading): s
   const say = (value: unknown) =>
     typeof value === "number" ? new Intl.NumberFormat(locale).format(value) : null;
   const hole = ZERO_OR[key];
-  if (hole) return [words("zero-or", { min: say(hole[0])!, max: say(hole[1])! })];
+  if (hole) return [words("zero-or", { low: say(hole[0])!, high: say(hole[1])! })];
   const min = say(config?.min);
   const max = say(config?.max);
   return [
-    ...(min && max ? [words("bounds", { min, max })] : []),
-    ...(min && !max ? [words("at-least", { min })] : []),
-    ...(max && !min ? [words("at-most", { max })] : []),
+    ...(min && max ? [words("bounds", { low: min, high: max })] : []),
+    ...(min && !max ? [words("at-least", { low: min })] : []),
+    ...(max && !min ? [words("at-most", { high: max })] : []),
     ...(config?.integer === true ? [words("whole")] : []),
   ];
 }

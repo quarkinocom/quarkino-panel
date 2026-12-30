@@ -341,7 +341,7 @@
       "{count, plural, one {# payment mandate} other {# payment mandates}}"
     ],
     "moved.CouponRedemption": [
-      "{count, plural, other {# استفاده از کوپن}}",
+      "{count, plural, other {# استفاده از کد تخفیف}}",
       "{count, plural, one {# coupon use} other {# coupon uses}}"
     ],
     "moved.StockWaitlistEntry": [

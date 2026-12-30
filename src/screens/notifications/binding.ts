@@ -46,8 +46,8 @@ import { Bots } from "./Bots";
 import { unsettled, type Update } from "./bots";
 import { EventAbout } from "./EventAbout";
 import { Events } from "./Events";
-import { ChannelHistory, EventHistory } from "./History";
-import { BoundPatterns, MissingPatterns } from "./Patterns";
+import { ChannelHistory, EventHistory } from "./record-history";
+import { BoundPatterns, MissingPatterns } from "./bound-patterns";
 import type { Pattern } from "./patterns";
 import { providerNames } from "./providers";
 import {

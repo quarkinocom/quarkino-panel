@@ -36,7 +36,7 @@ import { fillPath } from "@/lib/pages/schema";
 import { currentOf } from "@/lib/workspace/resolve";
 import { useWorkspace } from "@/lib/workspace/WorkspaceProvider";
 
-import { registerImageField } from "./ImageField";
+import { registerImageField } from "./image-field";
 import {
   byGroup,
   clearKey,

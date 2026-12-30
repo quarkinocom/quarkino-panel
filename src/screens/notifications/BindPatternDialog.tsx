@@ -16,7 +16,7 @@ import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
 import { PageForm } from "@/lib/pages/lazy-page-form";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
-import type { Unbound } from "./Patterns";
+import type { Unbound } from "./bound-patterns";
 import { PatternCheck } from "./PatternCheck";
 import { useEvents } from "./useEvents";
 import { patternBody, patternFields, type Pattern } from "./patterns";

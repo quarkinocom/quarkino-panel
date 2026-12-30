@@ -33,7 +33,7 @@ import { instantOf } from "@/lib/instant";
 import { savedViewsFor } from "../saved-views";
 
 import { AbsorbDialog } from "./AbsorbDialog";
-import { DeactivateDialog, DemoteDialog } from "./AccountDialogs";
+import { DeactivateDialog, DemoteDialog } from "./account-dialogs";
 import { AddressBook } from "./AddressBook";
 import { DeleteUserDialog } from "./DeleteUserDialog";
 import { CustomerGroups } from "./CustomerGroups";

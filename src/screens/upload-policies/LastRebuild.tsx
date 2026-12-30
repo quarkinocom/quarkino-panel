@@ -90,6 +90,7 @@ function Standing({ record, own }: { record: PolicyDetail; own: Regeneration }) 
                 <StatusChip tone={TONES[last.status]}>{words(`state-${last.status}`)}</StatusChip>
               </span>
             ),
+            missingReason: "",
           },
           at("requested", last.requestedAt, "not-started"),
           at("started", last.startedAt, "not-started"),

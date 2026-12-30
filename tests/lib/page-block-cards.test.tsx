@@ -60,5 +60,5 @@ test("a block drawn in its own card takes the head into it, and draws it once", 
   const titles = await screen.findAllByRole("heading", { name: "You" });
   assert.equal(titles.length, 1);
   const card = cardOf(titles[0]!);
-  assert.ok(card && within(card).getByText("Name"), "the head is not inside the card");
+  assert.ok(card && within(card).getByText("First name"), "the head is not inside the card");
 });

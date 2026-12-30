@@ -126,11 +126,11 @@
     ],
     "clear-secret": ["پاک کردن «{label}»", "Clear “{label}”"],
     "clear-help": ["با ذخیره، مقدارش خالی می‌شود.", "Saving empties it."],
-    "bounds": ["از {min} تا {max}", "{min} to {max}"],
-    "at-least": ["دست‌کم {min}", "At least {min}"],
-    "at-most": ["حداکثر {max}", "At most {max}"],
+    "bounds": ["از {low} تا {high}", "{low} to {high}"],
+    "at-least": ["دست‌کم {low}", "At least {low}"],
+    "at-most": ["حداکثر {high}", "At most {high}"],
     "whole": ["عدد صحیح", "a whole number"],
-    "zero-or": ["صفر، یا از {min} تا {max}", "0, or {min} to {max}"],
+    "zero-or": ["صفر، یا از {low} تا {high}", "0, or {low} to {high}"],
     "theirs": [
       "{reason} مقدار تازه: {value}. نوشته‌ی شما هنوز اینجاست؛ اگر لازم است دوباره ذخیره کنید.",
       "{reason} Their value: {value}. What you typed is still here; save again if you need to."

@@ -260,7 +260,7 @@
     ],
     "reassign-count": [
       "{count, plural, other {# نفر}} آن را دارند یا دعوت‌نامه‌ی بازی برای آن دارند. بگویید به کدام نقش بروند.",
-      "{count, plural, one {# person holds} other {# people hold}} it or {count, plural, one {has} other {have}} an open invitation to it. Choose the role they move to."
+      "{count, plural, one {# person holds it or has} other {# people hold it or have}} an open invitation to it. Choose the role they move to."
     ],
     "history-by": ["{name}: {what}", "{name}: {what}"],
     "history-system": ["سامانه", "The system"],
