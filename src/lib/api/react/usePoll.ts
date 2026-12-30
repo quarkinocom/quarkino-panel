@@ -14,6 +14,8 @@ export interface UsePollOptions<T> {
   /** Off until there is something to watch — a job id, a started export. */
   enabled?: boolean;
   policy?: PollPolicy;
+  /** Another number asks again after the work has settled: the same job was set going once more. */
+  round?: number;
 }
 
 /**
@@ -38,7 +40,7 @@ export function usePoll<T>(
   resource: string,
   path: string,
   id: string,
-  { settled, enabled = true, policy = DEFAULT_POLL_POLICY }: UsePollOptions<T>,
+  { settled, enabled = true, policy = DEFAULT_POLL_POLICY, round = 0 }: UsePollOptions<T>,
 ) {
   const api = useApi();
   const root = useKeyRoot();
@@ -70,7 +72,7 @@ export function usePoll<T>(
     });
     poller.start();
     return () => poller.stop();
-  }, [enabled, path, intervalMs, backoff, ceilingMs, giveUpAfterMs]);
+  }, [enabled, path, round, intervalMs, backoff, ceilingMs, giveUpAfterMs]);
 
   return {
     data: query.data,

@@ -288,7 +288,8 @@
     "dl-retry": ["تلاش دوباره", "Try again"],
     "preset-of": ["ستون‌ها از «{name}»", "Columns from “{name}”"],
     "save-columns": ["ذخیرهٔ این ستون‌ها", "Save these columns"],
-    "open-twin": ["بازکردن «{name}»", "Open “{name}”"]
+    "open-twin": ["بازکردن «{name}»", "Open “{name}”"],
+    "open-import": ["باز کردن ورودی", "Open the import"]
   },
   "ids": {},
   "kinds": [],

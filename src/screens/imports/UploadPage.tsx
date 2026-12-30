@@ -1,5 +1,6 @@
 "use client";
 import { Upload } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
@@ -19,7 +20,25 @@ import { ReadFailure } from "@/lib/pages/blocks";
 import { usePageHeading } from "@/lib/pages/own-heading";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
-import { type Importer } from "./imports";
+import { rememberPass, SMALL_FILE, type Importer } from "./imports";
+
+/** The import of places, whose template has a column for each language. */
+export const PLACES = "geo.divisions";
+const PLACES_GUIDE =
+  "https://github.com/quarkinocom/quarkino-core/blob/main/docs/imports/divisions-migration.md";
+
+/** What an operator who brings their own places has to know. */
+export function PlacesNotes() {
+  const { words } = usePage().reading;
+  return (
+    <Alert
+      variant="info"
+      title={words("places-guide")}
+      message={words("places-template")}
+      link={{ href: PLACES_GUIDE, text: words("places-guide") }}
+    />
+  );
+}
 
 /**
  * One import: what its file must hold, the values it asks for, the file, and
@@ -35,6 +54,7 @@ export function UploadPage() {
     operation: listImporters,
     pick: (answer: Answer<"listImporters">) => answer.importers ?? [],
   });
+  const client = useQueryClient();
   const picker = React.useRef<HTMLInputElement>(null);
   const [file, setFile] = React.useState<File | null>(null);
   const [values, setValues] = React.useState<Record<string, string>>({});
@@ -74,8 +94,11 @@ export function UploadPage() {
         job?: { id?: string };
       };
       const id = answer.job?.id;
-      if (id) tools.go("preview", { key, id });
-      else setRefusal(words("upload-no-job"));
+      if (id) {
+        // The page it goes on to checks it at once.
+        rememberPass(client, id, { check: true, small: file.size < SMALL_FILE });
+        tools.go("preview", { key, id });
+      } else setRefusal(words("upload-no-job"));
     } catch (error) {
       setRefusal(isAppError(error) ? error.message : words("upload-failed"));
     } finally {
@@ -127,6 +150,7 @@ export function UploadPage() {
               {words("template")}
             </Button>
           </div>
+          {key === PLACES && <PlacesNotes />}
         </CardContent>
       </Card>
 

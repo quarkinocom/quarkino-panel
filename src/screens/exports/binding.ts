@@ -541,7 +541,8 @@ export const binding: PageBinding = {
   },
   actions: {
     download: { when: collectable, request: ({ id }: Listed) => ({ params: { id: id! } }) },
-    cancel: { when: running },
+    // An import is stopped on its own page, which says what becomes of what it wrote.
+    cancel: { when: (job: Listed) => running(job) && job.direction !== "IMPORT" },
     "use-in-an-export": { query: ({ id }: Preset) => ({ preset: id! }) },
     "switch-on": { when: (one: ScheduleRow) => one.isEnabled === false },
     "switch-off": { when: (one: ScheduleRow) => one.isEnabled === true },

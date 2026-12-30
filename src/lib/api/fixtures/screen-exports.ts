@@ -22,13 +22,12 @@ import {
 import type { Answer, Body, Row } from "../shapes.ts";
 import { file, ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
-type Job = Row<"listExportJobs", "jobs">;
 type Preset = Row<"listExportPresets", "presets">;
 type Schedule = Row<"listExportSchedules", "schedules">;
 type Run = Row<"listExportScheduleRuns", "runs">;
 type Exporter = Row<"listExporters", "exporters">;
 
-const job = (id: string, more: Partial<Job>): Job => ({
+const job = (id: string, more: Partial<DetailedJob>): DetailedJob => ({
   id,
   definitionKey: "people.customers",
   direction: "EXPORT",
@@ -51,7 +50,18 @@ const job = (id: string, more: Partial<Job>): Job => ({
   ...more,
 });
 
-const JOBS: Job[] = [
+/** A big file of places, taken in the background. */
+const PLACES: Partial<DetailedJob> = {
+  definitionKey: "geo.divisions",
+  direction: "IMPORT",
+  format: "XLSX",
+  fileName: "places.xlsx",
+  rowCount: 18400,
+  expiresAt: null,
+  createdAt: "2026-11-28T09:00:00.000Z",
+};
+
+const JOBS: DetailedJob[] = [
   job("tj_running", {
     status: "RUNNING",
     progress: 62,
@@ -110,8 +120,89 @@ const JOBS: Job[] = [
     failedCount: 3,
     expiresAt: null,
     createdAt: "2026-11-29T09:00:00.000Z",
+    importResult: {
+      mode: "best_effort",
+      counts: { created: 184, updated: 19, skipped: 4, failed: 3 },
+      failedRows: 3,
+      abortedWithoutWriting: false,
+    },
+  }),
+  // The ways an import stands or ends, each a job of its own.
+  job("tj_places_run", {
+    ...PLACES,
+    status: "RUNNING",
+    progress: 34,
+    finishedAt: null,
+    importPreview: { totalRows: 18400, counts: { create: 17910, update: 220, skip: 270 } },
+  }),
+  job("tj_places_stopped", {
+    ...PLACES,
+    importResult: {
+      mode: "best_effort",
+      cancelled: true,
+      counts: { created: 6160, updated: 80, skipped: 160, failed: 0 },
+      failedRows: 0,
+      abortedWithoutWriting: false,
+      skipCounts: { "transfer.import.division.skip.edited": 160 },
+      skips: [{ rowNumber: 408, column: "name_fa", key: "transfer.import.division.skip.edited" }],
+    },
+  }),
+  job("tj_places_cancelled", {
+    ...PLACES,
+    status: "FAILED",
+    errorKey: "transfer.import.cancelled",
+  }),
+  job("tj_places_stalled", { ...PLACES, status: "FAILED", errorKey: "transfer.failed_stalled" }),
+  job("tj_places_forbidden", {
+    ...PLACES,
+    status: "QUEUED",
+    progress: 0,
+    errorKey: "transfer.import_forbidden",
+  }),
+  job("tj_customers", {
+    definitionKey: "people.customers",
+    direction: "IMPORT",
+    fileName: "customers.csv",
+    rowCount: 240,
+    failedCount: 0,
+    expiresAt: null,
+    importResult: {
+      mode: "best_effort",
+      counts: { created: 32, updated: 201, skipped: 7, failed: 0 },
+      failedRows: 0,
+      abortedWithoutWriting: false,
+      kept: [
+        {
+          rowNumber: 5,
+          column: "addressLine1",
+          action: "update",
+          key: "transfer.import.customer.address_kept",
+        },
+      ],
+      keptCounts: { "transfer.import.customer.address_kept": 3 },
+    },
   }),
 ];
+
+/**
+ * The jobs of one session, which exports and imports share: an import is read as a
+ * job like any other. What a run becomes is kept beside it, for the read after next.
+ */
+export interface JobStore {
+  jobs: DetailedJob[];
+  next: Map<string, Partial<DetailedJob>>;
+}
+export type DetailedJob = NonNullable<Answer<"getExportJob">["job"]>;
+
+export const jobStore = (): JobStore => ({ jobs: structuredClone(JOBS), next: new Map() });
+
+/** Sets a job going: it is read as running once, and then as what it came to. */
+export function runJob({ jobs, next }: JobStore, id: string, became: Partial<DetailedJob>) {
+  const found = jobs.find((one) => one.id === id);
+  if (!found) return;
+  Object.assign(found, { status: "RUNNING", progress: 46, errorKey: null, finishedAt: null });
+  next.set(id, { progress: 100, finishedAt: "2026-12-19T10:00:00.000Z", ...became });
+}
 
 const EXPORTERS: Exporter[] = [
   {
@@ -256,8 +347,9 @@ const QUOTA: Answer<"getExportQuota"> = {
   requestLimit: { max: 30, timeWindow: "1 hour" },
 };
 
-export function exportAnswers(): FixtureAnswer[] {
-  let jobs = structuredClone(JOBS);
+export function exportAnswers(store: JobStore): FixtureAnswer[] {
+  const { jobs, next } = store;
+  const read = new Set<string>();
   let presets = structuredClone(PRESETS);
   let schedules = structuredClone(SCHEDULES);
 
@@ -267,7 +359,14 @@ export function exportAnswers(): FixtureAnswer[] {
       (request) =>
         paged(
           "jobs",
-          jobs.filter(({ status }) => !request.query.status || status === request.query.status),
+          jobs
+            .filter(({ status }) => !request.query.status || status === request.query.status)
+            // What a file would do, and did, is on the job itself and not in the list.
+            .map((one) =>
+              Object.fromEntries(
+                Object.entries(one).filter(([key]) => !/^import(Preview|Result)$/.test(key)),
+              ),
+            ),
           request,
         ),
     ],
@@ -275,7 +374,13 @@ export function exportAnswers(): FixtureAnswer[] {
       getExportJob,
       ({ params }) => {
         const found = jobs.find(({ id }) => id === params.id);
-        return found ? ok({ job: found }) : jobMissing();
+        if (!found) return jobMissing();
+        const became = next.get(found.id!);
+        if (became && read.delete(found.id!)) {
+          Object.assign(found, became);
+          next.delete(found.id!);
+        } else if (became) read.add(found.id!);
+        return ok({ job: structuredClone(found) });
       },
     ],
     [
@@ -293,7 +398,7 @@ export function exportAnswers(): FixtureAnswer[] {
           startedAt: null,
           expiresAt: null,
         });
-        jobs = [made, ...jobs];
+        jobs.unshift(made);
         return ok({ job: made }, 202);
       },
     ],

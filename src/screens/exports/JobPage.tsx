@@ -14,6 +14,7 @@ import {
   downloadExportJob,
   getExportJob,
   cancelExportJob,
+  listImporters,
 } from "@/lib/api/generated/quarkino-operations";
 import { usePoll } from "@/lib/api/react/usePoll";
 import type { Answer } from "@/lib/api/shapes";
@@ -128,7 +129,7 @@ export function JobPage() {
           </div>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          {(state === "queued" || state === "running") && (
+          {running(job) && (
             <Progress
               label={words("f-progress")}
               value={state === "running" ? (job.progress ?? 0) : undefined}
@@ -157,7 +158,16 @@ export function JobPage() {
                 {words("download")}
               </Button>
             )}
-            {running(job) && offered(cancelExportJob) && (
+            {job.direction === "IMPORT" && job.definitionKey && offered(listImporters) && (
+              <Button asChild variant="outline">
+                <Link
+                  href={`/data/imports/${encodeURIComponent(job.definitionKey)}/jobs/${encodeURIComponent(id)}`}
+                >
+                  {words("open-import")}
+                </Link>
+              </Button>
+            )}
+            {running(job) && job.direction !== "IMPORT" && offered(cancelExportJob) && (
               <Button
                 type="button"
                 variant="outline"
@@ -178,15 +188,17 @@ export function JobPage() {
           </div>
         </CardContent>
       </Card>
-      {refused && <Alert variant="danger" title={refused.message} />}
-      {(state === "queued" || state === "running") && (
+      {refused && (
+        <Alert variant="danger" title={words("dl-not-recorded")} message={refused.message} />
+      )}
+      {running(job) && (
         <Alert
           variant="info"
           title={words("building-title")}
           message={status === "gave-up" ? words("polling-gave-up") : words("building-body")}
         />
       )}
-      {(state === "queued" || state === "running") && (
+      {running(job) && (
         <Alert variant="warning" title={words("live-title")} message={words("live-note")} />
       )}
       {state === "ready" && (

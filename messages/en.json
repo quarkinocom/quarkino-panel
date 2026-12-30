@@ -29318,7 +29318,8 @@
         "dl-retry": "Try again",
         "preset-of": "Columns from “{name}”",
         "save-columns": "Save these columns",
-        "open-twin": "Open “{name}”"
+        "open-twin": "Open “{name}”",
+        "open-import": "Open the import"
       }
     },
     "audit": {
@@ -29929,12 +29930,54 @@
         "apply": {
           "title": "Apply this file?",
           "callout": {
-            "body": "There is no undo. Old values stay in each record’s history. Mails and steps the panel’s own screens run are not run here."
+            "body": "There is no undo. Old values stay in each record’s history. Mails and steps the panel’s own screens run are not run here. If the connection drops, the job goes on; look at it in My jobs before you try again."
           },
           "confirm": {
             "label": "Apply"
           },
-          "toast": "The file was applied"
+          "toast": "Being applied in the background"
+        },
+        "applyPlaces": {
+          "title": "This file is big; how should it be applied?",
+          "body": "“All or nothing” was refused for more than 2,000 rows: until it ends, edits to places wait, and so does a customer saving an address in a place this file changes. Reading the site and checkout never wait.",
+          "callout": {
+            "body": "The preview is kept; you do not need to upload the file again."
+          },
+          "confirm": {
+            "label": "Apply"
+          },
+          "toast": "Being applied in the background"
+        },
+        "stopPreview": {
+          "title": "Stop the preview of “{name}”?",
+          "body": "Nothing is written yet, and nothing will be. The file stays, and you can preview it again at any time.",
+          "confirm": {
+            "label": "Stop"
+          },
+          "toast": "Stop asked"
+        },
+        "stopBest": {
+          "title": "Stop applying “{name}”?",
+          "body": "This file is written row by row. The rows written until it stops stay and are not undone; the rest of the file is not tried.",
+          "confirm": {
+            "label": "Stop"
+          },
+          "toast": "Stop asked"
+        },
+        "stopAll": {
+          "title": "Stop applying “{name}”?",
+          "body": "This file is all or nothing: if you stop it, nothing is written. You can then preview it again without a new upload.",
+          "confirm": {
+            "label": "Stop"
+          },
+          "toast": "Stop asked"
+        },
+        "notPreviewable": {
+          "title": "It cannot be previewed again",
+          "body": "That import is running, or has written records, so it can no longer be previewed. Upload the file again to start a new import.",
+          "confirm": {
+            "label": "Upload the file again"
+          }
         },
         "pick": {
           "fields": {
@@ -30113,7 +30156,84 @@
         "apply-nothing-title": "Nothing would be written",
         "apply-warn-title": "There is no undo",
         "upload-of": "{name} · {key}",
-        "count-total": "{count, plural, one {# kind of import} other {# kinds of import}}"
+        "count-total": "{count, plural, one {# kind of import} other {# kinds of import}}",
+        "e-division-key_required": "A place needs a key: it is what names it in a file.",
+        "e-division-key_invalid": "“{value}” is not a key: use lower-case letters, digits, “.”, “_” or “-”, up to 64 characters.",
+        "e-division-duplicate_key": "The key “{value}” is on an earlier row of this file. A key names one place.",
+        "e-division-level_invalid": "“{value}” is not a level: use PROVINCE, CITY, TOWN or NEIGHBOURHOOD.",
+        "e-division-parent_required": "A place needs a parent: a place’s key, a country code (IR), a province’s ISO code (IR-23) or a pack’s key.",
+        "e-division-parent_is_self": "A place cannot be its own parent (“{value}”).",
+        "e-division-unknown_parent": "There is no place “{value}”: name a place on an earlier row, one already in the tree, or a country code.",
+        "e-division-level_not_deeper": "A place sits below its parent’s level, and a town does not sit under a city (level / parent’s level: {value}).",
+        "e-division-level_above_children": "This place has places under it that would no longer be below a {value}.",
+        "e-division-name_required": "A place needs a name in English.",
+        "e-division-name_too_long": "A name is at most {value} characters.",
+        "e-division-name_required_in_locale": "A place in this country needs a name in this language ({value}). Enable the language if the column is missing.",
+        "e-division-name_taken": "Another place under the same parent, named by another key or a pack, is already called “{value}”.",
+        "e-division-iso_invalid": "“{value}” is not an ISO code this place may carry: only a province has one, and it starts with its country’s code.",
+        "e-division-iso_taken": "The province with the ISO code “{value}” is already named by another key or a pack.",
+        "e-division-coordinate_out_of_range": "“{value}” is out of range: a latitude is between -90 and 90, a longitude between -180 and 180.",
+        "e-division-skip-unchanged": "The place already holds what this row says: nothing to change.",
+        "e-division-skip-edited": "The place was edited in the panel since a file wrote it, and the panel’s value is kept.",
+        "e-division-skip-own_names": "The place was there before any file named it and keeps its own names; this row only gave it its key.",
+        "e-division-skip-deleted": "The place was deleted in the panel after a file made it, and a file does not bring it back.",
+        "e-division-skip-deleted_with_parent": "The place was deleted in the panel with the place above it, and a file does not bring either back.",
+        "e-division-skip-adopted": "A division pack took this place over, and its key is the pack’s now. Edit the place in the panel.",
+        "e-customer-address_kept": "The address in this row differs from the customer’s own, which an import does not overwrite. The customer’s address was kept.",
+        "skipped": "Skipped",
+        "not-tried": "Not tried",
+        "s-waiting": "Waiting for a preview",
+        "s-previewing": "Previewing",
+        "s-previewed": "Previewed",
+        "s-applying": "Applying",
+        "s-stop-asked": "Stop asked",
+        "s-stopped": "Stopped",
+        "s-failed": "Failed",
+        "s-kept": "{count, plural, one {# address kept} other {# addresses kept}}",
+        "leave-title": "You may leave this page",
+        "leave-preview": "The file is checked in the background. Whenever you come back, the result is here and under My jobs. Nothing is written yet.",
+        "leave-apply": "It goes on in the background. The result comes here and under My jobs.",
+        "rows-checked": "Rows checked",
+        "rows-done": "Rows done",
+        "stop": "Stop",
+        "stopping-title": "One moment",
+        "stopping-body": "It goes on for at most 200 more rows, then stops. If it had reached the end of the file, it finishes.",
+        "stop-either": "If this file is written row by row, the rows already written stay and the rest is not tried. If it is all or nothing, nothing is written.",
+        "stopped-preview": "Nothing was written",
+        "stopped-preview-body": "The file is still here; you do not need to upload it again.",
+        "check-ended": "The check did not finish",
+        "check-ended-body": "Nothing is written and the file is still here. Check it again.",
+        "stopped-title": "{count, plural, one {# row was written and stays} other {# rows were written and stay}}",
+        "stopped-body": "The rest of the file was not tried. To go on, upload the same file again; rows that are already right are skipped.",
+        "cancelled-title": "The import was stopped. Nothing was written.",
+        "cancelled-body": "To start again, take a new preview; you do not need to upload the file again.",
+        "stalled-title": "It stopped halfway",
+        "stalled-body": "Part of it may have been written. Upload the file again; the preview shows what is left.",
+        "forbidden-title": "You do not hold the right to this import",
+        "forbidden-body": "When its turn came you no longer held the right in the organisation you uploaded the file in, or were no longer a member of it. Nothing was written. Trying again does not help; ask that organisation’s administrator for the right. After that, preview this same file again.",
+        "upload-again": "Upload the file again",
+        "approve-again": "Check again to apply",
+        "approve-again-body": "A preview’s approval stays only in the window that took it, and lasts thirty minutes.",
+        "valid-until": "Valid until {time}",
+        "phone-title": "A new phone stays unverified",
+        "phone-body": "A number this file changes is no longer verified, until the person proves it again.",
+        "t-skips": "Why some rows are skipped (samples)",
+        "t-skipped": "Skipped rows",
+        "t-kept": "Written, a part kept",
+        "t-kept-samples": "Will be written, a part kept (samples)",
+        "skips-note": "After you apply, skipped rows are listed with their line: up to 200 for each reason, with the full count of each.",
+        "reason-count": "{reason} ({count, number})",
+        "places-guide": "Guide to moving your places",
+        "places-template": "The template has one name column per enabled language. After enabling a language, download the template again.",
+        "big-best": "Best effort (recommended)",
+        "big-best-sub": "One row at a time; nothing is held for long",
+        "big-all": "All or nothing, in a quiet hour",
+        "big-all-sub": "About 12 s for 2,000 rows, 7 minutes for 30,000",
+        "tax-class_not_found": "There is no tax class “{value}”.",
+        "tax-class_inactive": "The tax class “{value}” is retired.",
+        "failed-body": "The system does not say the exact cause. Part of the file may have been written; check it again to see what is left.",
+        "leave-apply-all": "It goes on in the background. Until it ends, edits to places wait.",
+        "read-again": "Read again"
       }
     },
     "storage": {

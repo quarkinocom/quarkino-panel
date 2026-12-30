@@ -67,7 +67,7 @@ import { refundAttemptAnswers } from "./screen-refund-attempts.ts";
 import { transactionAnswers } from "./screen-transactions.ts";
 import { walletAnswers } from "./screen-wallets.ts";
 import { exportDestinationAnswers } from "./screen-export-destinations.ts";
-import { exportAnswers } from "./screen-exports.ts";
+import { exportAnswers, jobStore } from "./screen-exports.ts";
 import { auditAnswers } from "./screen-audit.ts";
 import { importAnswers } from "./screen-imports.ts";
 import { savedViewAnswers } from "./screen-saved-views.ts";
@@ -87,7 +87,7 @@ function matched(pattern: string, path: string): Record<string, string> | null {
   return params;
 }
 
-const everyAnswer = () => [
+const everyAnswer = (transfers = jobStore()) => [
   ...currencyAnswers(),
   ...accountAnswers(),
   ...featureAnswers(),
@@ -147,9 +147,9 @@ const everyAnswer = () => [
   ...refundAttemptAnswers(),
   ...reservationAnswers(),
   ...exportDestinationAnswers(),
-  ...exportAnswers(),
+  ...exportAnswers(transfers),
   ...auditAnswers(),
-  ...importAnswers(),
+  ...importAnswers(transfers),
   ...savedViewAnswers(),
 ];
 

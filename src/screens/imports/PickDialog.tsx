@@ -21,8 +21,7 @@ import { type Importer } from "./imports";
  * on to that import's own page. Nothing is sent from here.
  */
 export function PickDialog({ onClose }: CustomDialogProps) {
-  const { config, reading, t, tools } = usePage();
-  const { words } = reading;
+  const { config, t, tools } = usePage();
   const tPages = useTranslations("pages");
   const dialog = config.dialogs.pick!;
   const all = useRecord<Importer[]>({

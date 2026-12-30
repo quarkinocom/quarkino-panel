@@ -1,11 +1,13 @@
-import { listImporters, downloadImportTemplate } from "@/lib/api/generated/quarkino-operations";
+import { listImporters } from "@/lib/api/generated/quarkino-operations";
 import type { Answer } from "@/lib/api/shapes";
 import type { FormDialogBinding, ListBinding, PageBinding } from "@/lib/pages/binding";
 
 import { ApplyDialog } from "./ApplyDialog";
 import { ImportPage } from "./ImportPage";
 import { type Importer } from "./imports";
+import { NotPreviewableDialog } from "./NotPreviewableDialog";
 import { PickDialog } from "./PickDialog";
+import { StopDialog } from "./StopDialog";
 import { UploadPage } from "./UploadPage";
 
 const list: ListBinding<Importer> = {
@@ -14,14 +16,14 @@ const list: ListBinding<Importer> = {
   // The server answers every importer the caller may write, at once.
   pick: (answer: Answer<"listImporters">) => answer.importers ?? [],
   rowId: (importer) => importer.key!,
-  rowName: (importer, { words }) => importer.label ?? importer.key ?? "",
+  rowName: (importer) => importer.label ?? importer.key ?? "",
   rowParams: (importer) => ({ key: importer.key! }),
-  searchText: (importer, { words }) =>
+  searchText: (importer) =>
     [importer.label ?? importer.key ?? "", importer.label, importer.key].join(" "),
   counts: [{ words: "count-total" }],
   columns: {
     name: {
-      value: (importer, { words }) => importer.label ?? importer.key ?? "",
+      value: (importer) => importer.label ?? importer.key ?? "",
     },
     key: { value: (importer) => importer.key },
     match: { value: (importer) => importer.matchColumns?.join(", ") },
@@ -48,6 +50,11 @@ export const binding: PageBinding = {
   dialogs: {
     template: template as FormDialogBinding<unknown>,
     apply: { kind: "custom", Component: ApplyDialog },
+    applyPlaces: { kind: "custom", Component: ApplyDialog },
+    stopPreview: { kind: "custom", Component: StopDialog },
+    stopBest: { kind: "custom", Component: StopDialog },
+    stopAll: { kind: "custom", Component: StopDialog },
+    notPreviewable: { kind: "custom", Component: NotPreviewableDialog },
     pick: { kind: "custom", Component: PickDialog },
   },
 };
