@@ -144,6 +144,8 @@ export interface Problem {
   at: string;
   key: string;
   values?: Record<string, number>;
+  /** The server's own sentence, in place of a key. */
+  said?: string;
 }
 
 function settingProblem(setting: Setting, value: unknown): Omit<Problem, "at"> | null {
@@ -167,6 +169,54 @@ function settingProblem(setting: Setting, value: unknown): Omit<Problem, "at"> |
   }
 }
 
+const orderOf = (value: unknown): number | null => {
+  if (typeof value === "number") return value;
+  const at = typeof value === "string" ? Date.parse(value) : Number.NaN;
+  return Number.isNaN(at) ? null : at;
+};
+
+/**
+ * What the settings owe each other, as the server declares it: some of which one
+ * is needed, and pairs whose second comes after the first.
+ */
+function togetherProblems(
+  at: string,
+  holds: Record<string, unknown>,
+  { atLeastOneOf = [], increasing = [] }: Partial<Pick<RuleType, "atLeastOneOf" | "increasing">>,
+): Problem[] {
+  const problems: Problem[] = [];
+  if (atLeastOneOf.length > 0 && !atLeastOneOf.some((name) => isSet(holds[name]))) {
+    // Beside each of two, and once where there are many.
+    const beside = atLeastOneOf.length > 2 ? atLeastOneOf.slice(0, 1) : atLeastOneOf;
+    problems.push(...beside.map((name) => ({ at: `${at}.${name}`, key: "one-of" })));
+  }
+  for (const [first, second] of increasing) {
+    const from = orderOf(holds[first!]);
+    const to = orderOf(holds[second!]);
+    if (from !== null && to !== null && to <= from)
+      problems.push({ at: `${at}.${second}`, key: "after" });
+  }
+  return problems;
+}
+
+/**
+ * What the server found wrong inside the rules it was sent, on the rows they are
+ * now: `[1].config.maxTotal` is the second rule sent, and a row with no type is not sent.
+ */
+export function refusedProblems(
+  model: RulesModel,
+  inside: Readonly<Record<string, string>>,
+): Problem[] {
+  const sent = model.rows.filter((row) => row.type !== "");
+  return Object.entries(inside).flatMap(([path, said]) => {
+    const [, index, setting] = /^\[(\d+)\](?:\.config\.(.+)|\..*)?$/.exec(path) ?? [];
+    const row = index === undefined ? undefined : sent[Number(index)];
+    if (!row) return [];
+    const inner = setting?.replace(/\[(\d+)\]\.?/g, ".$1.").replace(/\.$/, "");
+    return [{ at: inner ? `${row.id}.${inner}` : row.id, key: "refused", said }];
+  });
+}
+
 export function problemsOf(model: RulesModel): Problem[] {
   const problems: Problem[] = [];
   // Rules nobody touched go back as they came, so they are not this form's to refuse.
@@ -180,6 +230,7 @@ export function problemsOf(model: RulesModel): Problem[] {
     if (!row.touched) continue;
     const type = typeOf(types, row.type);
     if (!type || type.legacy) continue;
+    problems.push(...togetherProblems(row.id, row.config, type));
     for (const setting of type.settings) {
       const value = row.config[setting.name];
       const at = `${row.id}.${setting.name}`;
@@ -191,6 +242,9 @@ export function problemsOf(model: RulesModel): Problem[] {
             const wrong = settingProblem(inner, one[inner.name]);
             if (wrong) problems.push({ at: `${at}.${n}.${inner.name}`, ...wrong });
           }
+          problems.push(
+            ...togetherProblems(`${at}.${n}`, one, { atLeastOneOf: setting.atLeastOneOf }),
+          );
         });
       }
     }

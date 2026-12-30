@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { codesIn, makeCodes, writtenTwice } from "../../src/screens/coupons/codes.ts";
 import { RULE_TYPES } from "../../src/lib/api/fixtures/screen-coupons.ts";
 import {
   blankRow,
@@ -12,6 +13,7 @@ import {
   offeredTypes,
   placeOf,
   problemsOf,
+  refusedProblems,
   readRules,
   withSetting,
   writeRules,
@@ -94,6 +96,46 @@ test("what is missing or out of range is found, setting by setting", () => {
     { at: `${uses.id}.maxTotal`, key: "at-least", values: { min: 1 } },
     { at: `${tiered.id}.tiers.0.minCents`, key: "required" },
   ]);
+});
+
+test("what the settings owe each other is found: one of two, one in each row, and an order", () => {
+  const uses = blankRow("gate", "USAGE_LIMIT");
+  const window = {
+    ...blankRow("gate", "WINDOW"),
+    config: { startsAt: "2026-12-22T00:00:00Z", endsAt: "2026-12-19T00:00:00Z" },
+  };
+  const tiered = { ...blankRow("effect", "TIERED"), config: { tiers: [{ minCents: 1000 }] } };
+  assert.deepEqual(problemsOf(touched({ rows: [uses, window, tiered], dirty: true })), [
+    { at: `${uses.id}.maxTotal`, key: "one-of" },
+    { at: `${uses.id}.maxPerCustomer`, key: "one-of" },
+    { at: `${window.id}.endsAt`, key: "after" },
+    { at: `${tiered.id}.tiers.0.percent`, key: "one-of" },
+    { at: `${tiered.id}.tiers.0.cents`, key: "one-of" },
+  ]);
+});
+
+test("a refusal's path finds its row and setting among the rules that were sent", () => {
+  const untyped = blankRow("gate");
+  const uses = blankRow("gate", "USAGE_LIMIT");
+  const model = { rows: [untyped, uses], dirty: true };
+  assert.deepEqual(refusedProblems(model, { "[0].config.maxTotal": "Too few." }), [
+    { at: `${uses.id}.maxTotal`, key: "refused", said: "Too few." },
+  ]);
+  assert.deepEqual(
+    refusedProblems(model, { "[0].config.tiers[1].percent": "No." })[0]!.at,
+    `${uses.id}.tiers.1.percent`,
+  );
+  assert.deepEqual(refusedProblems(model, { "[0].type": "No." })[0]!.at, uses.id);
+  assert.deepEqual(refusedProblems(model, { "[7].config.x": "Gone." }), []);
+});
+
+test("codes are made once each, and one typed twice is found", () => {
+  const codes = makeCodes("YALDA-", 200);
+  assert.equal(new Set(codes).size, 200);
+  assert.ok(codes.every((code) => /^YALDA-[A-HJKMNP-Z2-9]{6}$/.test(code)));
+  assert.deepEqual(codesIn(" one\n\nTwo \n"), ["ONE", "TWO"]);
+  assert.deepEqual(writtenTwice(["A", "B", "A"]), { code: "A", first: 1, second: 3 });
+  assert.equal(writtenTwice(["A", "B"]), null);
 });
 
 test("rules nobody touched are not refused, however the form would judge them", () => {

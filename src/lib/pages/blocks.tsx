@@ -254,6 +254,7 @@ function TableBlock({
       card={block.card}
       bindings={binding.columns}
       rowActions={block.rowActions}
+      open={block.open}
       label={t(block.title ?? "title")}
       rows={rows}
       query={query}

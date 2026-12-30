@@ -23930,6 +23930,9 @@
             }
           },
           "filters": {
+            "promotion": {
+              "label": "Promotion"
+            },
             "created": {
               "label": "Created"
             }
@@ -23941,6 +23944,9 @@
             },
             "desc": {
               "label": "Text for the buyer"
+            },
+            "promo": {
+              "label": "Rules from"
             },
             "used": {
               "label": "Used"
@@ -23974,6 +23980,11 @@
               "label": "Delete"
             }
           },
+          "bulk": {
+            "delete": {
+              "label": "Delete"
+            }
+          },
           "empty": {
             "title": "No coupon codes yet",
             "body": "Make a code with its rules.",
@@ -23996,8 +24007,19 @@
             "open-the-promotion": {
               "label": "Open the promotion"
             },
+            "copy-the-code": {
+              "label": "Copy the code",
+              "toast": "Code copied"
+            },
             "delete": {
               "label": "Delete"
+            }
+          },
+          "callout": {
+            "title": "The promotion decides this code’s rules",
+            "body": "It is published, so the code’s own rules no longer count and cannot be changed here. Edit the promotion’s draft and publish it.",
+            "action": {
+              "label": "Open the promotion"
             }
           },
           "tabs": {
@@ -24015,10 +24037,17 @@
                     "on": {
                       "label": "On"
                     },
+                    "promotion": {
+                      "label": "Promotion"
+                    },
                     "updated": {
                       "label": "Updated"
                     }
                   }
+                },
+                "a-code-leaked": {
+                  "title": "A code leaked?",
+                  "body": "Switch it off: every cart drops it at the next read. Deleting also removes its uses, so the budget can be spent twice."
                 }
               },
               "label": "Overview",
@@ -24029,6 +24058,10 @@
                       "label": "Times used"
                     }
                   }
+                },
+                "rules-in-force-version-3": {
+                  "title": "Rules in force",
+                  "note": "Every condition must hold; the discounts add up and never exceed the things they apply to."
                 }
               }
             },
@@ -24039,12 +24072,30 @@
                   "body": "{rules}"
                 }
               }
+            },
+            "history": {
+              "label": "History",
+              "main": {
+                "from-the-audit-log": {
+                  "title": "From the audit log",
+                  "note": "The log says who and when, not what changed."
+                }
+              }
             }
           }
         },
         "form": {
           "title": "New coupon code",
           "subtitle": "The code is saved with the rules written here.",
+          "side": {
+            "no-limit": {
+              "title": "No limit?",
+              "body": "Without a usage limit anybody can use the code any number of times. Are you sure?"
+            },
+            "callout": {
+              "body": "The code gets a promotion of its own, unpublished. Until it is published, these rules decide."
+            }
+          },
           "sections": {
             "code": {
               "title": "The code itself",
@@ -24079,6 +24130,12 @@
         },
         "edit": {
           "title": "Edit FREESHIP",
+          "side": {
+            "free-delivery": {
+              "title": "Free delivery",
+              "body": "The delivery the buyer chooses costs nothing, at the checkout and on a desk’s draft."
+            }
+          },
           "sections": {
             "code": {
               "title": "The code itself",
@@ -24154,6 +24211,12 @@
             "edit-the-draft": {
               "label": "Edit the draft"
             },
+            "try-on-a-sample-cart": {
+              "label": "Try on a sample cart"
+            },
+            "mint-codes": {
+              "label": "Mint codes"
+            },
             "publish": {
               "label": "Publish"
             }
@@ -24168,6 +24231,9 @@
         },
         "rulebook": {
           "actions": {
+            "try-it": {
+              "label": "Try it"
+            },
             "edit-the-draft": {
               "label": "Edit the draft"
             },
@@ -24176,8 +24242,18 @@
             }
           },
           "more": {
+            "mint-codes": {
+              "label": "Mint codes"
+            },
             "rename": {
               "label": "Rename"
+            }
+          },
+          "callout": {
+            "title": "The draft differs from the published version",
+            "body": "Draft changes affect no code until published. The draft is not checked until then; try it before publishing.",
+            "action": {
+              "label": "Try it"
             }
           },
           "tabs": {
@@ -24185,7 +24261,7 @@
               "side": {
                 "audience": {
                   "title": "Audience",
-                  "note": "An Audience rule needs a saved view of the publisher’s own; only its role, status and dates count.",
+                  "note": "An Audience rule needs a saved view; only its role, status and dates count.",
                   "rows": {
                     "saved-view": {
                       "label": "Saved view"
@@ -24218,6 +24294,9 @@
                     "published": {
                       "label": "Published"
                     },
+                    "published-by": {
+                      "label": "Published by"
+                    },
                     "audience": {
                       "label": "Audience"
                     }
@@ -24226,6 +24305,33 @@
                 "rules-of-this-version-immutable": {
                   "title": "Rules of this version (cannot change)",
                   "note": "Only the newest version can be read; there is no going back to an older one."
+                }
+              }
+            },
+            "codes": {
+              "label": "Codes",
+              "main": {
+                "this-promotion-s-codes": {
+                  "title": "This promotion’s codes",
+                  "actions": {
+                    "mint-codes": {
+                      "label": "Mint codes"
+                    },
+                    "all-in-the-codes-list": {
+                      "label": "All in the codes list"
+                    }
+                  },
+                  "columns": {
+                    "c": {
+                      "label": "Code"
+                    },
+                    "s": {
+                      "label": "Status"
+                    },
+                    "u": {
+                      "label": "Used"
+                    }
+                  }
                 }
               }
             }
@@ -24243,7 +24349,7 @@
                 },
                 "aud": {
                   "label": "Audience (saved view)",
-                  "help": "Only your own views of the users list. The publisher must own it too."
+                  "help": "Only your own views of the users list. A colleague may still publish it."
                 }
               }
             },
@@ -24272,6 +24378,13 @@
           },
           "toast": "Code deleted"
         },
+        "rulesGoverned": {
+          "title": "The rules were not saved",
+          "body": "{reason}",
+          "confirm": {
+            "label": "Open the promotion"
+          }
+        },
         "newRulebook": {
           "fields": {
             "name": {
@@ -24297,9 +24410,62 @@
           },
           "toast": "Name saved"
         },
+        "preview": {
+          "fields": {
+            "cur": {
+              "label": "Currency"
+            },
+            "at": {
+              "label": "At",
+              "help": "To try a day to come."
+            },
+            "lines": {
+              "columns": {
+                "unit-price": {
+                  "label": "Unit price"
+                },
+                "qty": {
+                  "label": "Qty"
+                },
+                "collections": {
+                  "label": "Collections"
+                },
+                "brand": {
+                  "label": "Brand"
+                }
+              },
+              "label": "Cart lines",
+              "add": "Another line"
+            },
+            "grp": {
+              "label": "Customer group"
+            },
+            "vip": {
+              "label": "VIP"
+            },
+            "prior": {
+              "label": "Has prior orders"
+            },
+            "aud": {
+              "label": "In the audience"
+            },
+            "used": {
+              "label": "Uses so far"
+            },
+            "dest": {
+              "label": "Destination country and province"
+            }
+          },
+          "title": "Try the draft on a sample cart",
+          "body": "The draft is worked out on the cart and buyer you describe here; nothing is written or counted. Real brands, collections and customers are not looked up: state what the rules ask.",
+          "confirm": {
+            "label": "Try"
+          },
+          "toast": "Tried; nothing was saved"
+        },
         "publish": {
           "title": "Publish “{name}”?",
-          "body": "The draft is checked and copied into a new version, which never changes. From now every newly typed code of this promotion is judged by it. Carts that already hold a code keep the previous version until it is removed and typed again.",
+          "body": "The draft is checked and copied into a new version, which never changes. From now every newly typed code of this promotion is judged by it. Carts that already hold a code keep the previous version for as long as the shop holds a cart’s pieces.",
           "callout": {
             "body": "Publishing cannot be undone: there is no unpublish and no going back. To correct it, put the right rules in the draft and publish again."
           },
@@ -24307,6 +24473,44 @@
             "label": "Publish"
           },
           "toast": "A new version is published"
+        },
+        "publishEmpty": {
+          "title": "Publish with no rules?",
+          "callout": {
+            "body": "The draft has no rules. Add at least one discount first."
+          },
+          "confirm": {
+            "label": "Publish anyway"
+          },
+          "toast": "Published"
+        },
+        "mint": {
+          "fields": {
+            "prefix": {
+              "label": "Prefix"
+            },
+            "count": {
+              "label": "How many",
+              "help": "The codes are generated on this page, and seen before they are sent."
+            },
+            "codes": {
+              "label": "Codes (one per line)"
+            },
+            "desc": {
+              "label": "Text for the buyer"
+            },
+            "on": {
+              "label": "Create switched on"
+            }
+          },
+          "title": "Mint codes for “{name}”",
+          "callout": {
+            "body": "All are made or none (1 to 200). A usage limit counted over the promotion counts across all of them."
+          },
+          "confirm": {
+            "label": "Mint {count, plural, one {# code} other {# codes}}"
+          },
+          "toast": "{count, plural, one {# code minted} other {# codes minted}}"
         }
       },
       "words": {
@@ -24451,7 +24655,9 @@
             "whole": "Enter a whole number.",
             "at-least": "Enter {min, number} or more.",
             "at-most": "Enter {max, number} or less.",
-            "between": "Enter a number from {min, number} to {max, number}."
+            "between": "Enter a number from {min, number} to {max, number}.",
+            "one-of": "One of these is needed.",
+            "after": "It must come after the one before it."
           },
           "governed": "This code follows its promotion’s published rules, so the rules saved on the code itself are not used. Change them in the promotion.",
           "no-currency": "The shop’s main currency could not be read, so amounts cannot be changed here right now.",
@@ -24542,7 +24748,56 @@
         "rb-audience-unread": "A view you cannot see",
         "count-total": "{count, plural, one {# code} other {# codes}}",
         "figure-on": "On",
-        "figure-off": "Off"
+        "figure-off": "Off",
+        "history-by": "{name} · {what}",
+        "history-system": "System",
+        "history-none": "Nothing recorded yet",
+        "history-hidden": "Your role cannot read the audit log.",
+        "rb-published-by": "{name}",
+        "rb-no-codes": "This promotion has no codes yet",
+        "try-yes": "Yes",
+        "try-no": "No",
+        "try-result": "Result",
+        "try-eligible": "Eligible",
+        "try-discount": "Discount",
+        "try-free": "Free delivery",
+        "try-price": "Unit price",
+        "try-qty": "Quantity",
+        "try-collections": "Collections",
+        "try-brand": "Brand",
+        "try-line": "Line {n, number}",
+        "try-remove-line": "Remove line {n, number}",
+        "try-time": "Time to try at",
+        "try-used-all": "Uses over the promotion",
+        "try-used-one": "Uses by this customer",
+        "try-country": "Destination country",
+        "try-place": "Destination province or city",
+        "try-no-group": "The default group",
+        "try-why": "Why not?",
+        "why": {
+          "min_subtotal": "The cart is under the minimum total.",
+          "min_items": "The cart holds fewer pieces than the minimum.",
+          "no_eligible_items": "No line is within the code’s scope.",
+          "not_active_yet": "The code’s window has not opened.",
+          "expired": "The code’s window is over.",
+          "usage_limit_reached": "The limit in all is reached.",
+          "usage_limit_reached_customer": "This customer’s limit is reached.",
+          "first_orders_only": "It is for a first order only.",
+          "not_on_account": "This customer is not on the list allowed.",
+          "members_only": "It is for VIP customers only.",
+          "already_used": "This customer has used it already.",
+          "wrong_currency": "The cart’s currency is not accepted.",
+          "wrong_customer_group": "The customer’s group is not accepted.",
+          "wrong_destination": "The destination is not accepted.",
+          "destination_unknown": "A rule asks for a destination and none was given.",
+          "not_in_audience": "The customer is not in the audience.",
+          "signin_to_use": "It is only for a signed-in customer.",
+          "other": "The promotion refused this cart ({key})."
+        },
+        "mint-generate": "Generate again",
+        "mint-count": "Between 1 and 200 codes are needed.",
+        "mint-twice": "Code {code} appears twice: at number {first, number} and number {second, number}.",
+        "codes": "{count, plural, one {# code} other {# codes}}"
       }
     },
     "tax": {

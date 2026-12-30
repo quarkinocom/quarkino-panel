@@ -375,12 +375,15 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
         // the first of the block's actions, under the id `each` gave it there.
         const added = entry.add && (slug(english(entry.add.label)) || "item");
         const footId = added && (recipe.ids?.[`${at}.actions.${added}`] ?? added);
+        const open = entry.open && !omitted(`${at}.open`) ? entry.open : undefined;
+        if (open) targets.push({ at, to: open });
         return {
           type: "table",
           ...shared,
           columns: drawn,
           card: card(at, entry, drawn),
           rowActions: actions(`${at}.rowActions`, entry.rowActions),
+          open,
           foot: footId && shared.actions?.[0]?.id === footId ? footId : undefined,
         };
       }

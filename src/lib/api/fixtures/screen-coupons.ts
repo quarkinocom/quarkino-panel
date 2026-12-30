@@ -7,6 +7,8 @@ import {
   listCouponRulebooks,
   listCouponRuleTypes,
   listCoupons,
+  mintRulebookCoupons,
+  previewCouponRulebook,
   publishCouponRulebook,
   updateCoupon,
   updateCouponRulebook,
@@ -75,19 +77,31 @@ const ruleType = (
   type: string,
   kind: RuleType["kind"],
   shapes: Shape[],
-  more: { legacy?: boolean; rows?: Record<string, Shape[]> } = {},
+  more: {
+    legacy?: boolean;
+    rows?: Record<string, Shape[]>;
+    /** Of which one is needed: among the settings, or in each row of one. */
+    oneOf?: string[];
+    rowsOneOf?: string[];
+    increasing?: string[][];
+  } = {},
 ): RuleType => ({
   type,
   kind,
   labelKey: `coupon.rule_type.${type}`,
   descriptionKey: `coupon.rule_type.${type}.description`,
   legacy: more.legacy ?? false,
-  atLeastOneOf: [],
-  increasing: [],
+  atLeastOneOf: more.oneOf ?? [],
+  increasing: more.increasing ?? [],
   settings: shapes.map((shape) => {
     const made = setting(type, shape);
     const rows = more.rows?.[shape.name];
-    return rows ? { ...made, fields: rows.map((inner) => setting(type, inner, shape.name)) } : made;
+    if (!rows) return made;
+    return {
+      ...made,
+      ...(more.rowsOneOf && { atLeastOneOf: more.rowsOneOf }),
+      fields: rows.map((inner) => setting(type, inner, shape.name)),
+    };
   }),
 });
 
@@ -96,7 +110,9 @@ export const RULE_TYPES: RuleType[] = [
   ruleType("AUDIENCE", "gate", []),
   ruleType("BUY_X_GET_Y", "effect", [count("buy"), count("get"), percent("discountPercent")]),
   ruleType("CAP", "effect", [minor("maxCents")]),
-  ruleType("COUNTRY", "gate", [ids("in", "country"), ids("notIn", "country")]),
+  ruleType("COUNTRY", "gate", [ids("in", "country"), ids("notIn", "country")], {
+    oneOf: ["in", "notIn"],
+  }),
   ruleType("CURRENCY", "gate", [
     { name: "currency", kind: "text", type: "string", refersTo: "currency" },
     ids("in", "currency"),
@@ -133,15 +149,25 @@ export const RULE_TYPES: RuleType[] = [
     "TIERED",
     "effect",
     [{ name: "tiers", kind: "rows", type: "object[]", required: true }],
-    { rows: { tiers: [minor("minCents"), percent("percent", false), minor("cents", false)] } },
+    {
+      rows: { tiers: [minor("minCents"), percent("percent", false), minor("cents", false)] },
+      rowsOneOf: ["percent", "cents"],
+    },
   ),
-  ruleType("USAGE_LIMIT", "gate", [
-    count("maxTotal", 1, false),
-    count("maxPerCustomer", 1, false),
-    { name: "scope", kind: "select", type: "string", options: ["code", "rulebook"] },
-  ]),
+  ruleType(
+    "USAGE_LIMIT",
+    "gate",
+    [
+      count("maxTotal", 1, false),
+      count("maxPerCustomer", 1, false),
+      { name: "scope", kind: "select", type: "string", options: ["code", "rulebook"] },
+    ],
+    { oneOf: ["maxTotal", "maxPerCustomer"] },
+  ),
   ruleType("VIP_ONLY", "gate", [{ name: "tag", kind: "text", type: "string" }]),
-  ruleType("WINDOW", "gate", [instant("startsAt"), instant("endsAt")]),
+  ruleType("WINDOW", "gate", [instant("startsAt"), instant("endsAt")], {
+    increasing: [["startsAt", "endsAt"]],
+  }),
 ];
 
 const coupon = (id: string, code: string, more: Partial<Coupon> = {}): Coupon => ({
@@ -190,7 +216,8 @@ const seed = (): Coupon[] => [
   }),
   // Its promotion's published rules decide this code, not its own.
   coupon("cpn_promotion", "SPRING10", {
-    rulebookPublishedVersionId: "rbv_spring_1",
+    rulebookId: "rb_yalda",
+    rulebookPublishedVersionId: "rbv_yalda_3",
     rules: [{ type: "PERCENTAGE", config: { percent: 10 } }],
     timesUsed: 40,
   }),
@@ -200,11 +227,11 @@ export function couponAnswers(): FixtureAnswer[] {
   let coupons = seed();
   let made = 0;
   const find = (id: string | undefined) => coupons.find((one) => one.id === id);
-  const missing = () => refuse(404, "NOT_FOUND", "coupons.not_found", "There is no such code.");
+  const missing = () => refuse(404, "NOT_FOUND", "coupon.not_found", "There is no such code.");
   const taken = (code: unknown, except?: string) =>
     typeof code === "string" && coupons.some((one) => one.code === code && one.id !== except);
   const codeTaken = () =>
-    refuse(409, "CONFLICT", "coupons.code_taken", "This code is already taken.");
+    refuse(409, "CONFLICT", "coupon.code_exists", "This code is already taken.");
   const governedByCampaign = () =>
     refuse(
       409,
@@ -218,7 +245,18 @@ export function couponAnswers(): FixtureAnswer[] {
   };
 
   return [
-    [listCoupons, (request) => paged("coupons", coupons, request)],
+    [
+      listCoupons,
+      (request) => {
+        const { isActive, rulebookId } = request.query;
+        const found = coupons.filter(
+          (one) =>
+            (!rulebookId || one.rulebookId === rulebookId) &&
+            (!isActive || String(one.isActive) === isActive),
+        );
+        return paged("coupons", found, request);
+      },
+    ],
     [listCouponRuleTypes, () => ok({ items: RULE_TYPES })],
     [
       getCoupon,
@@ -304,6 +342,8 @@ const rulebookSeed = (): Rulebook[] => [
     hasUnpublishedChanges: true,
   }),
   rulebook("rb_fair", "December fair", {
+    // True before the first publish.
+    hasUnpublishedChanges: true,
     draftRules: [{ type: "PERCENTAGE", config: {} }],
   }),
 ];
@@ -330,6 +370,46 @@ export function rulebookAnswers(): FixtureAnswer[] {
       ({ params }) => {
         const found = find(params.id);
         return found ? ok({ rulebook: found }) : missing();
+      },
+    ],
+    [
+      previewCouponRulebook,
+      ({ params, body }) => {
+        const found = find(params.id);
+        if (!found) return missing();
+        const { lines } = body as {
+          lines: { unitPriceMinor: number; quantity?: number }[];
+        };
+        const total = lines.reduce(
+          (sum, { quantity = 1, unitPriceMinor }) => sum + quantity * unitPriceMinor,
+          0,
+        );
+        const enough = total >= 500_000;
+        return ok({
+          preview: {
+            eligible: enough,
+            discountMinor: enough ? total / 5 : 0,
+            freeShipping: false,
+            giftProductIds: [],
+            ...(!enough && {
+              reasonKey: "coupon.min_subtotal",
+              reasonParams: { minCents: 500_000 },
+            }),
+          },
+        } satisfies Answer<"previewCouponRulebook">);
+      },
+    ],
+    [
+      mintRulebookCoupons,
+      ({ params, body }) => {
+        if (!find(params.id)) return missing();
+        const { codes, isActive = true } = body as { codes: string[]; isActive?: boolean };
+        return ok(
+          {
+            coupons: codes.map((code) => ({ id: `cpn_${code}`, code, isActive, timesUsed: 0 })),
+          },
+          201,
+        );
       },
     ],
     [

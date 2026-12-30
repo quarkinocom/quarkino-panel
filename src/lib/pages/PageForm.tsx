@@ -8,6 +8,7 @@ import { SchemaForm, type SchemaFormProps } from "@/components/ui/schema-form";
 import { isAppError, type AppError } from "@/lib/api/app-error";
 import { emptyListQuery } from "@/lib/api/list-query";
 import { useApi } from "@/lib/api/react/hooks";
+import { RefusedInside } from "@/lib/forms/refused-inside";
 import type { FieldMetadata, FormValues } from "@/lib/forms/types";
 
 import type { FieldBinding, FieldBindings } from "./binding";
@@ -185,10 +186,13 @@ export function PageForm({
     for (const group of groups) if (group.title) out[group.id] = flat;
     return out;
   };
+  const [inside, setInside] = React.useState<Readonly<Record<string, string>>>({});
   const submit = async (values: FormValues) => {
+    setInside({});
     try {
       await onSubmit(flattened(values));
     } catch (error) {
+      if (isAppError(error) && error.fields) setInside(error.fields);
       throw isAppError(error) ? placeRefusal(error, pathOf, drawn) : error;
     }
   };
@@ -203,24 +207,26 @@ export function PageForm({
         />
       )}
       {says?.(now)}
-      <FieldServicesProvider services={services}>
-        <SchemaForm
-          fields={fields}
-          defaultValues={nested(initial)}
-          submitLabel={submitLabel}
-          successMessage={successMessage}
-          cancel={cancel}
-          saveBar={saveBar}
-          // A form that is the page opens on what was wrong, as the design
-          // draws it: the field names at the top, each one a link to its field.
-          errorSummary={saveBar !== undefined}
-          // Held still once the page is sent away, until it has gone.
-          disabled={leaving}
-          // Later, because the form says it while it is being drawn.
-          onChange={follows ? (values) => queueMicrotask(() => setTyped(values)) : undefined}
-          onSubmit={submit}
-        />
-      </FieldServicesProvider>
+      <RefusedInside.Provider value={inside}>
+        <FieldServicesProvider services={services}>
+          <SchemaForm
+            fields={fields}
+            defaultValues={nested(initial)}
+            submitLabel={submitLabel}
+            successMessage={successMessage}
+            cancel={cancel}
+            saveBar={saveBar}
+            // A form that is the page opens on what was wrong, as the design
+            // draws it: the field names at the top, each one a link to its field.
+            errorSummary={saveBar !== undefined}
+            // Held still once the page is sent away, until it has gone.
+            disabled={leaving}
+            // Later, because the form says it while it is being drawn.
+            onChange={follows ? (values) => queueMicrotask(() => setTyped(values)) : undefined}
+            onSubmit={submit}
+          />
+        </FieldServicesProvider>
+      </RefusedInside.Provider>
     </div>
   );
 }

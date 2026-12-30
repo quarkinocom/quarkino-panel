@@ -366,6 +366,7 @@ const BULK: Record<string, Row<"listBulkActions", "actions">[]> = Object.fromEnt
     ],
     orders: ["advance"],
     media: ["delete"],
+    coupons: ["delete"],
     cases: ["set_status", "apply_label", "remove_label"],
     submissions: ["mark_read", "mark_unread", "set_status"],
   }).map(([resource, actions]) => [
