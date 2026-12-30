@@ -9,6 +9,7 @@ import type { Chip, ListBinding, PageBinding, Reading, RecordBinding } from "@/l
 
 import { wayNames } from "../transactions/payment";
 import { owedOf } from "../wallets/wallet";
+import { fixedTabs } from "../saved-views";
 import { DepositsAbove } from "./DepositsAbove";
 import { DepositStanding } from "./DepositStanding";
 
@@ -76,6 +77,10 @@ const price = (deposit: Pick<Listed, "priceMinor" | "priceCurrencyCode">, readin
 const list: ListBinding<Listed> = {
   kind: "list",
   operation: listWalletDeposits,
+  savedViews: fixedTabs("wallet_deposits", undefined, {
+    pending: { status: "PENDING" },
+    reversed: { status: "REVERSED" },
+  }),
   Above: DepositsAbove,
   rowId: ({ depositId }) => depositId,
   rowName: (deposit, reading) => `${who(deposit) ?? ""} ${credit(deposit, reading)}`.trim(),

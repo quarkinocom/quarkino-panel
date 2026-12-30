@@ -24,11 +24,11 @@
   "omit": [
     {
       "at": "views.blocks.views",
-      "why": "Saved views come with their own control; the filters reach the same rows until then."
+      "why": "The tabs are the binding's, each counted by the server."
     },
     {
       "at": "views.attempts.views",
-      "why": "Saved views come with their own control; the filters reach the same rows until then."
+      "why": "The tabs are the binding's, each counted by the server."
     },
     {
       "at": "views.attempts.rowActions.all-attempts-for-this-email",

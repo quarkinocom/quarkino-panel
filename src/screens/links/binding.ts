@@ -29,6 +29,7 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
+import { fixedTabs } from "../saved-views";
 import { Campaigns } from "./Campaigns";
 import { Clicks } from "./Clicks";
 import { RuleExistsDialog } from "./RuleExistsDialog";
@@ -311,6 +312,13 @@ const redirectEdit: FormBinding<Redirect> = {
 const notFound: ListBinding<Missed> = {
   kind: "list",
   operation: listNotFoundUrls,
+  // Not asked, the server answers those that wait, so the first tab is that.
+  savedViews: fixedTabs(
+    "not_found",
+    listNotFoundUrls,
+    { dismissed: { dismissed: "true" } },
+    "waiting",
+  ),
   searchAs: "search",
   rowId: ({ id }) => id,
   rowName: ({ path }) => path,
@@ -491,6 +499,10 @@ const targetWords = ({ targetUrl, targetEntryId }: ShortLink, { words }: Reading
 const shortLinks: ListBinding<ShortLink> = {
   kind: "list",
   operation: listShortLinks,
+  savedViews: fixedTabs("short_links", listShortLinks, {
+    "in-force": { enabled: "true" },
+    paused: { enabled: "false" },
+  }),
   searchAs: "search",
   rowId: ({ id }) => id,
   rowName: addressOf,

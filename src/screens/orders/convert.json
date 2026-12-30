@@ -184,7 +184,7 @@
     },
     {
       "at": "views.invoices.views",
-      "why": "The filter of the kind asks for the same rows, and the contract counts neither."
+      "why": "The tabs are the binding's, each counted by the server."
     },
     {
       "at": "views.invoices.filters.order",

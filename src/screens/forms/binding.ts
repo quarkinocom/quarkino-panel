@@ -21,7 +21,7 @@ import type {
   RecordSource,
 } from "@/lib/pages/binding";
 
-import { savedViewsFor } from "../saved-views";
+import { fixedTabs, savedViewsFor } from "../saved-views";
 import {
   CHOICE_TYPES,
   leadsHref,
@@ -227,6 +227,10 @@ const fieldSource: RecordSource<BankField> = {
 const fieldList: ListBinding<Bank> = {
   kind: "list",
   operation: listFormFields,
+  savedViews: fixedTabs("form_fields", listFormFields, {
+    "active-only": { isActive: "true" },
+    "retired-only": { isActive: "false" },
+  }),
   rowId: ({ id = "" }) => id,
   rowName: ({ label, key }) => label || key || "",
   rowParams: ({ id = "" }) => ({ id }),

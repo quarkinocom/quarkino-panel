@@ -437,10 +437,11 @@ export interface SavedViewsBinding {
   store?(perform: (operation: Operation, parts?: RequestParts) => Promise<unknown>): SavedViewStore;
   /**
    * Views every operator has without saving any, drawn first, as the board
-   * draws a list's tabs. Each is counted by asking `operation` for one row.
+   * draws a list's tabs. Each is counted by asking `operation` for one row;
+   * left out, where a list has no total to give, the tabs have no number.
    */
   presets?: {
-    operation: Operation;
+    operation?: Operation;
     /** What the list is always asked for, which the count of each view is asked for too. */
     query?(page: PageParams): Pick<ListQuery, "filters">;
     items: readonly SavedViewPreset[];

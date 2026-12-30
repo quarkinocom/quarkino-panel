@@ -7,6 +7,7 @@ import type {
   PageBinding,
 } from "@/lib/pages/binding";
 
+import { fixedTabs } from "../saved-views";
 import { NewsletterRowDialog } from "./NewsletterRowDialog";
 import {
   accountName,
@@ -22,6 +23,11 @@ import {
 const list: ListBinding<Subscriber> = {
   kind: "list",
   operation: listNewsletterSubscribers,
+  savedViews: fixedTabs("newsletter", listNewsletterSubscribers, {
+    subscribed: { consentStatus: "SUBSCRIBED" },
+    pending: { consentStatus: "PENDING" },
+    unsubscribed: { consentStatus: "UNSUBSCRIBED" },
+  }),
   rowId: ({ id }) => id ?? "",
   rowName: ({ email }) => email ?? "",
   counts: [

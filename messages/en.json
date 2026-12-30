@@ -23784,6 +23784,11 @@
               "label": "On"
             }
           },
+          "more": {
+            "refresh": {
+              "label": "Refresh"
+            }
+          },
           "rowActions": {
             "open": {
               "label": "Open"
@@ -24066,7 +24071,8 @@
         "register-server-ip": "This server’s address",
         "register-server-ip-how": "Ask whoever runs the server for its IP address",
         "register-domain": "The domain a payer comes back to",
-        "register-domain-how": "This instance’s API domain, unless you filled the return address"
+        "register-domain-how": "This instance’s API domain, unless you filled the return address",
+        "in-trash": "Trash"
       }
     },
     "collections": {

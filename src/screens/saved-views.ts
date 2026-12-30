@@ -22,6 +22,7 @@ import {
   updateSavedView,
 } from "@/lib/api/generated/quarkino-operations";
 import type { ListEndpoint, ListSort } from "@/lib/api/list-query";
+import type { Operation } from "@/lib/api/operations";
 import type { Answer, Body } from "@/lib/api/shapes";
 import type { SavedViewsBinding } from "@/lib/pages/binding";
 import type { SavedView, SavedViewState } from "@/lib/views/saved-view";
@@ -137,6 +138,32 @@ export function countOf(wire: Wire): number | null {
   const query = isRecord(wire.query) ? wire.query : {};
   return "search" in query || "range" in query ? null : (wire.count ?? null);
 }
+
+/**
+ * The tabs the design draws over a list the server keeps no views for: each a
+ * name under the screen's `words` and the filters it sets, counted by asking
+ * `operation`, which is left out for a list that has no total.
+ *
+ * `everything` names the first tab where the server answers only a part until
+ * it is asked for the rest.
+ */
+export const fixedTabs = (
+  resource: string,
+  operation: Operation | undefined,
+  tabs: Readonly<Record<string, Readonly<Record<string, string>>>>,
+  everything?: string,
+): SavedViewsBinding => ({
+  resource,
+  ...(everything && { everything }),
+  presets: {
+    operation,
+    items: Object.entries(tabs).map(([word, filters]) => ({
+      id: word,
+      label: word,
+      filters: () => filters,
+    })),
+  },
+});
 
 /** Saved views for the list the server calls `resource`, which `list` asks. */
 export function savedViewsFor(

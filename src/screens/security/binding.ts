@@ -3,6 +3,7 @@ import type { Body } from "@/lib/api/shapes";
 import type { FormDialogBinding, ListBinding, PageBinding } from "@/lib/pages/binding";
 
 import { readUserAgent } from "../my-account/user-agent";
+import { fixedTabs } from "../saved-views";
 import { AttemptDialog } from "./AttemptDialog";
 import { AttemptsKept } from "./AttemptsKept";
 import { blockFields } from "./block-fields";
@@ -26,6 +27,12 @@ import { Thresholds } from "./Thresholds";
 const blocks: ListBinding<Block> = {
   kind: "list",
   operation: listIpBlocks,
+  savedViews: fixedTabs("ip_blocks", listIpBlocks, {
+    "live-blocks": { active: "true" },
+    "past-blocks": { active: "false" },
+    system: { createdByKind: "SYSTEM" },
+    operator: { createdByKind: "OPERATOR" },
+  }),
   rowId: ({ id }) => id,
   rowName: targetOf,
   rowParams: ({ id }) => ({ id }),
@@ -64,6 +71,11 @@ const attempts: ListBinding<Attempt> = {
   kind: "list",
   ...ATTEMPTS,
   operation: listLoginAttempts,
+  savedViews: fixedTabs("login_attempts", listLoginAttempts, {
+    failed: { success: "false" },
+    admin: { context: "admin" },
+    customer: { context: "customer" },
+  }),
   searchAs: "email",
   counts: [
     { words: "count-attempts" },

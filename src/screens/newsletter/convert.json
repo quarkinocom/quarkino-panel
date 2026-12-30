@@ -5,7 +5,7 @@
   "omit": [
     {
       "at": "views.list.views",
-      "why": "The consent filter already holds the three states; the saved views would repeat it."
+      "why": "The tabs are the binding's, each counted by the server."
     },
     {
       "at": "views.list.filters.last-changed",

@@ -50,7 +50,7 @@
   "omit": [
     {
       "at": "views.stock.views",
-      "why": "Saved views are the two filters, one address each."
+      "why": "The tabs are the binding's, each counted by the server."
     },
     {
       "at": "views.stock.empty.action",
@@ -118,7 +118,7 @@
     },
     {
       "at": "views.stocktakes.views",
-      "why": "Saved views are the state filter, one address each."
+      "why": "The tabs are the binding's, each counted by the server."
     },
     {
       "at": "views.stocktakes.columns.pr",

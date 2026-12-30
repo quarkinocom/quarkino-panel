@@ -94,7 +94,7 @@ test("the list and its export ask for the days a subscriber joined between", asy
   const { sent } = renderScreen(list, { ...as, search: "from=2026-11-01&to=2026-11-30" });
   assert.ok((await screen.findAllByRole("button", { name: /Joined/ })).length > 0);
   const listed = sent.find(
-    ({ method, path }) => method === "GET" && path === "/admin/newsletter/subscribers",
+    ({ path, query }) => path === "/admin/newsletter/subscribers" && query?.pageSize !== "1",
   );
   assert.equal(listed?.query?.createdFrom, "2026-11-01");
   assert.equal(listed?.query?.createdTo, "2026-11-30");

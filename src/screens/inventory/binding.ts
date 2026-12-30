@@ -28,6 +28,7 @@ import type {
 } from "@/lib/pages/binding";
 import { perAnswer } from "@/lib/pages/per-answer";
 
+import { fixedTabs } from "../saved-views";
 import { CompleteDialog } from "./CompleteDialog";
 import { CountPage } from "./CountPage";
 import { KindsDialog } from "./KindsDialog";
@@ -95,6 +96,10 @@ const pairs = (value: unknown) =>
 const stock: ListBinding<Listed> = {
   kind: "list",
   operation: listStock,
+  savedViews: fixedTabs("stock", listStock, {
+    low: { stock: "low" },
+    out: { stock: "out" },
+  }),
   rowId: ({ id }) => id,
   rowName: unitName,
   // A unit whose product cannot be opened has no `entryId`, so no page to lead to.
@@ -508,6 +513,11 @@ const whoAndWho = ({ openedBy, closedBy }: Stocktake | StocktakeRow, { words }: 
 const stocktakes: ListBinding<StocktakeRow> = {
   kind: "list",
   operation: listStocktakes,
+  savedViews: fixedTabs("stocktakes", listStocktakes, {
+    open: { state: "OPEN" },
+    completed: { state: "COMPLETED" },
+    abandoned: { state: "ABANDONED" },
+  }),
   rowId: ({ id }) => id,
   rowName: stocktakeName,
   rowParams: ({ id }) => ({ id }),

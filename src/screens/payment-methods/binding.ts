@@ -17,6 +17,7 @@ import type {
   RecordBinding,
 } from "@/lib/pages/binding";
 
+import { fixedTabs } from "../saved-views";
 import {
   GATEWAY,
   gatewayRequest,
@@ -77,6 +78,11 @@ const unoffered = (method: Method) => live(method) && method.enabled && !method.
 const listFor = ({ providers }: ProvidersRead): ListBinding<Method> => ({
   kind: "list",
   operation: listPaymentMethods,
+  savedViews: fixedTabs("payment_methods", listPaymentMethods, {
+    online: { offline: "false" },
+    offline: { offline: "true" },
+    "in-trash": { trashed: "true" },
+  }),
   rowId: (method) => method.id,
   rowName: (method) => method.title,
   rowParams: ({ id }) => ({ id }),

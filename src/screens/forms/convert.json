@@ -33,7 +33,7 @@
     },
     {
       "at": "views.fields.views",
-      "why": "The saved views are the active filter's two values, which the filter offers."
+      "why": "The tabs are the binding's, each counted by the server."
     },
     {
       "at": "views.field.secondary",

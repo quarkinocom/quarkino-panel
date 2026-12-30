@@ -23784,6 +23784,11 @@
               "label": "فعال"
             }
           },
+          "more": {
+            "refresh": {
+              "label": "به‌روزرسانی"
+            }
+          },
           "rowActions": {
             "open": {
               "label": "باز کردن"
@@ -24066,7 +24071,8 @@
         "register-server-ip": "نشانی این سرور",
         "register-server-ip-how": "نشانی IP را از کسی بپرسید که سرور را اداره می‌کند",
         "register-domain": "دامنه‌ای که خریدار به آن برمی‌گردد",
-        "register-domain-how": "دامنهٔ API همین سامانه، مگر اینکه نشانی بازگشت را پر کرده باشید"
+        "register-domain-how": "دامنهٔ API همین سامانه، مگر اینکه نشانی بازگشت را پر کرده باشید",
+        "in-trash": "سطل زباله"
       }
     },
     "collections": {
