@@ -155,6 +155,9 @@ export const experimentalOperations: readonly string[] = [
   "sendBroadcast",
   "cancelBroadcast",
   "listBroadcastDeliveries",
+  "deleteBroadcast",
+  // Shows the message and sends nothing.
+  "getBroadcastMessage",
   // Stock across every product is what the inventory page opens on, and nothing
   // promised lists it. The rest is the whole of its stocktakes.
   "listStock",

@@ -1,7 +1,9 @@
 import {
   cancelBroadcast,
   createBroadcast,
+  deleteBroadcast,
   getBroadcast,
+  getBroadcastMessage,
   listBroadcastDeliveries,
   listBroadcasts,
   previewBroadcast,
@@ -84,6 +86,22 @@ const seed = (): Broadcast[] => [
     counts: counts(3900, 0, 200, 30, true),
     createdAt: "2026-12-10T08:00:00.000Z",
   }),
+  broadcast("bc_join", "Join our channel", {
+    class: "marketing",
+    channelId: "ntc_chat",
+    channelKind: "chat",
+    audience: {
+      key: "with_identity",
+      params: { provider: "google" },
+      available: true,
+      label: "People with a sign-in provider",
+    },
+    content: {
+      en: { text: "Join us.", buttons: [{ text: "Join", url: "https://example.com/join" }] },
+      fa: { text: "به ما بپیوندید.", buttons: [{ text: "عضویت", data: "join" }] },
+    },
+    createdAt: "2026-12-19T08:00:00.000Z",
+  }),
   broadcast("bc_gone", "Cancelled one", {
     status: "CANCELLED",
     cancelledAt: "2026-12-12T08:00:00.000Z",
@@ -92,19 +110,31 @@ const seed = (): Broadcast[] => [
   }),
 ];
 
-const deliveries = (): Delivery[] => [
-  {
-    id: "dl_1",
-    userId: "usr_amir",
-    status: "FAILED",
-    reason: "Mailbox full",
-    failureClass: "terminal",
-    channelType: "smtp",
-    locale: "en",
-    attempts: 3,
-    createdAt: "2026-12-21T08:05:00.000Z",
-  },
-];
+const deliveries = (skipped: boolean): Delivery[] =>
+  skipped
+    ? [
+        {
+          ...failed,
+          id: "dl_2",
+          status: "SKIPPED",
+          reason: "no email address for the email kind",
+          failureClass: null,
+          attempts: 0,
+        },
+      ]
+    : [failed];
+
+const failed: Delivery = {
+  id: "dl_1",
+  userId: "usr_amir",
+  status: "FAILED",
+  reason: "Mailbox full",
+  failureClass: "terminal",
+  channelType: "smtp",
+  locale: "en",
+  attempts: 3,
+  createdAt: "2026-12-21T08:05:00.000Z",
+};
 
 export function broadcastAnswers(): FixtureAnswer[] {
   let rows = seed();
@@ -118,9 +148,10 @@ export function broadcastAnswers(): FixtureAnswer[] {
     refuse(404, "NOT_FOUND", "broadcast.not_found", "There is no such broadcast.");
   const notDraft = () =>
     refuse(409, "CONFLICT", "broadcast.not_a_draft", "Only a draft can be changed or sent.");
-  const audienceOf = (key: unknown): Broadcast["audience"] | null => {
+  const audienceOf = (given: unknown): Broadcast["audience"] | null => {
+    const { key, params = {} } = (given ?? {}) as Partial<Broadcast["audience"]>;
     const found = AUDIENCES.find((one) => one.key === key);
-    return found ? { key: found.key, params: {}, available: true, label: found.label } : null;
+    return found ? { key: found.key, params, available: true, label: found.label } : null;
   };
   const unknownAudience = () =>
     refuse(422, "VALIDATION_FAILED", "broadcast.audience_unknown", "That audience is not offered.");
@@ -139,8 +170,17 @@ export function broadcastAnswers(): FixtureAnswer[] {
     refuse(
       422,
       "VALIDATION_FAILED",
-      "broadcast.service_unconfirmed",
-      "A service message needs the answer that it sells nothing.",
+      "broadcast.service_needs_confirmation",
+      "Confirm that a service message sells nothing, or choose marketing.",
+      {
+        errors: [
+          {
+            path: "confirmService",
+            key: "broadcast.service_needs_confirmation",
+            message: "Confirm that a service message sells nothing, or choose marketing.",
+          },
+        ],
+      },
     );
 
   return [
@@ -160,13 +200,54 @@ export function broadcastAnswers(): FixtureAnswer[] {
       getBroadcast,
       ({ params }) => {
         const found = find(params.id);
-        return found ? ok({ broadcast: found, skippedByReason: [] }) : missing();
+        if (!found) return missing();
+        const skippedByReason = found.counts.final
+          ? null
+          : found.counts.skipped === 0
+            ? []
+            : [
+                { reason: "no email address for the email kind", count: 51 },
+                { reason: "recipient switched off broadcasts on email", count: 33 },
+              ];
+        return ok({ broadcast: found, skippedByReason });
+      },
+    ],
+    [
+      getBroadcastMessage,
+      ({ params, query }) => {
+        const found = find(params.id);
+        if (!found) return missing();
+        const locale = found.content[String(query.locale)] ? String(query.locale) : "en";
+        const said = found.content[locale]!;
+        const refused = found.id === "bc_gone";
+        return ok({
+          message: {
+            channelKind: found.channelKind,
+            locale,
+            subject: refused ? null : (said.subject ?? null),
+            text: refused ? null : said.text,
+            html: found.channelKind === "email" && !refused ? `<p>${said.text}</p>` : null,
+            buttons: refused ? [] : (said.buttons ?? []),
+            assetId: said.assetId ?? null,
+            refusal: refused ? "its template renders no unsubscribe link" : null,
+          },
+        });
+      },
+    ],
+    [
+      deleteBroadcast,
+      ({ params }) => {
+        const found = find(params.id);
+        if (!found) return missing();
+        if (found.status !== "DRAFT") return notDraft();
+        rows = rows.filter((one) => one.id !== found.id);
+        return ok(null, 204);
       },
     ],
     [
       createBroadcast,
       ({ body }) => {
-        const audience = audienceOf((body.audience as { key?: string } | undefined)?.key);
+        const audience = audienceOf(body.audience);
         if (!audience) return unknownAudience();
         if (unconfirmed(body)) return serviceUnconfirmed();
         const kept = told(body);
@@ -182,8 +263,7 @@ export function broadcastAnswers(): FixtureAnswer[] {
         const found = find(params.id);
         if (!found) return missing();
         if (found.status !== "DRAFT") return notDraft();
-        const given = body.audience as { key?: string } | undefined;
-        const audience = given ? audienceOf(given.key) : found.audience;
+        const audience = body.audience ? audienceOf(body.audience) : found.audience;
         if (!audience) return unknownAudience();
         if (unconfirmed(body)) return serviceUnconfirmed();
         const kept = told(body);
@@ -205,7 +285,7 @@ export function broadcastAnswers(): FixtureAnswer[] {
       ({ params }) => {
         const found = find(params.id);
         if (!found) return missing();
-        if (found.status !== "QUEUED" && found.status !== "SENDING")
+        if (!["QUEUED", "SENDING", "FAILED"].includes(found.status))
           return refuse(409, "CONFLICT", "broadcast.not_cancellable", "It is not being sent.");
         return ok({
           broadcast: keep({
@@ -244,8 +324,10 @@ export function broadcastAnswers(): FixtureAnswer[] {
     ],
     [
       listBroadcastDeliveries,
-      ({ params }) =>
-        find(params.id) ? ok({ items: deliveries(), nextCursor: null, limit: 20 }) : missing(),
+      ({ params, query }) =>
+        find(params.id)
+          ? ok({ items: deliveries(query.status === "SKIPPED"), nextCursor: null, limit: 20 })
+          : missing(),
     ],
   ];
 }

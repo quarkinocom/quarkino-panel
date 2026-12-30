@@ -2,7 +2,9 @@
 import {
   cancelBroadcast,
   createBroadcast,
+  deleteBroadcast,
   getBroadcast,
+  getBroadcastMessage,
   getUser,
   listBroadcastDeliveries,
   listBroadcasts,
@@ -19,7 +21,9 @@ export const config: PageConfig = {
   operations: [
     cancelBroadcast,
     createBroadcast,
+    deleteBroadcast,
     getBroadcast,
+    getBroadcastMessage,
     getUser,
     listBroadcastDeliveries,
     listBroadcasts,
@@ -101,6 +105,13 @@ export const config: PageConfig = {
           to: "view:form",
         },
         {
+          id: "see-the-message",
+          label: "views.list.rowActions.see-the-message.label",
+          icon: "mail",
+          operation: getBroadcastMessage,
+          to: "dialog:message",
+        },
+        {
           id: "test-and-estimate",
           label: "views.list.rowActions.test-and-estimate.label",
           icon: "eye",
@@ -121,6 +132,14 @@ export const config: PageConfig = {
           tone: "danger",
           operation: cancelBroadcast,
           to: "dialog:cancel",
+        },
+        {
+          id: "delete-draft",
+          label: "views.list.rowActions.delete-draft.label",
+          icon: "trash",
+          tone: "danger",
+          operation: deleteBroadcast,
+          to: "dialog:delete",
         },
       ],
       open: "view:detail",
@@ -176,12 +195,34 @@ export const config: PageConfig = {
       ],
       more: [
         {
+          id: "see-the-message",
+          label: "views.detail.more.see-the-message.label",
+          icon: "mail",
+          operation: getBroadcastMessage,
+          to: "dialog:message",
+        },
+        {
           id: "refresh-counts",
           label: "views.detail.more.refresh-counts.label",
           icon: "refresh",
           operation: getBroadcast,
         },
+        {
+          id: "delete-draft",
+          label: "views.detail.more.delete-draft.label",
+          icon: "trash",
+          tone: "danger",
+          operation: deleteBroadcast,
+          to: "dialog:delete",
+        },
       ],
+      callout: {
+        id: "callout",
+        type: "callout",
+        title: "views.detail.callout.title",
+        tone: "info",
+        body: "views.detail.callout.body",
+      },
       tabs: [
         {
           id: "overview",
@@ -212,6 +253,17 @@ export const config: PageConfig = {
                   kind: "text",
                 },
               ],
+            },
+            {
+              id: "progress",
+              type: "custom",
+              design: "bars",
+              title: "views.detail.tabs.overview.main.progress.title",
+            },
+            {
+              id: "bars",
+              type: "custom",
+              design: "bars",
             },
           ],
           side: [
@@ -268,6 +320,12 @@ export const config: PageConfig = {
           id: "not-delivered",
           label: "views.detail.tabs.not-delivered.label",
           main: [
+            {
+              id: "callout",
+              type: "callout",
+              tone: "info",
+              body: "views.detail.tabs.not-delivered.main.callout.body",
+            },
             {
               id: "failed",
               type: "table",
@@ -336,7 +394,7 @@ export const config: PageConfig = {
               id: "class",
               label: "views.form.sections.basics.fields.class.label",
               kind: "radio",
-              required: true,
+              help: "views.form.sections.basics.fields.class.help",
               options: [
                 {
                   id: "service",
@@ -353,6 +411,12 @@ export const config: PageConfig = {
               ],
             },
             {
+              id: "confirmService",
+              label: "views.form.sections.basics.fields.confirmService.label",
+              kind: "toggle",
+              help: "views.form.sections.basics.fields.confirmService.help",
+            },
+            {
               id: "channel",
               label: "views.form.sections.basics.fields.channel.label",
               kind: "select",
@@ -365,6 +429,13 @@ export const config: PageConfig = {
               kind: "select",
               required: true,
               width: "half",
+            },
+            {
+              id: "provider",
+              label: "views.form.sections.basics.fields.provider.label",
+              kind: "select",
+              width: "half",
+              help: "views.form.sections.basics.fields.provider.help",
             },
             {
               id: "scheduledAt",
@@ -384,6 +455,7 @@ export const config: PageConfig = {
               id: "subject",
               label: "views.form.sections.content.fields.subject.label",
               kind: "translations",
+              required: true,
               help: "views.form.sections.content.fields.subject.help",
             },
             {
@@ -392,6 +464,29 @@ export const config: PageConfig = {
               kind: "translations",
               required: true,
               help: "views.form.sections.content.fields.text.help",
+            },
+            {
+              id: "buttons",
+              label: "views.form.sections.content.fields.buttons.label",
+              kind: "repeater",
+              help: "views.form.sections.content.fields.buttons.help",
+              columns: [
+                {
+                  id: "label",
+                  label: "views.form.sections.content.fields.buttons.columns.label.label",
+                },
+                {
+                  id: "url-or-data",
+                  label: "views.form.sections.content.fields.buttons.columns.url-or-data.label",
+                },
+              ],
+              add: "views.form.sections.content.fields.buttons.add",
+            },
+            {
+              id: "asset",
+              label: "views.form.sections.content.fields.asset.label",
+              kind: "text",
+              help: "views.form.sections.content.fields.asset.help",
             },
           ],
         },
@@ -426,6 +521,35 @@ export const config: PageConfig = {
     },
   },
   dialogs: {
+    message: {
+      kind: "form",
+      icon: "mail",
+      title: "dialogs.message.title",
+      fields: [
+        {
+          id: "locale",
+          label: "dialogs.message.fields.locale.label",
+          kind: "select",
+        },
+      ],
+      design: ["callout", "preview", "text"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.message.confirm.label",
+      },
+    },
+    delete: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.delete.title",
+      body: "dialogs.delete.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.delete.confirm.label",
+        operation: deleteBroadcast,
+      },
+      toast: "dialogs.delete.toast",
+    },
     preview: {
       kind: "form",
       icon: "eye",

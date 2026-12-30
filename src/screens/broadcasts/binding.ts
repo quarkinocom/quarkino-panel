@@ -1,5 +1,4 @@
 import {
-  createBroadcast,
   getBroadcast,
   listBroadcastDeliveries,
   listBroadcasts,
@@ -7,7 +6,9 @@ import {
   updateBroadcast,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
+import type { FormValues } from "@/lib/forms/types";
 import type {
+  ChoiceSource,
   ConfirmDialogBinding,
   FieldBindings,
   FormBinding,
@@ -21,22 +22,42 @@ import type {
 
 import {
   audienceName,
+  audienceOf,
   audienceText,
+  channelOf,
+  channelValue,
   classChip,
   contentOf,
   contentValues,
+  hasSubject,
+  isCounting,
   isDraft,
   isUnderway,
   kindName,
   localesOf,
+  reasonText,
   scheduleOf,
   statusChip,
+  WITH_IDENTITY,
   type Audience,
   type Broadcast,
   type Listed,
+  type Told,
 } from "./broadcasts";
+import { DeliveryProgress, PassedOver } from "./DeliveryProgress";
+import { MessageDialog } from "./MessageDialog";
 import { PreviewDialog } from "./PreviewDialog";
 import { SendDialog } from "./SendDialog";
+
+/** The states a delivery that did not go can have, which no operation lists. */
+const undelivered: ChoiceSource = {
+  operation: listBroadcastDeliveries,
+  pick: () => ["SKIPPED"],
+  choice: (status: string, _page, _about, { words }) => ({
+    value: status,
+    label: words("only-skipped"),
+  }),
+};
 
 const FAILURE_CLASSES = ["terminal", "retry_elsewhere", "retry"];
 type Delivery = Row<"listBroadcastDeliveries", "items">;
@@ -81,6 +102,15 @@ const list: ListBinding<Listed> = {
       tone: "danger",
     },
   ],
+  savedViews: {
+    resource: "broadcasts",
+    presets: {
+      operation: listBroadcasts,
+      items: [
+        { id: "cancelled", label: "tab-cancelled", filters: () => ({ status: "CANCELLED" }) },
+      ],
+    },
+  },
   columns: {
     title: { value: ({ title }) => title, sort: "title" },
     status: { value: (broadcast, reading) => statusChip(broadcast, reading), sort: "status" },
@@ -107,9 +137,19 @@ const failures: TableBlockBinding<Delivery> = {
   rowId: ({ id }) => id,
   rowName: ({ userId, id }) => userId ?? id,
   empty: "no-failures",
+  narrowedBy: {
+    key: "status",
+    label: "delivery-status",
+    all: "only-failed",
+    choices: undelivered,
+  },
   columns: {
     user: { value: ({ userId }) => userId },
-    reason: { value: ({ reason }) => reason },
+    reason: {
+      // A failure's reason is the provider's own; a skip's is one of core's few.
+      value: ({ status, reason }, { words }) =>
+        status === "SKIPPED" ? reasonText(reason, words) : reason,
+    },
     cls: {
       value: ({ failureClass }, { words }) =>
         failureClass
@@ -124,11 +164,12 @@ const failures: TableBlockBinding<Delivery> = {
   },
 };
 
-const detail: RecordBinding<Broadcast> = {
+const detail: RecordBinding<Told> = {
   kind: "record",
   source: {
     operation: getBroadcast,
-    pick: (answer: Answer<"getBroadcast">) => answer.broadcast,
+    pick: ({ broadcast, skippedByReason }: Answer<"getBroadcast">) =>
+      broadcast && { ...broadcast, skippedByReason },
   },
   title: ({ title }) => title,
   subtitle: (broadcast, reading) =>
@@ -139,6 +180,9 @@ const detail: RecordBinding<Broadcast> = {
     }),
   chips: (broadcast, reading) => [statusChip(broadcast, reading), classChip(broadcast, reading)],
   blocks: {
+    callout: { kind: "callout", when: isCounting },
+    "overview.progress": { kind: "custom", Component: DeliveryProgress },
+    "overview.bars": { kind: "custom", Component: PassedOver },
     "overview.stats": {
       kind: "stats",
       items: {
@@ -173,9 +217,13 @@ const detail: RecordBinding<Broadcast> = {
   },
 };
 
+const onChat = ({ channelId }: FormValues) => channelOf(channelId).kind === "chat";
+
 const fields: FieldBindings = {
   title: { name: "title", rules: { maxLength: 200 } },
   class: { name: "class", values: { service: "service", marketing: "marketing" } },
+  // Core asks for it, in its own words, where it was left off.
+  confirmService: { name: "confirmService", when: ({ class: kind }) => kind === "service" },
   channel: {
     name: "channelId",
     choices: {
@@ -184,7 +232,7 @@ const fields: FieldBindings = {
       choice: (channel: Channel, _page: PageParams, _about: unknown, { words }: Reading) =>
         channel.isActive
           ? {
-              value: channel.id,
+              value: channelValue(channel.kind, channel.id),
               label: words("channel-choice", {
                 name: channel.name,
                 kind: kindName(channel.kind, words),
@@ -198,32 +246,57 @@ const fields: FieldBindings = {
     choices: {
       operation: listBroadcasts,
       pick: (answer: Answer<"listBroadcasts">) => answer.availableAudiences,
-      // The form cannot ask for an audience's parameters, so one that takes them is
-      // offered only to the draft already saved with it, whose parameters stay.
+      // One whose parameters the form cannot ask for is offered only to the draft
+      // already saved with it, whose parameters stay.
       choice: (audience: Audience, _page: PageParams, about: unknown, { words }: Reading) =>
-        audience.takesParams && (about as Broadcast | undefined)?.audience.key !== audience.key
+        audience.takesParams &&
+        audience.key !== WITH_IDENTITY &&
+        (about as Broadcast | undefined)?.audience.key !== audience.key
           ? null
           : { value: audience.key, label: audienceName(audience, words) },
     },
   },
+  provider: {
+    name: "provider",
+    required: true,
+    errors: ["audience.params"],
+    when: ({ audience }) => audience === WITH_IDENTITY,
+    choices: {
+      operation: listBroadcasts,
+      pick: ({ availableAudiences }: Answer<"listBroadcasts">) =>
+        availableAudiences.find(({ key }) => key === WITH_IDENTITY)?.paramOptions.provider ?? [],
+      choice: ({ value, label }: { value: string; label: string }) => ({ value, label }),
+    },
+  },
   scheduledAt: { name: "scheduledAt" },
-  subject: { name: "subject" },
+  subject: { name: "subject", when: ({ channelId }) => hasSubject(channelOf(channelId).kind) },
   text: { name: "text" },
+  buttons: {
+    name: "buttons",
+    when: onChat,
+    rules: { max: 8 },
+    columns: {
+      label: { name: "text", required: true },
+      "url-or-data": { name: "target", required: true, ltr: true },
+    },
+  },
+  asset: { name: "asset", when: onChat, control: "SETTING_IMAGE", config: () => ({ any: true }) },
 };
 
-/**
- * The class is asked as "does this message sell anything?", so choosing service
- * is the operator's answer that it does not: core takes a service message only
- * with that answer given (`confirmService`, 422 without it).
- */
-const serviceAnswer = (kind: unknown) => (kind === "service" ? { confirmService: true } : {});
+/** Core takes a service message only with the answer that it sells nothing, and does not keep it. */
+const classOf = (values: FormValues) => ({
+  class: values.class as Body<"createBroadcast">["class"],
+  ...(values.class === "service" ? { confirmService: values.confirmService === true } : {}),
+});
 
 /** Where the channels a broadcast goes out on are set up. */
-const CHANNELS = "/system/notifications/channels";
+const CHANNELS = "/system/notifications";
 
 const create: FormBinding<Broadcast> = {
   kind: "form",
   fields,
+  // As core: left unchosen, it is marketing.
+  initial: { class: "marketing", confirmService: false },
   blocks: {
     // An empty Channel field says nothing about why: this does, and leads to the fix.
     "no-channel-to-send-on": {
@@ -239,10 +312,9 @@ const create: FormBinding<Broadcast> = {
   request: (values) => ({
     body: {
       title: String(values.title ?? "").trim(),
-      class: values.class as Body<"createBroadcast">["class"],
-      ...serviceAnswer(values.class),
-      channelId: String(values.channelId ?? ""),
-      audience: { key: String(values.audience ?? "") },
+      ...classOf(values),
+      channelId: channelOf(values.channelId).id,
+      audience: audienceOf(values),
       content: contentOf(values),
       scheduledAt: scheduleOf(values.scheduledAt),
     } satisfies Body<"createBroadcast">,
@@ -256,8 +328,11 @@ const create: FormBinding<Broadcast> = {
     initial: (broadcast) => ({
       title: broadcast.title,
       class: broadcast.class,
-      channelId: broadcast.channelId,
+      // Core kept it as a service message only because this was answered.
+      confirmService: broadcast.class === "service",
+      channelId: channelValue(broadcast.channelKind, broadcast.channelId),
       audience: broadcast.audience.key,
+      provider: String((broadcast.audience.params as { provider?: string }).provider ?? ""),
       scheduledAt: broadcast.scheduledAt ?? null,
       ...contentValues(broadcast.content),
     }),
@@ -265,17 +340,10 @@ const create: FormBinding<Broadcast> = {
       params: { id: page.id ?? broadcast.id },
       body: {
         title: String(values.title ?? "").trim(),
-        class: values.class as Body<"updateBroadcast">["class"],
-        ...serviceAnswer(values.class),
-        channelId: String(values.channelId ?? ""),
-        // The parameters an audience was saved with stay while it is the same audience.
-        audience: {
-          key: String(values.audience ?? ""),
-          ...(values.audience === broadcast.audience.key
-            ? { params: broadcast.audience.params }
-            : {}),
-        },
-        content: contentOf(values),
+        ...classOf(values),
+        channelId: channelOf(values.channelId).id,
+        audience: audienceOf(values, broadcast.audience),
+        content: contentOf(values, broadcast.content),
         scheduledAt: scheduleOf(values.scheduledAt),
       } satisfies Body<"updateBroadcast">,
     }),
@@ -288,6 +356,13 @@ const create: FormBinding<Broadcast> = {
 const cancel: ConfirmDialogBinding<Listed> = {
   kind: "confirm",
   request: ({ id }) => ({ params: { id } }),
+  answered: ({ stopped }: Answer<"cancelBroadcast">) => ({ count: stopped }),
+};
+
+const remove: ConfirmDialogBinding<Listed> = {
+  kind: "confirm",
+  request: ({ id }) => ({ params: { id } }),
+  after: (_answer: unknown, tools) => tools.go("list"),
 };
 
 export const binding: PageBinding = {
@@ -301,6 +376,7 @@ export const binding: PageBinding = {
       href: ({ userId }: Delivery, _page, { person }) => (userId ? person(userId) : null),
     },
     "test-and-estimate": { when: isDraft },
+    "delete-draft": { when: isDraft },
     send: { when: (broadcast: Listed) => isDraft(broadcast) && broadcast.audience.available },
     stop: { when: isUnderway },
     "stop-sending": { when: isUnderway },
@@ -308,6 +384,8 @@ export const binding: PageBinding = {
   dialogs: {
     preview: { kind: "custom", Component: PreviewDialog },
     send: { kind: "custom", Component: SendDialog },
+    message: { kind: "custom", Component: MessageDialog },
     cancel,
+    delete: remove,
   },
 };

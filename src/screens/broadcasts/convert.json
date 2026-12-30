@@ -9,16 +9,8 @@
   },
   "omit": [
     {
-      "at": "views.list.views",
-      "why": "The contract has no filter that groups the statuses the way these saved views do; the status filter holds each one."
-    },
-    {
       "at": "views.list.columns.prog",
       "why": "Nothing draws a progress cell. The counts are on the broadcast's own page."
-    },
-    {
-      "at": "views.detail.callout",
-      "why": "The design's text promises an estimated time and an email to the sender; the contract says neither."
     },
     {
       "at": "views.form.secondary",
@@ -33,10 +25,6 @@
       "why": "The dialog is the screen's own and asks for a word of its own."
     },
     {
-      "at": "views.detail.tabs.overview.main.progress",
-      "why": "Nothing draws a bar. The counts above it say the same."
-    },
-    {
       "at": "views.detail.tabs.overview.main.content-fa-default-locale",
       "why": "Nothing draws a preview of a message. The form holds each locale's text."
     },
@@ -45,32 +33,44 @@
       "why": "No operation lists what happened to a broadcast; the details carry the times the contract has."
     },
     {
-      "at": "views.detail.tabs.not-delivered.main.callout",
-      "why": "The 90 days it states are not in the contract."
-    },
-    {
-      "at": "views.detail.tabs.not-delivered.main.failed.actions.skipped-instead",
-      "why": "The list of deliveries takes a status and a page; the table below pages itself, and skipped ones are not drawn."
-    },
-    {
       "at": "views.detail.tabs.not-delivered.main.failed.rowActions.open-the-person",
       "why": "It names no operation; the entry added in its place opens the account with getUser, so a role that may not read accounts is not offered it."
-    },
-    {
-      "at": "views.detail.tabs.not-delivered.main.why-people-were-skipped",
-      "why": "The contract lists skipped deliveries one by one, not counted by reason."
     },
     {
       "at": "views.form.side.preview",
       "why": "Nothing draws a preview of a message."
     },
     {
-      "at": "views.form.sections.content.fields.buttons",
-      "why": "Buttons belong to one locale's content and to chat channels only; the form has one list for every locale."
-    },
-    {
       "at": "views.detail.tabs.not-delivered.main.failed.actions.load-more",
       "why": "The table pages itself."
+    },
+    {
+      "at": "views.detail.tabs.not-delivered.main.failed.actions.skipped-instead",
+      "why": "The table's own choice over its rows says which are shown: the failures, or those passed over."
+    },
+    {
+      "at": "views.formChat",
+      "why": "One form: its channel decides whether it asks for a subject, or for buttons and a file."
+    },
+    {
+      "at": "dialogs.messageRefused",
+      "why": "The same drawer: what the read answers says whether there is a message or a reason."
+    },
+    {
+      "at": "views.list.views",
+      "why": "The tabs over the list are the binding's presets, which narrow it by its own status."
+    },
+    {
+      "at": "views.list.rowActions.edit-draft-2",
+      "why": "One form: its channel decides what it asks for."
+    },
+    {
+      "at": "views.list.rowActions.see-the-message-2",
+      "why": "The drawer says the reason itself, where the read answers one."
+    },
+    {
+      "at": "views.detail.tabs.overview.main.why-84-people-were-passed-over",
+      "why": "Drawn in its place below: its rows are the reasons the read counts, as many as there are."
     }
   ],
   "text": {
@@ -97,7 +97,10 @@
       "No further message is written or sent: every one still waiting is skipped. A message in a provider’s hands at that moment still goes, and cannot be called back."
     ],
     "dialogs.cancel.confirm.label": ["توقف ارسال", "Stop sending"],
-    "dialogs.cancel.toast": ["ارسال متوقف شد", "Sending stopped"],
+    "dialogs.cancel.toast": [
+      "متوقف شد؛ {count, number} پیام نرفت",
+      "Stopped; {count, number} messages will not go"
+    ],
     "views.form.sections.basics.fields.class.options.marketing.description": [
       "فقط به کسانی می‌رسد که رضایت تبلیغاتی‌شان ثبت شده است، همراه پیوندی که آن را پس می‌گیرد",
       "Reaches only people whose marketing consent is recorded, with the link that withdraws it"
@@ -109,6 +112,11 @@
     "views.form.sections.content.description": [
       "برای هر زبان. زبان پیش‌فرض الزامی است. متن ساده است و هرگز نشانه‌گذاری خوانده نمی‌شود.",
       "Per locale. The default locale is required. Plain text: it is never read as markup."
+    ],
+    "dialogs.delete.title": ["پیش‌نویس «{name}» حذف شود؟", "Delete the draft “{name}”?"],
+    "views.detail.tabs.not-delivered.main.callout.body": [
+      "فقط کسانی که پیام به آن‌ها نرسید؛ با شناسه‌ی حساب، نه نشانی. این فهرست پس از مدتی پاک می‌شود و فقط شمارش‌ها می‌ماند.",
+      "Only those not reached, by account id, never an address. This list is purged after a while and only the counts remain."
     ]
   },
   "words": {
@@ -146,10 +154,6 @@
     "close": ["بستن", "Close"],
     "typed-send": ["ارسال", "send"],
     "typed-note": ["برای تأیید، «{word}» را بنویسید.", "To confirm, type “{word}”."],
-    "audience-params": [
-      "این مخاطبان پارامتر می‌گیرند؛ این فرم هنوز نمی‌تواند آن را بگیرد.",
-      "This audience takes parameters; this form cannot take them yet."
-    ],
     "queued-count": [
       "برای {count, number} نفر در صف ارسال قرار گرفت",
       "Queued for {count, number} people"
@@ -167,7 +171,7 @@
     "kind.email": ["ایمیل", "Email"],
     "kind.sms": ["پیامک", "SMS"],
     "kind.inbox": ["صندوق", "Inbox"],
-    "kind.push": ["پوش", "Push"],
+    "kind.push": ["اعلان فوری", "Push"],
     "kind.chat": ["گفتگو", "Chat"],
     "audience.all_users": ["همهٔ مشتریان", "Every customer"],
     "audience.with_identity": [
@@ -183,7 +187,54 @@
     "figure-queued": ["در صف", "Queued"],
     "figure-sending": ["در حال ارسال", "Sending"],
     "figure-sent": ["فرستاده‌شده", "Sent"],
-    "figure-failed": ["ناموفق", "Failed"]
+    "figure-failed": ["ناموفق", "Failed"],
+    "tab-cancelled": ["متوقف‌شده", "Stopped"],
+    "delivery-status": ["کدام‌ها", "Which"],
+    "only-failed": ["ناموفق‌ها", "Failed"],
+    "only-skipped": ["ردشده‌ها، بدون تلاش", "Skipped, never tried"],
+    "people": [
+      "{count, plural, other {# نفر}}",
+      "{count, plural, one {# person} other {# people}}"
+    ],
+    "handled": ["نوشته و فرستاده یا رد شده", "Written and dealt with"],
+    "message-refused": ["این پیام فرستاده نمی‌شود", "This message would not be sent"],
+    "message-frame": ["پیام، همان‌طور که در ایمیل دیده می‌شود", "The message as an email shows it"],
+    "message-file": ["یک فایل همراه پیام است", "A file goes with the message"],
+    "refusal.no-template": ["قالبی برای این پیام نیست", "There is no template for this message"],
+    "refusal.without-text": [
+      "قالب این پیام متن آن را نشان نمی‌دهد. قالب را اصلاح کنید و دوباره ببینید.",
+      "The template of this message does not show its text. Correct the template, then look again."
+    ],
+    "refusal.without-way-out": [
+      "قالب این پیام پیوند لغو اشتراک ندارد. قالب را اصلاح کنید و دوباره ببینید.",
+      "The template of this message has no unsubscribe link. Correct the template, then look again."
+    ],
+    "refusal.render-failed": [
+      "پیام از روی قالب ساخته نشد",
+      "The message could not be made from its template"
+    ],
+    "skip.email": ["نشانی ایمیل ندارد", "No email address"],
+    "skip.phone": ["شمارهٔ تلفن ندارد", "No phone number"],
+    "skip.identity": [
+      "نزد ارائه‌دهندهٔ این کانال شناخته‌شده نیست",
+      "Not known at this channel’s provider"
+    ],
+    "skip.device": ["روی این کانال دستگاهی ندارد", "No device on this channel"],
+    "skip.consent": ["رضایت تبلیغاتی ندارد", "No marketing consent"],
+    "skip.way-out": ["پیوند لغو اشتراک برایش ساخته نمی‌شود", "No unsubscribe link can be made"],
+    "skip.cancelled": ["پیش از ارسال متوقف شد", "Stopped before it was sent"],
+    "skip.preference": ["خودش این گروه را خاموش کرده", "Switched this group off"],
+    "skip.unsaid": ["دلیلی ثبت نشده", "No reason was recorded"],
+    "reasons-purged": [
+      "دلیل‌ها پس از مدتی پاک می‌شوند؛ شمارش‌های بالا می‌مانند.",
+      "The reasons are removed after a while; the counts above stay."
+    ],
+    "why-passed-over": ["چرا به این افراد فرستاده نشد", "Why these people were passed over"],
+    "nothing-written": ["هنوز چیزی نوشته نشده است.", "Nothing has been written yet."],
+    "message-note": [
+      "این فقط نمایش است: چیزی فرستاده نمی‌شود و هزینه ندارد.",
+      "This is only a view: nothing is sent and nothing is billed."
+    ]
   },
   "add": [
     {
@@ -249,6 +300,59 @@
         "op": "getUser"
       },
       "why": "A failed delivery names the account it was for, and that account's page says why it could not be reached."
+    },
+    {
+      "to": "views.form.sections.1.fields",
+      "entry": {
+        "k": "buttons",
+        "label": ["دکمه‌ها", "Buttons"],
+        "type": "repeater",
+        "cols": [
+          ["برچسب", "Label"],
+          ["پیوند یا داده", "URL or data"]
+        ],
+        "rows": [],
+        "add": ["افزودن دکمه (تا ۸)", "Add a button (up to 8)"],
+        "help": [
+          "پیوند با https:// آغاز می‌شود؛ هر متن دیگری داده‌ای است که به بات می‌رسد. دکمه‌ها با متن هر زبان می‌روند.",
+          "A link begins with https://; anything else is data the bot is sent. The buttons go with every language’s text."
+        ]
+      },
+      "why": "The chat form of the design, in the one form there is."
+    },
+    {
+      "to": "views.form.sections.1.fields",
+      "entry": {
+        "k": "asset",
+        "label": ["فایل", "File"],
+        "type": "text",
+        "value": "",
+        "help": [
+          "یک فایل از رسانه‌ها که همراه پیام می‌رود.",
+          "One file from the media library, sent with the message."
+        ]
+      },
+      "why": "The chat form of the design, in the one form there is."
+    },
+    {
+      "to": "views.detail.more",
+      "entry": {
+        "label": ["حذف پیش‌نویس", "Delete draft"],
+        "icon": "trash",
+        "tone": "bad",
+        "to": "dialog:delete",
+        "op": "deleteBroadcast",
+        "perm": "broadcasts.edit"
+      },
+      "why": "A draft is opened to be finished, so its page offers what the list's row offers."
+    },
+    {
+      "to": "views.detail.tabs.0.main",
+      "index": 2,
+      "entry": {
+        "type": "bars"
+      },
+      "why": "The design's list of reasons, as many as the read counts; nothing at all once they are purged."
     }
   ]
 }

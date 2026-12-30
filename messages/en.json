@@ -14735,6 +14735,9 @@
             "edit-draft": {
               "label": "Edit draft"
             },
+            "see-the-message": {
+              "label": "See the message"
+            },
             "test-and-estimate": {
               "label": "Test and estimate"
             },
@@ -14743,6 +14746,9 @@
             },
             "stop": {
               "label": "Stop"
+            },
+            "delete-draft": {
+              "label": "Delete draft"
             }
           },
           "empty": {
@@ -14769,9 +14775,19 @@
             }
           },
           "more": {
+            "see-the-message": {
+              "label": "See the message"
+            },
             "refresh-counts": {
               "label": "Refresh counts"
+            },
+            "delete-draft": {
+              "label": "Delete draft"
             }
+          },
+          "callout": {
+            "title": "Counts are live",
+            "body": "Until it ends, Total means rows written so far. When it finishes, or stops halfway, the sender is told by email and in the panel’s inbox."
           },
           "tabs": {
             "overview": {
@@ -14823,12 +14839,18 @@
                       "label": "Failed"
                     }
                   }
+                },
+                "progress": {
+                  "title": "Progress"
                 }
               }
             },
             "not-delivered": {
               "label": "Not delivered",
               "main": {
+                "callout": {
+                  "body": "Only those not reached, by account id, never an address. This list is purged after a while and only the counts remain."
+                },
                 "failed": {
                   "title": "Failed",
                   "columns": {
@@ -14871,7 +14893,7 @@
             },
             "before-sending": {
               "title": "Before sending",
-              "body": "“Test and estimate” sends one real, possibly billed, message to you and shows the audience size and the cost."
+              "body": "“See the message” sends nothing and is free. “Test and estimate” sends one real, possibly billed, message to you and shows the audience size and the cost."
             }
           },
           "sections": {
@@ -14893,13 +14915,22 @@
                       "description": "Reaches only people whose marketing consent is recorded, with the link that withdraws it"
                     }
                   },
-                  "label": "Does this message sell something?"
+                  "label": "Does this message sell something?",
+                  "help": "Left unchosen, it counts as marketing."
+                },
+                "confirmService": {
+                  "label": "I confirm this is not marketing",
+                  "help": "Needed for a service message only."
                 },
                 "channel": {
                   "label": "Channel"
                 },
                 "audience": {
                   "label": "Audience"
+                },
+                "provider": {
+                  "label": "Which identity",
+                  "help": "Only for the “with an identity” audience; the instance gives the list."
                 },
                 "scheduledAt": {
                   "label": "Start at",
@@ -14914,11 +14945,28 @@
               "fields": {
                 "subject": {
                   "label": "Subject",
-                  "help": "Required for email, push and inbox; refused for SMS and chat."
+                  "help": "Email, push and inbox need a subject. For SMS and chat this field is not there."
                 },
                 "text": {
                   "label": "Message",
                   "help": "Up to 4,000 characters per locale."
+                },
+                "buttons": {
+                  "columns": {
+                    "label": {
+                      "label": "Label"
+                    },
+                    "url-or-data": {
+                      "label": "URL or data"
+                    }
+                  },
+                  "label": "Buttons",
+                  "help": "A link begins with https://; anything else is data the bot is sent. The buttons go with every language’s text.",
+                  "add": "Add a button (up to 8)"
+                },
+                "asset": {
+                  "label": "File",
+                  "help": "One file from the media library, sent with the message."
                 }
               }
             }
@@ -14930,6 +14978,25 @@
         }
       },
       "dialogs": {
+        "message": {
+          "fields": {
+            "locale": {
+              "label": "Language"
+            }
+          },
+          "title": "The message as a recipient sees it",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "delete": {
+          "title": "Delete the draft “{name}”?",
+          "body": "The draft is gone for good. A broadcast that was sent cannot be deleted; it stays as the record.",
+          "confirm": {
+            "label": "Delete draft"
+          },
+          "toast": "Draft deleted"
+        },
         "preview": {
           "fields": {
             "locale": {
@@ -14962,7 +15029,7 @@
           "confirm": {
             "label": "Stop sending"
           },
-          "toast": "Sending stopped"
+          "toast": "Stopped; {count, number} messages will not go"
         }
       },
       "words": {
@@ -14997,7 +15064,6 @@
         "close": "Close",
         "typed-send": "send",
         "typed-note": "To confirm, type “{word}”.",
-        "audience-params": "This audience takes parameters; this form cannot take them yet.",
         "queued-count": "Queued for {count, number} people",
         "send-summary": "{channel} · {audience} · {class} · {when}",
         "at-once": "as soon as it is sent",
@@ -15020,7 +15086,37 @@
         "figure-queued": "Queued",
         "figure-sending": "Sending",
         "figure-sent": "Sent",
-        "figure-failed": "Failed"
+        "figure-failed": "Failed",
+        "tab-cancelled": "Stopped",
+        "delivery-status": "Which",
+        "only-failed": "Failed",
+        "only-skipped": "Skipped, never tried",
+        "people": "{count, plural, one {# person} other {# people}}",
+        "handled": "Written and dealt with",
+        "message-refused": "This message would not be sent",
+        "message-frame": "The message as an email shows it",
+        "message-file": "A file goes with the message",
+        "refusal": {
+          "no-template": "There is no template for this message",
+          "without-text": "The template of this message does not show its text. Correct the template, then look again.",
+          "without-way-out": "The template of this message has no unsubscribe link. Correct the template, then look again.",
+          "render-failed": "The message could not be made from its template"
+        },
+        "skip": {
+          "email": "No email address",
+          "phone": "No phone number",
+          "identity": "Not known at this channel’s provider",
+          "device": "No device on this channel",
+          "consent": "No marketing consent",
+          "way-out": "No unsubscribe link can be made",
+          "cancelled": "Stopped before it was sent",
+          "preference": "Switched this group off",
+          "unsaid": "No reason was recorded"
+        },
+        "reasons-purged": "The reasons are removed after a while; the counts above stay.",
+        "why-passed-over": "Why these people were passed over",
+        "nothing-written": "Nothing has been written yet.",
+        "message-note": "This is only a view: nothing is sent and nothing is billed."
       }
     },
     "ugc": {

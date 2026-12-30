@@ -21,7 +21,7 @@ const optionOf = ({ id, originalName }: Asset): ComboboxOption => ({
   label: originalName,
 });
 
-/** One image of the library, by its name; the setting keeps its id. */
+/** One image of the library, by its name, or `any` of its files; the setting keeps its id. */
 function ImageField({ field, value, onChange, onBlur, disabled }: FieldControlProps<string>) {
   const api = useApi();
   const { offered } = usePage();
@@ -44,6 +44,7 @@ function ImageField({ field, value, onChange, onBlur, disabled }: FieldControlPr
     return () => controller.abort();
   }, [api, value, readable, chosen?.id]);
 
+  const { placeholder, any } = (field.config ?? {}) as { placeholder?: string; any?: boolean };
   const fetcher = React.useCallback<ComboboxFetcher>(
     async ({ query, limit, signal }) => {
       const typed = query.trim();
@@ -52,7 +53,7 @@ function ImageField({ field, value, onChange, onBlur, disabled }: FieldControlPr
         listMedia.list,
         {
           ...emptyListQuery(limit),
-          filters: { kind: "IMAGE" },
+          ...(any ? {} : { filters: { kind: "IMAGE" } }),
           ...(typed ? { search: typed } : {}),
         },
         signal,
@@ -60,12 +61,12 @@ function ImageField({ field, value, onChange, onBlur, disabled }: FieldControlPr
       for (const asset of items) seen.current.set(asset.id, asset);
       return items.map(optionOf);
     },
-    [api],
+    [api, any],
   );
 
   const picture = chosen?.id === value ? chosen : null;
-  const thumb = picture && isServed(picture) && (picture.variants.thumb?.url ?? picture.url);
-  const { placeholder } = (field.config ?? {}) as { placeholder?: string };
+  const thumb =
+    !any && picture && isServed(picture) && (picture.variants.thumb?.url ?? picture.url);
   return (
     <div className="flex items-center gap-3">
       {thumb && (

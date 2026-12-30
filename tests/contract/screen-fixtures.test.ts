@@ -1546,6 +1546,8 @@ const EXCHANGES: Exchange[] = [
     body: { title: "H" },
     status: 409,
   },
+  { operation: operations.getBroadcastMessage, params: { id: "bc_holiday" } },
+  { operation: operations.getBroadcastMessage, params: { id: "bc_gone" } },
   { operation: operations.sendBroadcast, params: { id: "bc_holiday" }, status: 202 },
   { operation: operations.sendBroadcast, params: { id: "bc_winter" }, status: 409 },
   { operation: operations.cancelBroadcast, params: { id: "bc_hours" } },
