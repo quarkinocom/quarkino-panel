@@ -8,7 +8,9 @@ import { PasswordChangeGate } from "@/components/session/PasswordChangeGate";
 import { useNotRecorded } from "@/components/session/useNotRecorded";
 import { SessionEndedDialog } from "@/components/session/SessionEndedDialog";
 import { StepUpProvider } from "@/components/common/StepUpProvider";
+import { getAuthConfig } from "@/lib/api/generated/quarkino-shell-operations";
 import { ApiProvider } from "@/lib/api/react/ApiProvider";
+import { useDetail } from "@/lib/api/react/hooks";
 import { createSessionRefresh, endSession } from "@/lib/api/react/session-refresh";
 import { ACCESS_QUERY_KEY, SessionProvider, useSession } from "@/lib/api/react/SessionProvider";
 import {
@@ -17,6 +19,7 @@ import {
   type Access,
   type Session,
 } from "@/lib/api/session/capabilities";
+import type { Answer } from "@/lib/api/shapes";
 import { panelRouteAdapter } from "@/lib/api/session/route-adapter";
 import { ApiClient, DATA_ROUTE, fetchTransport } from "@/lib/api/transport";
 import { transportFor } from "@/lib/api/fixtures";
@@ -158,13 +161,9 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
         loadAccess={loadAccess}
         experimental={experimentalOperations}
       >
-        <PasswordChangeGate
-          onChangePassword={async (change) => {
-            await auth.request({ method: "POST", path: "/password", body: change });
-          }}
-        >
+        <FirstPassword auth={auth}>
           <SessionStepUp auth={auth}>{children}</SessionStepUp>
-        </PasswordChangeGate>
+        </FirstPassword>
       </SessionProvider>
       {notRecorded.dialog}
       {refresh && (
@@ -183,6 +182,24 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
         />
       )}
     </ApiProvider>
+  );
+}
+
+/** The panel, or the form that replaces a password somebody else chose. */
+function FirstPassword({ auth, children }: { auth: ApiClient; children: React.ReactNode }) {
+  const { session } = useSession();
+  const { data } = useDetail<Answer<"getAuthConfig">>("sign-in", getAuthConfig.path, "config", {
+    enabled: session?.passwordChangeRequired === true,
+  });
+  return (
+    <PasswordChangeGate
+      minLength={data?.passwordPolicy.minLength}
+      onChangePassword={async (change) => {
+        await auth.request({ method: "POST", path: "/password", body: change });
+      }}
+    >
+      {children}
+    </PasswordChangeGate>
   );
 }
 

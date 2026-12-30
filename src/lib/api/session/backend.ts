@@ -53,6 +53,8 @@ export interface BackendConfig {
   workspaceHeader: string;
   /** The public configuration, where the branding is. */
   configPath: string;
+  /** What signing in here takes, a password's least length among it. Public too. */
+  signInConfigPath: string;
   /**
    * What the backend calls its cookies, from its own spec.
    *

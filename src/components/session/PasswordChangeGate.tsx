@@ -17,9 +17,11 @@ const PasswordChangeForm = React.lazy(() => import("@/components/session/Passwor
  */
 export function PasswordChangeGate({
   onChangePassword,
+  minLength,
   children,
 }: {
   onChangePassword: PasswordChangeFormProps["onChangePassword"];
+  minLength?: number;
   children: React.ReactNode;
 }) {
   const { session, signOut } = useSession();
@@ -28,6 +30,7 @@ export function PasswordChangeGate({
     <React.Suspense fallback={null}>
       <PasswordChangeForm
         onChangePassword={onChangePassword}
+        minLength={minLength}
         // A full load: the server reads the session again, and every answer
         // refused before this is asked for afresh.
         onDone={() => window.location.reload()}

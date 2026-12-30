@@ -22,7 +22,14 @@ import { signInFailureMessage } from "@/lib/api/react/useSignIn";
  * is all it says. A link that is unknown, expired or already used is one
  * answer, because the backend gives one.
  */
-export default function ResetPasswordForm({ hasLink }: { hasLink: boolean }) {
+export default function ResetPasswordForm({
+  hasLink,
+  minLength,
+}: {
+  hasLink: boolean;
+  /** The least a password may have, where the backend said it. */
+  minLength?: number;
+}) {
   const t = useTranslations("auth.password");
   const tSignIn = useTranslations("auth.signinform");
   const [step, setStep] = React.useState<"form" | "expired" | "done">(hasLink ? "form" : "expired");
@@ -74,6 +81,7 @@ export default function ResetPasswordForm({ hasLink }: { hasLink: boolean }) {
             <NewPasswordFields
               value={password}
               onChange={setPassword}
+              minLength={minLength}
               errors={{ next: refused ?? local.next, repeat: local.repeat }}
             />
             <Button className="w-full" size="sm" type="submit" loading={pending}>

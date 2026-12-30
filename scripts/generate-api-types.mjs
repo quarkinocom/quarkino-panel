@@ -56,6 +56,7 @@ const SPECS = [
     shell: {
       out: "src/lib/api/generated/quarkino-shell-operations.ts",
       ids: [
+        "getAuthConfig",
         "getNavigation",
         "listMyNotifications",
         "markMyNotificationsRead",
