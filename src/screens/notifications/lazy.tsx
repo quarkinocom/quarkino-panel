@@ -78,21 +78,26 @@ export const BotUpdateDialog = dynamic(() =>
   import("./bot-dialogs").then((module) => module.BotUpdateDialog),
 );
 
+/** A record block's slot takes a function component, which `dynamic` alone is not. */
+function drawn<P extends object>(Loaded: React.ComponentType<P>) {
+  return function Drawn(props: P) {
+    return <Loaded {...props} />;
+  };
+}
+
 /** The parts of a page only one address draws, so a form beside them does not carry them. */
-export const BoundPatterns = dynamic(
-  () => import("./bound-patterns").then((module) => module.BoundPatterns),
-  { loading },
+export const BoundPatterns = drawn(
+  dynamic(() => import("./bound-patterns").then((module) => module.BoundPatterns), { loading }),
 );
-export const MissingPatterns = dynamic(
-  () => import("./bound-patterns").then((module) => module.MissingPatterns),
-  { loading },
+export const MissingPatterns = drawn(
+  dynamic(() => import("./bound-patterns").then((module) => module.MissingPatterns), { loading }),
 );
-export const Routes = dynamic(() => import("./Routes").then((module) => module.Routes), {
-  loading,
-});
-export const Variables = dynamic(() => import("./Variables").then((module) => module.Variables), {
-  loading,
-});
+export const Routes = drawn(
+  dynamic(() => import("./Routes").then((module) => module.Routes), { loading }),
+);
+export const Variables = drawn(
+  dynamic(() => import("./Variables").then((module) => module.Variables), { loading }),
+);
 export const Events = dynamic(() => import("./Events").then((module) => module.Events), {
   loading,
 });
