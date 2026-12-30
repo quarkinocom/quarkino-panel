@@ -142,7 +142,7 @@ test("a purge that failed on the way does not claim anything, and leads to the a
 
 test("a table with a setting of its own leads to it, and another does not", async () => {
   renderScreen(<RetentionScreen view="report" />, as);
-  const link = await screen.findByRole("link", { name: /window of LoginAttempt/ });
+  const link = await screen.findByRole("link", { name: /LoginAttempt$/ });
   assert.equal(link.getAttribute("href"), "/system/settings/keys?q=security_log_retention_days");
-  assert.equal(screen.queryByRole("link", { name: /window of OtpToken/ }), null);
+  assert.equal(screen.queryByRole("link", { name: /OtpToken$/ }), null);
 });
