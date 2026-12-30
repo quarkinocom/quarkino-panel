@@ -80,7 +80,7 @@ function useParts({ language: one, fallback, draft, pending, onSwitch }: RowProp
           type="button"
           size="sm"
           variant="ghost"
-          aria-label={words("units-of", { language: name })}
+          aria-label={`${words("translated", { translated, keys })}. ${words("units-of", { language: name })}`}
           onClick={() => tools.open("units", { language: one, fallback }, name)}
         >
           {words("translated", { translated, keys })}
@@ -94,7 +94,7 @@ function useParts({ language: one, fallback, draft, pending, onSwitch }: RowProp
         type="button"
         size="sm"
         variant="outline"
-        aria-label={words("make-default-of", { language: name })}
+        aria-label={`${words("make-default")}: ${name}`}
         onClick={() => tools.open("impact", { code: one.code, pending } satisfies Choosing, name)}
       >
         {words("make-default")}
