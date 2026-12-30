@@ -274,7 +274,11 @@ export function fieldMetadata(
     help: field.help ? t(field.help) : undefined,
     required: binding.required ?? field.required ?? false,
     width: field.width,
-    readOnly: field.kind === "readonly" || (editing && binding.createOnly) || undefined,
+    readOnly:
+      field.kind === "readonly" ||
+      (editing && binding.createOnly) ||
+      binding.held?.(values) ||
+      undefined,
     config: {
       ...binding.rules,
       // A value that misses the shape is told the shape: the field's own

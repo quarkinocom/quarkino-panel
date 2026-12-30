@@ -21,6 +21,7 @@ import {
   setContentTypeSaleRules,
   updateContentField,
   updateContentType,
+  updateContentTypeField,
   updateFieldSet,
 } from "../generated/quarkino-operations.ts";
 import type { Answer, Body, Row } from "../shapes.ts";
@@ -463,6 +464,19 @@ export function contentTypeAnswers(): FixtureAnswer[] {
       },
     ],
     [
+      updateContentTypeField,
+      ({ params, body }) => {
+        const contentType = changeType(params.id, ({ fields: own = [] }) => ({
+          fields: own.map((one) =>
+            one.fieldId === params.fieldId
+              ? { ...one, ...(body as Body<"updateContentTypeField">) }
+              : one,
+          ),
+        }));
+        return contentType ? ok({ contentType }) : missing();
+      },
+    ],
+    [
       reorderContentTypeFields,
       ({ params, body }) => {
         const { fieldIds } = body as Body<"reorderContentTypeFields">;
@@ -490,7 +504,11 @@ export function contentTypeAnswers(): FixtureAnswer[] {
       previewContentTypeSaleRules,
       ({ params, body }) => {
         const held = rulesOf(params.key);
-        const { values = {} } = body as Body<"previewContentTypeSaleRules">;
+        const { enabled, values = {} } = body as Body<"previewContentTypeSaleRules">;
+        const sold =
+          enabled === undefined || enabled === held.enabled
+            ? []
+            : [{ key: "enabled", panel: "enabled", from: held.enabled, to: enabled }];
         const changes = PANELS.flatMap((panel) =>
           panel.fields
             .filter(({ key }) => key in values)
@@ -512,7 +530,7 @@ export function contentTypeAnswers(): FixtureAnswer[] {
               ...fromType(values),
             },
           },
-          changes,
+          changes: [...sold, ...changes],
         });
       },
     ],

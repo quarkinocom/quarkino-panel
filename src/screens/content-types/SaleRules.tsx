@@ -8,6 +8,8 @@ import { SchemaForm } from "@/components/ui/schema-form";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { isAppError } from "@/lib/api/app-error";
+import { useSession } from "@/lib/api/react/SessionProvider";
+import { can } from "@/lib/api/session/capabilities";
 import {
   getContentType,
   getContentTypeSaleRules,
@@ -62,6 +64,8 @@ function RulesForm({ rules, name }: { rules: Rules; name?: string }) {
   const { words } = reading;
   const toast = useToast();
   const [form, setForm] = React.useState<FormValues>(() => heldBy(rules));
+  // Whether the type is sold at all is the shop's setting, and asks for its right.
+  const sells = can(useSession().session, "settings:manage");
   const [stale, setStale] = React.useState(false);
   const view = config.views.saleRules!;
   const submit = view.kind === "custom" ? view.submit! : undefined;
@@ -92,19 +96,17 @@ function RulesForm({ rules, name }: { rules: Rules; name?: string }) {
     }
   };
 
+  // Without a panel there is nothing here this operator may save.
+  if (rules.panels.length === 0)
+    return (
+      <EmptyState title={words("no-panels")} description={words("no-panels-body")} action={null} />
+    );
   return (
     <PageColumns
       main={
         <>
-          {rules.panels.length === 0 && (
-            <EmptyState
-              title={words("no-panels")}
-              description={words("no-panels-body")}
-              action={null}
-            />
-          )}
           <SchemaForm
-            fields={formOf(rules, flat(form), reading)}
+            fields={formOf(rules, flat(form), reading, sells)}
             defaultValues={form}
             // Later, because the form says it while it is being drawn.
             onChange={(values) => queueMicrotask(() => setForm(values))}

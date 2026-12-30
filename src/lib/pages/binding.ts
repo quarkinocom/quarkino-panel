@@ -265,6 +265,8 @@ export interface FieldBinding {
   errors?: readonly string[];
   /** Drawn, checked and sent only while the rest of the form, by request property, says so. */
   when?(values: FormValues): boolean;
+  /** Shown and not to be changed while the rest of the form, by request property, says so. */
+  held?(values: FormValues): boolean;
   /** Shown and not sent when the form edits a record. */
   createOnly?: true;
 }
@@ -528,6 +530,12 @@ export interface FormBinding<T> {
      * for it, opened with an `AskedAgain`. The form keeps what was typed.
      */
     asksAgain?: Readonly<Record<string, string>>;
+    /**
+     * The dialog to answer before anything is sent, or `null`: a change whose
+     * harm the server does not refuse. It is opened with an `AskedAgain`, and
+     * what it confirms is its own to send.
+     */
+    asksFirst?(values: FormValues, record: T): string | null;
   };
   /** Blocks beside the form, by id. */
   blocks?: Readonly<Record<string, BlockBinding>>;

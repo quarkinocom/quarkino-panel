@@ -1110,6 +1110,11 @@ const EXCHANGES: Exchange[] = [
     status: 409,
   },
   {
+    operation: operations.updateContentTypeField,
+    params: { id: "cty_1", fieldId: "cfd_3" },
+    body: { labelOverride: "Shade" },
+  },
+  {
     operation: operations.reorderContentTypeFields,
     params: { id: "cty_1" },
     body: { fieldIds: ["cfd_2", "cfd_1", "cfd_3", "cfd_5", "cfd_4"] },

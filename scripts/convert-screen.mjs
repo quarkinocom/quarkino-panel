@@ -53,11 +53,14 @@ const CHOICE_KINDS = new Set(["select", "multiselect", "radio", "checks"]);
 const DRAWN_BLOCKS = new Set("fields table timeline stats callout list form".split(" "));
 const TONES = { info: "info", ok: "success", warn: "warning", bad: "danger" };
 
+/** Its apostrophes, but for the pair that says a brace is only a brace: `'{slug}'`. */
+const curly = (text) => text.replace(/('\{[^']*\}')|'/g, (_mark, brace) => brace ?? "’");
+
 /** The Academy's spelling, which the panel's copy keeps and a design need not. */
 export const orthography = (text) =>
   Object.entries({ جستجو: "جست‌وجو", تایید: "تأیید", تاثیر: "تأثیر", تاخیر: "تأخیر" }).reduce(
     (words, [from, to]) => words.replaceAll(from, to),
-    text.replaceAll("'", "’").replace(/ه\u200cی(?![\u0600-\u06FF\u200c])/gu, "هٔ"),
+    curly(text).replace(/ه\u200cی(?![\u0600-\u06FF\u200c])/gu, "هٔ"),
   );
 
 /** `HALF_UP` and `Half up` are both `half-up`; an id a person can read in a binding. */
@@ -150,7 +153,7 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
       const placeholder = /\[[^\]]*\](?!\()/.exec(text);
       if (placeholder)
         errors.push(`${at}: "${placeholder[0]}" is a placeholder. Give the words in "text".`);
-      messages[locale][at] = locale === "fa" ? orthography(text) : text.replaceAll("'", "’");
+      messages[locale][at] = locale === "fa" ? orthography(text) : curly(text);
     }
   };
 

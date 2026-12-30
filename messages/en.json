@@ -1446,7 +1446,8 @@
     "shared": "Every organisation shares this. It is changed only from the instance’s own organisation.",
     "figures": "Figures of this list",
     "not-copied": "It could not be copied. Select it and copy it by hand.",
-    "close": "Close"
+    "close": "Close",
+    "asked-first": "Answer the question first. Nothing has been sent yet."
   },
   "screens": {
     "currencies": {
@@ -10657,6 +10658,9 @@
             "kind": {
               "label": "Kind"
             },
+            "active": {
+              "label": "Active"
+            },
             "created": {
               "label": "Created"
             }
@@ -10717,9 +10721,9 @@
           "tabs": {
             "fields": {
               "side": {
-                "changing-required-or-a-condition": {
-                  "title": "Changing required or a condition",
-                  "body": "An attachment is not edited in place: detach and attach again. Entry values stay."
+                "edit-without-detaching": {
+                  "title": "Edit without detaching",
+                  "body": "Change a field’s label, section, required mark, condition and permissions from the menu of its row. The formula of a computed field is not changed there."
                 },
                 "type-shape": {
                   "title": "Type shape",
@@ -10769,12 +10773,15 @@
                     "edit-the-field-definition": {
                       "label": "Edit the field definition"
                     },
-                    "move-up": {
-                      "label": "Move up",
-                      "toast": "Order saved"
+                    "edit-in-this-type": {
+                      "label": "Edit in this type"
                     },
                     "move-down": {
                       "label": "Move down",
+                      "toast": "Order saved"
+                    },
+                    "move-up": {
+                      "label": "Move up",
                       "toast": "Order saved"
                     },
                     "detach-from-this-type": {
@@ -10795,6 +10802,12 @@
                     }
                   },
                   "rows": {
+                    "page-address": {
+                      "label": "Page address"
+                    },
+                    "list-card-fields": {
+                      "label": "List card fields"
+                    },
                     "inherits-from": {
                       "label": "Inherits from"
                     },
@@ -10842,7 +10855,7 @@
                 },
                 "key": {
                   "label": "Key",
-                  "help": "Lowercase Latin, digits, _ or -. Permanent."
+                  "help": "Starts with a lowercase Latin letter, then lowercase letters, digits, _ or -. Permanent."
                 },
                 "kind": {
                   "options": {
@@ -10908,12 +10921,37 @@
                 "route": {
                   "label": "Has public pages"
                 },
+                "pathPattern": {
+                  "label": "Page address",
+                  "help": "Starts with / and ends with /'{slug}'; '{key}' is allowed too. Empty means /'{slug}'. Closed while addresses are composed from the tree.",
+                  "placeholder": "/'{slug}'"
+                },
+                "keepOld": {
+                  "label": "Keep the old addresses working",
+                  "help": "One rule for every old address of this type is made under Links and redirects. Switched off, those addresses answer “not found”."
+                },
                 "search": {
                   "label": "In site search"
                 },
                 "active": {
                   "label": "Active",
                   "help": "Types are never deleted; deactivate instead."
+                }
+              }
+            },
+            "list-card": {
+              "title": "List card",
+              "description": "The fields a card of this type shows in lists, in this order. At most 12.",
+              "fields": {
+                "card": {
+                  "columns": {
+                    "field": {
+                      "label": "Field"
+                    }
+                  },
+                  "label": "Card fields",
+                  "help": "Only active text, number, choice, date, URL and reference fields are offered. A field with a read permission or for members only cannot be on a card.",
+                  "add": "Add a field"
                 }
               }
             },
@@ -10957,6 +10995,14 @@
                   "label": "Max depth",
                   "help": "1 to 20"
                 },
+                "composed": {
+                  "label": "Compose addresses from the tree",
+                  "help": "While it is on, the “Page address” box is disabled; the two are not accepted together. If you switch it off later, the addresses made from the tree answer “not found” and no redirect is made."
+                },
+                "keepOldTree": {
+                  "label": "Keep the old addresses working",
+                  "help": "One rule for every old address of this type is made under Links and redirects. Switched off, those addresses answer “not found”."
+                },
                 "layout": {
                   "label": "Row-and-column layout"
                 },
@@ -10995,11 +11041,11 @@
             }
           },
           "filters": {
+            "inactive-fields": {
+              "label": "Inactive fields"
+            },
             "created": {
               "label": "Created"
-            },
-            "inactive-ones": {
-              "label": "Inactive ones"
             }
           },
           "columns": {
@@ -11042,6 +11088,10 @@
             "settings-by-type": {
               "title": "Settings by type",
               "items": {
+                "text-textarea": {
+                  "label": "TEXT · TEXTAREA",
+                  "description": "Length, pattern and check digit"
+                },
                 "reference": {
                   "label": "REFERENCE",
                   "description": "Needs a target type"
@@ -11123,7 +11173,16 @@
                   "add": "Add an option"
                 },
                 "from": {
-                  "label": "Or from a ready list"
+                  "options": {
+                    "item": {
+                      "label": "—"
+                    },
+                    "kinds-of-item-this-shop-sells": {
+                      "label": "Kinds of item this shop sells"
+                    }
+                  },
+                  "label": "Or from a ready list",
+                  "help": "Options are read from the list at that moment. Only lists of modules that are on are offered."
                 },
                 "facet": {
                   "label": "Storefront filter",
@@ -11131,6 +11190,38 @@
                 },
                 "variant": {
                   "label": "Product variant axis"
+                }
+              }
+            },
+            "text-format": {
+              "title": "Text format",
+              "description": "Only for TEXT and TEXTAREA.",
+              "fields": {
+                "pattern": {
+                  "label": "Value pattern",
+                  "help": "Up to 200 characters. Add ^ and $ to match the whole value.",
+                  "placeholder": "No pattern"
+                },
+                "checksum": {
+                  "options": {
+                    "none": {
+                      "label": "None"
+                    },
+                    "card-number-luhn": {
+                      "label": "Card number (luhn)"
+                    },
+                    "weighted-remainder-by-11-mod11-descending": {
+                      "label": "Weighted, remainder by 11 (mod11_descending)"
+                    }
+                  },
+                  "label": "Check digit",
+                  "help": "A number whose last digit does not check is refused."
+                },
+                "least": {
+                  "label": "Smallest value"
+                },
+                "most": {
+                  "label": "Largest value"
                 }
               }
             },
@@ -11150,12 +11241,6 @@
                 },
                 "max": {
                   "label": "Max length"
-                },
-                "least": {
-                  "label": "Smallest value"
-                },
-                "most": {
-                  "label": "Largest value"
                 },
                 "set": {
                   "label": "Members from a field set",
@@ -11235,7 +11320,7 @@
               "side": {
                 "everywhere": {
                   "title": "One change, everywhere",
-                  "body": "Content fields, spec keys and attachment groups. Every member change applies to all of them and overwrites hand edits there."
+                  "body": "Content fields, spec keys and attachment groups. Every member change applies to all of them and overwrites hand edits there. To keep a hand edit, first take that field out of the set."
                 }
               },
               "label": "Members",
@@ -11329,7 +11414,28 @@
               "label": "Label in this type (optional)"
             },
             "group": {
-              "label": "Form section"
+              "options": {
+                "general": {
+                  "label": "General"
+                },
+                "contact": {
+                  "label": "Contact"
+                },
+                "address": {
+                  "label": "Address"
+                },
+                "billing": {
+                  "label": "Billing"
+                },
+                "preferences": {
+                  "label": "Preferences"
+                },
+                "internal": {
+                  "label": "Internal"
+                }
+              },
+              "label": "Form section",
+              "help": "General, Contact, Address, Billing, Preferences or Internal"
             },
             "req": {
               "label": "Required",
@@ -11344,23 +11450,85 @@
               "help": "For yes/no write true or false, and for several choices their values with commas."
             },
             "perm": {
-              "label": "Read permission (optional)"
+              "label": "Read permission (optional)",
+              "help": "Asked in the organisation the operator acts in, not in the instance’s own."
             },
             "write": {
               "label": "Write permission (optional)"
             }
           },
           "title": "Attach a field to {name}",
+          "callout": {
+            "body": "You can change required, section, condition and permissions later too, from the field’s menu."
+          },
           "confirm": {
             "label": "Attach"
           },
           "toast": "Field attached"
         },
+        "fieldHere": {
+          "fields": {
+            "label": {
+              "label": "Label in this type",
+              "help": "Empty means the field’s own label",
+              "placeholder": "Campaign code"
+            },
+            "group": {
+              "options": {
+                "general": {
+                  "label": "General"
+                },
+                "contact": {
+                  "label": "Contact"
+                },
+                "address": {
+                  "label": "Address"
+                },
+                "billing": {
+                  "label": "Billing"
+                },
+                "preferences": {
+                  "label": "Preferences"
+                },
+                "internal": {
+                  "label": "Internal"
+                }
+              },
+              "label": "Form section"
+            },
+            "req": {
+              "label": "Required",
+              "help": "Saved entries are not judged again; one that lacks this field is refused at its next save."
+            },
+            "when": {
+              "label": "Show when the field",
+              "help": "Empty means always"
+            },
+            "equals": {
+              "label": "Equals",
+              "help": "For yes/no write true or false, and for several choices their values with commas."
+            },
+            "read": {
+              "label": "Read permission",
+              "help": "Empty means no limit"
+            },
+            "write": {
+              "label": "Write permission",
+              "help": "Asked in the organisation the operator acts in."
+            }
+          },
+          "title": "Edit “{name}” in this type",
+          "body": "Applies in this type only; the field itself and other types do not change.",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Field updated in this type"
+        },
         "detach": {
           "title": "Detach “{name}” from this type?",
           "body": "It leaves this type’s form. Stored values are not erased and come back if you attach it again. How many entries held a value is shown afterwards.",
           "callout": {
-            "body": "A computed field or inheritance that uses it stops working silently."
+            "body": "If a condition, a computation, inheritance, the breadcrumb or a reverse relation names this field, it is not detached and those places are listed."
           },
           "confirm": {
             "label": "Detach"
@@ -11374,6 +11542,14 @@
             "label": "Deactivate"
           },
           "toast": "Type deactivated"
+        },
+        "composedOff": {
+          "title": "Stop composing addresses from the tree?",
+          "body": "The present addresses of {name}, made from the tree, stop working, and no redirect is made. Every link to them answers “not found”.",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Type settings saved"
         },
         "deactivateField": {
           "title": "Deactivate “{name}”?",
@@ -11404,6 +11580,17 @@
             "label": "Save anyway"
           },
           "toast": "Field saved"
+        },
+        "optionForce": {
+          "title": "Remove the option despite its values?",
+          "body": "{reason}",
+          "callout": {
+            "body": "What entries hold stays; it can only no longer be chosen."
+          },
+          "confirm": {
+            "label": "Remove the option"
+          },
+          "toast": "Option removed"
         },
         "deleteFieldSet": {
           "title": "Delete “{name}”?",
@@ -11522,7 +11709,10 @@
         "tab-SINGLETON": "Singletons",
         "tab-BLOCK": "Blocks",
         "figure-active": "Active",
-        "figure-inactive": "Inactive"
+        "figure-inactive": "Inactive",
+        "composed-addresses": "From the tree",
+        "check-luhn": "Card number (luhn)",
+        "check-mod11_descending": "Weighted, remainder by 11 (mod11_descending)"
       }
     },
     "entries": {

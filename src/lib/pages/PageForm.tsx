@@ -135,7 +135,7 @@ export function PageForm({
   // another field's pick has.
   const follows =
     says !== undefined ||
-    Object.values(bindings).some((binding) => binding.when || binding.follows);
+    Object.values(bindings).some((binding) => binding.when || binding.held || binding.follows);
   const [typed, setTyped] = React.useState<FormValues | null>(null);
   const now = typed ? flattened(typed) : (initial ?? {});
   const { byId, failed } = useChoices(asked, about, now);

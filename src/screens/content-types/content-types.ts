@@ -87,6 +87,8 @@ const HOLDS = ["GROUP", "GALLERY", "ALBUM"];
 
 export const isText = ({ type }: FormValues) => TEXTS.includes(text(type));
 export const isChoice = ({ type }: FormValues) => CHOICES.includes(text(type));
+/** Written by hand on one line or several, where a shape can be asked of it. */
+export const isPlain = ({ type }: FormValues) => type === "TEXT" || type === "TEXTAREA";
 export const isFile = ({ type }: FormValues) => FILES.includes(text(type));
 export const isMany = ({ type }: FormValues) => type === "GALLERY" || type === "ALBUM";
 export const holdsMembers = ({ type }: FormValues) => HOLDS.includes(text(type));
@@ -104,8 +106,28 @@ const optionsOf = (value: unknown): Option[] =>
     ...(text(row.label) && { label: text(row.label) }),
   }));
 
-const kept = (config: Section, names: readonly string[]): Section =>
-  Object.fromEntries(names.flatMap((name) => (name in config ? [[name, config[name]]] : [])));
+/** What the form has a control for. Anything else a field says goes back as it came. */
+const ASKED: ReadonlySet<string> = new Set([
+  "access",
+  "assetKind",
+  "checksum",
+  "facet",
+  "leadFormSlug",
+  "max",
+  "min",
+  "multiple",
+  "options",
+  "optionsFrom",
+  "pattern",
+  "refContentTypeKey",
+  "shared",
+  "taxonomyKey",
+  "unique",
+  "uploadPolicyKey",
+  "variantOption",
+]);
+const unasked = (config: Section): Section =>
+  Object.fromEntries(Object.entries(config).filter(([name]) => !ASKED.has(name)));
 
 /** What only the field's type has to say. `held` is what it said before, as the same type. */
 function ofType(values: FormValues, held: Section): Section {
@@ -132,27 +154,24 @@ function ofType(values: FormValues, held: Section): Section {
       };
     case "IMAGE":
     case "VIDEO":
-      return { ...kept(held, ["accept"]), ...policy };
+      return { ...policy };
     case "GALLERY":
-      return {
-        assetKind: text(values.assetKind) || "IMAGE",
-        ...kept(held, ["accept", "itemFields"]),
-        ...policy,
-      };
+      return { assetKind: text(values.assetKind) || "IMAGE", ...policy };
     case "ALBUM":
       return {
         assetKind: text(values.assetKind) || "IMAGE",
         access: text(values.access) || "public",
         // A form at the gate is only for an album that has one.
-        ...kept(held, [
-          ...(values.access === "lead" ? ["leadFormSlug"] : []),
-          "allowedMime",
-          "itemFields",
-        ]),
+        ...(values.access === "lead" &&
+          "leadFormSlug" in held && { leadFormSlug: held.leadFormSlug }),
         ...policy,
       };
-    case "GROUP":
-      return kept(held, ["subFields"]);
+    case "TEXT":
+    case "TEXTAREA":
+      return {
+        ...(text(values.pattern) && { pattern: text(values.pattern) }),
+        ...(text(values.checksum) && { checksum: text(values.checksum) }),
+      };
     default:
       return {};
   }
@@ -162,6 +181,7 @@ function ofType(values: FormValues, held: Section): Section {
 export function fieldBody(values: FormValues, field?: Field) {
   const held = field?.type === values.type ? section(field?.config) : {};
   const config = {
+    ...unasked(held),
     ...ofType(values, held),
     ...(values.shared === true && {
       shared: true,
@@ -210,6 +230,8 @@ export function fieldValues(field: Field): FormValues {
     max: config.max ?? null,
     shared: config.shared === true,
     unique: config.unique === true,
+    pattern: config.pattern ?? "",
+    checksum: config.checksum ?? "",
   };
 }
 
@@ -225,12 +247,15 @@ export function fieldChanges(values: FormValues, field: Field): Body<"updateCont
 /** An attached field, and the order it is moved in. */
 export interface AttachedRow extends Attachment {
   order: readonly string[];
+  /** The fields of the type, by key, with the type of each: what a condition may name. */
+  types: Readonly<Record<string, string | undefined>>;
 }
 
 export const attachedRows = perAnswer((answer: Answer<"getContentType">): AttachedRow[] => {
   const fields = answer.contentType?.fields ?? [];
   const order = fields.map(({ fieldId }) => fieldId ?? "");
-  return fields.map((field) => ({ ...field, order }));
+  const types = Object.fromEntries(fields.map(({ key = "", type }) => [key, type]));
+  return fields.map((field) => ({ ...field, order, types }));
 });
 
 export const nameOf = ({ labelOverride, label, key }: Attachment) =>
@@ -304,6 +329,38 @@ export function attachBody(values: FormValues, type: ContentType) {
   } satisfies Body<"attachContentTypeField">;
 }
 
+/** What the dialog on an attached field opens on. */
+export const hereValues = (row: Attachment): FormValues => ({
+  labelOverride: row.labelOverride ?? "",
+  group: row.group ?? "",
+  required: row.required === true,
+  controls: row.visibleWhen?.field ?? "",
+  equals: [row.visibleWhen?.equals ?? ""].flat().join(", "),
+  readPermission: row.readPermission ?? "",
+  writePermission: row.writePermission ?? "",
+});
+
+const hereBody = (values: FormValues, { types }: AttachedRow) => {
+  const controls = text(values.controls);
+  return {
+    labelOverride: text(values.labelOverride) || null,
+    group: text(values.group) || null,
+    required: values.required === true,
+    visibleWhen: controls
+      ? { field: controls, equals: conditionValue(text(values.equals), types[controls]) }
+      : null,
+    readPermission: text(values.readPermission) || null,
+    writePermission: text(values.writePermission) || null,
+  } satisfies Body<"updateContentTypeField">;
+};
+
+/** Only what was changed: what is left out stays as it is. */
+export function hereChanges(values: FormValues, row: AttachedRow): Body<"updateContentTypeField"> {
+  const now = hereBody(values, row);
+  const body = changed(hereBody(hereValues(row), row), now);
+  return Object.keys(body).length > 0 ? body : { required: now.required };
+}
+
 /* ---- A type's settings -------------------------------------------------- */
 
 /** The sections of a type's settings that are shown here. The rest go back as they came. */
@@ -319,7 +376,13 @@ export function settingsOf(type: ContentType) {
       typeof config.breadcrumbParentField === "string" ? config.breadcrumbParentField : "",
     specForm: typeof config.specFormKey === "string" ? config.specFormKey : "",
     relations: Array.isArray(config.reverseRelations) ? (config.reverseRelations as Section[]) : [],
+    path: typeof config.pathPattern === "string" ? config.pathPattern : "",
+    card: (Array.isArray(section(config.card).fields)
+      ? (section(config.card).fields as string[])
+      : []
+    ).map((field) => ({ field })),
     tree: hierarchy.enabled === true,
+    composed: hierarchy.composedUrls === true,
     depth: number(hierarchy.maxDepth) ?? 6,
     layout: section(config.layout).enabled === true,
     pinning: section(config.engagement).pinning === true,
@@ -331,6 +394,12 @@ export function settingsOf(type: ContentType) {
   };
 }
 
+/** Where a type's addresses came from when it was read. A form does not send it back. */
+export const addressesOf = (type: ContentType) => {
+  const { path, composed } = settingsOf(type);
+  return { pathWas: path, composedWas: composed };
+};
+
 export function typeValues(type: ContentType): FormValues {
   return {
     name: type.name,
@@ -340,7 +409,46 @@ export function typeValues(type: ContentType): FormValues {
     searchable: type.searchable === true,
     isActive: type.isActive !== false,
     ...settingsOf(type),
+    // What the form asks about where addresses move is told by where they were.
+    ...addressesOf(type),
+    keepOld: true,
+    keepOldTree: true,
   };
+}
+
+/** Addresses made of a chain, which need the chain. */
+export const isComposed = ({ tree, composed }: FormValues) => tree === true && composed === true;
+export const pathMoves = (values: FormValues) =>
+  !isComposed(values) && text(values.path) !== text(values.pathWas);
+export const startsComposing = (values: FormValues) =>
+  isComposed(values) && values.composedWas !== true;
+/** Those addresses stop working, and no rule can send anybody on from them. */
+export const stopsComposing = (values: FormValues) =>
+  values.composedWas === true && !isComposed(values);
+
+/** The kinds of field a list card can carry, by the contract. */
+const ON_A_CARD = [
+  "TEXT",
+  "TEXTAREA",
+  "NUMBER",
+  "SELECT",
+  "MULTISELECT",
+  "DATE",
+  "URL",
+  "REFERENCE",
+];
+/** The fields a card is offered, and those it names already whatever became of them. */
+export function cardChoices({ fields = [], config }: ContentType) {
+  const offered = fields.filter(
+    ({ type = "", readPermission }) => ON_A_CARD.includes(type) && !readPermission,
+  );
+  const named = settingsOf({ config }).card.map(({ field }) => field);
+  return [
+    ...offered.map((field) => ({ value: field.key!, label: `${nameOf(field)} · ${field.key}` })),
+    ...named
+      .filter((key) => !offered.some((field) => field.key === key))
+      .map((key) => ({ value: key, label: key })),
+  ];
 }
 
 /** Turned on, or there already: a section nobody asked for is not made. */
@@ -354,15 +462,27 @@ export function typeBody(values: FormValues, type: ContentType) {
     breadcrumbParentField,
     specFormKey,
     reverseRelations,
+    pathPattern,
+    card,
     ...held
   } = section(type.config);
   const { inheritsFrom: from, breadcrumb, specForm } = values;
+  const composed = isComposed(values);
+  // The two are not accepted together.
+  const path = composed ? "" : text(values.path);
+  const onCard = (Array.isArray(values.card) ? (values.card as Section[]) : [])
+    .map(({ field }) => text(field))
+    .filter(Boolean);
   const relations = Array.isArray(values.relations) ? (values.relations as Section[]) : [];
   const ugc = section(held.ugc);
   const rating = section(ugc.rating);
   const hierarchy = section(held.hierarchy);
   const config = {
     ...held,
+    ...((path !== "" || Boolean(pathPattern)) && { pathPattern: path || null }),
+    ...((onCard.length > 0 || Boolean(card)) && {
+      card: { ...section(card), fields: onCard },
+    }),
     ...((text(from) !== "" || Boolean(inheritsFrom)) && {
       inheritsFrom: text(from) ? { fieldKey: text(from) } : null,
     }),
@@ -381,8 +501,9 @@ export function typeBody(values: FormValues, type: ContentType) {
         ...hierarchy,
         enabled: values.tree === true,
         ...(number(values.depth) !== null && { maxDepth: number(values.depth) }),
-        // Addresses made of a chain need the chain.
-        ...(values.tree !== true && { composedUrls: false }),
+        ...((composed || values.tree !== true || "composedUrls" in hierarchy) && {
+          composedUrls: composed,
+        }),
       },
     }),
     ...(wanted(values.layout, held.layout) && {
@@ -417,7 +538,14 @@ export function typeBody(values: FormValues, type: ContentType) {
 export function typeChanges(values: FormValues, type: ContentType): Body<"updateContentType"> {
   const now = typeBody(values, type);
   const body = changed(typeBody(typeValues(type), type), now);
-  return (Object.keys(body).length > 0 ? body : { name: now.name }) as Body<"updateContentType">;
+  const moved = { ...values, ...addressesOf(type) };
+  const leaves =
+    (pathMoves(moved) && values.keepOld === false) ||
+    (startsComposing(moved) && values.keepOldTree === false);
+  return {
+    ...(Object.keys(body).length > 0 ? body : { name: now.name }),
+    ...(leaves && { redirectOldAddresses: false }),
+  } as Body<"updateContentType">;
 }
 
 /* ---- A field set -------------------------------------------------------- */
@@ -462,30 +590,15 @@ export type OptionSource = Row<"listFieldOptionSources", "items">;
 
 /**
  * The sources the panel has words for, by Quarkino Core's `labelKey`. Core's
- * catalogue is its own; a source it names that is not here is called by its key.
+ * catalogue is its own; a source it names that is not here is
+ * called by the server's own description.
  */
 const SOURCE_WORDS: Readonly<Record<string, string>> = {
   "order.field_option.line_kind": "source-line-kind",
 };
 
-/** `commerce.order.lineKind` as `Commerce · order · line kind`: a key read as words. */
-export function humanisedKey(key: string): string {
-  const said = key
-    .split(".")
-    .map((part) =>
-      part
-        .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-        .replace(/[_-]+/g, " ")
-        .toLowerCase()
-        .trim(),
-    )
-    .filter(Boolean)
-    .join(" · ");
-  return said.charAt(0).toUpperCase() + said.slice(1);
-}
-
-/** A source's name: the panel's words for it, or its key read as words. */
-export const sourceName = ({ key, labelKey }: OptionSource, { words }: Reading) => {
+/** A source's name: the panel's words for it, or what the server says it is, with its key. */
+export const sourceName = ({ key, labelKey, description }: OptionSource, { words }: Reading) => {
   const known = labelKey ? SOURCE_WORDS[labelKey] : undefined;
-  return known ? words(known) : humanisedKey(key);
+  return known ? words(known) : `${description} · ${key}`;
 };

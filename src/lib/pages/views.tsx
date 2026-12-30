@@ -19,7 +19,7 @@ import { useListQueryUrl } from "@/hooks/useListQueryUrl";
 import { useTablePreferences } from "@/hooks/useTablePreferences";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { usePublishShellTitle } from "@/hooks/useShellTitle";
-import { isAppError } from "@/lib/api/app-error";
+import { isAppError, TRANSPORT_ERROR, type AppError } from "@/lib/api/app-error";
 import {
   clearedQuery,
   isFiltered,
@@ -770,6 +770,17 @@ export function FormView({
   const opened = editing ? recordViewOf(config.views, view.editPath) : undefined;
 
   const send = async (values: FormValues) => {
+    const first = edit?.asksFirst?.(values, record);
+    if (first) {
+      const asks: AskedAgain<unknown> = { record, values, reason: "" };
+      tools.open(first, asks, edit!.name(record));
+      // The dialog sends it, or nobody does: the form must not say it was saved.
+      throw {
+        code: TRANSPORT_ERROR.UNKNOWN,
+        message: tPages("asked-first"),
+        status: 0,
+      } satisfies AppError;
+    }
     const parts = edit
       ? edit.request(values, params, record)
       : binding.request?.(values, params, record ?? undefined);

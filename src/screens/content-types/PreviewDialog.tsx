@@ -40,31 +40,26 @@ export function PreviewDialog({ record, onClose }: CustomDialogProps) {
   const { rules, body, answer } = record as PreviewRecord;
   const dialog = config.dialogs.salePreview!;
 
-  const rows = [
-    // The server's preview is of the values alone.
-    ...(body.enabled === undefined
-      ? []
-      : [
-          {
-            key: "enabled",
-            rule: words("is-sold"),
-            panel: words("selling"),
-            from: words(rules.enabled ? "yes" : "no"),
-            to: words(body.enabled ? "yes" : "no"),
-          },
-        ]),
-    ...answer.changes.map(({ key, panel, from, to }) => {
-      const own = rules.panels.find((one) => one.key === panel);
-      const rule = own?.fields.find((field) => field.key === key);
+  const rows = answer.changes.map(({ key, panel, from, to }) => {
+    // Whether the type is sold is a change like the others, of no panel.
+    if (key === "enabled")
       return {
         key,
-        rule: rule?.label ?? key,
-        panel: own?.title ?? panel,
-        from: shown(rule, from, reading),
-        to: shown(rule, to, reading),
+        rule: words("is-sold"),
+        panel: words("selling"),
+        from: words(from === true ? "on" : "off"),
+        to: words(to === true ? "on" : "off"),
       };
-    }),
-  ];
+    const own = rules.panels.find((one) => one.key === panel);
+    const rule = own?.fields.find((field) => field.key === key);
+    return {
+      key,
+      rule: rule?.label ?? key,
+      panel: own?.title ?? panel,
+      from: shown(rule, from, reading),
+      to: shown(rule, to, reading),
+    };
+  });
 
   const save = async () => {
     setBusy(true);

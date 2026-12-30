@@ -17,12 +17,13 @@ import {
   fieldBody,
   fieldChanges,
   fieldValues,
-  humanisedKey,
   memberRows,
   membersOf,
   moved,
   readChoices,
   ruleOf,
+  cardChoices,
+  pathMoves,
   typeChanges,
   typeName,
   typeValues,
@@ -88,6 +89,12 @@ test("a field says only what its own type has to say", () => {
     max: 5,
   });
   assert.equal(fieldBody({ ...typed, type: "TEXT", shared: false }).config, null);
+  const shaped = { ...typed, pattern: " ^Q-\\d+$ ", checksum: "luhn", shared: false };
+  assert.deepEqual(fieldBody({ ...shaped, type: "TEXT" }).config, {
+    pattern: "^Q-\\d+$",
+    checksum: "luhn",
+  });
+  assert.deepEqual(fieldBody({ ...shaped, type: "NUMBER" }).config, { min: 1, max: 5 });
   assert.deepEqual(
     fieldBody({ type: "ALBUM", access: "members", uploadPolicyKey: "films" }).config,
     { assetKind: "IMAGE", access: "members", uploadPolicyKey: "films" },
@@ -143,7 +150,7 @@ test("a type's settings go back whole, without the sale rules", () => {
   const { config } = typeChanges({ ...typeValues(product), tree: false, pinning: true }, product);
   assert.deepEqual(config, {
     case: { enabled: true },
-    // An address made of a chain cannot be without the chain.
+    // An address made of a chain cannot be without the chain, and no rule can stand in for it.
     hierarchy: { enabled: false, maxDepth: 4, composedUrls: false },
     engagement: { pinning: true },
   });
@@ -288,10 +295,10 @@ test("a refusal finds its rule, and a value is read as a person would", () => {
 });
 
 test("rules are changed, previewed with the switch among them, and saved from there", async () => {
-  const { sent } = renderScreen(
-    <ContentTypesScreen view="saleRules" params={{ id: "cty_1" }} />,
-    all,
-  );
+  const { sent } = renderScreen(<ContentTypesScreen view="saleRules" params={{ id: "cty_1" }} />, {
+    ...all,
+    capabilities: ["settings:manage"],
+  });
   const most = await screen.findByLabelText(/^Most in one order/);
   assert.ok(screen.getByText(/Gateways are set for the whole shop/));
   type(most, "5");
@@ -301,7 +308,7 @@ test("rules are changed, previewed with the switch among them, and saved from th
   const dialog = within(await screen.findByRole("dialog"));
   const rows = dialog.getAllByRole("row").map((row) => row.textContent);
   assert.deepEqual(rows.slice(1), [
-    "This type is soldSellingYesNo",
+    "This type is soldSellingOnOff",
     "Most in one orderPurchase limits105",
   ]);
   fireEvent.click(dialog.getByRole("button", { name: "Save these changes" }));
@@ -405,11 +412,6 @@ test("the field library names each type in words, not by the server's code", asy
   assert.equal(typeName("SOMETHING_NEW", reading), "SOMETHING_NEW");
 });
 
-test("a source with no name of its own is called by its key, read as words", () => {
-  assert.equal(humanisedKey("commerce.order.lineKind"), "Commerce · order · line kind");
-  assert.equal(humanisedKey("people.profile_tier"), "People · profile tier");
-});
-
 test("a choice offers the ready lists core has, by name or by key, and sends the one chosen", async () => {
   const { sent } = renderScreen(
     <ContentTypesScreen view="fieldForm" editing params={{ id: "cfd_3" }} />,
@@ -419,7 +421,7 @@ test("a choice offers the ready lists core has, by name or by key, and sends the
   await waitFor(() =>
     assert.deepEqual(
       [...from.options].filter(({ value }) => value).map(({ textContent }) => textContent),
-      ["Kinds of order line", "Sample · plan · tier"],
+      ["Kinds of order line", "The tiers a plan is sold in. · sample.plan.tier"],
     ),
   );
   fireEvent.change(from, { target: { value: "commerce.order.lineKind" } });
@@ -505,4 +507,87 @@ test("the list's tabs are its kinds, each counted, and nothing offers to save on
       ),
     ),
   );
+});
+
+/* ---- Where the entries live, and what a card carries ---------------------- */
+
+const article: ContentType = {
+  id: "t2",
+  key: "article",
+  name: "Article",
+  config: { pathPattern: "/blog/{slug}", hierarchy: { enabled: true }, access: { mode: "all" } },
+  fields: [
+    { key: "title", label: "Title", type: "TEXT" },
+    { key: "cost", label: "Cost", type: "NUMBER", readPermission: "costs.read" },
+    { key: "body", label: "Body", type: "RICHTEXT" },
+  ],
+};
+
+test("addresses that move are redirected unless the operator says not to", () => {
+  const values = typeValues(article);
+  const moved = { ...values, path: "/news/{slug}" };
+  assert.ok(pathMoves(moved) && !pathMoves(values));
+  assert.equal(typeChanges(moved, article).redirectOldAddresses, undefined);
+  assert.deepEqual(typeChanges({ ...moved, keepOld: false }, article), {
+    config: {
+      access: { mode: "all" },
+      hierarchy: { enabled: true, maxDepth: 6 },
+      pathPattern: "/news/{slug}",
+    },
+    redirectOldAddresses: false,
+  });
+  // Nothing moves, so nothing is said of it.
+  assert.equal(typeChanges({ ...values, keepOld: false }, article).redirectOldAddresses, undefined);
+  // The two ways to make an address are not sent together.
+  assert.deepEqual(typeChanges({ ...values, composed: true }, article).config, {
+    access: { mode: "all" },
+    pathPattern: null,
+    hierarchy: { enabled: true, maxDepth: 6, composedUrls: true },
+  });
+});
+
+test("a card is offered the fields it can carry, and keeps the ones it names", () => {
+  assert.deepEqual(cardChoices(article), [{ value: "title", label: "Title · title" }]);
+  const carded = { ...article, config: { card: { fields: ["gone", "title"] } } };
+  assert.deepEqual(
+    cardChoices(carded).map(({ value }) => value),
+    ["title", "gone"],
+  );
+  assert.deepEqual(
+    typeChanges({ ...typeValues(carded), card: [{ field: "title" }] }, carded).config,
+    { card: { fields: ["title"] } },
+  );
+});
+
+test("addresses stop being made from the tree only after a yes", async () => {
+  const { sent, pushed } = renderScreen(
+    <ContentTypesScreen view="settings" editing params={{ id: "cty_1" }} />,
+    all,
+  );
+  const composed = await screen.findByLabelText(/^Compose addresses from the tree/);
+  // While it is on, the address of its own is closed.
+  assert.ok((screen.getByLabelText(/^Page address/) as HTMLInputElement).readOnly);
+  fireEvent.click(composed);
+  submit();
+  const dialog = await screen.findByRole("alertdialog");
+  assert.equal(writes(sent).length, 0);
+  fireEvent.click(within(dialog).getByRole("button", { name: "Switch off" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const { config } = writes(sent)[0]!.body as { config: { hierarchy: object } };
+  assert.equal((config.hierarchy as { composedUrls: boolean }).composedUrls, false);
+  await waitFor(() => assert.deepEqual(pushed, ["/content/types/cty_1"]));
+});
+
+test("a field is edited where the type has it, and only what changed is sent", async () => {
+  const { sent } = renderScreen(<ContentTypesScreen view="detail" params={{ id: "cty_1" }} />, all);
+  const row = await screen.findByRole("row", { name: /Colour/ });
+  fireEvent.keyDown(within(row).getByRole("button", { name: /^Actions for/ }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Edit in this type" }));
+  const dialog = await screen.findByRole("dialog");
+  type(within(dialog).getByLabelText(/^Label in this type/), "Shade");
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(writes(sent)[0]!.method, "PATCH");
+  assert.match(writes(sent)[0]!.path, /content-types\/cty_1\/fields\/cfd_3$/);
+  assert.deepEqual(writes(sent)[0]!.body, { labelOverride: "Shade" });
 });
