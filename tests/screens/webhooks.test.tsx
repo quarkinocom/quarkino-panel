@@ -29,8 +29,9 @@ test("the list draws each subscription, says which is failing, and leads to it",
   renderScreen(<WebhooksScreen view="list" />, as);
   const link = await screen.findByRole("link", { name: /^https:\/\/receiver-wh_1/ });
   assert.equal(link.getAttribute("href"), "/system/webhooks/wh_1");
-  assert.ok(screen.getByText("Failing"));
-  assert.ok(screen.getByText("Off"));
+  const table = within(screen.getByRole("table"));
+  assert.ok(table.getByText("Failing"));
+  assert.ok(table.getByText("Off"));
 });
 
 test("a refused list is refused, with nothing to create", async () => {

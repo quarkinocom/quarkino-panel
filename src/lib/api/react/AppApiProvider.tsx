@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { PasswordChangeGate } from "@/components/session/PasswordChangeGate";
-import { useNotRecorded } from "@/components/session/NotRecordedDialog";
+import { useNotRecorded } from "@/components/session/useNotRecorded";
 import { SessionEndedDialog } from "@/components/session/SessionEndedDialog";
 import { StepUpProvider } from "@/components/common/StepUpProvider";
 import { ApiProvider } from "@/lib/api/react/ApiProvider";

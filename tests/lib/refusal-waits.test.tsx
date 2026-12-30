@@ -8,7 +8,7 @@ import { mock, test } from "node:test";
 import { act, fireEvent, screen } from "@testing-library/react";
 import * as React from "react";
 
-import { useNotRecorded } from "../../src/components/session/NotRecordedDialog.tsx";
+import { useNotRecorded } from "../../src/components/session/useNotRecorded.tsx";
 import { ErrorState } from "../../src/components/ui/error-state.tsx";
 import { quarkinoAdapter } from "../../src/lib/api/adapters/quarkino.ts";
 import type { AppError } from "../../src/lib/api/app-error.ts";

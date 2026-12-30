@@ -60,10 +60,12 @@ test("a refusal is handed to the dialog, with its wait, and an outage is thrown"
     status: 429,
     retryAfterSeconds: 30,
   };
-  assert.deepEqual(await stepUpAgainst(throttled).exchange({ password: "x" }, signal), {
-    granted: false,
-    error: throttled,
-  });
+  const refused = await stepUpAgainst(throttled).exchange({ password: "x" }, signal);
+  assert.ok(!refused.granted);
+  // Beside what the server said, the moment its wait ends, by this machine's clock.
+  const { retryAt, ...error } = refused.error;
+  assert.deepEqual(error, throttled);
+  assert.ok((retryAt ?? 0) > Date.now());
   assert.deepEqual(await stepUpAgainst(null).exchange({ password: "x" }, signal), {
     granted: true,
   });
