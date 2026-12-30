@@ -9,12 +9,12 @@ import { Modal, ModalBody, ModalFooter } from "@/components/ui/modal";
 import {
   confirmPaymentTransaction,
   getOrder,
-  getUser,
   getWalletDeposit,
   readPaymentTransactionReceipt,
   rejectPaymentTransaction,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer } from "@/lib/api/shapes";
+import { usePersonHref } from "@/lib/navigation/usePersonHref";
 import type { CellValue, CustomDialogProps, RecordSource } from "@/lib/pages/binding";
 import { Cell } from "@/lib/pages/cells";
 import { useChoices } from "@/lib/pages/choices";
@@ -66,6 +66,7 @@ export function ReviewDialog({ record, onClose }: CustomDialogProps) {
   const { words } = reading;
   const { byId } = useChoices(WAYS);
   const orderNumber = useOrderNumber(payment);
+  const personHref = usePersonHref();
   const way = payment.methodKey ?? payment.providerKey;
   const name = payment.trackingCode ?? payment.id;
   const silent = unanswered(payment);
@@ -87,6 +88,7 @@ export function ReviewDialog({ record, onClose }: CustomDialogProps) {
     ["claimed-at", "date", payment.claimedAt],
     ["reason", "text", silent ? null : payment.reason],
   ];
+  const payerHref = payment.user && !payment.user.deleted ? personHref(payment.user.id) : null;
   const links = [
     relatedType === "order" && relatedId && offered(getOrder)
       ? { href: `/commerce/orders/${relatedId}`, label: words("open-order") }
@@ -94,9 +96,7 @@ export function ReviewDialog({ record, onClose }: CustomDialogProps) {
     relatedType === "wallet_deposit" && relatedId && offered(getWalletDeposit)
       ? { href: `/commerce/wallet-deposits/${relatedId}`, label: words("open-deposit") }
       : null,
-    payment.user && !payment.user.deleted && offered(getUser)
-      ? { href: `/people/users/${payment.user.id}`, label: words("open-payer") }
-      : null,
+    payerHref ? { href: payerHref, label: words("open-payer") } : null,
   ].flatMap((link) => link ?? []);
   const decisions = silent
     ? { no: ["unflag", "take-off"], yes: ["askAgain", "ask"] }

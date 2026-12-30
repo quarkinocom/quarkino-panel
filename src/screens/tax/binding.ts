@@ -728,8 +728,7 @@ export const bindingFor = (mayExempt: boolean): PageBinding => ({
     } as ActionBinding<unknown>,
     "rate-ending-alert-setting": { href: () => "/system/settings" } as ActionBinding<unknown>,
     "user-page": {
-      href: (_profile: unknown, { userId }) =>
-        userId ? `/people/users/${encodeURIComponent(userId)}` : null,
+      href: (_profile: unknown, { userId }, { person }) => (userId ? person(userId) : null),
     } as ActionBinding<unknown>,
   },
   dialogs: {

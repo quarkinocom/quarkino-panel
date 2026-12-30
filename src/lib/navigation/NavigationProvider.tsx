@@ -158,6 +158,15 @@ export function useNavigation(fallback: NavSection[]): NavSection[] {
   return context?.sections ?? fallback;
 }
 
+/** The keys of what the menu holds; nothing at all where no menu is mounted. */
+export function useMenuKeys(): ReadonlySet<string> | null {
+  const sections = React.useContext(NavigationContext)?.sections;
+  return React.useMemo(
+    () => (sections ? new Set(navLeaves(sections).map(({ key }) => key)) : null),
+    [sections],
+  );
+}
+
 /** What the shell draws beside the tree: what can be created, and how the tree is doing. */
 export function useNavigationState(): Omit<NavigationValue, "sections"> {
   const context = React.useContext(NavigationContext);

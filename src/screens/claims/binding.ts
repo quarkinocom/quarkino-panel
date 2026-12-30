@@ -449,8 +449,8 @@ export const binding: PageBinding = {
     },
     // A return a guest raised has no account to open.
     "open-the-customer-s-account": {
-      href: ({ customerUserId }: Claim) =>
-        customerUserId ? `/people/users/${encodeURIComponent(customerUserId)}` : null,
+      href: ({ customerUserId }: Claim, _page, { person }) =>
+        customerUserId ? person(customerUserId) : null,
     },
     // The order has its own screen; a return with no order has nothing to open.
     "open-the-order": {

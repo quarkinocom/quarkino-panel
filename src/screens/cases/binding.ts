@@ -279,8 +279,8 @@ export const binding: PageBinding = {
   actions: {
     // A case somebody filed without an account has nobody to open.
     "open-the-applicant-s-account": {
-      href: ({ ownerUserId }: Case) =>
-        ownerUserId ? `/people/users/${encodeURIComponent(ownerUserId)}` : null,
+      href: ({ ownerUserId }: Case, _page, { person }) =>
+        ownerUserId ? person(ownerUserId) : null,
     },
     unassign: {
       when: (one: Case) => Boolean(one.id && one.assignedToId),

@@ -274,10 +274,8 @@ export const binding: PageBinding = {
     spam: { when: (post: Post) => hasId(post) && post.status !== "SPAM" },
     "open-the-author": {
       // An erased account has no page to open, and a guest never had one.
-      href: (post: Post) =>
-        post.author && !post.author.deleted
-          ? `/people/users/${encodeURIComponent(post.author.id)}`
-          : null,
+      href: (post: Post, _page, { person }) =>
+        post.author && !post.author.deleted ? person(post.author.id) : null,
     },
     "make-private": { when: (post: Post) => hasId(post) && post.isPrivate !== true },
     "make-public-again": {

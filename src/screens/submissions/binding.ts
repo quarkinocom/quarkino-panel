@@ -259,8 +259,8 @@ export const binding: PageBinding = {
   actions: {
     // A lead sent without signing in has no account to open.
     "open-the-account": {
-      href: (lead: Lead) =>
-        "userId" in lead && lead.userId ? `/people/users/${encodeURIComponent(lead.userId)}` : null,
+      href: (lead: Lead, _page, { person }) =>
+        "userId" in lead && lead.userId ? person(lead.userId) : null,
     },
     "mark-as-read": marking(true),
     "mark-as-unread": marking(false),

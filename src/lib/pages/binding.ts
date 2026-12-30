@@ -6,6 +6,7 @@ import type { BulkRecordResult } from "@/lib/api/bulk";
 import type { ListQuery } from "@/lib/api/list-query";
 import type { Operation } from "@/lib/api/operations";
 import type { FormValues } from "@/lib/forms/types";
+import type { PersonHref } from "@/lib/navigation/usePersonHref";
 import type { SavedView, SavedViewStore } from "@/lib/views/saved-view";
 
 import type { PageIconName } from "./icons";
@@ -30,6 +31,12 @@ export interface Reading {
   locale: string;
   /** An amount in its currency's smallest unit, as the server has it, in words to read. */
   money(minor: number, currency: string): string;
+}
+
+/** Pages an address alone does not decide: which one it is depends on the operator. */
+export interface PageLinks {
+  /** Somebody's page, or `null` for an operator who may open none. */
+  person: PersonHref;
 }
 
 export interface Chip {
@@ -715,7 +722,7 @@ export interface ActionBinding<T> {
    * Another screen's page, for an action that opens one, or an address outside the
    * panel: a phone number, a map. `null` where this record has none.
    */
-  href?(record: T, page: PageParams): string | null;
+  href?(record: T, page: PageParams, links: PageLinks): string | null;
   /** What it puts on the clipboard, and nothing is sent. `null` where this record has none. */
   copies?(record: T, reading: Reading): string | null;
   /**

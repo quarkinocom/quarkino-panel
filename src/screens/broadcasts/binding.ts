@@ -298,8 +298,7 @@ export const binding: PageBinding = {
     "set-up-a-channel": { href: () => CHANNELS },
     // A delivery passed over for want of an account has nobody to open.
     "open-the-account": {
-      href: ({ userId }: Delivery) =>
-        userId ? `/people/users/${encodeURIComponent(userId)}` : null,
+      href: ({ userId }: Delivery, _page, { person }) => (userId ? person(userId) : null),
     },
     "test-and-estimate": { when: isDraft },
     send: { when: (broadcast: Listed) => isDraft(broadcast) && broadcast.audience.available },

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { FactList } from "@/components/ui/fact-list";
 import { Modal, ModalBody, ModalFooter } from "@/components/ui/modal";
+import { usePersonHref } from "@/lib/navigation/usePersonHref";
 import type { CellValue, CustomDialogProps } from "@/lib/pages/binding";
 import { Cell } from "@/lib/pages/cells";
 import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
@@ -27,7 +28,9 @@ export function NewsletterRowDialog({ record, onClose }: CustomDialogProps) {
     ["confirmed", "date", subscriber.confirmedAt],
     ["left", "date", subscriber.unsubscribedAt],
   ];
-  const account = subscriber.user && !subscriber.user.deleted ? subscriber.user : null;
+  const personHref = usePersonHref();
+  const accountHref =
+    subscriber.user && !subscriber.user.deleted ? personHref(subscriber.user.id) : null;
   return (
     <Modal isOpen onClose={onClose} layout="sections">
       <DialogHeading dialog={config.dialogs.row!} values={{ name: subscriber.email ?? "" }} />
@@ -46,9 +49,9 @@ export function NewsletterRowDialog({ record, onClose }: CustomDialogProps) {
         <Button type="button" variant="outline" onClick={onClose}>
           {words("close")}
         </Button>
-        {account && (
+        {accountHref && (
           <Button asChild>
-            <Link href={`/people/users/${encodeURIComponent(account.id)}`} onClick={onClose}>
+            <Link href={accountHref} onClick={onClose}>
               {words("open-account")}
             </Link>
           </Button>

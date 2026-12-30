@@ -61,10 +61,8 @@ export const binding: PageBinding = {
   actions: {
     "open-the-person": {
       // An address nobody signed up with, or an erased account, has no page.
-      href: (subscriber: Subscriber) =>
-        subscriber.user && !subscriber.user.deleted
-          ? `/people/users/${encodeURIComponent(subscriber.user.id)}`
-          : null,
+      href: (subscriber: Subscriber, _page, { person }) =>
+        subscriber.user && !subscriber.user.deleted ? person(subscriber.user.id) : null,
     },
   },
   dialogs: { export: exportList, row: { kind: "custom", Component: NewsletterRowDialog } },
