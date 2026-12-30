@@ -102,6 +102,9 @@ export const readBranding: (body: unknown) => unknown = quarkinoBranding;
  * Adding one says: a minor release of the backend may break this screen.
  */
 export const experimentalOperations: readonly string[] = [
+  // The audit log's own filters, and one entry with the organisation it is of.
+  "listAuditActions",
+  "getAuditLog",
   // The instance page: what the queues hold and what this app composed. The
   // backend has no promised way to see a stopped worker.
   "listSystemQueues",

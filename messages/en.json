@@ -27083,11 +27083,11 @@
             "entry-details": {
               "label": "Entry details"
             },
+            "every-act-on-this-record": {
+              "label": "Every act on this record"
+            },
             "everything-this-actor-did": {
               "label": "Everything this actor did"
-            },
-            "everything-done-to-this-record-2": {
-              "label": "Everything done to this record"
             },
             "target-s-change-history": {
               "label": "Target’s change history"
@@ -27136,11 +27136,11 @@
             "acts-of-this-visit": {
               "label": "Acts of this visit"
             },
-            "visits-by-this-operator-2": {
-              "label": "Visits by this operator"
+            "this-operator-s-visits": {
+              "label": "This operator’s visits"
             },
-            "visits-to-this-person-2": {
-              "label": "Visits to this person"
+            "this-person-s-visits": {
+              "label": "This person’s visits"
             }
           },
           "empty": {

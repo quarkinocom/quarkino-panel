@@ -18,10 +18,11 @@ const visit = (visitId: string) => <AuditScreen view="visit" params={{ visitId }
 
 test("the list draws who did what, and an erased account is marked", async () => {
   renderScreen(list, as);
-  const row = await screen.findByRole("row", { name: /Negar Rezaei/ });
-  // The action and the record's type are words, never the server's keys.
+  const row = await screen.findByRole("row", { name: /Changed what a role may do/ });
+  // The action is in the server's words, over its code.
   assert.ok(within(row).getByText("a role"));
-  assert.ok(!(row.textContent ?? "").includes("capabilities_change"));
+  assert.ok(within(row).getByText("Changed what a role may do"));
+  assert.ok(within(row).getByText("role.capabilities_change"));
   const erased = screen.getByRole("row", { name: /a setting/ });
   // The server's English stand-in for an erased account's name is not shown.
   assert.ok(within(erased).getAllByText("Erased account").length > 0);
@@ -38,7 +39,8 @@ test("a refused list is refused, and the log offers nothing to delete or edit", 
 test("an entry opens from its row, shows what was recorded, and sends nothing", async () => {
   const { sent } = renderScreen(list, as);
   // The person who did it is what names the row, so it is what opens the entry.
-  fireEvent.click(await screen.findByRole("button", { name: "Negar Rezaei" }));
+  const row = await screen.findByRole("row", { name: /Changed what a role may do/ });
+  fireEvent.click(within(row).getByRole("button", { name: "Negar Rezaei" }));
   const dialog = await screen.findByRole("dialog");
   assert.ok(within(dialog).getByText("aud_1"));
   assert.ok(within(dialog).getByText("Nothing recorded"));
@@ -49,13 +51,13 @@ test("an entry opens from its row, shows what was recorded, and sends nothing", 
 
 test("the log offers no row action that writes", async () => {
   renderScreen(list, as);
-  const row = await screen.findByRole("row", { name: /Negar Rezaei/ });
+  const row = await screen.findByRole("row", { name: /Changed what a role may do/ });
   assert.ok(within(row).queryAllByRole("button", { name: /delete|remove|edit/i }).length === 0);
 });
 
 test("the log narrows by who did it and by the type of record, as the server names them", async () => {
   const { sent } = renderScreen(list, as);
-  await screen.findByRole("row", { name: /Negar Rezaei/ });
+  await screen.findByRole("row", { name: /Changed what a role may do/ });
   // Only the people who act in the panel are offered, read by their role.
   const actor = screen.getByRole("combobox", { name: "Actor" });
   await waitFor(() => assert.ok(within(actor).getByRole("option", { name: "Amir Kazemi" })));
@@ -79,13 +81,20 @@ test("the log narrows by who did it and by the type of record, as the server nam
       ),
     ),
   );
-  // No list of action codes exists to offer, so no filter pretends to.
-  assert.ok(screen.queryByRole("combobox", { name: "Action" }) === null);
+  const action = screen.getByRole("combobox", { name: "Action" });
+  fireEvent.change(action, { target: { value: "ip_block.lift" } });
+  await waitFor(() =>
+    assert.ok(
+      sent.some(
+        ({ path, query }) => path === "/admin/audit-logs/" && query?.action === "ip_block.lift",
+      ),
+    ),
+  );
 });
 
 test("a row's menu opens the entry and leads to everything its actor did", async () => {
   const { pushed, sent } = renderScreen(list, as);
-  const row = await screen.findByRole("row", { name: /Negar Rezaei/ });
+  const row = await screen.findByRole("row", { name: /Changed what a role may do/ });
   fireEvent.keyDown(within(row).getByRole("button", { name: /^Actions for / }), { key: "Enter" });
   fireEvent.click(await screen.findByRole("menuitem", { name: "Everything this actor did" }));
   await waitFor(() => assert.deepEqual(pushed, ["/system/audit?f.actorId=usr_negar"]));
@@ -99,13 +108,21 @@ test("a row's menu opens the entry and leads to everything its actor did", async
 test("the export asks first and queues one export of the audit log", async () => {
   const { sent, pushed } = renderScreen(list, as);
   fireEvent.click(await screen.findByRole("button", { name: "Export file" }));
-  const dialog = await screen.findByRole("alertdialog");
+  const dialog = await screen.findByRole("dialog");
+  assert.ok(
+    await within(dialog).findByText("The actor’s name and the details are not in the file."),
+  );
   assert.equal(sent.filter(({ method }) => method === "POST").length, 0);
-  fireEvent.click(within(dialog).getByRole("button", { name: "Build the file" }));
+  fireEvent.click(await within(dialog).findByRole("button", { name: "Build the file" }));
   await waitFor(() => assert.equal(pushed.length, 1));
   const [asked] = sent.filter(({ method }) => method === "POST");
   assert.equal(`${asked!.method} ${asked!.path}`, "POST /admin/exports/");
-  assert.deepEqual(asked!.body, { definitionKey: "system.audit_logs" });
+  assert.deepEqual(asked!.body, {
+    definitionKey: "system.audit_logs",
+    format: "csv",
+    columns: ["action", "createdAt"],
+    filters: {},
+  });
 });
 
 test("the visits say who went into whose account, and a visit that could not count its reads says so", async () => {
@@ -122,12 +139,11 @@ test("the visits say who went into whose account, and a visit that could not cou
 
 test("a visit's page says that reads are not recorded, and lists its acts oldest first", async () => {
   renderScreen(visit("vis_1"), as);
-  assert.ok(await screen.findByText("Acts recorded: 3; reads are not recorded"));
+  assert.ok(await screen.findByText("Acts recorded: 3; reads are only counted"));
   assert.ok(screen.getByText(/This visit read 56 records, 20 of them personal/));
-  // The act is named, never keyed: "address.delete" reads as a deletion of a record.
+  // The visit's answer has no label for an act: the panel's word, over the code.
   assert.ok((await screen.findAllByText("Deleted")).length > 0);
-  assert.ok(screen.queryByText("address.delete") === null);
-  assert.ok(screen.getByText("Not asked for"));
+  assert.ok(screen.getByText("address.delete"));
 });
 
 test("a visit with no count of reads is not shown as zero", async () => {
@@ -157,4 +173,90 @@ test("a part switched off on this install says so, and offers no retry", async (
   assert.ok(await screen.findByText("This part is switched off"));
   assert.ok(screen.queryByText("Not found.") === null);
   assert.ok(screen.queryByRole("button", { name: "Try again" }) === null);
+});
+
+const openEntry = async (name: RegExp) => {
+  const view = renderScreen(list, { permissions: [...as.permissions, "organizations.view"] });
+  const row = await screen.findByRole("row", { name });
+  fireEvent.keyDown(within(row).getByRole("button", { name: /^Actions for / }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Entry details" }));
+  return { ...view, dialog: await screen.findByRole("dialog") };
+};
+
+test("an act done in somebody's place names the operator, and leads to that day's visits", async () => {
+  const { dialog } = await openEntry(/Hossein Moradi/);
+  assert.ok(within(dialog).getByText("Acting operator (support visit)"));
+  const link = within(dialog).getByRole("link", { name: /^Maryam Hosseini’s visits/ });
+  assert.equal(
+    link.getAttribute("href"),
+    "/system/audit/visits?f.operatorId=usr_maryam&f.subjectId=usr_hossein&from=2026-12-17&to=2026-12-17",
+  );
+});
+
+test("a deleted file says why it went, and that its name was not kept", async () => {
+  const { dialog } = await openEntry(/Media deleted/);
+  assert.ok(within(dialog).getByText("An automatic purge"));
+  assert.ok(within(dialog).getByText("application/pdf"));
+  assert.ok(within(dialog).getByText("Not recorded"));
+});
+
+test("a deleted page row lists the blocks that went with it, and keeps what they held", async () => {
+  const { dialog } = await openEntry(/Page row write/);
+  assert.ok(within(dialog).getByText("2 blocks went with the row"));
+  assert.ok(within(dialog).getByText("Column 2, place 1"));
+  assert.match(dialog.textContent!, /Hello/);
+});
+
+test("a row leads to everything done to its record, and one typed id does the same", async () => {
+  const { pushed } = renderScreen(list, as);
+  const row = await screen.findByRole("row", { name: /Changed what a role may do/ });
+  fireEvent.keyDown(within(row).getByRole("button", { name: /^Actions for / }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Every act on this record" }));
+  await waitFor(() =>
+    assert.deepEqual(pushed, ["/system/audit?f.targetId=role_1&f.targetType=role"]),
+  );
+});
+
+test("a personal column needs a reason, and the file keeps the list's filters", async () => {
+  const { sent } = renderScreen(list, {
+    ...as,
+    search: "f.action=ip_block.lift&f.targetId=ip_block_1",
+    answer: ({ method, path }) =>
+      method === "GET" && path === "/admin/exports/"
+        ? {
+            ok: true,
+            status: 200,
+            body: {
+              exporters: [
+                {
+                  key: "system.audit_logs",
+                  label: "Audit log",
+                  mayIncludePersonal: true,
+                  formats: ["csv", "xlsx"],
+                  columns: [
+                    { key: "action", label: "Action" },
+                    { key: "actorId", label: "Actor id", personal: true },
+                  ],
+                },
+              ],
+            },
+          }
+        : null,
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Export file" }));
+  const dialog = await screen.findByRole("dialog");
+  assert.ok(await within(dialog).findByText(/cannot be narrowed to one target id/));
+  fireEvent.click(await within(dialog).findByRole("checkbox", { name: "Actor id" }));
+  fireEvent.change(await within(dialog).findByLabelText(/^Reason/), {
+    target: { value: "Yearly review" },
+  });
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.ok(sent.some(({ method }) => method === "POST")));
+  assert.deepEqual(sent.find(({ method }) => method === "POST")!.body, {
+    definitionKey: "system.audit_logs",
+    format: "csv",
+    columns: ["action", "actorId"],
+    filters: { action: "ip_block.lift" },
+    reason: "Yearly review",
+  });
 });

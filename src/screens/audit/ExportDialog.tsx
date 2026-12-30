@@ -1,46 +1,83 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
 import * as React from "react";
 
-import { ConfirmDialog } from "@/components/ui/alert-dialog";
+import { SkeletonText } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
-import { requestExport } from "@/lib/api/generated/quarkino-operations";
-import type { Answer } from "@/lib/api/shapes";
-import type { CustomDialogProps } from "@/lib/pages/binding";
-import { usePage } from "@/lib/pages/PageProvider";
+import { useListQueryUrl } from "@/hooks/useListQueryUrl";
+import { listExporters, requestExport } from "@/lib/api/generated/quarkino-operations";
+import type { Answer, Body } from "@/lib/api/shapes";
+import { instantsOf } from "@/lib/instant";
+import type { CustomDialogProps, RecordSource } from "@/lib/pages/binding";
+import { ReadFailure } from "@/lib/pages/blocks";
+import { Note } from "@/lib/pages/PageDialogs";
+import { usePage, useRecord } from "@/lib/pages/PageProvider";
+
+import { DialogForm } from "../orders/DialogForm";
+import { chosen, columnsFor, exportFields, type Exporter } from "./export-fields";
 
 /** The audit log's file version: an export of its own list, followed on the jobs page. */
-export const AUDIT_EXPORTER = "system.audit_logs";
+const AUDIT_EXPORTER = "system.audit_logs";
+/** The list's filters that the file takes too. */
+const FILTERS = ["action", "targetType", "actorId"] as const;
+const PAGE = { pageSize: 20 };
+
+const exporters: RecordSource<readonly Exporter[]> = {
+  operation: listExporters,
+  pick: (answer: Answer<"listExporters">) => answer.exporters ?? [],
+};
 
 export function ExportDialog({ onClose }: CustomDialogProps) {
   const { perform, t, reading } = usePage();
-  const tPages = useTranslations("pages");
+  const { words } = reading;
   const toast = useToast();
   const router = useRouter();
+  const [{ filters, range }] = useListQueryUrl(PAGE);
+  const { record, error, refetch } = useRecord(exporters);
+  const exporter = record?.find(({ key }) => key === AUDIT_EXPORTER);
+  const id = exporter && !exporter.mayIncludePersonal ? "exportPlain" : "export";
+
   return (
-    <ConfirmDialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-      title={t("dialogs.export.title")}
-      description={
-        <>
-          {t("dialogs.export.body")}
-          <span className="text-foreground mt-3 block">{reading.words("export-note")}</span>
-        </>
+    <DialogForm
+      id={id}
+      bindings={exporter ? exportFields(exporter) : {}}
+      initial={{ format: "csv", personal: [], reason: "" }}
+      onClose={onClose}
+      instead={
+        exporter ? undefined : error ? (
+          <ReadFailure error={error} onRetry={() => void refetch()} />
+        ) : record ? (
+          <Note tone="info">{words("export-none")}</Note>
+        ) : (
+          <SkeletonText lines={3} />
+        )
       }
-      confirmLabel={t("dialogs.export.confirm.label")}
-      cancelLabel={tPages("cancel")}
-      onConfirm={async () => {
+      onSubmit={async (values) => {
+        const personal = chosen(values);
+        const asked = {
+          ...Object.fromEntries(
+            FILTERS.flatMap((key) => {
+              const value = filters?.[key];
+              return typeof value === "string" && value ? [[key, value]] : [];
+            }),
+          ),
+          ...instantsOf(range ?? {}),
+        };
         const made = (await perform(requestExport, {
-          body: { definitionKey: AUDIT_EXPORTER },
+          body: {
+            definitionKey: AUDIT_EXPORTER,
+            format: String(values.format),
+            columns: columnsFor(exporter!, personal),
+            filters: asked,
+            ...(personal.length > 0 && { reason: String(values.reason).trim() }),
+          } satisfies Body<"requestExport">,
         })) as Answer<"requestExport">;
-        toast({ title: t("dialogs.export.toast"), variant: "success" });
-        const id = made.job?.id;
-        if (id) router.push(`/data/exports/jobs/${encodeURIComponent(id)}`);
+        toast({ title: t(`dialogs.${id}.toast`), variant: "success" });
+        if (made.job?.id) router.push(`/data/exports/jobs/${encodeURIComponent(made.job.id)}`);
+        else onClose();
       }}
-    />
+    >
+      {filters?.targetId ? <Note tone="warning">{words("export-every-record")}</Note> : null}
+    </DialogForm>
   );
 }

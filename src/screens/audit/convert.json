@@ -6,23 +6,27 @@
   },
   "text": {
     "dialogs.entry.title": ["رویداد", "Entry"],
-    "dialogs.export.body": [
-      "فایل به‌صورت یک کار خروجی ساخته می‌شود و در «خروجی‌ها» دنبال می‌شود.",
-      "The file is built as an export job, and followed under Exports."
-    ],
     "dialogs.export.confirm.label": ["ساخت فایل", "Build the file"],
-    "dialogs.export.toast": ["در صف قرار گرفت", "Queued"],
     "views.visit.tabs.acts.main.recorded-acts-oldest-first.note": [
       "جزئیات هر کار همان‌طور که سرور می‌فرستد نشان داده می‌شود؛ ممکن است خالی باشد.",
       "Each act’s details are shown as the server sends them, and may be empty."
     ],
     "views.visit.callout.title": [
-      "کارهای ثبت‌شده: {acts}؛ خواندن‌ها ثبت نمی‌شوند",
-      "Acts recorded: {acts}; reads are not recorded"
+      "کارهای ثبت‌شده: {acts}؛ خواندن‌ها فقط شمرده می‌شوند",
+      "Acts recorded: {acts}; reads are only counted"
     ],
     "views.visit.callout.body": [
       "در این بازدید {reads} رکورد خوانده شد که {personal} تای آن‌ها اطلاعات شخصی بود. فهرست پایین فقط کارهای ثبت‌شده است، به ترتیب زمان، بدون شروع و پایان بازدید.",
       "This visit read {reads} records, {personal} of them personal. The list below is recorded acts only, oldest first, without the visit’s own start and end."
+    ],
+    "views.visit.tabs.what-is-recorded.main.note-from-the-system.body": ["{note}", "{note}"],
+    "dialogs.export.body": [
+      "فایل با همین فیلترها ساخته می‌شود و در «خروجی‌ها» دنبال می‌شود. ساخت فایل خودش ثبت می‌شود.",
+      "The file uses the current filters, and is followed under Exports. Making it is itself recorded."
+    ],
+    "dialogs.exportPlain.body": [
+      "فایل با همین فیلترها ساخته می‌شود و در «خروجی‌ها» دنبال می‌شود. ساخت فایل خودش ثبت می‌شود.",
+      "The file uses the current filters, and is followed under Exports. Making it is itself recorded."
     ]
   },
   "words": {
@@ -35,7 +39,6 @@
     "unknown-count": ["تعداد نامعلومی", "an unknown number of"],
     "not-counted": ["شمرده نشد", "Not counted"],
     "read-detail": ["{personal} شخصی · {models} مدل", "{personal} personal · {models} models"],
-    "not-asked": ["پرسیده نمی‌شود", "Not asked for"],
     "recorded": ["ثبت می‌شود", "Recorded"],
     "not-recorded": ["ثبت نمی‌شود", "Not recorded"],
     "boundary": ["مرز بازدید", "Boundary"],
@@ -54,10 +57,6 @@
       "This row says that something changed. It does not say from what to what."
     ],
     "close": ["بستن", "Close"],
-    "export-note": [
-      "فایل به‌صورت یک کار خروجی ساخته می‌شود.",
-      "The file is built as an export job."
-    ],
     "no-acts": ["کاری ثبت نشده", "No act was recorded"],
     "activity.act.apply": ["اعمال", "Applied"],
     "activity.act.approve": ["تأیید", "Approved"],
@@ -310,86 +309,156 @@
     "count-visits": [
       "{count, plural, other {# بازدید}}",
       "{count, plural, one {# visit} other {# visits}}"
+    ],
+    "outside": [
+      "کارهایی که مدیر سامانه از بیرون این سازمان انجام دهد اینجا نیست.",
+      "What the instance’s administrator does from outside this organisation is not here."
+    ],
+    "target-id": ["شناسه‌ی هدف", "Target id"],
+    "target-id-help": [
+      "برای دیدن هر کاری که روی یک رکورد انجام شده؛ نوع هدف را هم انتخاب کنید.",
+      "To see everything done to one record; choose its type as well."
+    ],
+    "target-id-show": ["نمایش", "Show"],
+    "zero-title": [
+      "صفر یعنی «ثبت نشد»، نه «کاری نکرد»",
+      "Zero means “nothing recorded”, not “did nothing”"
+    ],
+    "zero-body": [
+      "مدیر می‌تواند همه‌ی سفارش‌ها و مدارک یک نفر را بخواند و بازدیدی خالی به جا بگذارد. ستون «خوانده‌شده» را کنار شمار کارها ببینید.",
+      "An operator can read every order and document of a person and leave a visit that looks empty. Read the “Records read” column beside the count."
+    ],
+    "visited": ["حساب", "Person"],
+    "visited-help": ["با نام، ایمیل یا تلفن پیدا کنید.", "Find them by name, email or phone."],
+    "in-visit": ["بازدید پشتیبانی", "Support visit"],
+    "in-visit-by": ["به‌دست {name}", "by {name}"],
+    "only-counted": ["فقط شمارش", "Count only"],
+    "f-code": ["کد کار", "Action code"],
+    "f-operator": ["به‌دست (بازدید پشتیبانی)", "Acting operator (support visit)"],
+    "f-organisation": ["سازمان", "Organisation"],
+    "f-cause": ["چرا حذف شد", "Why it was deleted"],
+    "f-file-type": ["نوع فایل", "File type"],
+    "f-file-size": ["حجم", "Size"],
+    "f-file-name": ["نام فایل", "File name"],
+    "file-name-none": ["ثبت نشده", "Not recorded"],
+    "file-note": [
+      "نام فایل فقط وقتی می‌آید که یک اپراتور آن را حذف کرده باشد. رویدادهای قدیمی‌تر همان‌طور که بودند مانده‌اند.",
+      "The file’s name appears only when an operator deleted it. Older entries stay as they were."
+    ],
+    "cause.operator": ["یک اپراتور آن را حذف کرد", "An operator deleted it"],
+    "cause.owner": ["صاحب فایل آن را حذف کرد", "Its owner deleted it"],
+    "cause.redaction": ["پیامی که در آن بود پوشانده شد", "The message that held it was redacted"],
+    "cause.purge": ["پاک‌سازی خودکار", "An automatic purge"],
+    "cause.erasure": ["اطلاعات یک شخص یا سازمان پاک شد", "A person or an organisation was erased"],
+    "f-shape": ["چیدمان ردیف", "Row layout"],
+    "gone-blocks": [
+      "{count, plural, other {# بلوک}} با ردیف رفت",
+      "{count, plural, one {# block} other {# blocks}} went with the row"
+    ],
+    "gone-place": [
+      "ستون {column, number}، جای {place, number}",
+      "Column {column, number}, place {place, number}"
+    ],
+    "gone-held": ["محتوای بلوک‌ها", "What the blocks held"],
+    "gone-note": [
+      "این ردیف برنمی‌گردد. از روی همین محتوا می‌توانید آن را دوباره بسازید.",
+      "The row does not come back. You can build it again from what is written here."
+    ],
+    "same-day-visits": [
+      "بازدیدهای {name} به این حساب در همان روز",
+      "{name}’s visits to this account on that day"
+    ],
+    "export-none": [
+      "نقش شما یا این سامانه فایل گزارش رویدادها را ندارد.",
+      "Your role or this instance has no file of the audit log."
+    ],
+    "export-every-record": [
+      "فایل با شناسه‌ی هدف محدود نمی‌شود؛ رویدادهای رکوردهای دیگر هم در آن می‌آید.",
+      "The file cannot be narrowed to one target id: it also holds the entries of other records."
     ]
   },
   "ids": {},
   "omit": [
     {
-      "at": "views.list.views",
-      "why": "Saved views come with their own control, and the contract has no catalogue of action codes to build them from."
-    },
-    {
-      "at": "views.list.filters.action",
-      "why": "The contract has no catalogue of action codes to offer, and the filter matches a code exactly."
-    },
-    {
-      "at": "views.list.rowActions.target-s-change-history",
-      "why": "It names no operation, and the log cannot be asked for one record."
-    },
-    {
       "at": "views.visits.callout",
-      "why": "Nothing draws a callout above a list. The visit's own page says what is recorded."
+      "why": "Drawn above the list by the screen's own component."
     },
     {
       "at": "views.visits.views",
-      "why": "Saved views come with their own control; the kind is a column."
-    },
-    {
-      "at": "views.visits.filters.operator",
-      "why": "It needs a person's id, and no picker is drawn for the people list."
+      "why": "The list has no filter for the kind of a visit; it is a column."
     },
     {
       "at": "views.visits.filters.person",
-      "why": "It needs a person's id, and no picker is drawn for the people list."
+      "why": "Drawn above the list, where a person is found by name rather than picked out of everybody."
     },
     {
       "at": "views.visits.rowActions.visits-by-this-operator",
-      "why": "It needs the operator filter, which no picker draws."
+      "why": "The design's leads nowhere; the one added in its place goes to the list, which the binding narrows."
     },
     {
       "at": "views.visits.rowActions.visits-to-this-person",
-      "why": "It needs the person filter, which no picker draws."
-    },
-    {
-      "at": "views.visit.actions.all-visits-to-this-person",
-      "why": "It needs the person filter, which no picker draws."
-    },
-    {
-      "at": "views.visit.tabs.acts.main.recorded-acts-oldest-first.rowActions.entry-details",
-      "why": "The by-id read of an entry is experimental, and an act here has no more to show than its row."
-    },
-    {
-      "at": "views.visit.tabs.what-is-recorded.main.server-note-english",
-      "why": "Nothing draws a block of code, and the note is English in every language."
-    },
-    {
-      "at": "dialogs.export.fields.personal",
-      "why": "The export asks for every column the operator may take; naming them needs the exporter's own list."
-    },
-    {
-      "at": "dialogs.export.fields.fmt",
-      "why": "The server's own format is used."
-    },
-    {
-      "at": "dialogs.export.callout",
-      "why": "It claims what the operator does not hold; the server refuses what is not allowed."
+      "why": "The design's leads nowhere; the one added in its place goes to the list, which the binding narrows."
     },
     {
       "at": "views.list.rowActions.everything-by-this-actor",
       "why": "The spec's entry leads nowhere; the one added in its place goes to the list, which the binding narrows to the actor."
+    },
+    {
+      "at": "views.list.callout",
+      "why": "Drawn above the list by the screen's own component."
+    },
+    {
+      "at": "views.list.filters.target-id",
+      "why": "Typed, not picked: drawn above the list by the screen's own component."
+    },
+    {
+      "at": "views.list.actions.filter-by-action-or-record",
+      "why": "The list's own filters ask for the action, the kind of record and its id."
+    },
+    {
+      "at": "dialogs.actions",
+      "why": "The list's own filters ask for the same three."
+    },
+    {
+      "at": "views.list.rowActions.entry-details-2",
+      "why": "One dialog draws every kind of entry, and what each kind recorded."
+    },
+    {
+      "at": "views.list.rowActions.entry-details-3",
+      "why": "One dialog draws every kind of entry, and what each kind recorded."
+    },
+    {
+      "at": "views.list.rowActions.entry-details-4",
+      "why": "One dialog draws every kind of entry, and what each kind recorded."
+    },
+    {
+      "at": "dialogs.entryVisit",
+      "why": "The entry dialog draws it, from what the entry itself recorded."
+    },
+    {
+      "at": "dialogs.entryFile",
+      "why": "The entry dialog draws it, from what the entry itself recorded."
+    },
+    {
+      "at": "dialogs.entryRow",
+      "why": "The entry dialog draws it, from what the entry itself recorded."
+    },
+    {
+      "at": "views.list.rowActions.everything-done-to-this-record",
+      "why": "The design's leads nowhere; the one added in its place goes to the list, which the binding narrows."
     }
   ],
   "ops": [
     {
       "at": "views.list.rowActions.0",
       "op": "listAuditLogs",
-      "why": "getAuditLog is experimental, so a menu entry asking for it is offered to nobody; the entry is read out of the list, which asks for the same audit permission family."
+      "why": "The entry opens out of the list, for whoever may only list; read by its id it says more, to whoever may."
     }
   ],
   "perms": [
     {
       "at": "views.list.rowActions.0",
-      "why": "The entry dialog reads the row the list already holds, so it needs only the right to list; getAuditLog is experimental."
+      "why": "The dialog reads the row the list already holds, so it needs only the right to list."
     }
   ],
   "add": [
@@ -403,6 +472,37 @@
         "to": "view:list"
       },
       "why": "It goes to the list itself, narrowed to the row's actor by the binding."
+    },
+    {
+      "to": "views.list.rowActions",
+      "index": 1,
+      "entry": {
+        "label": ["هر کاری روی این رکورد", "Every act on this record"],
+        "icon": "search",
+        "op": "listAuditLogs",
+        "to": "view:list"
+      },
+      "why": "It goes to the list itself, narrowed to the row's record by the binding."
+    },
+    {
+      "to": "views.visits.rowActions",
+      "entry": {
+        "label": ["همه‌ی بازدیدهای این مدیر", "This operator’s visits"],
+        "icon": "user",
+        "op": "listSupportVisits",
+        "to": "view:visits"
+      },
+      "why": "It goes to the list itself, narrowed by the binding."
+    },
+    {
+      "to": "views.visits.rowActions",
+      "entry": {
+        "label": ["همه‌ی بازدیدهای این حساب", "This person’s visits"],
+        "icon": "users",
+        "op": "listSupportVisits",
+        "to": "view:visits"
+      },
+      "why": "It goes to the list itself, narrowed by the binding."
     }
   ]
 }

@@ -1,5 +1,6 @@
 import {
   getSupportVisit,
+  listAuditActions,
   listAuditLogs,
   listSupportVisits,
   listUsers,
@@ -7,6 +8,7 @@ import {
 import type { Answer, Row } from "@/lib/api/shapes";
 import { formatNumber } from "@/lib/format";
 import type {
+  ChoiceSource,
   Chip,
   ListBinding,
   PageBinding,
@@ -22,12 +24,13 @@ import {
   hasActor,
   kindOf,
   marksOf,
-  typeChoices,
   whoIs,
   type Act,
   type Entry,
   type Visit,
 } from "./audit";
+import { LogAbove, VisitsAbove } from "./Above";
+import { knownType } from "./activity";
 import { EntryDialog } from "./EntryDialog";
 import { ExportDialog } from "./ExportDialog";
 
@@ -46,23 +49,36 @@ const stateChip = (visit: Pick<Visit, "live">, { words }: Reading): Chip =>
 
 /** The list's own name for the filter by who did it. */
 const ACTOR = "actorId";
+/** The visits' names for who went in, and whose account it was. */
+const OPERATOR = "operatorId";
+const SUBJECT = "subjectId";
+
+/** Everybody who works in the panel. */
+const admins: ChoiceSource = {
+  operation: listUsers,
+  query: () => ({ filters: { role: "ADMIN" } }),
+  choice: (user: Row<"listUsers", "users">) => ({ value: user.id, label: nameOf(user) }),
+};
 
 const list: ListBinding<Entry> = {
   kind: "list",
   operation: listAuditLogs,
   rowId: (entry) => entry.id,
   rowName: (entry, reading) =>
-    `${actOf(entry.action, reading)} · ${kindOf(entry.targetType, entry.action, reading)}`,
+    `${entry.actionLabel} · ${kindOf(entry.targetType, entry.action, reading)}`,
   counts: [{ words: "count-total" }],
   columns: {
     when: { value: (entry) => entry.createdAt, sort: "createdAt" },
     actor: {
       value: (entry, reading) => ({
         title: whoIs(entry.actor, entry.actorId, reading),
-        subtitle: null,
+        // Who was really at the keyboard, where it was done in a support visit.
+        subtitle: entry.impersonator
+          ? reading.words("in-visit-by", { name: entry.impersonator.displayName })
+          : null,
       }),
     },
-    action: { value: (entry, reading) => actOf(entry.action, reading) },
+    action: { value: (entry) => ({ title: entry.actionLabel, subtitle: entry.action }) },
     type: { value: (entry, reading) => kindOf(entry.targetType, entry.action, reading) },
     target: { value: (entry) => entry.targetId },
     tag: { value: marksOf },
@@ -71,15 +87,31 @@ const list: ListBinding<Entry> = {
     // The people who act in the panel; the server matches the id exactly.
     actor: {
       key: ACTOR,
+      choices: admins,
+    },
+    action: {
+      key: "action",
       choices: {
-        operation: listUsers,
-        query: () => ({ filters: { role: "ADMIN" } }),
-        choice: (user: Row<"listUsers", "users">) => ({ value: user.id, label: nameOf(user) }),
+        operation: listAuditActions,
+        pick: (answer: Answer<"listAuditActions">) => answer.actions,
+        // Codes, as the server lists them: it names an action only on its entries.
+        choice: (code: string) => ({ value: code, label: code }),
       },
     },
-    "target-type": { key: "targetType", options: typeChoices },
+    "target-type": {
+      key: "targetType",
+      choices: {
+        operation: listAuditActions,
+        pick: (answer: Answer<"listAuditActions">) => answer.targetTypes,
+        choice: (type: string, _page, _about, reading) => ({
+          value: type,
+          label: kindOf(type, type, reading),
+        }),
+      },
+    },
     when: { key: "created", range: true },
   },
+  Above: LogAbove,
 };
 
 const visits: ListBinding<Visit> = {
@@ -111,7 +143,11 @@ const visits: ListBinding<Visit> = {
       sort: "recordsRead",
     },
   },
-  filters: { started: { key: "created", range: true } },
+  filters: {
+    operator: { key: OPERATOR, choices: admins },
+    started: { key: "created", range: true },
+  },
+  Above: VisitsAbove,
 };
 
 type Detail = NonNullable<Answer<"getSupportVisit">["visit"]>;
@@ -124,7 +160,8 @@ const acts: TableBlockBinding<Act> = {
   empty: "no-acts",
   columns: {
     at: { value: (act) => act.at },
-    a: { value: (act, reading) => actOf(act.action, reading) },
+    // The visit's own answer has no label for an act: the panel's word, over the code.
+    a: { value: (act, reading) => ({ title: actOf(act.action, reading), subtitle: act.action }) },
     ty: { value: (act, reading) => kindOf(act.targetType, act.action, reading) },
     id: { value: (act) => act.targetId },
     m: { value: (act) => detailsOf(act.metadata) },
@@ -184,10 +221,13 @@ const visit: RecordBinding<Detail> = {
         kind: { value: kindChip },
         duration: { value: minutes },
         "visit-id": { value: (one: Detail) => one.visitId },
-        reason: { value: (_one: Detail, { words }) => words("not-asked") },
       },
     },
     "acts.callout": { kind: "callout" },
+    "what-is-recorded.note-from-the-system": {
+      kind: "callout",
+      values: ({ recording }: Detail) => ({ note: recording.note }),
+    },
     "what-is-recorded.recording-in-this-visit": {
       kind: "list",
       items: {
@@ -201,7 +241,7 @@ const visit: RecordBinding<Detail> = {
           chip: (one: Detail, { words }) =>
             one.recording.reads
               ? { label: words("recorded"), tone: "success" }
-              : { label: words("not-recorded"), tone: "warning" },
+              : { label: words("only-counted"), tone: "warning" },
         },
         "start-and-end": {
           chip: (_one: Detail, { words }) => ({ label: words("boundary"), tone: "neutral" }),
@@ -219,9 +259,35 @@ export const binding: PageBinding = {
       // The list's own filter, in the address the list reads it from.
       query: ({ actorId }: Entry) => ({ [`f.${ACTOR}`]: actorId ?? "" }),
     },
+    "every-act-on-this-record": {
+      when: ({ targetId }: Entry) => Boolean(targetId),
+      query: ({ targetId, targetType }: Entry) => ({
+        "f.targetId": targetId ?? "",
+        "f.targetType": targetType,
+      }),
+    },
+    "target-s-change-history": {
+      when: ({ targetId, targetType }: Entry) => Boolean(targetId && knownType(targetType)),
+      href: ({ targetId, targetType }: Entry) =>
+        `/system/records/${encodeURIComponent(targetType)}/${encodeURIComponent(targetId ?? "")}`,
+    },
+    "this-operator-s-visits": {
+      when: ({ operator }: Visit) => operator !== null,
+      query: ({ operator }: Visit) => ({ [`f.${OPERATOR}`]: operator?.id ?? "" }),
+    },
+    "this-person-s-visits": {
+      when: ({ subject }: Visit) => subject !== null,
+      query: ({ subject }: Visit) => ({ [`f.${SUBJECT}`]: subject?.id ?? "" }),
+    },
+    "all-visits-to-this-person": {
+      when: ({ subject }: Visit) => subject !== null,
+      query: ({ subject }: Visit) => ({ [`f.${SUBJECT}`]: subject?.id ?? "" }),
+    },
   },
   dialogs: {
     entry: { kind: "custom", Component: EntryDialog },
     export: { kind: "custom", Component: ExportDialog },
+    // The same dialog, for whoever may not have the personal columns.
+    exportPlain: { kind: "custom", Component: ExportDialog },
   },
 };

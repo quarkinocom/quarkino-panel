@@ -27083,11 +27083,11 @@
             "entry-details": {
               "label": "جزئیات رویداد"
             },
+            "every-act-on-this-record": {
+              "label": "هر کاری روی این رکورد"
+            },
             "everything-this-actor-did": {
               "label": "همهٔ کارهای این شخص"
-            },
-            "everything-done-to-this-record-2": {
-              "label": "همهٔ کارها روی این رکورد"
             },
             "target-s-change-history": {
               "label": "تاریخچهٔ تغییرات هدف"
@@ -27136,11 +27136,11 @@
             "acts-of-this-visit": {
               "label": "کارهای این بازدید"
             },
-            "visits-by-this-operator-2": {
-              "label": "بازدیدهای این مدیر"
+            "this-operator-s-visits": {
+              "label": "همهٔ بازدیدهای این مدیر"
             },
-            "visits-to-this-person-2": {
-              "label": "بازدیدهای این حساب"
+            "this-person-s-visits": {
+              "label": "همهٔ بازدیدهای این حساب"
             }
           },
           "empty": {

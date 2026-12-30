@@ -1,9 +1,11 @@
 import {
+  getAuditLog,
   getSupportVisit,
+  listAuditActions,
   listAuditLogs,
   listSupportVisits,
 } from "../generated/quarkino-operations.ts";
-import type { Row } from "../shapes.ts";
+import type { Answer, Row } from "../shapes.ts";
 import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
 type Entry = Row<"listAuditLogs", "logs">;
@@ -27,6 +29,9 @@ const ACTION_LABELS: Record<string, string> = {
   "ip_block.lift": "Lifted an address block",
   "setting.update": "Changed a setting",
   "export.request": "Asked for an export",
+  "user.address_delete": "User address delete",
+  "media.deleted": "Media deleted",
+  "entry_row.write": "Page row write",
 };
 
 const entry = (id: string, action: string, targetType: string, who: Actor | null, at: string) => ({
@@ -57,6 +62,35 @@ const ENTRIES: Entry[] = [
   {
     ...entry("aud_4", "export.request", "export", null, "2026-12-18T09:15:00.000Z"),
     actorId: "svc_ledger",
+  },
+  // Done by an operator in somebody's place.
+  {
+    ...entry(
+      "aud_5",
+      "user.address_delete",
+      "address",
+      actor("usr_hossein", "Hossein Moradi"),
+      "2026-12-17T08:50:00.000Z",
+    ),
+    impersonatorId: MARYAM.id,
+    impersonator: MARYAM,
+  },
+  {
+    ...entry("aud_6", "media.deleted", "asset", null, "2026-12-16T04:00:00.000Z"),
+    metadata: { cause: "purge", mimeType: "application/pdf", sizeBytes: 480_000 },
+  },
+  {
+    ...entry("aud_7", "entry_row.write", "entry", NEGAR, "2026-12-15T10:10:00.000Z"),
+    metadata: {
+      operation: "delete",
+      rowId: "row_1",
+      shape: "half_half",
+      sortOrder: 2,
+      destroyed: [
+        { blockTypeId: "text", column: 0, sortOrder: 0, data: { body: "Hello" } },
+        { blockTypeId: "image", column: 1, sortOrder: 0, data: {} },
+      ],
+    },
   },
 ];
 
@@ -122,6 +156,46 @@ const ACTS: Act[] = [
 export function auditAnswers(): FixtureAnswer[] {
   return [
     [listAuditLogs, (request) => paged("logs", ENTRIES, request)],
+    [
+      listAuditActions,
+      () =>
+        ok({
+          actions: Object.keys(ACTION_LABELS).toSorted(),
+          targetTypes: ["address", "asset", "entry", "ip_block", "role", "setting"],
+        }),
+    ],
+    [
+      getAuditLog,
+      ({ params }) => {
+        const act = ACTS.find(({ id }) => id === params.id);
+        const found =
+          ENTRIES.find(({ id }) => id === params.id) ??
+          (act && {
+            ...entry(
+              act.id,
+              act.action,
+              act.targetType,
+              actor("usr_sara", "Sara Mohammadi"),
+              act.at,
+            ),
+            impersonatorId: MARYAM.id,
+            impersonator: MARYAM,
+          });
+        return found
+          ? ok({
+              log: {
+                impersonatorId: null,
+                impersonator: null,
+                actor: null,
+                actorId: null,
+                targetId: null,
+                ...found,
+                organizationId: "org_main",
+              },
+            } satisfies Answer<"getAuditLog">)
+          : refuse(404, "NOT_FOUND", "audit.log_not_found", "There is no such entry.");
+      },
+    ],
     [listSupportVisits, (request) => paged("visits", VISITS, request)],
     [
       getSupportVisit,
