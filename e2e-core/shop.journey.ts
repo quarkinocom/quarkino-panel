@@ -19,17 +19,16 @@ async function choose(page: Page, box: Locator, words: string) {
   await box.press("Enter");
 }
 
-/** The name of a piece the demo shop can sell. */
-async function sellable(page: Page): Promise<string> {
-  for (const q of ["ta", "de", "an", "er", "ro", "in", "ch"]) {
-    const { pieces } = await read<{ pieces: { title: string; sellable: boolean }[] }>(
-      page,
-      `/admin/orders/drafts/lookup/pieces?q=${q}`,
-    );
-    const found = pieces.find((one) => one.sellable);
-    if (found) return found.title;
+/** The names of the pieces the demo shop can sell and nobody holds: each is one of a kind. */
+async function sellable(page: Page): Promise<string[]> {
+  const names = new Set<string>();
+  for (const q of ["ta", "de", "an", "er", "ro", "in", "ch", "sa", "mp"]) {
+    const { pieces } = await read<{
+      pieces: { title: string; sellable: boolean; heldUntil: string | null }[];
+    }>(page, `/admin/orders/drafts/lookup/pieces?q=${q}`);
+    for (const one of pieces) if (one.sellable && !one.heldUntil) names.add(one.title);
   }
-  throw new Error("the demo shop has nothing to sell");
+  return [...names];
 }
 
 /** Moves an order by the button its workflow gives, until it stands where it is wanted. */
@@ -90,7 +89,8 @@ test("an order is taken at the desk, finalised, paid by hand and edited", async 
   await page.goto("/commerce/orders/new");
   await shipSomewhere(page);
   await choose(page, page.getByRole("combobox", { name: /^Find a customer/ }), "customer.one");
-  const piece = await sellable(page);
+  const [piece, another] = await sellable(page);
+  if (!piece || !another) throw new Error("the demo shop has fewer than two pieces to sell");
   await choose(page, page.getByRole("combobox", { name: /^Find a piece/ }), piece);
   await page.getByRole("button", { name: "Open the draft" }).click();
   await expect(page).toHaveURL(/\/commerce\/orders\/drafts\/[^/?]+/);
@@ -133,7 +133,7 @@ test("an order is taken at the desk, finalised, paid by hand and edited", async 
   await page.goto(`/commerce/orders/${orderId}/edit`);
   await page.getByRole("button", { name: "Add a line" }).click();
   const line = page.getByRole("dialog");
-  await choose(page, line.getByRole("combobox").first(), piece);
+  await choose(page, line.getByRole("combobox").first(), another);
   await line.getByRole("button").last().click();
   await expect(line).toHaveCount(0);
 
