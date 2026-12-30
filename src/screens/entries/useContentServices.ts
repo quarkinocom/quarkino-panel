@@ -104,7 +104,10 @@ export function useContentServices(): FieldServices {
             const body = new FormData();
             body.append("file", file);
             const answer = await now.current.perform(uploadEditorMedia, { body });
-            return (answer as Answer<"uploadEditorMedia">).url;
+            const { url } = answer as Answer<"uploadEditorMedia">;
+            // A file kept private has no address to put in a text for readers.
+            if (url === null) throw new Error("The file has no public address.");
+            return url;
           }
         : undefined,
       // The library a rich text's picture is chosen from, newest first.

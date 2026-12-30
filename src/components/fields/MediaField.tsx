@@ -288,7 +288,7 @@ function assetItem(asset: MediaAsset): UploadListItem {
     size: asset.sizeBytes,
     preview:
       asset.kind === "IMAGE" || asset.kind === "SVG"
-        ? (asset.variants?.thumb?.url ?? asset.url)
+        ? (asset.variants?.thumb?.url ?? asset.url ?? undefined)
         : undefined,
     kind: asset.kind,
   };

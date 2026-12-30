@@ -32,10 +32,17 @@ const collection = (
   ...more,
 });
 
+/** What the server calls a member. One it cannot name is null. */
+const MEMBER_NAMES: Record<string, string> = {
+  ent_1: "Spring collection",
+  ent_2: "Linen care",
+};
+
 const item = (id: string, type: Item["memberType"], memberId: string, position: number): Item => ({
   id,
   memberType: type,
   memberId,
+  name: MEMBER_NAMES[memberId] ?? null,
   position,
   visible: true,
   createdAt: "2026-11-03T08:00:00.000Z",

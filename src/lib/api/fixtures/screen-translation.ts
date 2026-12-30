@@ -254,7 +254,7 @@ export function translationAnswers(): FixtureAnswer[] {
           locale,
           total,
           translated: total - gaps.length,
-          missing: gaps.slice(0, Number(query.limit ?? 200)),
+          missing: gaps.slice(0, Number(query.limit ?? 200)).map((gap) => ({ ...gap, name: null })),
         } satisfies Coverage);
       },
     ],

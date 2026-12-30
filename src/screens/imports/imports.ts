@@ -2,8 +2,12 @@ import { knownWords } from "@/lib/pages/known-words";
 import type { Answer, Row } from "@/lib/api/shapes";
 
 export type Importer = Row<"listImporters", "importers">;
-export type Preview = Answer<"previewImportJob">;
-export type Applied = Answer<"applyImportJob">;
+/**
+ * What came of the file. Neither is asked to run in the background here, so an
+ * answer that says it is still running is not one of these.
+ */
+export type Preview = Extract<Answer<"previewImportJob">, { summary?: unknown }>;
+export type Applied = Extract<Answer<"applyImportJob">, { counts?: unknown }>;
 export type Touched = Row<"listImportJobRecords", "records">;
 export type Mode = "all_or_nothing" | "best_effort";
 

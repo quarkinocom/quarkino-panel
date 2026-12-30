@@ -708,10 +708,6 @@
       "پاسخی نرسید و شاید قلم افزوده شده باشد. همین را دوباره بفرستید: همان قلم پرسیده می‌شود و فقط یک بار افزوده می‌شود.",
       "No answer came, and the line may have been added. Send the same again: it asks about this same line, and it is added once."
     ],
-    "moved-since": [
-      "سفارش پس از بازکردن شما توسط فرد دیگری جابه‌جا شد و تغییر شما انجام نشد. سفارش دوباره خوانده شد؛ وضعیت فعلی را ببینید و دوباره انتخاب کنید.",
-      "Somebody moved this order after you opened it, and your move was not made. It has been read again: look at where it is now, and choose again."
-    ],
     "cancel-reason": [
       "دلیل لغو چیست؟ روی سفارش ثبت می‌ماند.",
       "Why is it cancelled? It is kept on the order."
@@ -765,7 +761,20 @@
       "پاسخی نرسید و معلوم نیست وضعیت سفارش عوض شده است یا نه. دوباره بزنید: همان تغییر پرسیده می‌شود و فقط یک بار انجام می‌شود.",
       "No answer came, so it is not known whether the order moved. Press again: it asks about this same move, and it is made once."
     ],
-    "steps": ["مرحله‌های سفارش", "The order’s steps"]
+    "steps": ["مرحله‌های سفارش", "The order’s steps"],
+    "address.second": ["تلفن دوم", "Second phone"],
+    "address.second-help": ["اختیاری؛ تلفن ثابت هم می‌شود.", "Optional; a landline is fine."],
+    "address.latitude": ["عرض جغرافیایی", "Latitude"],
+    "address.latitude-help": [
+      "نقطهٔ نقشه، اختیاری. از برنامهٔ نقشه کپی کنید.",
+      "The map point, optional. Copy it from a map app."
+    ],
+    "address.longitude": ["طول جغرافیایی", "Longitude"],
+    "address.longitude-help": ["هر دو را بنویسید یا هیچ‌کدام.", "Give both or neither."],
+    "address.degrees": [
+      "یک عدد بر حسب درجه بنویسید، مانند 35.7.",
+      "Write a number of degrees, like 35.7."
+    ]
   },
   "ids": {
     "views.detail.tabs.overview.main.money.rows.code-welcome": "discount",

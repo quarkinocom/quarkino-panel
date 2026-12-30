@@ -11,8 +11,8 @@ import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
 type Setting = Row<"listSettings", "settings">;
 
-/** How a stored secret looks: never the secret, and nothing a page may show. */
-const SEALED = "v1:Zml4dHVyZQ:dGFn:c2VhbGVk";
+/** A credential that is stored: the answer says so, and never holds it. */
+const STORED = { isSecret: true, isSet: true, clearable: true } as const;
 
 type Seed = [
   key: string,
@@ -55,8 +55,16 @@ const ROWS: Seed[] = [
       },
     },
   ],
-  ["security_captcha_secret", "Captcha secret", "security", "TEXT", SEALED],
-  ["content_preview_secret", "Preview secret", "security", "TEXT", SEALED],
+  ["security_captcha_secret", "Captcha secret", "security", "TEXT", undefined, STORED],
+  [
+    "content_preview_secret",
+    "Preview secret",
+    "security",
+    "TEXT",
+    undefined,
+    // The instance made this one for itself.
+    { ...STORED, clearable: false },
+  ],
   ["loyalty_season", "Season", "loyalty", "TEXT", "winter"],
 ];
 
@@ -66,12 +74,13 @@ const seed = (): Setting[] =>
     label,
     group,
     type,
-    value,
+    ...(value !== undefined && { value }),
     sortOrder,
     config: null,
     isPublic: false,
     overridable: false,
     overridden: false,
+    isSecret: false,
     version: "2026-12-01T09:00:00.000Z",
     ...more,
     publishable: more?.isPublic === true,
@@ -79,6 +88,14 @@ const seed = (): Setting[] =>
 
 export function settingAnswers(): FixtureAnswer[] {
   let settings = seed();
+  /** The core's own groups have words; one a project added is its key. */
+  const groups = () =>
+    [...new Set(settings.map(({ group }) => group))].map((key) => ({
+      key,
+      label: key === "loyalty" ? key : key[0]!.toUpperCase() + key.slice(1),
+      labelKey: key === "loyalty" ? null : `settings.group.${key}`,
+    }));
+  let saves = 0;
   const find = (key: unknown) => settings.find((one) => one.key === key);
   const missing = () => refuse(404, "NOT_FOUND", "settings.not_found", "There is no such setting.");
   const bad = (key: string, message: string) => refuse(422, "UNPROCESSABLE", key, message);
@@ -94,11 +111,12 @@ export function settingAnswers(): FixtureAnswer[] {
       listSettings,
       (request) => {
         const { group } = request.query;
-        return paged(
+        const answer = paged(
           "settings",
           settings.filter((one) => group === undefined || one.group === group),
           request,
         );
+        return { ...answer, body: { ...(answer.body as object), groups: groups() } };
       },
     ],
     [
@@ -127,6 +145,7 @@ export function settingAnswers(): FixtureAnswer[] {
           overridable: false,
           overridden: false,
           publishable: true,
+          isSecret: false,
           version: new Date().toISOString(),
           ...(body as Pick<Setting, "key" | "label" | "group" | "type">),
         };
@@ -154,7 +173,24 @@ export function settingAnswers(): FixtureAnswer[] {
         if (!setting) return missing();
         const refused = refusal(setting, body.value);
         if (refused) return refused;
-        const next: Setting = { ...setting, ...(body as Partial<Setting>) };
+        if (body.version !== undefined && body.version !== setting.version) {
+          return refuse(
+            409,
+            "CONFLICT",
+            "common.changed_since_read",
+            "Somebody saved this after you opened it. Read it again.",
+          );
+        }
+        saves += 1;
+        const next: Setting = {
+          ...setting,
+          ...(body as Partial<Setting>),
+          version: new Date(Date.parse(setting.version) + saves * 1000).toISOString(),
+        };
+        if (next.isSecret) {
+          delete next.value;
+          if ("value" in body) next.isSet = Boolean(body.value);
+        }
         settings = settings.map((one) => (one.key === next.key ? next : one));
         return ok({ setting: next });
       },

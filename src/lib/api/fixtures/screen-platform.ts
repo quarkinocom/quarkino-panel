@@ -129,6 +129,9 @@ const HITS: Hit[] = [
 
 const missing = (key: string) => refuse(404, "NOT_FOUND", key, "Not found.");
 
+/** Every kind of record that can carry a label. */
+const OWNER_TYPES = ["orders", "users", "entries", "cases", "submissions"];
+
 export function platformAnswers(): FixtureAnswer[] {
   let labels: Label[] = [
     label("lbl_1", "phone_follow_up", "Phone follow-up", {
@@ -200,7 +203,13 @@ export function platformAnswers(): FixtureAnswer[] {
   let history: Change[] = [SETTING];
 
   return [
-    [listLabels, (request) => paged("labels", labels, request)],
+    [
+      listLabels,
+      (request) => {
+        const answer = paged("labels", labels, request);
+        return { ...answer, body: { ...(answer.body as object), ownerTypes: OWNER_TYPES } };
+      },
+    ],
     [
       createLabel,
       ({ body }) => {

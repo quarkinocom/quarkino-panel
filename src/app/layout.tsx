@@ -14,7 +14,9 @@ import { BrandingProvider } from "@/components/common/BrandingProvider";
 import { CHROME_COLORS } from "@/lib/branding/chrome";
 import { brandingToCss } from "@/lib/branding/tokens";
 import { loadBranding } from "@/lib/branding/load";
+import { BackendAddressProvider } from "@/lib/api/react/backend-address";
 import { SessionSeedProvider } from "@/lib/api/react/session-seed";
+import { publicBackendAddress } from "@/lib/api/session/backend";
 import { readServerSession } from "@/lib/api/session/server-session";
 import { loadWorkspaces } from "@/config/workspaces";
 import { WORKSPACE_COOKIE } from "@/lib/workspace/resolve";
@@ -232,30 +234,32 @@ export default async function RootLayout({
             some of the motion is JavaScript rather than CSS. */}
           <MotionProvider>
             <QueryProvider>
-              <SessionSeedProvider seed={sessionSeed}>
-                <BrandingProvider brand={brand}>
-                  <LocaleProvider locale={locale} messages={messages}>
-                    <ThemeProvider>
-                      <SidebarProvider>
-                        <ToastProvider>
-                          {/* The first tab stop on every route, whatever the
+              <BackendAddressProvider address={publicBackendAddress()}>
+                <SessionSeedProvider seed={sessionSeed}>
+                  <BrandingProvider brand={brand}>
+                    <LocaleProvider locale={locale} messages={messages}>
+                      <ThemeProvider>
+                        <SidebarProvider>
+                          <ToastProvider>
+                            {/* The first tab stop on every route, whatever the
                             route's own layout draws. */}
-                          <SkipLink />
-                          {/* Above every other layer, and never blocking: the current
+                            <SkipLink />
+                            {/* Above every other layer, and never blocking: the current
                       page stays usable until the next one replaces it. */}
-                          <RouteProgress />
-                          <WorkspaceProvider
-                            workspaces={workspaces}
-                            remembered={rememberedWorkspace}
-                          >
-                            {children}
-                          </WorkspaceProvider>
-                        </ToastProvider>
-                      </SidebarProvider>
-                    </ThemeProvider>
-                  </LocaleProvider>
-                </BrandingProvider>
-              </SessionSeedProvider>
+                            <RouteProgress />
+                            <WorkspaceProvider
+                              workspaces={workspaces}
+                              remembered={rememberedWorkspace}
+                            >
+                              {children}
+                            </WorkspaceProvider>
+                          </ToastProvider>
+                        </SidebarProvider>
+                      </ThemeProvider>
+                    </LocaleProvider>
+                  </BrandingProvider>
+                </SessionSeedProvider>
+              </BackendAddressProvider>
             </QueryProvider>
           </MotionProvider>
         </NonceProvider>

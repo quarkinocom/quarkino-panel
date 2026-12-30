@@ -43,8 +43,13 @@ const address = (firstName: string, lastName: string, more: Partial<Address> = {
   zip: "1234567890",
   countryCode: "IR",
   phone: "+989120000000",
+  secondPhone: "+982100000023",
+  divisionId: "div_1",
+  cityName: "Tehran",
+  provinceName: "Tehran",
+  latitude: 35.7,
+  longitude: 51.4,
   company: null,
-  divisionId: null,
   ...more,
 });
 
@@ -70,6 +75,7 @@ const line = (
   taxClassKey: "standard",
   unavailableAt: null,
   ...more,
+  lineTotalCents: more.lineTotalCents ?? unitPriceCents * (more.quantity ?? 1),
 });
 
 const order = (id: string, orderNumber: string, status: string, more: Partial<Order>): Order => ({
@@ -115,6 +121,7 @@ const order = (id: string, orderNumber: string, status: string, more: Partial<Or
   priceLockedBy: null,
   referrerUserId: null,
   refundSupported: false,
+  refunds: [],
   version: 1,
   workflowVersion: 7,
   events: [],
@@ -146,8 +153,13 @@ const seedOrders = (): Order[] => [
     shippingMethodTitle: "Store courier",
     refundSupported: true,
     events: [
-      { type: "pending_payment", message: "Order placed.", createdAt: "2026-12-19T06:10:00.000Z" },
-      { type: "paid", message: null, createdAt: "2026-12-19T07:25:00.000Z" },
+      {
+        type: "pending_payment",
+        message: "Order placed.",
+        note: null,
+        createdAt: "2026-12-19T06:10:00.000Z",
+      },
+      { type: "paid", message: null, note: null, createdAt: "2026-12-19T07:25:00.000Z" },
     ],
   }),
   order("ord_2", "QK-10481", "pending_payment", {
@@ -382,6 +394,7 @@ const pageOf = (
   buyer: {
     name: one.buyerName,
     email: from?.email ?? null,
+    phone: from?.shipTo?.phone ?? null,
     address: from?.shipTo?.address1 ?? null,
     city: from?.shipTo?.city ?? null,
     postalCode: from?.shipTo?.zip ?? null,
@@ -445,12 +458,13 @@ export function orderAnswers(): FixtureAnswer[] {
   const find = (id: string | undefined) => orders.find((one) => one.id === id);
   /** Only the read of one order says who took the goods, and whether its money can go back. */
   const listed = (one: Order): Row<"listOrders", "orders"> => {
-    const row = { ...one };
+    const { refunds: _refunds, events, ...row } = one;
     delete row.handedOverTo;
     delete row.handedOverByUserId;
     delete row.refundSupported;
     delete row.customerUserId;
-    return row;
+    // What an operator wrote on a step is on the order's own page alone.
+    return { ...row, events: events?.map(({ note: _note, ...event }) => event) };
   };
   const keep = (next: Order) => {
     orders = orders.map((one) => (one.id === next.id ? next : one));
@@ -468,6 +482,12 @@ export function orderAnswers(): FixtureAnswer[] {
     const result = how(found);
     if ("ok" in result) return result;
     return ok({ order: keep({ ...found, ...result }) });
+  };
+
+  /** The same, for the one write that answers the order as its own page reads it. */
+  const whole = (id: string | undefined, how: (order: Order) => Partial<Order>) => {
+    const answer = change(id, how);
+    return "order" in (answer.body as object) ? ok({ order: find(id) }) : answer;
   };
 
   return [
@@ -556,7 +576,8 @@ export function orderAnswers(): FixtureAnswer[] {
               ...(found.events ?? []),
               {
                 type: move.toKey!,
-                message: (body.note as string | undefined) ?? null,
+                message: null,
+                note: (body.note as string | undefined) ?? null,
                 createdAt: NOW,
               },
             ],
@@ -566,7 +587,7 @@ export function orderAnswers(): FixtureAnswer[] {
     [
       handoverOrder,
       ({ params, body }) =>
-        change(params.id, () => ({
+        whole(params.id, () => ({
           handedOverTo: String(body.handedOverTo),
           handedOverAt: (body.handedOverAt as string | undefined) ?? NOW,
           handedOverByUserId: operator.id,
@@ -627,7 +648,12 @@ export function orderAnswers(): FixtureAnswer[] {
             amountChangesRefusedBecause:
               refusedBecause ?? (found.invoiceNumber ? "order_desk.edit_invoiced" : null),
           },
-          settlement: { owedCents: owedOn(found), refundableCents: 0 },
+          settlement: {
+            owedCents: owedOn(found),
+            refundableCents: 0,
+            gatewayRefundableCents: 0,
+            handReturnableCents: 0,
+          },
         } satisfies Answer<"getOrderEditPolicy">);
       },
     ],
@@ -670,7 +696,10 @@ export function orderAnswers(): FixtureAnswer[] {
           ),
         ];
         const { id, amountCents = 0, expiresAt } = link;
-        return ok({ link: { id, amountCents, expiresAt, token: `example-token-${made}` } }, 201);
+        return ok(
+          { link: { id, amountCents, expiresAt, token: `example-token-${made}`, url: null } },
+          201,
+        );
       },
     ],
     [

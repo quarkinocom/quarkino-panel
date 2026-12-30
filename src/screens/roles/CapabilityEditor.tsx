@@ -60,6 +60,9 @@ export function CapabilityEditor() {
   const [edits, setEdits] = React.useState<Readonly<Record<string, Scope>>>({});
   const [search, setSearch] = React.useState("");
   const [saving, setSaving] = React.useState(false);
+  // The version the first touch was made on. What was touched goes over the set
+  // as it was read, so a set somebody saved since is refused and not undone.
+  const [version, setVersion] = React.useState<string>();
   const [failure, setFailure] = React.useState<string | null>(null);
 
   const role = asked.record;
@@ -105,6 +108,7 @@ export function CapabilityEditor() {
           capabilities: [...next].flatMap(([key, scope]) =>
             scope === "none" ? [] : [write(key, scope)],
           ) as Capabilities,
+          version: version ?? role.version,
         },
       });
       setEdits({});
@@ -112,6 +116,12 @@ export function CapabilityEditor() {
       tools.go("detail");
     } catch (error) {
       setFailure(isAppError(error) ? error.message : tPages("not-saved-body"));
+      if (isAppError(error) && error.changedSinceRead) {
+        // Said once. The set is read again under what was touched, and a second
+        // save is made knowing what it goes over.
+        setVersion(undefined);
+        tools.refresh();
+      }
     } finally {
       setSaving(false);
     }
@@ -184,9 +194,10 @@ export function CapabilityEditor() {
                             className="grid grid-cols-2 gap-2 lg:grid-cols-4"
                             value={scope}
                             disabled={saving}
-                            onValueChange={(next) =>
-                              setEdits((current) => ({ ...current, [key]: next as Scope }))
-                            }
+                            onValueChange={(next) => {
+                              setVersion((first) => first ?? role.version);
+                              setEdits((current) => ({ ...current, [key]: next as Scope }));
+                            }}
                           >
                             {SCOPES.map((one) => (
                               <RadioGroupItem key={one} value={one} appearance="card">

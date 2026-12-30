@@ -84,6 +84,7 @@ const entry = (id: string, contentTypeId: string, title: string, more: Partial<E
   deletedAt: null,
   createdAt: MADE,
   updatedAt: MADE,
+  version: MADE,
   ...more,
 });
 
@@ -249,7 +250,31 @@ const SPECS: Specs = {
 };
 
 /** What core offers each resource in bulk, as stage answers it. */
-const BULK: Record<string, { action: string; label: string }[]> = Object.fromEntries(
+/** What the run takes for an action, as the server describes it. */
+const paramsOf = (action: string) =>
+  /_label$/.test(action)
+    ? [
+        {
+          key: "label",
+          type: "string",
+          required: true,
+          description: "The label's key.",
+          values: null,
+        },
+      ]
+    : action === "set_status"
+      ? [
+          {
+            key: "status",
+            type: "string",
+            required: true,
+            description: "The status's key.",
+            values: null,
+          },
+        ]
+      : [];
+
+const BULK: Record<string, Row<"listBulkActions", "actions">[]> = Object.fromEntries(
   Object.entries({
     entries: [
       "publish",
@@ -263,7 +288,15 @@ const BULK: Record<string, { action: string; label: string }[]> = Object.fromEnt
     ],
     cases: ["set_status", "apply_label", "remove_label"],
     submissions: ["mark_read", "mark_unread", "set_status"],
-  }).map(([resource, actions]) => [resource, actions.map((action) => ({ action, label: action }))]),
+  }).map(([resource, actions]) => [
+    resource,
+    actions.map((action) => ({
+      action,
+      label: action,
+      labelKey: null,
+      params: paramsOf(action) as Row<"listBulkActions", "actions">["params"],
+    })),
+  ]),
 );
 
 /** Core refuses a label action without its label, and a status change without its status. */
@@ -466,7 +499,15 @@ export function entryAnswers(): FixtureAnswer[] {
     [
       updateEntry,
       withEntry((found, { body }) => {
-        const asked = body as Body<"updateEntry">;
+        const { version, ...asked } = body as Body<"updateEntry">;
+        if (version !== undefined && version !== found.version) {
+          return refuse(
+            409,
+            "CONFLICT",
+            "common.changed_since_read",
+            "Somebody saved this after you opened it. Read it again.",
+          );
+        }
         if (asked.slug && slugTaken(asked.slug, found.locale, found.id)) return taken();
         return changed(found.id, () => asked as Partial<Entry>);
       }),

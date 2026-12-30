@@ -47,6 +47,8 @@ const vocabulary: Grantable[] = [
   ["users:manage", "kernel", ["developer", "super_admin"]],
 ].map(([key, owner, grantedTo, developerOnly = false]) => ({
   key: key as string,
+  label: key as string,
+  labelKey: null,
   owner: owner as string,
   grantedTo: grantedTo as string[],
   developerOnly: developerOnly as boolean,

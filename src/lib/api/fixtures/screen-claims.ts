@@ -64,6 +64,7 @@ const claim = (id: string, stateKey: string, more: Partial<Claim> = {}): Claim =
   refundedMinor: 0,
   currency: "IRT",
   customerUserId: "usr_negar",
+  customer: { name: "Negar Rezaei", email: "negar@example.test", phone: "+989120000000" },
   items: [line("it_1"), line("it_2")],
   ...more,
 });
@@ -187,7 +188,20 @@ export function claimAnswers(): FixtureAnswer[] {
       getClaim,
       ({ params }) => {
         const found = find(params.id);
-        return found ? ok({ claim: found }) : missing();
+        return found
+          ? ok({
+              claim: {
+                ...found,
+                refundIfAccepted: {
+                  itemsMinor: 1_190_000,
+                  shippingMinor: 0,
+                  totalMinor: 1_190_000,
+                  cardMinor: 1_190_000,
+                  walletMinor: 0,
+                },
+              },
+            })
+          : missing();
       },
     ],
     [

@@ -724,8 +724,22 @@ export function FormView({
   const asked = useRecord(edit?.source ?? start);
   const operation = edit?.operation ?? view.submit.operation;
 
-  const { record } = asked;
+  // An edit is about the record as it was when the form opened. Read again
+  // behind the form, it would lend its version to what was typed over an older
+  // one, and the save would go over somebody else's without a word. A copy kept
+  // from before is not opened on while a newer one is on its way.
+  const [held, setHeld] = React.useState<{ record: unknown } | null>(null);
+  const [round, setRound] = React.useState(0);
+  const [conflict, setConflict] = React.useState(false);
+  if (edit && !held && asked.record && !asked.isFetching) setHeld({ record: asked.record });
+  const record = edit ? held?.record : asked.record;
   const loaded = !(edit ?? start) || (record !== undefined && record !== null);
+  const reload = () =>
+    void asked.refetch().then(() => {
+      setHeld(null);
+      setConflict(false);
+      setRound((now) => now + 1);
+    });
   const title =
     edit && loaded
       ? edit.title
@@ -745,6 +759,7 @@ export function FormView({
     try {
       answer = await perform(operation!, parts);
     } catch (error) {
+      if (edit && isAppError(error) && error.changedSinceRead) setConflict(true);
       const dialog = isAppError(error) && error.key ? edit?.asksAgain?.[error.key] : undefined;
       if (dialog && isAppError(error)) {
         const again: AskedAgain<unknown> = { record, values, reason: error.message };
@@ -763,7 +778,7 @@ export function FormView({
     if (!loaded) {
       return asked.error ? (
         <ReadFailure error={asked.error} onRetry={() => void asked.refetch()} />
-      ) : asked.data !== undefined ? (
+      ) : asked.data !== undefined && !asked.isFetching ? (
         // The answer came, and what the address names is not in it.
         <ErrorState kind="not-found" />
       ) : (
@@ -774,6 +789,7 @@ export function FormView({
       <PageColumns
         main={
           <PageForm
+            key={round}
             groups={view.sections.map((section) => ({
               id: section.id,
               title: t(section.title),
@@ -794,7 +810,10 @@ export function FormView({
             successMessage={
               edit?.toast ? reading.words(edit.toast) : t(view.submit.toast ?? view.submit.label)
             }
-            saveBar={{ onCancel: back ? () => tools.go(back) : undefined }}
+            saveBar={{
+              onCancel: back ? () => tools.go(back) : undefined,
+              conflict: conflict ? { onReload: reload } : undefined,
+            }}
             onSubmit={send}
           />
         }

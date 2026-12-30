@@ -350,6 +350,13 @@ const NO_LIMITS: Limits = {
   buttonDataMaxBytes: null,
 };
 
+const PROVIDER_NAMES: Record<string, string> = {
+  EMAIL_SMTP: "Email (SMTP)",
+  SMS_IPPANEL: "IPPanel",
+  SMS_TWILIO: "Twilio",
+  CHAT_BOT: "Chat bot",
+};
+
 /** Every provider, by the kind of channel it carries, as `GET /admin/notifications/providers/` answers. */
 const catalogue = (): Answer<"listNotificationProviders"> => {
   const kinds = [...new Set(Object.values(PROVIDERS).map(({ kind }) => kind))];
@@ -357,9 +364,16 @@ const catalogue = (): Answer<"listNotificationProviders"> => {
     channels: kinds.map((kind) => ({
       kind,
       limits: LIMITS[kind] ?? NO_LIMITS,
+      featureOff: null,
       providers: Object.entries(PROVIDERS)
         .filter(([, provider]) => provider.kind === kind)
-        .map(([type, provider]) => ({ type, kind, configFields: provider.fields })),
+        .map(([type, provider]) => ({
+          type,
+          kind,
+          labelKey: `notification.provider.${type}`,
+          localizedLabel: PROVIDER_NAMES[type] ?? type,
+          configFields: provider.fields,
+        })),
     })),
   };
 };
@@ -458,6 +472,13 @@ const CHANNELS: readonly Channel[] = [
   },
 ];
 
+/** Three of the groups, as the server words them; the rest are their keys. */
+const GROUP_NAMES: Record<string, string> = {
+  account_security: "Account security",
+  order_lifecycle: "Order lifecycle",
+  marketing: "Offers",
+};
+
 const event = (
   key: string,
   label: string,
@@ -467,7 +488,10 @@ const event = (
 ): NotificationEvent => ({
   key,
   label,
+  labelKey: `notification.event.${key}`,
   group,
+  groupLabel: GROUP_NAMES[group] ?? group,
+  groupLabelKey: `notification.group.${group}`,
   channels,
   description: null,
   isEnabled: true,
@@ -562,6 +586,8 @@ const GROUPS: readonly Omit<Group, "events">[] = [
     key: "account_security",
     label: "Account security",
     description: "Signing in and keeping the account.",
+    labelKey: "notification.group.account_security",
+    descriptionKey: "notification.group.account_security.description",
     mandatory: true,
     marketing: false,
   },
@@ -569,6 +595,8 @@ const GROUPS: readonly Omit<Group, "events">[] = [
     key: "order_lifecycle",
     label: "Order lifecycle",
     description: "From the order to the door.",
+    labelKey: "notification.group.order_lifecycle",
+    descriptionKey: "notification.group.order_lifecycle.description",
     mandatory: false,
     marketing: false,
   },
@@ -576,6 +604,8 @@ const GROUPS: readonly Omit<Group, "events">[] = [
     key: "marketing",
     label: "Offers",
     description: "What a customer may refuse.",
+    labelKey: "notification.group.marketing",
+    descriptionKey: "notification.group.marketing.description",
     mandatory: false,
     marketing: true,
   },

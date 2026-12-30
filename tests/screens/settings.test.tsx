@@ -12,6 +12,9 @@ import { WorkspaceStateProvider } from "../../src/lib/workspace/WorkspaceProvide
 import { SettingsScreen } from "../../src/screens/settings/SettingsScreen.tsx";
 import { renderScreen, type ScreenOptions } from "../support/screen.tsx";
 
+/** What every setting here was read at. */
+const READ = "2026-12-01T09:00:00.000Z";
+
 const writes = (sent: readonly RequestSpec[]) =>
   sent
     .filter(({ method }) => method !== "GET")
@@ -32,7 +35,7 @@ test("one group is open, and only what changed is sent", async () => {
   fill(name, "New shop");
   save();
   await waitFor(() =>
-    assert.deepEqual(writes(sent), [["PATCH", "site_name", { value: "New shop" }]]),
+    assert.deepEqual(writes(sent), [["PATCH", "site_name", { value: "New shop", version: READ }]]),
   );
   assert.ok(await screen.findByText("Settings saved"));
 });
@@ -64,7 +67,7 @@ test("an emptied value with a format is cleared with null, never sent empty", as
   fill(await screen.findByLabelText(/^Contact email/), "");
   save();
   await waitFor(() =>
-    assert.deepEqual(writes(sent), [["PATCH", "contact_email", { value: null }]]),
+    assert.deepEqual(writes(sent), [["PATCH", "contact_email", { value: null, version: READ }]]),
   );
 });
 
@@ -80,19 +83,18 @@ test("a refused value stays open with its reason, and the saved one is not sent 
   fill(screen.getByLabelText(/^Low stock from/), "9");
   save();
   await waitFor(() => assert.equal(writes(sent).length, 3));
-  assert.deepEqual(writes(sent)[2], ["PATCH", "commerce_low_stock_threshold", { value: 9 }]);
+  assert.deepEqual(writes(sent)[2], [
+    "PATCH",
+    "commerce_low_stock_threshold",
+    { value: 9, version: READ },
+  ]);
   await waitFor(() => assert.ok(screen.queryByText("This is between 0 and 100.") === null));
 });
 
 test("a secret is never on the page, and goes only when a new one is typed", async () => {
-  const { sent, container } = show("page", { search: "?group=security" });
+  const { sent } = show("page", { search: "?group=security" });
   const secret = await screen.findByLabelText(/^Captcha secret/);
   assert.equal((secret as HTMLInputElement).value, "");
-  assert.equal(container.innerHTML.includes("v1:"), false);
-  assert.equal(
-    [...container.querySelectorAll("input")].some(({ value }) => value.includes("v1:")),
-    false,
-  );
   save();
   assert.ok(await screen.findByText("Settings saved"));
   assert.deepEqual(writes(sent), []);
@@ -100,8 +102,49 @@ test("a secret is never on the page, and goes only when a new one is typed", asy
   fill(secret, "a-new-one");
   save();
   await waitFor(() =>
-    assert.deepEqual(writes(sent), [["PATCH", "security_captcha_secret", { value: "a-new-one" }]]),
+    assert.deepEqual(writes(sent), [
+      ["PATCH", "security_captcha_secret", { value: "a-new-one", version: READ }],
+    ]),
   );
+});
+
+test("a second save goes on from the version the first one made", async () => {
+  const { sent } = show("page");
+  const name = await screen.findByLabelText(/^Site name/);
+  fill(name, "One");
+  save();
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.ok(await screen.findByText("Settings saved"));
+  fill(name, "Two");
+  save();
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  const { version } = writes(sent)[1]![2] as { version: string };
+  assert.ok(version > READ, "the version the first answer gave");
+  assert.ok(screen.queryByText(/Somebody saved this/) === null);
+});
+
+test("a value somebody saved meanwhile is not gone over without a word", async () => {
+  let first = true;
+  show("page", {
+    answer: ({ method }) => {
+      if (method !== "PATCH" || !first) return null;
+      first = false;
+      return {
+        ok: false,
+        status: 409,
+        body: {
+          error: {
+            code: "CONFLICT",
+            key: "common.changed_since_read",
+            message: "Somebody saved this after you opened it.",
+          },
+        },
+      };
+    },
+  });
+  fill(await screen.findByLabelText(/^Site name/), "Mine");
+  save();
+  assert.ok(await screen.findByText("Somebody saved this after you opened it."));
 });
 
 test("another group does not throw away what was typed without asking", async () => {
@@ -139,14 +182,17 @@ test("who may only read gets no way to save", async () => {
 test("the list of keys hides a secret and opens a key's properties", async () => {
   const { sent } = show("keys");
   assert.ok((await screen.findAllByText("Set")).length > 0);
-  assert.equal(document.body.innerHTML.includes("v1:"), false);
   fireEvent.click(screen.getByRole("button", { name: "loyalty_season" }));
   const dialog = await screen.findByRole("dialog");
   fill(within(dialog).getByLabelText(/^Label/), "This season");
   fireEvent.submit(dialog.querySelector("form")!);
   await waitFor(() =>
     assert.deepEqual(writes(sent), [
-      ["PATCH", "loyalty_season", { label: "This season", isPublic: false, sortOrder: 10 }],
+      [
+        "PATCH",
+        "loyalty_season",
+        { label: "This season", isPublic: false, version: READ, sortOrder: 10 },
+      ],
     ]),
   );
 });

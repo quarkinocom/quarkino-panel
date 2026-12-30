@@ -38,6 +38,7 @@ const asset = (id: string, originalName: string, more: Partial<Asset>): Asset =>
   width: 1920,
   height: 1080,
   durationSec: null,
+  isPrivate: false,
   url: PICTURE,
   variants: {
     card: { url: PICTURE, width: 600, height: 400 },
@@ -80,22 +81,17 @@ const ASSETS: Asset[] = [
     folder: "Documents",
     url: "/media/med_4",
   }),
-  // Accepted under a private rule: its own address answers nobody.
+  // Accepted under a private rule: it has no address of its own.
   asset("med_5", "signed-contract.pdf", {
     ...file,
     kind: "RAW",
     mimeType: "application/pdf",
     sizeBytes: 210 * KILOBYTE,
     folder: "Documents",
-    url: "/media/med_5",
+    isPrivate: true,
+    url: null,
   }),
 ];
-
-/**
- * Which files are private. The record does not say (the contract's asset has no
- * such field); the server knows it from the upload rule the file came under.
- */
-const PRIVATE = new Set(["med_5"]);
 
 const USAGES: Record<string, Usage[]> = {
   med_1: [
@@ -162,7 +158,12 @@ export function mediaAnswers(): FixtureAnswer[] {
           sent instanceof File ? { sizeBytes: sent.size } : {},
         );
         assets.push(made);
-        return ok({ assetId: made.id, kind: made.kind, url: made.url });
+        return ok({
+          assetId: made.id,
+          kind: made.kind,
+          isPrivate: made.isPrivate,
+          url: made.url,
+        });
       },
     ],
     // These two before the file: "folders" is no id.
@@ -223,7 +224,14 @@ export function mediaAnswers(): FixtureAnswer[] {
         const picture = posterAssetId === null ? undefined : find(posterAssetId);
         if (posterAssetId !== null && picture?.kind !== "IMAGE") return missing();
         return change(params.id, {
-          poster: picture ? { id: picture.id, url: picture.url, variants: picture.variants } : null,
+          poster: picture
+            ? {
+                id: picture.id,
+                isPrivate: picture.isPrivate,
+                url: picture.url,
+                variants: picture.variants,
+              }
+            : null,
         });
       },
     ],
@@ -232,7 +240,7 @@ export function mediaAnswers(): FixtureAnswer[] {
       ({ params, body }) => {
         const found = find(params.id);
         if (!found) return missing();
-        if (!PRIVATE.has(found.id)) {
+        if (!found.isPrivate) {
           return refuse(
             409,
             "CONFLICT",

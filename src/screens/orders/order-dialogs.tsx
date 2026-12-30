@@ -2,6 +2,7 @@
 import * as React from "react";
 
 import { SkeletonText } from "@/components/ui/skeleton";
+import { isUnanswered } from "@/lib/api/app-error";
 import {
   addOrderLine,
   correctOrderAddress,
@@ -14,14 +15,13 @@ import { ReadFailure } from "@/lib/pages/blocks";
 import { Note } from "@/lib/pages/PageDialogs";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
-import { addressBindings, addressFields, sentAddress } from "./address";
+import { addressBindings, addressFields, heldAddress, sentAddress } from "./address";
 import { PIECES, type FoundPiece } from "./desk";
 import { customerFields, orderLineFields } from "./dialog-fields";
 import { DialogForm, unsent } from "./DialogForm";
 import { because, FROZEN_ADDRESS } from "./EditOrder";
 import { LookupField } from "./LookupField";
 import { fromMajor, KINDS, moneyUnit, text, toMajor, type Order } from "./orders";
-import { isUnanswered } from "./sent-once";
 
 /**
  * The address, corrected. Whether it may still change is the server's answer for
@@ -48,11 +48,11 @@ export function AddressDialog({ record, onClose }: CustomDialogProps) {
       id="address"
       fields={addressFields}
       bindings={addressBindings}
-      initial={{ ...shipTo }}
+      initial={heldAddress(shipTo)}
       instead={instead}
       onClose={onClose}
       onSubmit={async (values) => {
-        const body: Body<"correctOrderAddress"> = { address: sentAddress(values) };
+        const body: Body<"correctOrderAddress"> = { address: sentAddress(values, shipTo) };
         await perform(correctOrderAddress, { params: { id }, body });
         onClose();
       }}

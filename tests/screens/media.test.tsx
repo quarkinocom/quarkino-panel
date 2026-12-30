@@ -209,15 +209,10 @@ test("a private file opens in a tab made in the click, pointed at its link, whic
   assert.ok(!document.body.textContent!.includes("fixture.med_5"));
 });
 
-test("a public file is refused a link: the tab is closed and the server's words are shown", async () => {
-  const { sent } = renderScreen(file("med_1"), linking);
-  const tab = fakeTab();
-  await withOpen(sent, tab, async () => {
-    fireEvent.click(await screen.findByRole("button", { name: "Open private file" }));
-    assert.ok(await screen.findByText("This file is public: use its ordinary address."));
-  });
-  assert.equal(tab.closed, true);
-  assert.equal(tab.href, "");
+test("a public file has its own address, and is offered no link of that kind", async () => {
+  renderScreen(file("med_1"), linking);
+  assert.ok(await screen.findByRole("button", { name: "Copy address" }));
+  assert.ok(screen.queryByRole("button", { name: "Open private file" }) === null);
 });
 
 test("a file opened from its own record says so, as the server words it", async () => {
@@ -248,20 +243,21 @@ test("a file opened from its own record says so, as the server words it", async 
 
 test("without the right to make a link, a file offers none", async () => {
   renderScreen(file("med_5"), all);
-  assert.ok(await screen.findByRole("button", { name: "Copy address" }));
+  assert.ok(await screen.findByText("This file is private, so it has no preview."));
+  assert.ok(screen.queryByRole("button", { name: "Copy address" }) === null);
   assert.ok(screen.queryByRole("button", { name: "Open private file" }) === null);
 });
 
 test("a link is put after the API's own address, and nothing but a path is taken", () => {
-  const asset = { id: "med_5", url: "https://api.example.test/v1/media/med_5" };
+  const api = "https://api.example.test/v1/";
   const origin = "https://panel.example.test";
   assert.equal(
-    privateLinkHref("/media/private/abc.def", asset, origin),
+    privateLinkHref("/media/private/abc.def", api, origin),
     "https://api.example.test/v1/media/private/abc.def",
   );
-  // A file the server answers by a path alone is opened beside the panel.
+  // With no address of a backend's, the panel's own.
   assert.equal(
-    privateLinkHref("/media/private/t", { id: "med_5", url: "/media/med_5" }, origin),
+    privateLinkHref("/media/private/t", null, origin),
     "https://panel.example.test/media/private/t",
   );
   for (const wrong of [
@@ -270,7 +266,7 @@ test("a link is put after the API's own address, and nothing but a path is taken
     "https://evil.example/x",
     "\\evil",
   ]) {
-    assert.ok(privateLinkHref(wrong, asset, origin) === null, wrong);
+    assert.ok(privateLinkHref(wrong, api, origin) === null, wrong);
   }
 });
 

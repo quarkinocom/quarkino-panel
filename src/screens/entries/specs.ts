@@ -108,7 +108,12 @@ export function sheetBody(values: FormValues, sheet: Specs): Body<"setEntrySpecs
       if (!isBlank(value)) own[key.id] = value;
     });
   });
-  return { values: own, disabledGroupIds: off.groups, disabledKeyIds: off.keys };
+  return {
+    values: own,
+    disabledGroupIds: off.groups,
+    disabledKeyIds: off.keys,
+    version: sheet.version,
+  };
 }
 
 /** The server names a key by its id, and the form by its place. */

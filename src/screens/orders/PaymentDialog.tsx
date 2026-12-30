@@ -5,6 +5,7 @@ import * as React from "react";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
+import { isUnanswered } from "@/lib/api/app-error";
 import { getOrderEditPolicy, recordOrderPayment } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body } from "@/lib/api/shapes";
 import type { FormValues } from "@/lib/forms/types";
@@ -17,7 +18,6 @@ import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import { METHODS, paymentFields } from "./dialog-fields";
 import { DialogForm, takenOver } from "./DialogForm";
 import { fromMajor, moneyUnit, text, toMajor, type ListedOrder } from "./orders";
-import { isUnanswered } from "./sent-once";
 
 type Sent = Body<"recordOrderPayment">;
 

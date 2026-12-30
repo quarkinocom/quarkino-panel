@@ -20,7 +20,7 @@ import {
 import { NativeSelect } from "@/components/ui/native-select";
 import { NumberInput } from "@/components/ui/number-input";
 import { useToast } from "@/components/ui/toast";
-import { isAppError } from "@/lib/api/app-error";
+import { isUnanswered, isAppError } from "@/lib/api/app-error";
 import {
   createDeskCustomer,
   createOrderDraft,
@@ -32,13 +32,12 @@ import type { Answer, Body } from "@/lib/api/shapes";
 import type { RecordSource } from "@/lib/pages/binding";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
-import { sentAddress } from "./address";
+import { heldAddress, sentAddress } from "./address";
 import { config } from "./config";
 import { CUSTOMERS, PIECES, type BookAddress, type FoundCustomer, type FoundPiece } from "./desk";
 import { LookupField } from "./LookupField";
 import type { MadeCustomer } from "./order-dialogs";
 import { addressLine, amount } from "./orders";
-import { isUnanswered } from "./sent-once";
 
 const view = config.views.newDraft!;
 
@@ -115,7 +114,9 @@ export function NewDraft() {
         try {
           await perform(setOrderDraftAddress, {
             params: { id: order.id },
-            body: { address: sentAddress({ ...address }) } satisfies Body<"setOrderDraftAddress">,
+            body: {
+              address: sentAddress(heldAddress(address), address),
+            } satisfies Body<"setOrderDraftAddress">,
             ifMatch: order.version === undefined ? undefined : String(order.version),
           });
         } catch {

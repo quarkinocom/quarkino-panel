@@ -22,7 +22,7 @@ import { SkeletonText } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import { isAppError, TRANSPORT_ERROR, type AppError } from "@/lib/api/app-error";
 import { deleteSettingOverride, updateSetting } from "@/lib/api/generated/quarkino-operations";
-import type { Body } from "@/lib/api/shapes";
+import type { Answer, Body } from "@/lib/api/shapes";
 import type { FormValues } from "@/lib/forms/types";
 import { PageColumns, ReadFailure } from "@/lib/pages/blocks";
 import { registerPageFields } from "@/lib/pages/fields";
@@ -176,7 +176,7 @@ function GroupForm({
   settings: readonly Setting[];
   onDirty: (dirty: boolean) => void;
 }) {
-  const { config, offered, perform, reading, t } = usePage();
+  const { config, offered, perform, reading, t, tools } = usePage();
   const { words } = reading;
   const tPages = useTranslations("pages");
   const [partial, setPartial] = React.useState<{ saved: number; total: number } | null>(null);
@@ -184,6 +184,10 @@ function GroupForm({
   // by the try that repeats the refused ones.
   const [held, setHeld] = React.useState(
     () => new Map(settings.map((setting) => [setting.key, heldBy(setting, reading)])),
+  );
+  // The version each was read at, and after a save the one the answer gives.
+  const [versions, setVersions] = React.useState(
+    () => new Map(settings.map(({ key, version }) => [key, version])),
   );
   const view = config.views.page!;
   const submit = view.kind === "custom" ? view.submit : undefined;
@@ -197,21 +201,33 @@ function GroupForm({
     const refused: Record<string, string> = {};
     let last: AppError | undefined;
     const now = new Map(held);
+    const read = new Map(versions);
     for (const { key } of changed) {
       try {
-        await perform(updateSetting, {
+        const { setting } = (await perform(updateSetting, {
           params: { key },
-          body: { value: sentFor(values[key]) } satisfies Body<"updateSetting">,
-        });
+          body: {
+            value: sentFor(values[key]),
+            version: read.get(key) ?? settings.find((one) => one.key === key)?.version,
+          } satisfies Body<"updateSetting">,
+        })) as Answer<"updateSetting">;
         now.set(key, values[key]);
+        read.set(key, setting.version);
       } catch (error) {
         last = isAppError(error)
           ? error
           : { code: TRANSPORT_ERROR.UNKNOWN, message: tPages("not-saved-body"), status: 0 };
         refused[key] = last.fields?.value ?? last.message;
+        if (last.changedSinceRead) {
+          // Said once. The setting is read again, and a second save is made
+          // knowing that it goes over somebody else's.
+          read.delete(key);
+          tools.refresh();
+        }
       }
     }
     setHeld(now);
+    setVersions(read);
     if (last) {
       const failed = Object.keys(refused).length;
       setPartial({ saved: changed.length - failed, total: changed.length });

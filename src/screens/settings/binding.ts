@@ -57,11 +57,14 @@ const setting: FormDialogBinding<Setting> = {
     },
   },
   initial: ({ label, group, sortOrder, isPublic }) => ({ label, group, sortOrder, isPublic }),
-  request: ({ label, sortOrder, isPublic }, _page, { key }) => ({
+  request: ({ label, sortOrder, isPublic }, _page, { key, label: was, version }) => ({
     params: { key },
     body: {
-      label: String(label).trim(),
+      // The code's own word stays the code's, in every language, until somebody
+      // writes another.
+      ...(String(label).trim() !== was && { label: String(label).trim() }),
       isPublic: isPublic === true,
+      version,
       ...(typeof sortOrder === "number" && { sortOrder }),
     } satisfies Body<"updateSetting">,
   }),

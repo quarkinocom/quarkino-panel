@@ -127,7 +127,9 @@ const edit: FormBinding<Role> = {
     operation: updateRole,
     name: ({ name }) => name,
     initial: (role) => ({ ...role }),
-    request: (values) => ({ body: changes(values) satisfies Body<"updateRole"> }),
+    request: (values, _page, { version }) => ({
+      body: { ...changes(values), version } satisfies Body<"updateRole">,
+    }),
   },
 };
 
