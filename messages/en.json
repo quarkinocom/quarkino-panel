@@ -19535,6 +19535,9 @@
             }
           },
           "filters": {
+            "state": {
+              "label": "State"
+            },
             "reason": {
               "label": "Reason"
             },
@@ -19546,6 +19549,9 @@
           "columns": {
             "no": {
               "label": "Return"
+            },
+            "who": {
+              "label": "Customer"
             },
             "order": {
               "label": "Order"
@@ -19573,11 +19579,17 @@
             "mark-received": {
               "label": "Mark received"
             },
+            "inspection-complete": {
+              "label": "Inspection complete"
+            },
+            "finalise-and-refund": {
+              "label": "Finalise and refund"
+            },
             "reject": {
               "label": "Reject"
             },
-            "call-off-raised-only": {
-              "label": "Call off (raised only)"
+            "call-off": {
+              "label": "Call off"
             }
           },
           "empty": {
@@ -19587,9 +19599,6 @@
         },
         "detail": {
           "actions": {
-            "inspection-complete": {
-              "label": "Inspection complete"
-            },
             "finalise-and-refund": {
               "label": "Finalise and refund"
             }
@@ -19605,9 +19614,27 @@
               "label": "Open the customer’s account"
             }
           },
+          "callout": {
+            "title": "{count, plural, one {# item has no decision yet} other {# items have no decision yet}}",
+            "body": "Finalising is refused until every item is accepted or rejected. A decision cannot be changed once made."
+          },
           "tabs": {
             "items": {
               "side": {
+                "customer": {
+                  "title": "Customer",
+                  "rows": {
+                    "name": {
+                      "label": "Name"
+                    },
+                    "email": {
+                      "label": "Email"
+                    },
+                    "phone": {
+                      "label": "Phone"
+                    }
+                  }
+                },
                 "the-return": {
                   "title": "The return",
                   "rows": {
@@ -19621,6 +19648,29 @@
                       "label": "Refunded"
                     }
                   }
+                },
+                "if-accepted-as-it-stands": {
+                  "title": "If accepted as it stands",
+                  "rows": {
+                    "pieces": {
+                      "label": "Pieces"
+                    },
+                    "delivery": {
+                      "label": "Delivery"
+                    },
+                    "total-back-at-most": {
+                      "label": "Total back, at most"
+                    },
+                    "to-the-payment": {
+                      "label": "To the payment"
+                    },
+                    "to-store-credit": {
+                      "label": "To store credit"
+                    }
+                  }
+                },
+                "callout-2": {
+                  "body": "Finalising: the gateway refund first, then stock, credit note and store credit in one transaction, then the message."
                 }
               },
               "label": "Items",
@@ -19650,6 +19700,18 @@
                     },
                     "decide": {
                       "label": "Decide"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "REF-0931: 2 of 3 accepted; reason for the rest: one of the three had been used."
+                },
+                "customer-s-evidence": {
+                  "title": "Customer’s evidence",
+                  "actions": {
+                    "open-a-photo": {
+                      "label": "Open a photo",
+                      "toast": "The photo opened in a new tab"
                     }
                   }
                 }
@@ -19764,24 +19826,31 @@
                 },
                 "reject": {
                   "label": "Reject",
-                  "description": "Give the reason below"
+                  "description": "The customer reads the reason"
                 }
               },
               "label": "Decision"
             },
             "qty": {
               "label": "Quantity accepted",
-              "help": "Up to the quantity asked for."
+              "help": "Up to the quantity asked for; more is cut to that."
             },
             "why": {
-              "label": "Reason for rejecting",
-              "placeholder": "Only when rejecting"
+              "label": "Why not the rest? (optional)",
+              "help": "Not in the customer’s email. If you choose Reject, a reason is required and the customer reads it."
             }
           },
           "title": "Decide {name}",
           "callout": {
-            "body": "A decision is made once. The server refuses a second one on the same item."
+            "body": "A decision is made once and cannot be changed."
           },
+          "confirm": {
+            "label": "Continue"
+          }
+        },
+        "decideSure": {
+          "title": "Save the decision on {name}?",
+          "body": "This decision cannot be changed once saved.",
           "confirm": {
             "label": "Save decision"
           },
@@ -19799,11 +19868,15 @@
           "fields": {
             "notify": {
               "label": "Tell the customer"
+            },
+            "note": {
+              "label": "Note",
+              "help": "Kept in the audit log."
             }
           },
-          "title": "Finalise {name} and refund?",
+          "title": "Finalise {name} and refund up to {amount}?",
           "callout": {
-            "body": "It cannot be undone. If no answer comes, pressing again asks about the same request, and the customer is refunded once."
+            "body": "It cannot be undone, and the money is never sent twice. If this order’s gateway gives no refunds, give the card’s share back yourself and record it on the order’s page. If the gateway does not answer, check Refund attempts before trying again."
           },
           "confirm": {
             "label": "Finalise"
@@ -19812,12 +19885,15 @@
         },
         "reject": {
           "fields": {
+            "note": {
+              "label": "Reason for rejecting"
+            },
             "notify": {
               "label": "Tell the customer"
             }
           },
           "title": "Reject the whole of {name}?",
-          "body": "The return is rejected as a whole.",
+          "body": "From raised or inspected. The customer reads the reason in the message. Cannot be undone.",
           "confirm": {
             "label": "Reject"
           },
@@ -19825,7 +19901,7 @@
         },
         "cancel": {
           "title": "Call off {name}?",
-          "body": "The return is called off.",
+          "body": "Only from raised. No message is sent.",
           "confirm": {
             "label": "Call off"
           },
@@ -19859,6 +19935,9 @@
             }
           },
           "title": "New reason",
+          "callout": {
+            "body": "A reason of your own never gives the delivery fee back. Of the shipped reasons, all but “Withdrawal” do."
+          },
           "confirm": {
             "label": "Add"
           },
@@ -19877,13 +19956,15 @@
               "label": "Window (days)"
             },
             "ev": {
-              "label": "Evidence required"
+              "label": "Evidence required",
+              "help": "Withdrawal is a legal right; do not ask evidence for it."
             },
             "rs": {
               "label": "Goes back on sale"
             },
             "on": {
-              "label": "Active"
+              "label": "Active",
+              "help": "Switched off, customers can no longer withdraw with one press."
             }
           },
           "title": "Edit “{name}”",
@@ -19924,7 +20005,6 @@
         "steps": "Steps of the return",
         "state": "State",
         "pending": "Undecided",
-        "accepted": "Accepted · {count, number}",
         "rejected": "Rejected",
         "damaged": "Damaged",
         "inspected-ok": "Not damaged",
@@ -19969,7 +20049,30 @@
         "count-total": "{count, plural, one {# return} other {# returns}}",
         "count-received": "{count, plural, other {# received and waiting}}",
         "figure-open": "Open",
-        "figure-closed": "Closed"
+        "figure-closed": "Closed",
+        "accepted-of": "{count, number} of {total, number} accepted",
+        "rest": "{item}: {count, number} of {total, number} accepted; reason for the rest: {reason}",
+        "refused-why": "{item}: rejected; reason: {reason}",
+        "sure-accept": "{count, number} of {total, number} are accepted.",
+        "sure-reject": "This item is rejected, and the customer reads the reason.",
+        "reason-needed": "Rejecting needs a reason.",
+        "back": {
+          "items": "Pieces",
+          "shipping": "Delivery",
+          "total": "Total back, at most",
+          "card": "To the payment",
+          "wallet": "To store credit",
+          "over": "This return is over; what went back is under Refunded."
+        },
+        "photo": "Photo {number, number}",
+        "no-evidence": "The customer sent no photos",
+        "photo-private": "Opens by a private link",
+        "guest": "Guest",
+        "decision-unanswered": "No answer came. Sending again asks about this same decision and does not make a second one.",
+        "private-open": "Open private file",
+        "private-refused": "This file was not opened",
+        "private-unopenable": "The link the server gave cannot be opened.",
+        "private-blocked": "The browser did not open a new tab. Allow this panel to open windows, then try again."
       }
     },
     "caseDocuments": {

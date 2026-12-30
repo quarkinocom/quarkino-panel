@@ -147,6 +147,10 @@ export const invoice: RecordBinding<FiscalPage> = {
               ),
             },
         },
+        // An order for a phone number alone has no email, and is found by the phone.
+        "buyer-s-email-or-phone": {
+          value: ({ buyer }: FiscalPage) => buyer.email ?? buyer.phone,
+        },
         buyer: {
           value: ({ buyer, buyerName }: FiscalPage, { words }): CellValue => {
             const title = buyer.name || buyerName || buyer.email;
