@@ -26,7 +26,6 @@ import {
   filtersText,
   GRANULARITIES,
   repeats,
-  reportWords,
   scheduleBody,
   scheduleValues,
   type Report,
@@ -50,9 +49,7 @@ export const FIELDS: FieldBindings = {
       params: () => ({}),
       pick: reportsOf,
       choice: (report: Report, _page: PageParams, _about: never, reading: Reading) =>
-        report.key
-          ? { value: report.key, label: reportWords.label(report.key, report.label, reading.words) }
-          : null,
+        report.key ? { value: report.key, label: report.label ?? report.key ?? "" } : null,
     },
     errors: ["report.unknown_report"],
   },

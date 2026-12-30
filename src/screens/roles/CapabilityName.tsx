@@ -1,10 +1,11 @@
-import type { Reading } from "@/lib/pages/binding";
+import { useRecord } from "@/lib/pages/PageProvider";
 
-import { nameOf } from "./capabilities";
+import { nameIn, everyCapability, type Grantable } from "./capabilities";
 
 /** A capability by its name, with the key the backend knows it by under it. */
-export function CapabilityName({ capability, reading }: { capability: string; reading: Reading }) {
-  const name = nameOf(capability, reading);
+export function CapabilityName({ capability }: { capability: string }) {
+  const { record: listed = [] } = useRecord<readonly Grantable[]>(everyCapability);
+  const name = nameIn(listed, capability);
   return (
     <span className="flex flex-col">
       <span className="text-foreground font-medium">{name}</span>

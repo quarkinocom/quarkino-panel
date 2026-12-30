@@ -58,7 +58,7 @@ export function RoleCapabilities() {
                 return (
                   <TableRow key={capability}>
                     <TableHead scope="row">
-                      <CapabilityName capability={key} reading={reading} />
+                      <CapabilityName capability={key} />
                     </TableHead>
                     {REACHES.map((one) => (
                       <TableCell key={one}>

@@ -216,7 +216,7 @@
       "«{value}» تاریخ نیست. از قالب 2026-03-14 استفاده کنید.",
       "“{value}” is not a date. Use the form 2026-03-14."
     ],
-    "e-cell-unsupported_type": ["این ستون درون‌بری‌پذیر نیست.", "That column cannot be imported."],
+    "e-cell-unsupported_type": ["این ستون وارد نمی‌شود.", "That column cannot be imported."],
     "e-redirect-match_kind_unknown": [
       "هر تغییرمسیر یا یک مسیر دقیق را تطبیق می‌دهد یا یک الگو. «exact» یا «pattern» بنویسید، یا ستون را برای قاعدهٔ دقیق خالی بگذارید.",
       "A redirect matches either one exact path or a pattern. Write “exact” or “pattern”, or leave the column empty for an exact rule."
@@ -234,7 +234,7 @@
       "Someone set this redirect by hand and it points somewhere else. Change it in the admin, or remove the row."
     ],
     "e-price-unknown_currency": [
-      "«{value}» ارزی نیست که این فروشگاه داشته باشد. کد را دقیقاً همان‌طور که برون‌بری نوشته بنویسید.",
+      "«{value}» ارزی نیست که این فروشگاه داشته باشد. کد را دقیقاً همان‌طور که در فایل خروجی آمده بنویسید.",
       "“{value}” is not a currency this shop has. Use the code exactly as the export wrote it."
     ],
     "e-price-negative_amount": [
@@ -270,7 +270,7 @@
       "The price list “{value}” is in a different currency from this row."
     ],
     "e-entry-unknown_term": [
-      "هیچ اصطلاحی با این نامک در دسته‌بندی این فیلد نیست. درون‌ریزی هرگز اصطلاح نمی‌سازد.",
+      "هیچ دسته‌ای با این نامک در طبقه‌بندی این فیلد نیست. وارد کردن هرگز دسته نمی‌سازد.",
       "No term has that slug in this field's taxonomy. An import never creates a term."
     ],
     "e-entry-unknown_reference": [
@@ -278,7 +278,7 @@
       "No entry you may see has that slug, so this reference cannot be stored."
     ],
     "e-entry-unknown_type": [
-      "این نمونه هیچ نوع محتوایی با این کلید ندارد. درون‌ریزی هرگز نوع محتوا نمی‌سازد.",
+      "این سامانه هیچ نوع محتوایی با این کلید ندارد. وارد کردن هرگز نوع محتوا نمی‌سازد.",
       "This instance has no content type with that key. An import never creates one."
     ],
     "e-entry-unknown_status": [
@@ -302,7 +302,7 @@
       "“{value}” is not a status. Use ACTIVE or DISABLED, exactly as the export wrote it."
     ],
     "e-customer-locale_not_enabled": [
-      "“{value}” زبانی نیست که این نسخه فعال کرده باشد؛ هیچ چیزی هرگز به آن نمایش داده نمی‌شود.",
+      "“{value}” زبانی نیست که این سامانه فعال کرده باشد؛ هیچ چیزی هرگز به آن نمایش داده نمی‌شود.",
       "“{value}” is not a language this instance has enabled, so nothing would ever be shown in it."
     ],
     "e-customer-invalid_phone": [
@@ -414,36 +414,6 @@
     "apply-nothing-title": ["چیزی نوشته نمی‌شود", "Nothing would be written"],
     "apply-warn-title": ["بازگشتی در کار نیست", "There is no undo"],
     "upload-of": ["{name} · {key}", "{name} · {key}"],
-    "importer.catalog.prices.description": [
-      "قیمت‌گذاری دوبارهٔ کاتالوگ از یک صفحه‌گسترده. مبالغ به کوچک‌ترین واحد ارز هر ردیف است.",
-      "Reprice the catalogue from a spreadsheet. Amounts are in the smallest unit of each row's currency."
-    ],
-    "importer.catalog.prices.label": ["قیمت‌ها", "Prices"],
-    "importer.catalog.units.description": [
-      "ساخت گونه‌ها، یا تعیین جایگاه و شمارش موجودی آن‌ها. تطبیق با کد در هر محصول.",
-      "Create variants, or set their position and whether their stock is counted. Matched by code within each product."
-    ],
-    "importer.catalog.units.label": ["گونه‌های محصول", "Product variants"],
-    "importer.content.entries.description": [
-      "محتواهای یک نوع محتوا، تطبیق‌شده بر اساس نوع، زبان و نشانی. وضعیت و انتشار در پنل تعیین می‌شود.",
-      "Entries of one content type, matched on type, language and address. Status and publishing are set in the panel."
-    ],
-    "importer.content.entries.label": ["محتواها", "Content entries"],
-    "importer.inventory.stock_movements.description": [
-      "ثبت جابه‌جایی‌های موجودی با بها. جابه‌جایی‌ای که پیش‌تر ثبت شده رد می‌شود.",
-      "Record stock movements with their cost. A movement already recorded is skipped."
-    ],
-    "importer.inventory.stock_movements.label": ["جابه‌جایی‌های موجودی", "Stock movements"],
-    "importer.people.customers.description": [
-      "اصلاح نام، شمارهٔ تلفن و زبان، و افزودن مشتریان تازه. ایمیل شناسهٔ حساب است و تغییر نمی‌کند.",
-      "Correct names, phone numbers and language, and bring in new customers. The email identifies the account and is never changed."
-    ],
-    "importer.people.customers.label": ["مشتریان", "Customers"],
-    "importer.seo.redirects.description": [
-      "ساخت و ویرایش گروهی ریدایرکت‌ها. ردیفی که حلقه بسازد پذیرفته نمی‌شود.",
-      "Create and edit redirects in bulk. A row that would make a loop is refused."
-    ],
-    "importer.seo.redirects.label": ["ریدایرکت‌ها", "Redirects"],
     "count-total": [
       "{count, plural, other {# نوع ورودی}}",
       "{count, plural, one {# kind of import} other {# kinds of import}}"

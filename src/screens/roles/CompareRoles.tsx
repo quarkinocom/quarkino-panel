@@ -13,9 +13,8 @@ import {
   TableRow,
   TableScroll,
 } from "@/components/ui/table";
-import { listGrantableCapabilities, listRoles } from "@/lib/api/generated/quarkino-operations";
+import { listRoles } from "@/lib/api/generated/quarkino-operations";
 import { emptyListQuery } from "@/lib/api/list-query";
-import type { Answer } from "@/lib/api/shapes";
 import type { RowSource } from "@/lib/pages/binding";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { Chips } from "@/lib/pages/cells";
@@ -23,7 +22,7 @@ import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import { useRows } from "@/lib/pages/PageTable";
 import { SectionCard } from "@/lib/pages/block-card";
 
-import { scopesOf, type Grantable, type Role } from "./capabilities";
+import { everyCapability, scopesOf, type Grantable, type Role } from "./capabilities";
 import { CapabilityName } from "./CapabilityName";
 import { roleName } from "./system-roles";
 
@@ -40,10 +39,7 @@ export function CompareRoles() {
   const { reading, viewHref } = usePage();
   const { words } = reading;
   const asked = useRows(ROLES as RowSource<unknown>, EVERY);
-  const vocabulary = useRecord<Grantable[]>({
-    operation: listGrantableCapabilities,
-    pick: (answer: Answer<"listGrantableCapabilities">) => answer.capabilities,
-  });
+  const vocabulary = useRecord<readonly Grantable[]>(everyCapability);
 
   const failed = asked.result ? vocabulary : asked;
   if (!asked.result || !vocabulary.record) {
@@ -94,7 +90,7 @@ export function CompareRoles() {
               {vocabulary.record.map(({ key }) => (
                 <TableRow key={key}>
                   <TableHead scope="row">
-                    <CapabilityName capability={key} reading={reading} />
+                    <CapabilityName capability={key} />
                   </TableHead>
                   {roles.map((role) => (
                     <TableCell key={role.id}>
@@ -123,7 +119,7 @@ export function CompareRoles() {
               {vocabulary.record.map(({ key, owner, grantedTo, developerOnly }) => (
                 <TableRow key={key}>
                   <TableHead scope="row">
-                    <CapabilityName capability={key} reading={reading} />
+                    <CapabilityName capability={key} />
                   </TableHead>
                   <TableCell>
                     <Chips

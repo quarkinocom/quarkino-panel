@@ -54,10 +54,7 @@ export function Reasons() {
           {record.map((reason) => (
             <TableRow key={reason.id}>
               <TableHead scope="row">
-                <Cell
-                  kind="title"
-                  value={{ title: reasonName(reason, reading), subtitle: reason.key }}
-                />
+                <Cell kind="title" value={{ title: reasonName(reason), subtitle: reason.key }} />
               </TableHead>
               <TableCell>{kindName(reason.kind, reading)}</TableCell>
               <TableCell>

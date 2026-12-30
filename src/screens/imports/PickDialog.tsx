@@ -14,7 +14,7 @@ import { ReadFailure } from "@/lib/pages/blocks";
 import { DialogHeading } from "@/lib/pages/PageDialogs";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
-import { importerWords, type Importer } from "./imports";
+import { type Importer } from "./imports";
 
 /**
  * The header's upload: an upload is for one import, so it asks which, and goes
@@ -44,7 +44,7 @@ export function PickDialog({ onClose }: CustomDialogProps) {
           {all.record.flatMap((importer) =>
             importer.key ? (
               <option key={importer.key} value={importer.key}>
-                {importerWords.label(importer.key, importer.label, words)}
+                {importer.label ?? importer.key ?? ""}
               </option>
             ) : (
               []

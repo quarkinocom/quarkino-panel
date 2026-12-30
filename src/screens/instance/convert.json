@@ -62,7 +62,7 @@
     "module.payments": ["پرداخت‌ها", "Payments"],
     "module.commerce": ["فروشگاه", "Commerce"],
     "module.engagement": ["تعامل", "Engagement"],
-    "module.chat_bots": ["ربات‌های گفت‌وگو", "Chat bots"],
+    "module.chat_bots": ["ربات‌های گفتگو", "Chat bots"],
     "upgrade.RUNNING": ["در حال اجرا", "Running"],
     "upgrade.COMPLETED": ["کامل شد", "Completed"],
     "upgrade.FAILED": ["ناموفق", "Failed"],

@@ -306,7 +306,7 @@
     "views.rulebookEdit.title": ["پیش‌نویس «{name}»", "Draft of “{name}”"],
     "dialogs.publish.title": ["انتشار «{name}»؟", "Publish “{name}”?"],
     "dialogs.publish.body": [
-      "پیش‌نویس بررسی و به نسخه‌ای تازه و تغییرناپذیر کپی می‌شود. از این لحظه هر کدی از این پیشنهاد که تازه وارد شود با آن سنجیده می‌شود. سبدهایی که کد را از قبل دارند، نسخهٔ قبلی را نگه می‌دارند تا کد را بردارند و دوباره وارد کنند.",
+      "پیش‌نویس بررسی و به نسخه‌ای تازه و تغییرناپذیر کپی می‌شود. از این لحظه هر کدی از این طرح تخفیف که تازه وارد شود با آن سنجیده می‌شود. سبدهایی که کد را از قبل دارند، نسخهٔ قبلی را نگه می‌دارند تا کد را بردارند و دوباره وارد کنند.",
       "The draft is checked and copied into a new version, which never changes. From now every newly typed code of this promotion is judged by it. Carts that already hold a code keep the previous version until it is removed and typed again."
     ],
     "dialogs.publish.confirm.label": ["انتشار", "Publish"],
@@ -371,7 +371,7 @@
       "سبد باید دست‌کم این تعداد کالا داشته باشد.",
       "The cart has to hold at least this many items."
     ],
-    "rules.types.SCOPE": ["کالاها، مجموعه‌ها و برندها", "Products, collections and brands"],
+    "rules.types.SCOPE": ["محصولات، مجموعه‌ها و برندها", "Products, collections and brands"],
     "rules.help.SCOPE": [
       "فقط کالاهای مطابق تخفیف می‌گیرند. اگر هیچ کالایی مطابق نباشد، کد پذیرفته نمی‌شود.",
       "Only matching items are discounted. If none match, the code is refused."
@@ -386,9 +386,9 @@
       "تعداد دفعه‌های استفاده از کد را، روی‌هم یا برای هر مشتری، محدود می‌کند.",
       "Limits how many times the code can be used, in total or by each customer."
     ],
-    "rules.types.AUDIENCE": ["مخاطبان پیشنهاد", "The promotion’s audience"],
+    "rules.types.AUDIENCE": ["مخاطبان طرح تخفیف", "The promotion’s audience"],
     "rules.help.AUDIENCE": [
-      "فقط خریدارانی که در مخاطبان پیشنهاد هستند.",
+      "فقط خریدارانی که در مخاطبان طرح تخفیف هستند.",
       "Only buyers in the promotion’s audience."
     ],
     "rules.types.FIRST_ORDER": ["فقط نخستین سفارش", "First order only"],
@@ -470,13 +470,13 @@
     ],
     "rules.settings.MIN_TOTAL-cents": ["دست‌کم", "At least"],
     "rules.settings.MIN_ITEMS-count": ["دست‌کم", "At least"],
-    "rules.settings.SCOPE-includeProducts": ["فقط این کالاها", "Only these products"],
+    "rules.settings.SCOPE-includeProducts": ["فقط این محصولات", "Only these products"],
     "rules.settings.SCOPE-includeCollections": [
       "فقط کالاهای این مجموعه‌ها",
       "Only items in these collections"
     ],
     "rules.settings.SCOPE-includeBrands": ["فقط کالاهای این برندها", "Only items of these brands"],
-    "rules.settings.SCOPE-excludeProducts": ["به‌جز این کالاها", "Except these products"],
+    "rules.settings.SCOPE-excludeProducts": ["به‌جز این محصولات", "Except these products"],
     "rules.settings.SCOPE-excludeCollections": [
       "به‌جز کالاهای این مجموعه‌ها",
       "Except items in these collections"
@@ -515,11 +515,11 @@
       "درصد تخفیف آن کالاها",
       "Percentage off those items"
     ],
-    "rules.settings.GIFT_WITH_PURCHASE-giftProductId": ["کالای هدیه", "Gift product"],
+    "rules.settings.GIFT_WITH_PURCHASE-giftProductId": ["محصول هدیه", "Gift product"],
     "rules.settings.GIFT_WITH_PURCHASE-minCents": ["دست‌کم مبلغ سبد", "Minimum subtotal"],
     "rules.options.USAGE_LIMIT-scope-code": ["همین کد", "This code alone"],
     "rules.options.USAGE_LIMIT-scope-rulebook": [
-      "همهٔ کدهای پیشنهاد",
+      "همهٔ کدهای طرح تخفیف",
       "Every code of its promotion"
     ],
     "rules.value.optional": ["اختیاری", "Optional"],
@@ -551,7 +551,7 @@
       "Enter a number from {min, number} to {max, number}."
     ],
     "rules.governed": [
-      "این کد از قاعده‌های منتشرشدهٔ پیشنهادش پیروی می‌کند، پس قاعده‌هایی که روی خود کد ذخیره شده‌اند به کار نمی‌روند. آن‌ها را در پیشنهاد تغییر دهید.",
+      "این کد از قاعده‌های منتشرشدهٔ طرح تخفیفش پیروی می‌کند، پس قاعده‌هایی که روی خود کد ذخیره شده‌اند به کار نمی‌روند. آن‌ها را در طرح تخفیف تغییر دهید.",
       "This code follows its promotion’s published rules, so the rules saved on the code itself are not used. Change them in the promotion."
     ],
     "rules.no-currency": [
@@ -623,11 +623,11 @@
       "{count, plural, one {once per customer} other {up to # times per customer}}"
     ],
     "rules.summary.uses-total-promotion": [
-      "{count, plural, other {روی‌هم حداکثر # بار در همهٔ کدهای این پیشنهاد}}",
+      "{count, plural, other {روی‌هم حداکثر # بار در همهٔ کدهای این طرح تخفیف}}",
       "{count, plural, one {once in total across every code of its promotion} other {up to # times in total across every code of its promotion}}"
     ],
     "rules.summary.uses-customer-promotion": [
-      "{count, plural, other {حداکثر # بار برای هر مشتری در همهٔ کدهای این پیشنهاد}}",
+      "{count, plural, other {حداکثر # بار برای هر مشتری در همهٔ کدهای این طرح تخفیف}}",
       "{count, plural, one {once per customer across every code of its promotion} other {up to # times per customer across every code of its promotion}}"
     ],
     "rules.summary.minor": [
@@ -638,7 +638,7 @@
     "rules.summary.first-order": ["برای نخستین سفارش هر مشتری", "on a customer’s first order"],
     "rules.summary.vip": ["برای مشتریان ویژه", "for VIP customers"],
     "rules.summary.count.products": [
-      "{count, plural, other {# کالا}}",
+      "{count, plural, other {# محصول}}",
       "{count, plural, one {# product} other {# products}}"
     ],
     "rules.summary.count.collections": [
@@ -672,7 +672,7 @@
     ],
     "rules.summary.customers-in": ["فقط برای {names}", "only for {names}"],
     "rules.summary.vip-tag": ["برای مشتریان دارای برچسب «{tag}»", "for customers tagged “{tag}”"],
-    "rules.summary.audience": ["برای مخاطبان پیشنهاد", "for the promotion’s audience"],
+    "rules.summary.audience": ["برای مخاطبان طرح تخفیف", "for the promotion’s audience"],
     "rules.summary.buy-get": [
       "{buy, number} تا بخرید، {get, number} تا با {percent} تخفیف",
       "buy {buy, number}, get {get, number} at {percent} off"
@@ -699,7 +699,7 @@
     "rb-no-audience": ["بدون مخاطبان", "No audience"],
     "rb-no-rules": ["قاعده‌ای ندارد", "No rules"],
     "rb-not-published": ["هنوز منتشر نشده", "Not published yet"],
-    "rb-subtitle": ["پیشنهاد · ساخته‌شده {created}", "Promotion · created {created}"],
+    "rb-subtitle": ["طرح تخفیف · ساخته‌شده {created}", "Promotion · created {created}"],
     "rb-published-as": ["نسخهٔ {version, number} · {at}", "Version {version, number} · {at}"],
     "rb-saved-view": ["نمای ذخیره‌شده", "Saved view"],
     "rb-audience-unread": ["نمایی که شما نمی‌بینید", "A view you cannot see"],

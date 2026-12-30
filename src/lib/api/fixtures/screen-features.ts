@@ -12,17 +12,74 @@ const ROWS: [
   enabled: boolean,
   dependsOn?: string[],
 ][] = [
-  ["auth", "Sign-in and accounts", "Sessions, passwords and roles.", "core", true],
-  ["settings", "Settings", "What the instance is called and how it behaves.", "core", true],
-  ["catalog", "Catalog", "Products, variants and prices.", "commerce", true],
-  ["cart", "Cart", "What a customer is about to buy.", "commerce", true, ["catalog"]],
-  ["shipping", "Shipping", "Zones, methods and prices.", "commerce", true],
-  ["checkout", "Checkout", "Turns a cart into an order.", "commerce", true, ["cart", "shipping"]],
-  ["coupons", "Coupons", "Codes that take something off.", "commerce", false, ["cart"]],
-  ["reviews", "Reviews", "Ratings and comments on products.", "engagement", true],
+  [
+    "auth",
+    "Authentication and accounts",
+    "Sign-in, sessions, profiles and address books: the spine of every account.",
+    "core",
+    true,
+  ],
+  [
+    "settings",
+    "Settings",
+    "Installation settings, branding and the public configuration.",
+    "core",
+    true,
+  ],
+  [
+    "catalog",
+    "Catalogue",
+    "Browsing products, collections and brands, with filters.",
+    "commerce",
+    true,
+  ],
+  [
+    "cart",
+    "Cart",
+    "Carts for guests and customers, reservations and gifts.",
+    "commerce",
+    true,
+    ["catalog"],
+  ],
+  ["shipping", "Shipping", "Shipping zones, methods and rates.", "commerce", true],
+  [
+    "checkout",
+    "Checkout and orders",
+    "Checkout, the order lifecycle, tracking and customers' order pages.",
+    "commerce",
+    true,
+    ["cart", "shipping"],
+  ],
+  [
+    "coupons",
+    "Coupons",
+    "Discount rules and effects applied to the cart.",
+    "commerce",
+    false,
+    ["cart"],
+  ],
+  ["reviews", "Reviews", "Star ratings and moderated reviews on entries.", "engagement", true],
   ["sms", "SMS", "Messages to phones, through a channel.", "notifications", false],
-  ["realtime", "Live connections", "Pushes changes to open pages.", "platform", true],
+  [
+    "realtime",
+    "Live connections",
+    "Events pushed to connected clients as they happen.",
+    "platform",
+    true,
+  ],
 ];
+
+const GROUPS: Readonly<Record<string, string>> = {
+  commerce: "Commerce",
+  content: "Content",
+  core: "Core",
+  engagement: "Engagement",
+  notifications: "Notifications",
+  payments: "Payments",
+  platform: "Platform",
+  security: "Security",
+  wallet: "Wallet",
+};
 
 const seed = (): Feature[] =>
   ROWS.map(([key, label, description, group, enabled, dependsOn = []]) => ({
@@ -44,7 +101,7 @@ export function featureAnswers(): FixtureAnswer[] {
   const groups = () =>
     [...new Set(features.flatMap(({ group }) => group ?? []))].map((key) => ({
       key,
-      label: key[0]!.toUpperCase() + key.slice(1),
+      label: GROUPS[key] ?? key,
       labelKey: `feature.group.${key}`,
     }));
   const isOn = (key: string) => find(key)?.enabled === true;

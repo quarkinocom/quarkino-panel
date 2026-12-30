@@ -218,7 +218,7 @@
     ],
     "field.activate": ["پس از پایان، این محل فعال شود", "Switch to the target when done"],
     "field.activate-help": [
-      "وقتی چیزی در مبدأ نماند، محل مقصد فعال می‌شود و محل خصوصی و قانون‌های بارگذاری که به مبدأ اشاره داشتند هم به آن می‌روند. فقط وقتی مبدأ، محل فعال است.",
+      "وقتی چیزی در مبدأ نماند، محل مقصد فعال می‌شود و محل خصوصی و سیاست‌های بارگذاری که به مبدأ اشاره داشتند هم به آن می‌روند. فقط وقتی مبدأ، محل فعال است.",
       "Once nothing is left at the source, the target becomes the active location, and so do the private location and the upload rules that named the source. Only from the active location."
     ],
     "field.activate-counting": [

@@ -139,7 +139,7 @@ test("the audience offers only the operator's own views of the users list", asyn
 
 test("the promotions are drawn in Persian, with Persian digits", async () => {
   renderScreen(list, { ...as, locale: "fa" });
-  assert.ok(await screen.findByRole("heading", { level: 1, name: "پیشنهادها" }));
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "طرح‌های تخفیف" }));
   assert.ok(await screen.findByText("نسخهٔ ۳"));
   assert.ok(screen.getByText("فقط پیش‌نویس"));
 });

@@ -134,7 +134,7 @@ export function MovementDialog({ record, onClose }: CustomDialogProps) {
             { id: "item", label: words("move-item"), value: item },
             { id: "code", label: words("unit-code"), value: unit.code ?? undefined },
             { id: "place", label: words("move-place"), value: words("default-place") },
-            { id: "reason", label: words("reason"), value: reasonName(reason, reading) },
+            { id: "reason", label: words("reason"), value: reasonName(reason) },
             { id: "now", label: words("move-now"), value: <NumberValue value={unit.quantity} /> },
           ].map((fact) => ({ ...fact, missingReason: tPages("not-set") }))}
         />
@@ -183,7 +183,7 @@ export function MovementDialog({ record, onClose }: CustomDialogProps) {
                 {reasons.record.filter(isOperators).map((one) => (
                   <option key={one.key} value={one.key}>
                     {tPages("option", {
-                      label: reasonName(one, reading),
+                      label: reasonName(one),
                       description: kindName(one.kind, reading),
                     })}
                   </option>

@@ -397,7 +397,7 @@
     "field.host": ["میزبان", "Host"],
     "field.port": ["درگاه", "Port"],
     "field.user": ["نام کاربری", "Username"],
-    "field.password": ["گذرواژه", "Password"],
+    "field.password": ["رمز عبور", "Password"],
     "field.fromEmail": ["ایمیل فرستنده", "From address"],
     "field.fromName": ["نام فرستنده", "From name"],
     "field.replyTo": ["پاسخ به", "Reply to"],
@@ -439,7 +439,7 @@
       "The server may refuse to deactivate the only way an event has."
     ],
     "default": ["پیش‌فرض این نوع", "Default for its kind"],
-    "why-again": ["چرا گذرواژه دوباره؟", "Why the password again?"],
+    "why-again": ["چرا رمز عبور دوباره؟", "Why the password again?"],
     "why-again-body": [
       "رازِ ذخیره‌شده فقط برای مقصد فعلی کانال کار می‌کند. اگر مقصد را تغییر دهید، سرور آن را دوباره می‌خواهد.",
       "The stored secret only works where the channel points now. If you change where it points, the server asks for it again."
@@ -540,7 +540,7 @@
     ],
     "correlation": ["شناسهٔ پیگیری: {id}", "Correlation id: {id}"],
     "reason.auth": [
-      "ارائه‌دهنده کلید یا گذرواژه را نپذیرفت.",
+      "ارائه‌دهنده کلید یا رمز عبور را نپذیرفت.",
       "The provider refused the key or the password."
     ],
     "reason.connection": [
@@ -558,7 +558,7 @@
     "blocked.no_provider": ["کانالی برای این نوع نیست.", "No channel serves this kind."],
     "blocked.feature_off": ["قابلیت این نوع پیام خاموش است.", "The feature of this kind is off."],
     "blocked.kill_switch": [
-      "ارسال پیام در این نمونه متوقف شده است.",
+      "ارسال پیام در این سامانه متوقف شده است.",
       "Sending is stopped on this instance."
     ],
     "close": ["بستن", "Close"],
@@ -601,7 +601,7 @@
     "provider-name.EMAIL_SMTP": ["ایمیل با سرور SMTP", "Email through an SMTP server"],
     "provider-name.SMS_IPPANEL": ["پیامک با IPPanel", "SMS through IPPanel"],
     "provider-name.SMS_TWILIO": ["پیامک با Twilio", "SMS through Twilio"],
-    "provider-name.WEB_PUSH": ["اعلان مرورگر (Web Push)", "Browser notifications (Web Push)"],
+    "provider-name.WEB_PUSH": ["اعلان فوری (Web Push)", "Browser notifications (Web Push)"],
     "provider-name.PUSH_FCM": ["اعلان اپ موبایل (Firebase)", "App notifications (Firebase)"],
     "provider-name.CHAT_BOT_API": ["ربات تلگرام یا بله", "Telegram or Bale bot"],
     "provider-about.EMAIL_SMTP": [

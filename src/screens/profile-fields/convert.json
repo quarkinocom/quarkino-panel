@@ -196,7 +196,7 @@
       "to": "views.form.sections.1.fields",
       "entry": {
         "k": "upload",
-        "label": ["قواعد بارگذاری", "Upload rules"],
+        "label": ["سیاست بارگذاری", "Upload rules"],
         "type": "select",
         "help": [
           "اندازه و نوع فایل‌های پذیرفته را تعیین می‌کند. خالی یعنی قواعد پیش‌فرض.",
@@ -280,7 +280,7 @@
           },
           {
             "k": "upload",
-            "label": ["قواعد بارگذاری", "Upload rules"],
+            "label": ["سیاست بارگذاری", "Upload rules"],
             "type": "select",
             "help": [
               "اندازه و نوع فایل‌های پذیرفته را تعیین می‌کند. خالی یعنی قواعد پیش‌فرض.",

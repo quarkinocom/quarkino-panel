@@ -51,11 +51,11 @@
       "Write “true” or “false” for a yes/no, and digits alone for a number."
     ],
     "dialogs.override.title": [
-      "بازگشت «{name}» به مقدار نمونه؟",
+      "بازگشت «{name}» به مقدار سامانه؟",
       "Return “{name}” to the instance value?"
     ],
     "dialogs.override.body": [
-      "بازنویسی این سازمان پاک می‌شود و از این پس مقدار نمونه ({value}) دنبال می‌شود. بازنویسی تاریخچه ندارد و مقدار فعلی از دست می‌رود.",
+      "بازنویسی این سازمان پاک می‌شود و از این پس مقدار سامانه ({value}) دنبال می‌شود. بازنویسی تاریخچه ندارد و مقدار فعلی از دست می‌رود.",
       "This organisation’s override is dropped and the instance value ({value}) is followed from now on. Overrides have no history; the current value is lost."
     ],
     "dialogs.delete.title": ["حذف «{key}»؟", "Delete “{key}”?"],
@@ -75,7 +75,7 @@
     "group.contact": ["تماس", "Contact"],
     "group.frontend": ["وب‌سایت", "Storefront"],
     "group.general": ["عمومی", "General"],
-    "group.instance": ["نمونه", "Instance"],
+    "group.instance": ["سامانه", "Instance"],
     "group.legal": ["حقوقی", "Legal"],
     "group.locales": ["زبان‌ها", "Languages"],
     "group.media": ["رسانه", "Media"],
@@ -105,13 +105,13 @@
     "overridable": ["قابل بازنویسی", "overridable"],
     "overridden": ["بازنویسی‌شده برای این سازمان", "overridden for this organisation"],
     "overridden-chip": ["بازنویسی‌شده", "Overridden"],
-    "instance-value": ["مقدار نمونه: {value}", "Instance value: {value}"],
+    "instance-value": ["مقدار سامانه: {value}", "Instance value: {value}"],
     "secret-help": [
       "مقدار راز نمایش داده نمی‌شود. برای تغییر، مقدار تازه بنویسید.",
       "A secret’s value is never shown. Write a new one to change it."
     ],
     "own-secret-help": [
-      "این راز را نمونه خودش ساخته است. با حذف کلید، راز تازه‌ای ساخته می‌شود.",
+      "این راز را سامانه خودش ساخته است. با حذف کلید، راز تازه‌ای ساخته می‌شود.",
       "The instance made this secret itself. Deleting the key makes a new one."
     ],
     "image-help": [
@@ -120,7 +120,7 @@
     ],
     "no-settings": ["تنظیمی نیست", "No settings"],
     "overrides": ["بازنویسی‌های این سازمان", "This organisation’s overrides"],
-    "return": ["بازگشت به مقدار نمونه", "Back to the instance value"],
+    "return": ["بازگشت به مقدار سامانه", "Back to the instance value"],
     "separate": ["هر تغییر یک درخواست است", "Each change is a request of its own"],
     "separate-body": [
       "اگر یکی رد شود، بقیه ذخیره شده‌اند و فقط همان باز می‌ماند. اگر کسی هم‌زمان همین مقدار را ذخیره کند، آخرین ذخیره می‌ماند.",

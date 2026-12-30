@@ -47,7 +47,6 @@ import {
   openedBy,
   queryOf,
   remarksOf,
-  reportWords,
   ROWS,
   type Ask,
   type Opened,
@@ -390,20 +389,14 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
             type="button"
             size="sm"
             startIcon={<Download className="size-4" />}
-            onClick={() =>
-              tools.open(
-                "export",
-                { report, ask },
-                reportWords.label(report.key, report.label, words),
-              )
-            }
+            onClick={() => tools.open("export", { report, ask }, report.label ?? report.key ?? "")}
           >
             {words("export")}
           </Button>
         )}
         {offered(listReportSchedules) && (
           <RecordActions
-            record={reportWords.label(report.key, report.label, words)}
+            record={report.label ?? report.key ?? ""}
             actions={[
               {
                 id: "schedules",
@@ -437,7 +430,7 @@ export function ReportView() {
   });
   const ask = askOf(new URLSearchParams(address.toString()));
   // The report's own name is the page's, once it is read.
-  usePageHeading(record ? reportWords.label(record.key, record.label, words) : null);
+  usePageHeading(record ? (record.label ?? record.key ?? "") : null);
 
   if (!record) {
     if (error) return <ReadFailure error={error} onRetry={() => void refetch()} />;
@@ -454,9 +447,9 @@ export function ReportView() {
 
   return (
     <div className="flex flex-col gap-6">
-      {reportWords.description(record.key, record.description, words) && (
+      {record.description && (
         <p dir="auto" className="text-theme-sm text-foreground-muted leading-prose max-w-prose">
-          {reportWords.description(record.key, record.description, words)}
+          {record.description}
         </p>
       )}
       <Answered report={record} ask={ask} onAsk={put} />

@@ -40,7 +40,7 @@
     "views.list.filters.trash.label": ["نمایش", "Show"],
     "views.list.filters.kind.label": ["نوع", "Kind"],
     "views.form.sections.provider.fields.provider.help": [
-      "از ارائه‌دهندگانی که این نمونه می‌شناسد. برای روش دستی «آفلاین» را انتخاب کنید.",
+      "از ارائه‌دهندگانی که این سامانه می‌شناسد. برای روش دستی «آفلاین» را انتخاب کنید.",
       "From the providers this instance knows. For a manual method choose the offline one."
     ],
     "views.form.sections.what-the-payer-sees.fields.desc.help": [
@@ -116,7 +116,7 @@
       "Reading what this provider needs…"
     ],
     "gateway-unknown": [
-      "این نصب، این ارائه‌دهنده را توصیف نمی‌کند، پس اینجا چیزی پرسیده نمی‌شود. تنظیمات و اعتبارنامه‌های ذخیره‌شده دست‌نخورده می‌مانند.",
+      "این سامانه، این ارائه‌دهنده را توصیف نمی‌کند، پس اینجا چیزی پرسیده نمی‌شود. تنظیمات و اعتبارنامه‌های ذخیره‌شده دست‌نخورده می‌مانند.",
       "This instance does not describe this provider, so nothing is asked here. Stored settings and credentials are kept as they are."
     ],
     "gateway-unread": [

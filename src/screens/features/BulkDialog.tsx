@@ -16,7 +16,7 @@ import { ReadFailure } from "@/lib/pages/blocks";
 import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
-import { descriptionOf, everyFeature, labelOf, type Feature } from "./features";
+import { everyFeature, type Feature } from "./features";
 
 /**
  * Several features at once. The server puts them in order, and answers 200 even
@@ -85,7 +85,7 @@ export function BulkDialog({ onClose }: CustomDialogProps) {
                   <ul className="mt-2 list-disc ps-5">
                     {refused.map((key) => (
                       <li key={key} dir="auto">
-                        {labelOf(key, own.find((one) => one.key === key)?.label, words)}
+                        {own.find((one) => one.key === key)?.label ?? key}
                       </li>
                     ))}
                   </ul>
@@ -100,8 +100,8 @@ export function BulkDialog({ onClose }: CustomDialogProps) {
             disabled={saving}
             options={own.map(({ key, label, description }) => ({
               value: key,
-              label: labelOf(key, label, words),
-              description: descriptionOf(key, description, words),
+              label,
+              description,
             }))}
             value={own.filter(({ key, enabled }) => asked[key] ?? enabled).map(({ key }) => key)}
             onValueChange={(next) =>

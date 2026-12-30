@@ -111,7 +111,7 @@
     "file-answer": ["پرونده‌ی خصوصی • {id}", "Private file • {id}"],
     "received": ["دریافت‌شده در {date}", "Received {date}"],
     "file-note": [
-      "پرونده‌های پیوست‌شده در پنل باز نمی‌شوند.",
+      "فایل‌های پیوست‌شده در پنل باز نمی‌شوند.",
       "A file the sender attached cannot be opened in the panel."
     ],
     "leads": [
