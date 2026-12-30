@@ -1,5 +1,6 @@
 "use client";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import * as React from "react";
 
 import { Alert } from "@/components/ui/alert";
@@ -19,7 +20,7 @@ import type { Body } from "@/lib/api/shapes";
 import { Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 
-import { LOCATION_NAME, type Location } from "./storage";
+import { LOCATION_NAME, type Location, type Migration } from "./storage";
 
 interface Values {
   name: string;
@@ -35,6 +36,14 @@ interface Values {
 }
 
 type Field = keyof Values;
+
+/** Refusals that are about one field, and are said under it. */
+const ABOUT: Readonly<Record<string, Field>> = {
+  "storage.location_receives_private_files": "isPublicBucket",
+  "storage.location_name_taken": "name",
+  "storage.location_name_reserved": "name",
+  "storage.credentials_pair": "secretAccessKey",
+};
 
 const start = (location: Location | null): Values => ({
   name: location?.name ?? "",
@@ -108,13 +117,16 @@ function changes(values: Values, before: Location): Body<"updateStorageLocation"
 export function LocationDialog({
   location,
   holds,
+  migration,
   onClose,
 }: {
   location: Location | null;
   holds: boolean;
+  /** The latest one, which may be what keeps the location as it is. */
+  migration: Migration | null;
   onClose: () => void;
 }) {
-  const { perform, reading } = usePage();
+  const { perform, reading, tools, viewHref } = usePage();
   const { words } = reading;
   const tPages = useTranslations("pages");
   const toast = useToast();
@@ -122,6 +134,10 @@ export function LocationDialog({
   const [values, setValues] = React.useState(() => start(location));
   const [shown, setShown] = React.useState<Partial<Record<Field, string>>>({});
   const [failure, setFailure] = React.useState<string | null>(null);
+  /** What the refusal leads to: a newer copy, or the move that holds the location. */
+  const [way, setWay] = React.useState<"reload" | "migration" | null>(null);
+  /** The server's own sentence about one field. */
+  const [said, setSaid] = React.useState<Partial<Record<Field, string>>>({});
   const [saving, setSaving] = React.useState(false);
 
   const set =
@@ -133,13 +149,15 @@ export function LocationDialog({
     disabled: saving,
     onChange: (event: React.ChangeEvent<HTMLInputElement>) => set(field)(event.target.value),
   });
-  const error = (field: Field) => (shown[field] ? words(shown[field]!) : undefined);
+  const error = (field: Field) => (shown[field] ? words(shown[field]!) : said[field]);
 
   const save = async () => {
     const found = problems(values, creating);
     setShown(found);
     if (Object.keys(found).length > 0) return;
     setFailure(null);
+    setWay(null);
+    setSaid({});
     let request: Parameters<typeof perform>;
     if (creating) {
       const body: Body<"createStorageLocation"> = {
@@ -171,7 +189,15 @@ export function LocationDialog({
       });
       onClose();
     } catch (failed) {
+      const field = isAppError(failed) && failed.key ? ABOUT[failed.key] : undefined;
+      if (isAppError(failed) && field) {
+        setSaid({ [field]: failed.message });
+        return;
+      }
       setFailure(isAppError(failed) ? failed.message : tPages("not-saved-body"));
+      if (!isAppError(failed)) return;
+      if (failed.changedSinceRead) setWay("reload");
+      else if (failed.key === "storage.location_in_migration") setWay("migration");
     } finally {
       setSaving(false);
     }
@@ -197,6 +223,33 @@ export function LocationDialog({
           {failure !== null && (
             <div role="alert">
               <Alert variant="danger" title={tPages("not-saved")} message={failure} />
+              {way === "reload" && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="mt-3"
+                  onClick={() => {
+                    tools.refresh();
+                    onClose();
+                  }}
+                >
+                  {words("reload")}
+                </Button>
+              )}
+              {way === "migration" && (
+                <Button asChild size="sm" variant="outline" className="mt-3">
+                  <Link
+                    href={
+                      migration
+                        ? viewHref("migration", { id: migration.id })
+                        : viewHref("migrations")
+                    }
+                  >
+                    {words("to-migration")}
+                  </Link>
+                </Button>
+              )}
             </div>
           )}
           {creating && (
@@ -258,6 +311,7 @@ export function LocationDialog({
           <FormField
             label={words("field.public")}
             description={words("field.public-help")}
+            error={error("isPublicBucket")}
             orientation="horizontal"
           >
             <Switch

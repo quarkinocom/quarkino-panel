@@ -12,6 +12,8 @@ import { ErrorState } from "@/components/ui/error-state";
 import { FactList } from "@/components/ui/fact-list";
 import { Progress } from "@/components/ui/progress";
 import { SkeletonText } from "@/components/ui/skeleton";
+import { useToast } from "@/components/ui/toast";
+import { isAppError } from "@/lib/api/app-error";
 import {
   Table,
   TableBody,
@@ -26,6 +28,8 @@ import {
   cancelStorageMigration,
   clearStorageMigrationSource,
   getStorageMigration,
+  getStorageStatus,
+  listSystemQueueFailedJobs,
 } from "@/lib/api/generated/quarkino-operations";
 import { queryKeys } from "@/lib/api/query-keys";
 import { usePoll } from "@/lib/api/react/usePoll";
@@ -33,7 +37,7 @@ import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
 import type { Answer } from "@/lib/api/shapes";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { Chips } from "@/lib/pages/cells";
-import { usePage } from "@/lib/pages/PageProvider";
+import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import { fillPath } from "@/lib/pages/schema";
 import { SectionCard } from "@/lib/pages/block-card";
 
@@ -43,10 +47,13 @@ import {
   clearable,
   kindName,
   live,
+  moved,
   purposeChip,
   statusChip,
+  stuck,
   watching,
   type Migration,
+  type Status,
 } from "./storage";
 
 type Reply = Answer<"getStorageMigration">;
@@ -101,7 +108,7 @@ function ClearSource({
   const { words, locale } = reading;
   const tPages = useTranslations("pages");
   const [asking, setAsking] = React.useState(false);
-  if (migration.dryRun || migration.status !== "COMPLETED") return null;
+  if (!moved(migration)) return null;
 
   if (migration.sourceDeletedAt) {
     return (
@@ -164,8 +171,26 @@ function ClearSource({
 }
 
 function Outcome({ migration, gaveUp }: { migration: Migration; gaveUp: boolean }) {
-  const { words } = usePage().reading;
+  const { offered, reading } = usePage();
+  const { words } = reading;
   const { source, target } = migration;
+  if (stuck(migration)) {
+    return (
+      <Alert
+        variant="warning"
+        title={words("stuck-title")}
+        message={`${words("stuck-body")} ${words("queued-body")}`}
+        link={
+          offered(listSystemQueueFailedJobs)
+            ? { href: "/system/instance/queues/storage-migration", text: words("stuck-link") }
+            : undefined
+        }
+      />
+    );
+  }
+  if (migration.status === "QUEUED" && !gaveUp) {
+    return <Alert variant="info" title={words("queued-title")} message={words("queued-body")} />;
+  }
   if (live(migration)) {
     return (
       <Alert
@@ -190,7 +215,7 @@ function Outcome({ migration, gaveUp }: { migration: Migration; gaveUp: boolean 
           message={
             migration.dryRun
               ? words("counted-body", { source, target })
-              : migration.activate
+              : migration.activated
                 ? words("moved-switched", { source, target })
                 : words("moved-body", { source, target })
           }
@@ -215,12 +240,59 @@ function Outcome({ migration, gaveUp }: { migration: Migration; gaveUp: boolean 
   }
 }
 
+/** What the move switched on its way, which it keeps even when it then failed or was stopped. */
+function Switched({ migration }: { migration: Migration }) {
+  const { reading } = usePage();
+  const { words } = reading;
+  const tPages = useTranslations("pages");
+  const { activated, status } = migration;
+  if (!moved(migration)) return null;
+  if (!activated) {
+    return <p className="text-theme-sm text-foreground-muted">{words("switched-nothing")}</p>;
+  }
+  const { activeFrom, activeTo, privateFrom, privateTo, policiesRepointed } = activated;
+  const change = (from: string | null, to: string | null) => {
+    if (from === to) return to && words("s-stayed", { name: to });
+    if (!to) return null;
+    return from ? words("s-from-to", { from, to }) : words("s-to", { to });
+  };
+  const facts: [key: string, value: string | null][] = [
+    ["s-active", change(activeFrom, activeTo)],
+    ["s-private", change(privateFrom, privateTo)],
+    ["s-policies", words("s-repointed", { count: policiesRepointed, to: activeTo })],
+    ...(activated.fallbackOff
+      ? [["s-fallback", words("s-off", { name: activated.fallbackOff })] as [string, string]]
+      : []),
+    ...(activated.mirrorOff
+      ? [["s-mirror", words("s-off", { name: activated.mirrorOff })] as [string, string]]
+      : []),
+  ];
+  return (
+    <SectionCard title={words("switched")}>
+      {status !== "COMPLETED" && (
+        <p className="text-theme-sm text-foreground mb-3">
+          {words("switched-anyway", { to: activeTo })}
+        </p>
+      )}
+      <FactList
+        items={facts.map(([key, value]) => ({
+          id: key,
+          label: words(key),
+          value: value ?? undefined,
+          missingReason: tPages("not-set"),
+        }))}
+      />
+    </SectionCard>
+  );
+}
+
 function Watch({ id, onAgain }: { id: string; onAgain: () => void }) {
   const { offered, perform, reading, viewHref } = usePage();
   const { words, locale } = reading;
   const tPages = useTranslations("pages");
   const queryClient = useQueryClient();
   const root = useKeyRoot();
+  const toast = useToast();
   const [stopping, setStopping] = React.useState(false);
   const path = fillPath(getStorageMigration.path, { id });
   const { data, error, status } = usePoll<Reply>(RESOURCE, path, id, {
@@ -228,6 +300,9 @@ function Watch({ id, onAgain }: { id: string; onAgain: () => void }) {
   });
 
   const migration = data?.migration;
+  // Where new files go now, whatever this move did: another may have run since.
+  const over = migration !== undefined && moved(migration);
+  const { record: now } = useRecord<Status>(over ? { operation: getStorageStatus } : undefined);
   if (!migration) {
     if (error) return <Refusal error={error} onRetry={onAgain} />;
     return <SkeletonText lines={8} />;
@@ -240,11 +315,19 @@ function Watch({ id, onAgain }: { id: string; onAgain: () => void }) {
   };
 
   const cancel = async () => {
-    const answer = (await perform(cancelStorageMigration, { params: { id } })) as Reply;
-    answered(answer.migration);
+    try {
+      const answer = (await perform(cancelStorageMigration, { params: { id } })) as Reply;
+      answered(answer.migration);
+    } catch (failed) {
+      if (!isAppError(failed) || failed.key !== "storage.migration_not_running") throw failed;
+      // It ended first: said, and the page asks how.
+      toast({ title: failed.message, variant: "info" });
+      onAgain();
+    }
   };
 
   const moving = live(migration);
+  const queued = migration.status === "QUEUED";
   const facts: [key: string, value: React.ReactNode][] = [
     ["f-source", <bdi key="source">{migration.source}</bdi>],
     ["f-target", <bdi key="target">{migration.target}</bdi>],
@@ -262,6 +345,7 @@ function Watch({ id, onAgain }: { id: string; onAgain: () => void }) {
     ["f-started", migration.startedAt ? formatDateTime(migration.startedAt, { locale }) : null],
     ["f-finished", migration.finishedAt ? formatDateTime(migration.finishedAt, { locale }) : null],
     ["f-last-error", migration.lastError],
+    ...(now ? [["f-active-now", <bdi key="now">{now.activeLocation}</bdi>] as const] : []),
   ];
 
   return (
@@ -296,7 +380,7 @@ function Watch({ id, onAgain }: { id: string; onAgain: () => void }) {
           <div className="flex flex-wrap gap-2">
             {moving && !migration.cancelRequested && offered(cancelStorageMigration) && (
               <Button type="button" variant="outline" onClick={() => setStopping(true)}>
-                {words("cancel")}
+                {words(queued ? "cancel-queued" : "cancel")}
               </Button>
             )}
             {migration.dryRun && migration.status === "COMPLETED" && (
@@ -316,14 +400,20 @@ function Watch({ id, onAgain }: { id: string; onAgain: () => void }) {
         </CardContent>
       </Card>
       <Outcome migration={migration} gaveUp={status === "gave-up"} />
+      {migration.rowsFailed > 0 && (
+        <p className="text-theme-sm text-foreground-muted">{words("why-failed")}</p>
+      )}
+      <Switched migration={migration} />
       {migration.dryRun && <Counts migration={migration} />}
       <ClearSource migration={migration} onAnswer={answered} />
       <ConfirmDialog
         open={stopping}
         onOpenChange={setStopping}
-        title={words("cancel-title")}
-        description={words("cancel-body", { rows: migration.rowsMoved })}
-        confirmLabel={words("cancel")}
+        title={words(queued ? "cancel-queued-title" : "cancel-title")}
+        description={
+          queued ? words("cancel-queued-body") : words("cancel-body", { rows: migration.rowsMoved })
+        }
+        confirmLabel={words(queued ? "cancel-queued" : "cancel")}
         cancelLabel={words("keep-going")}
         onConfirm={cancel}
       />

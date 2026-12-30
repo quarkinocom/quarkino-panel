@@ -116,7 +116,19 @@ export function storageAnswers(): FixtureAnswer[] {
       reachable: false,
       objects: { ...NONE, assets: 12 },
     },
+    // Only rows still name it: its settings are not on the server any more.
+    {
+      name: "cdn_2025",
+      source: "environment",
+      kind: "s3",
+      isPublic: false,
+      configured: false,
+      uploadPolicies: [],
+      reachable: false,
+      objects: { ...NONE, assets: 12 },
+    },
   ];
+  let formerMirrors = ["old_mirror"];
   let locations: Location[] = [
     {
       name: "archive",
@@ -175,11 +187,38 @@ export function storageAnswers(): FixtureAnswer[] {
     }),
     migration("smg_disk", {
       activate: true,
+      activated: {
+        activeFrom: "local",
+        activeTo: "s3",
+        privateFrom: "local",
+        privateTo: "s3",
+        policiesRepointed: 0,
+      },
       rowsTotal: 1359,
       rowsMoved: 1359,
       rowsSkipped: 4,
       objectsCopied: 3921,
       bytesCopied: "48318382080",
+    }),
+    // It switched first and failed in its last pass, so what it switched stands.
+    migration("smg_switched", {
+      source: "cdn_2025",
+      target: "local",
+      activate: true,
+      activated: {
+        activeFrom: "cdn_2025",
+        activeTo: "local",
+        privateFrom: "archive",
+        privateTo: "archive",
+        policiesRepointed: 2,
+        fallbackOff: "local",
+      },
+      status: "FAILED",
+      rowsTotal: 7200,
+      rowsMoved: 7188,
+      rowsFailed: 12,
+      lastError: "AccessDenied (403): Access Denied",
+      createdAt: "2026-12-14T09:00:00.000Z",
     }),
     migration("smg_first", {
       status: "CANCELLED",
@@ -201,7 +240,7 @@ export function storageAnswers(): FixtureAnswer[] {
     privateLocationSet: pointers.privateLocation !== null,
     environmentLocation: "local",
     locations: places,
-    formerMirrors: [],
+    formerMirrors,
     unrecorded: NONE,
     migration: migrations[0] ?? null,
   });
@@ -241,6 +280,15 @@ export function storageAnswers(): FixtureAnswer[] {
       return replace({ ...found, status: "CANCELLED", finishedAt: "2026-12-23T10:01:00.000Z" });
     }
     if (found.status === "RUNNING") {
+      const activated = found.activate
+        ? {
+            activeFrom: pointers.activeLocation,
+            activeTo: found.target,
+            privateFrom: pointers.privateLocation,
+            privateTo: pointers.privateLocation,
+            policiesRepointed: 0,
+          }
+        : null;
       if (found.activate) pointers.activeLocation = found.target;
       // Every row now names the target; the copies stay at the source until cleared.
       const from = places.find(({ name }) => name === found.source)!;
@@ -262,6 +310,7 @@ export function storageAnswers(): FixtureAnswer[] {
       return replace({
         ...found,
         status: "COMPLETED",
+        activated,
         rowsMoved: found.rowsTotal,
         objectsCopied: found.rowsTotal * 3,
         bytesCopied: "18014398509481986",
@@ -298,6 +347,10 @@ export function storageAnswers(): FixtureAnswer[] {
           "storage.mirror_public",
           `“${location}” is publicly readable, so it cannot mirror private files.`,
         );
+      }
+      const before = pointers[role];
+      if (role === "mirrorLocation" && before && before !== location) {
+        formerMirrors = [...formerMirrors.filter((name) => name !== before), before];
       }
       pointers[role] = location;
       return ok(status());
@@ -393,7 +446,14 @@ export function storageAnswers(): FixtureAnswer[] {
     ],
     [
       deleteStorageLocation,
-      ({ params }) => {
+      ({ params, query }) => {
+        const wasMirror = formerMirrors.includes(params.name ?? "");
+        const forgets = query.forgetCopies === "true";
+        // A name with no settings left is only taken off the list.
+        if (wasMirror && forgets && !locations.some(({ name }) => name === params.name)) {
+          formerMirrors = formerMirrors.filter((name) => name !== params.name);
+          return ok(null, 204);
+        }
         const place = places.find(({ name }) => name === params.name);
         if (!place || !locations.some(({ name }) => name === params.name)) return missing();
         const by = Object.entries(pointers)
@@ -405,6 +465,7 @@ export function storageAnswers(): FixtureAnswer[] {
             "CONFLICT",
             "storage.location_in_use",
             `“${place.name}” is still in use (${by.join(", ")}). Point those elsewhere first.`,
+            { by },
           );
         }
         if (Object.values(place.objects).some((count) => count > 0)) {
@@ -415,6 +476,15 @@ export function storageAnswers(): FixtureAnswer[] {
             `Files are stored at “${place.name}”, so its bucket and endpoint cannot change and it cannot be removed. Move the files with a storage migration first.`,
           );
         }
+        if (wasMirror && !forgets) {
+          return refuse(
+            409,
+            "CONFLICT",
+            "storage.location_keeps_copies",
+            `“${place.name}” was the mirror, and copies of files are still there.`,
+          );
+        }
+        formerMirrors = formerMirrors.filter((name) => name !== place.name);
         locations = locations.filter(({ name }) => name !== place.name);
         places = places.filter(({ name }) => name !== place.name);
         return ok(null, 204);
@@ -497,7 +567,8 @@ export function storageAnswers(): FixtureAnswer[] {
         }
         const at = places.find(({ name }) => name === asked.source)!;
         const rowsTotal = Object.values(at.objects).reduce((sum, count) => sum + count, 0);
-        const made = migration(`smg_${migrations.length + 1}`, {
+        // The next number after those asked for from the panel.
+        const made = migration(`smg_${migrations.length}`, {
           source: asked.source,
           target: asked.target,
           dryRun: asked.dryRun ?? false,

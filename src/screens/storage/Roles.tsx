@@ -8,14 +8,18 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { useToast } from "@/components/ui/toast";
 import { isAppError } from "@/lib/api/app-error";
 import {
+  deleteStorageLocation,
   setStorageFallbackLocation,
   setStorageMirrorLocation,
   setStoragePrivateLocation,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Operation } from "@/lib/api/operations";
+import { formatList } from "@/lib/format";
 import { Chips } from "@/lib/pages/cells";
+import { Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 
+import { RemoveLocation } from "./RemoveLocation";
 import type { Status } from "./storage";
 
 interface ChoiceProps {
@@ -24,6 +28,8 @@ interface ChoiceProps {
   help: string;
   /** What it names now; `null` is the empty choice. */
   current: string | null;
+  /** Said once another choice is made: what leaving the current one does. */
+  leaving?: string;
   /** What the empty choice is called. */
   none: string;
   /** The locations it may name. The current one is offered whatever it is. */
@@ -36,7 +42,7 @@ interface ChoiceProps {
  * It is kept by the server, so the control says what the server says until a
  * different choice is saved; a refusal is the server's sentence, under it.
  */
-function Choice({ id, label, help, current, none, names, operation }: ChoiceProps) {
+function Choice({ id, label, help, current, none, names, operation, leaving }: ChoiceProps) {
   const { offered, perform, reading } = usePage();
   const { words } = reading;
   const toast = useToast();
@@ -84,6 +90,7 @@ function Choice({ id, label, help, current, none, names, operation }: ChoiceProp
           ))}
         </NativeSelect>
       </FormField>
+      {may && changed && leaving && <Note tone="warning">{leaving}</Note>}
       {may && changed && (
         <div>
           <Button type="submit" size="sm" loading={saving}>
@@ -92,6 +99,71 @@ function Choice({ id, label, help, current, none, names, operation }: ChoiceProp
         </div>
       )}
     </form>
+  );
+}
+
+/**
+ * What was the mirror once: its copies are still there, and a delete still
+ * reaches them, until its settings go. One whose settings have gone is only a
+ * name, and can be forgotten.
+ */
+function FormerMirrors({ status }: { status: Status }) {
+  const { offered, reading } = usePage();
+  const { locale, words } = reading;
+  const [forgetting, setForgetting] = React.useState<string | null>(null);
+  const { formerMirrors, locations } = status;
+  if (formerMirrors.length === 0) return null;
+  const known = (name: string) => locations.some((one) => one.name === name && one.configured);
+  const gone = formerMirrors.filter((name) => !known(name));
+  const kept = formerMirrors.filter(known);
+  return (
+    <div className="text-theme-sm flex flex-col gap-4">
+      {kept.length > 0 && (
+        <div>
+          <p className="text-foreground">
+            {words("former-mirrors", { names: formatList(kept, { locale }) })}
+          </p>
+          <p className="text-foreground-muted leading-prose">{words("former-mirrors-body")}</p>
+        </div>
+      )}
+      {gone.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <p className="text-foreground font-medium">{words("forgotten-title")}</p>
+          <p className="text-foreground-muted leading-prose">{words("forgotten-body")}</p>
+          <ul className="flex flex-col gap-2">
+            {gone.map((name) => (
+              <li key={name} className="flex flex-wrap items-center gap-3">
+                <bdi dir="ltr" className="font-mono">
+                  {name}
+                </bdi>
+                {offered(deleteStorageLocation) && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    aria-label={words("forget-name", { name })}
+                    onClick={() => setForgetting(name)}
+                  >
+                    {words("forget")}
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {forgetting !== null && (
+        <RemoveLocation
+          name={forgetting}
+          configured={false}
+          wasMirror
+          migration={status.migration}
+          // It is on this page already.
+          onRoles={() => undefined}
+          onClose={() => setForgetting(null)}
+        />
+      )}
+    </div>
   );
 }
 
@@ -106,8 +178,10 @@ function Choice({ id, label, help, current, none, names, operation }: ChoiceProp
  */
 export function Roles({ status }: { status: Status }) {
   const { words } = usePage().reading;
-  const others = status.locations.filter(({ name }) => name !== status.activeLocation);
-  const isPrivate = status.locations.filter(({ isPublic }) => !isPublic);
+  // Nothing can be written to a name whose settings are not on the server.
+  const known = status.locations.filter(({ configured }) => configured);
+  const others = known.filter(({ name }) => name !== status.activeLocation);
+  const isPrivate = known.filter(({ isPublic }) => !isPublic);
   // A choice that is saved again under the same answer starts again from it.
   const keyOf = (id: string, current: string | null) => `${id}:${current ?? ""}`;
   return (
@@ -160,7 +234,9 @@ export function Roles({ status }: { status: Status }) {
           none={words("none")}
           names={others.filter(({ isPublic }) => !isPublic).map(({ name }) => name)}
           operation={setStorageMirrorLocation}
+          leaving={status.mirrorLocation ? words("mirror-leaving") : undefined}
         />
+        <FormerMirrors status={status} />
       </CardContent>
     </Card>
   );

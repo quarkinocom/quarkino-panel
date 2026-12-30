@@ -6,6 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SkeletonText } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   getStorageStatus,
   listStorageLocations,
@@ -21,6 +22,7 @@ import { Refusal } from "./Refusal";
 import { Roles } from "./Roles";
 import {
   kindName,
+  live,
   purposeChip,
   statusChip,
   unrecordedRows,
@@ -94,12 +96,18 @@ function Latest({ migration }: { migration: Migration | null }) {
   );
 }
 
+const TABS = ["locations", "roles", "moves"] as const;
+type Tab = (typeof TABS)[number];
+
 /**
  * Where files are stored: the active and private locations, the window's
  * fallback and mirror, every location with whether it answered and how many
  * stored objects name it, and the latest migration between two of them.
  */
 export function Overview() {
+  const { reading, viewHref } = usePage();
+  const { words } = reading;
+  const [tab, setTab] = React.useState<Tab>("locations");
   const status = useRecord<Status>({ operation: getStorageStatus });
   const configured = useRecord<Answer<"listStorageLocations">>({
     operation: listStorageLocations,
@@ -111,16 +119,52 @@ export function Overview() {
       <SkeletonText lines={10} />
     );
   }
-  return (
-    <div className="flex flex-col gap-8">
-      <Unrecorded status={status.record} />
-      <Roles status={status.record} />
+  const { migration } = status.record;
+  const tabs: Record<Tab, React.ReactNode> = {
+    locations: (
       <Locations
         status={status.record}
         configured={configured.record?.locations}
         configuredFailed={Boolean(configured.error)}
+        onRoles={() => setTab("roles")}
       />
-      <Latest migration={status.record.migration} />
+    ),
+    roles: <Roles status={status.record} />,
+    moves: <Latest migration={migration} />,
+  };
+  return (
+    <div className="flex flex-col gap-6">
+      <Unrecorded status={status.record} />
+      {/* No other move can start until it ends, so it is said on every tab. */}
+      {migration && live(migration) && tab !== "moves" && (
+        <Alert
+          variant="info"
+          title={words("moving-title")}
+          message={words("route", { source: migration.source, target: migration.target })}
+          link={{
+            href: viewHref("migration", { id: migration.id }),
+            text: words("open-migration"),
+          }}
+        />
+      )}
+      <Tabs
+        value={tab}
+        onValueChange={(next) => setTab(TABS.find((one) => one === next) ?? "locations")}
+        activationMode="manual"
+      >
+        <TabsList variant="page">
+          {TABS.map((id) => (
+            <TabsTrigger key={id} value={id}>
+              {words(`tab-${id}`)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {TABS.map((id) => (
+          <TabsContent key={id} value={id} className="pt-5">
+            {tabs[id]}
+          </TabsContent>
+        ))}
+      </Tabs>
     </div>
   );
 }

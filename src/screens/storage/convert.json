@@ -67,12 +67,12 @@
       "Private uploads, and every invoice, export and personal-data export, are written here. Only a location that is not public. Files already written stay where they are."
     ],
     "private-follows": ["همان محل فعال ({name})", "Follow the active location ({name})"],
-    "fallback": ["محل جایگزین برای خواندن", "Fallback location"],
+    "fallback": ["محل جایگزین", "Fallback location"],
     "fallback-help": [
       "وقتی فایلی در محل خودش پیدا نشود، از اینجا خوانده می‌شود. فقط برای دورهٔ انتقال: آن را روی مبدأ انتقال بگذارید و وقتی دیگر خوانده نشد، خاموشش کنید. محلی که پاسخ ندهد را پنهان نمی‌کند.",
       "When a file is missing at its own location, it is read from here instead. For a migration’s window: set it to the migration’s source, and turn it off once nothing is read from it. A location that does not answer is not hidden behind it."
     ],
-    "mirror": ["محل آینه", "Mirror location"],
+    "mirror": ["نسخه‌ی آینه", "Mirror location"],
     "mirror-help": [
       "هر فایلی که از این پس نوشته یا پاک شود، اینجا هم نوشته یا پاک می‌شود. فایل‌های قبلی را کپی نمی‌کند و هرگز محل عمومی نیست، چون فایل‌های خصوصی هم به آن می‌رسد. تا وقتی روشن است، بارگذاری‌ها کمی کندتر می‌شوند.",
       "Every file written or deleted from now on is written or deleted here too. It copies nothing written before, and it is never a public location, because private files reach it as well. While it is set, uploads are a little slower."
@@ -119,10 +119,6 @@
     "kept-holds": [
       "محلی که فایلی در آن است حذف نمی‌شود. اول فایل‌ها را با یک انتقال جابه‌جا کنید.",
       "A location that holds files cannot be removed. Move its files with a migration first."
-    ],
-    "kept-points": [
-      "محلی که فعال، خصوصی، جایگزین یا آینه است حذف نمی‌شود. اول آن را از این نقش بردارید.",
-      "A location that is the active, private, fallback or mirror location cannot be removed. Take it out of that role first."
     ],
     "remove-title": ["«{name}» حذف شود؟", "Remove “{name}”?"],
     "remove-body": [
@@ -336,8 +332,8 @@
     ],
     "clear-confirm-title": ["نسخه‌های «{name}» پاک شوند؟", "Remove the copies at “{name}”?"],
     "clear-confirm-body": [
-      "فایل‌هایی که به {target} منتقل شدند از {source} برای همیشه پاک می‌شوند و برنمی‌گردند. اگر {source} هنوز محل فعال، خصوصی، جایگزین یا آینه است، یا قانون بارگذاری به آن اشاره دارد، سرور نمی‌پذیرد.",
-      "The files moved to {target} are deleted from {source} for good. If {source} is still the active, private, fallback or mirror location, or an upload rule names it, the server refuses."
+      "فایل‌هایی که به {target} منتقل شدند از {source} برای همیشه پاک می‌شوند و برنمی‌گردند. ردیف‌های ناموفق و فایل‌هایی که در یک ساعت گذشته نوشته شده‌اند می‌مانند. اگر {source} هنوز محل فعال، خصوصی، جایگزین یا آینه است، یا سیاست بارگذاری آن را نام می‌برد، پذیرفته نمی‌شود.",
+      "The files moved to {target} are deleted from {source} for good. Rows that failed and files written in the last hour stay. If {source} is still the active, private, fallback or mirror location, or an upload policy names it, it is refused."
     ],
     "clearing-title": ["در حال پاک کردن نسخه‌های «{name}»", "Removing the copies at “{name}”"],
     "clearing-body": [
@@ -352,6 +348,98 @@
     "kept-endpoint": [
       "فایل‌هایی در این محل نگه داشته می‌شوند، پس نشانی سرویس و باکت آن عوض نمی‌شود. برای عوض کردنشان، اول فایل‌ها را با یک انتقال جابه‌جا کنید.",
       "Files are stored here, so its endpoint and bucket cannot change. To change them, move its files with a migration first."
+    ],
+    "tab-locations": ["محل‌ها", "Locations"],
+    "tab-roles": ["نقش‌ها", "Roles"],
+    "tab-moves": ["جابه‌جایی فایل‌ها", "Moving files"],
+    "column.used-by": ["سیاست‌های بارگذاری", "Upload policies"],
+    "not-configured": ["تنظیم نشده", "Not configured"],
+    "gone-title": ["تنظیمات «{name}» باید برگردد", "The settings of “{name}” must come back"],
+    "gone-body": [
+      "{count, plural, =0 {هنوز سیاست یا تنظیمی این محل را نام می‌برد} other {هنوز # فایل این محل را نام می‌برند}}، ولی تنظیماتش روی سرور نیست. تا برنگردد، سامانه به فایل‌های آن نمی‌رسد.",
+      "{count, plural, =0 {A policy or a setting still names} one {# file still names} other {# files still name}} this location, but its settings are not on the server. Until they are back, the instance cannot reach what is there."
+    ],
+    "former-mirrors": ["آینه‌های قبلی: {names}", "Former mirrors: {names}"],
+    "former-mirrors-body": [
+      "نسخه‌هایی که آن زمان نوشته شد هنوز آنجاست. فایلی که پاک کنید آنجا هم پاک می‌شود.",
+      "The copies written then are still there. A file you delete is deleted there too."
+    ],
+    "forgotten-title": [
+      "آینه‌ی قبلی که دیگر تعریف نشده",
+      "A former mirror that is no longer defined"
+    ],
+    "forgotten-body": ["پاک کردن فایل‌ها دیگر به آن نمی‌رسد.", "Deletes no longer reach it."],
+    "mirror-leaving": [
+      "نسخه‌هایی که در آینه‌ی فعلی نوشته شده همان‌جا می‌ماند. فایلی که بعداً پاک شود آنجا هم پاک می‌شود.",
+      "The copies written to the present mirror stay there. A file deleted later is deleted there too."
+    ],
+    "forget": ["فراموش کردن", "Forget"],
+    "forget-name": ["فراموش کردن {name}", "Forget {name}"],
+    "forget-title": ["«{name}» فراموش شود؟", "Forget “{name}”?"],
+    "forget-body": [
+      "نامش از آینه‌های قبلی برداشته می‌شود. باکت و نسخه‌های داخلش پیش ارائه‌دهنده می‌ماند.",
+      "Its name leaves the former mirrors. The bucket and the copies in it stay at the provider."
+    ],
+    "keeps-copies": [
+      "«{name}» قبلاً آینه بوده و نسخه‌ی فایل‌ها هنوز در باکت آن است. بعد از حذف این محل، سامانه دیگر نمی‌تواند فایلی را آنجا پاک کند؛ اول خودتان باکت را خالی کنید.",
+      "“{name}” used to be the mirror, and copies of files are still in its bucket. Once this location is removed, the instance can no longer delete a file there; empty the bucket yourself first."
+    ],
+    "forget-copies": [
+      "فایل‌هایی که از این به بعد پاک شوند در این محل می‌مانند",
+      "Files deleted from now on stay in this location"
+    ],
+    "removed": ["«{name}» حذف شد", "“{name}” removed"],
+    "forgotten": ["«{name}» از فهرست برداشته شد", "“{name}” taken off the list"],
+    "not-removed": ["«{name}» حذف نشد", "“{name}” was not removed"],
+    "close": ["بستن", "Close"],
+    "to-roles": ["تغییر نقش‌ها", "Change the roles"],
+    "to-policies": ["سیاست‌های بارگذاری", "Upload policies"],
+    "to-move": ["جابه‌جایی فایل‌ها", "Move files"],
+    "to-migration": ["دیدن انتقال", "See the move"],
+    "reload": ["تازه کردن", "Reload"],
+    "queued-title": ["در صف", "Queued"],
+    "queued-body": [
+      "هنوز شروع نشده و هیچ فایلی جابه‌جا نشده است. تا در صف است، انتقال دیگری شروع نمی‌شود.",
+      "It has not started and no file has moved. While it waits, no other move can start."
+    ],
+    "stuck-title": ["شاید پردازشگر کار نمی‌کند", "The worker may not be running"],
+    "stuck-body": [
+      "این انتقال چند دقیقه است منتظر مانده و شروع نشده است.",
+      "This move has been waiting for some minutes and has not started."
+    ],
+    "stuck-link": ["صف انتقال فایل‌ها", "The queue of moves"],
+    "cancel-queued": ["لغو انتقال", "Cancel the move"],
+    "cancel-queued-title": ["انتقال لغو شود؟", "Cancel the move?"],
+    "cancel-queued-body": [
+      "هنوز شروع نشده و هیچ فایلی جابه‌جا نشده است. همان لحظه لغو می‌شود و انتقال دیگری می‌تواند شروع شود.",
+      "It has not started and no file has moved. It is cancelled at once, and another move can start."
+    ],
+    "switched": ["چه چیزی عوض شد", "What it switched"],
+    "s-active": ["محل فعال", "Active location"],
+    "s-private": ["محل فایل‌های خصوصی", "Private location"],
+    "s-policies": ["سیاست‌های بارگذاری", "Upload policies"],
+    "s-fallback": ["محل جایگزین", "Fallback location"],
+    "s-mirror": ["نسخه‌ی آینه", "Mirror location"],
+    "s-from-to": ["از {from} به {to}", "From {from} to {to}"],
+    "s-to": ["به {to}", "To {to}"],
+    "s-stayed": ["همان {name} ماند", "Stayed {name}"],
+    "s-repointed": [
+      "{count, plural, =0 {هیچ سیاستی عوض نشد} other {# سیاست حالا به {to} می‌فرستد}}",
+      "{count, plural, =0 {No policy changed} one {# policy now points to {to}} other {# policies now point to {to}}}"
+    ],
+    "s-off": ["خاموش شد؛ {name} بود", "Switched off; it was {name}"],
+    "switched-nothing": [
+      "این انتقال محل فعال را عوض نکرد.",
+      "This move did not switch the active location."
+    ],
+    "switched-anyway": [
+      "محل فعال پیش از این پایان عوض شد: فایل‌های تازه به {to} می‌رود.",
+      "The active location was switched before it ended this way: new files go to {to}."
+    ],
+    "f-active-now": ["محل فعال الان", "Active location now"],
+    "why-failed": [
+      "دلیل ناموفق ماندن هر فایل در پنل نیست؛ فقط آخرین خطا می‌آید.",
+      "Why each file failed is not in the panel; only the last error is."
     ]
   }
 }

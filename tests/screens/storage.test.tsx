@@ -30,6 +30,10 @@ const looking = { permissions: ["storage.view"] };
 
 type Migration = Answer<"getStorageMigration">["migration"];
 
+const openTab = async (name: string) => {
+  const tab = await screen.findByRole("tab", { name });
+  fireEvent.mouseDown(tab, { button: 0 });
+};
 const writes = (sent: RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
 const refused = (status: number, key: string, message: string): RawResponse => ({
   ok: false,
@@ -75,11 +79,18 @@ test("the overview draws the pointers, every location and the latest migration",
   assert.ok(within(cdn).getByText("No answer"));
   assert.ok(within(cdn).getByText("Public"));
   assert.ok(within(table).getByText(/Media files 1,240/));
-  assert.ok(screen.getByText("Latest migration"));
+  // A name whose settings are gone is said so, and nothing is offered on it.
+  const gone = within(table).getByText("cdn_2025").closest("tr")!;
+  assert.ok(within(gone).getByText("Not configured"));
+  assert.equal(within(gone).queryAllByRole("button").length, 0);
+  assert.ok(screen.getByText("The settings of “cdn_2025” must come back"));
+  await openTab("Moving files");
+  assert.ok(await screen.findByText("Latest migration"));
   assert.ok(screen.getByText("s3 to archive"));
   assert.ok(screen.getByText("Count only"));
+  await openTab("Roles");
   // The active location has no control: it moves with a migration.
-  assert.ok(screen.getByText(/It changes only when a migration/));
+  assert.ok(await screen.findByText(/It changes only when a migration/));
   assert.ok(screen.queryByRole("combobox", { name: /Active location/ }) === null);
   const reads = sent.map(({ path }) => path);
   assert.ok(reads.includes(getStorageStatus.path));
@@ -129,7 +140,10 @@ test("someone who may only look sees no control that changes anything", async ()
   assert.ok(screen.queryByRole("button", { name: "New location" }) === null);
   assert.ok(screen.queryByRole("button", { name: /^Test / }) === null);
   assert.ok(screen.queryByRole("button", { name: /^Edit / }) === null);
-  const mirror = screen.getByRole("combobox", { name: /Mirror location/ }) as HTMLSelectElement;
+  await openTab("Roles");
+  const mirror = (await screen.findByRole("combobox", {
+    name: /Mirror location/,
+  })) as HTMLSelectElement;
   assert.equal(mirror.disabled, true);
 });
 
@@ -246,6 +260,8 @@ test("a location holding files cannot be removed, and one that holds none is ask
 test("the private location is chosen from the private ones, the mirror never a public one", async () => {
   const { sent } = renderScreen(<StorageScreen view="overview" />, as);
   await screen.findByRole("table", { name: "Locations" });
+  await openTab("Roles");
+  await screen.findByRole("combobox", { name: /Mirror location/ });
   const own = (name: RegExp) => screen.getByRole("combobox", { name }) as HTMLSelectElement;
   const options = (select: HTMLSelectElement) => [...select.options].map(({ value }) => value);
   assert.deepEqual(options(own(/Private location/)), ["", "s3", "local", "archive"]);
@@ -273,7 +289,8 @@ test("a pointer the server refuses says why, under the control", async () => {
         : null,
   });
   await screen.findByRole("table", { name: "Locations" });
-  fireEvent.change(screen.getByRole("combobox", { name: /Fallback location/ }), {
+  await openTab("Roles");
+  fireEvent.change(await screen.findByRole("combobox", { name: /Fallback location/ }), {
     target: { value: "cdn" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -356,6 +373,13 @@ test("a migration that moves is asked about again until it ends", async () => {
               status: "COMPLETED",
               rowsMoved: 1000,
               objectsCopied: 3000,
+              activated: {
+                activeFrom: "s3",
+                activeTo: "archive",
+                privateFrom: "s3",
+                privateTo: "archive",
+                policiesRepointed: 1,
+              },
               finishedAt: "2026-12-23T10:02:00.000Z",
             });
       return { ok: true, status: 200, body: { migration } };
@@ -366,6 +390,8 @@ test("a migration that moves is asked about again until it ends", async () => {
   assert.ok(screen.getByText(/8 PB|8\.0 PB/));
   assert.ok(await screen.findByText("Moved", {}, { timeout: 6000 }));
   assert.ok(screen.getByText(/archive is the active location/));
+  assert.ok(screen.getAllByText("From s3 to archive").length === 2);
+  assert.ok(screen.getByText("1 policy now points to archive"));
   assert.ok(screen.queryByRole("progressbar") === null);
   assert.equal(sent.filter((spec) => spec.path === path).length, 2);
 });
@@ -459,5 +485,127 @@ test("a migration nobody knows is not found", async () => {
 test("the screen is Persian for a Persian reader", async () => {
   renderScreen(<StorageScreen view="overview" />, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("table", { name: "محل‌ها" }));
-  assert.ok(screen.getByText("محل فعال"));
+});
+
+test("a move that failed after it switched says what it switched, and can be cleared", async () => {
+  renderScreen(<StorageScreen view="migration" params={{ id: "smg_switched" }} />, as);
+  assert.ok(await screen.findByText("From cdn_2025 to local"));
+  assert.ok(screen.getByText("Stayed archive"));
+  assert.ok(screen.getByText("Switched off; it was local"));
+  assert.ok(screen.getByText(/switched before it ended this way: new files go to local/));
+  assert.ok(await screen.findByText("Active location now"));
+  assert.ok(screen.getByRole("button", { name: "Remove the source’s copies" }));
+});
+
+test("a move that switched nothing says so", async () => {
+  renderScreen(<StorageScreen view="migration" params={{ id: "smg_first" }} />, as);
+  assert.ok(await screen.findByText("This move did not switch the active location."));
+});
+
+test("a move waiting too long says the worker may be down, and is cancelled in its own words", async () => {
+  const path = fillPath(getStorageMigration.path, { id: "smg_live" });
+  renderScreen(<StorageScreen view="migration" params={{ id: "smg_live" }} />, {
+    permissions: ["storage.*", "queues.*"],
+    answer: (spec) =>
+      spec.path === path
+        ? { ok: true, status: 200, body: { migration: moving({ status: "QUEUED" }) } }
+        : spec.method === "POST"
+          ? refused(409, "storage.migration_not_running", "That move has ended already.")
+          : null,
+  });
+  assert.ok(await screen.findByText("The worker may not be running"));
+  fireEvent.click(screen.getByRole("button", { name: "Cancel the move" }));
+  const dialog = within(await screen.findByRole("alertdialog"));
+  assert.ok(dialog.getByText(/no file has moved/));
+  fireEvent.click(dialog.getByRole("button", { name: "Cancel the move" }));
+  assert.ok((await screen.findAllByText("That move has ended already.")).length > 0);
+});
+
+test("a location still in a role is not removed, and leads to where the role is changed", async () => {
+  renderScreen(<StorageScreen view="overview" />, {
+    ...as,
+    answer: ({ method }) =>
+      method === "DELETE"
+        ? {
+            ok: false,
+            status: 409,
+            body: {
+              error: {
+                code: "CONFLICT",
+                key: "storage.location_in_use",
+                message: "“archive” is still the mirror. Choose another location for that first.",
+                details: { by: ["mirror"] },
+              },
+            },
+          }
+        : null,
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Remove archive" }));
+  const ask = within(await screen.findByRole("alertdialog"));
+  fireEvent.click(ask.getByRole("button", { name: "Remove" }));
+  assert.ok(await screen.findByText(/^“archive” is still the mirror/));
+  fireEvent.click(screen.getByRole("button", { name: "Change the roles" }));
+  assert.ok(await screen.findByRole("combobox", { name: /Mirror location/ }));
+});
+
+test("a location that turns out to hold a mirror's copies asks for them to be given up", async () => {
+  let asked = 0;
+  const { sent } = renderScreen(<StorageScreen view="overview" />, {
+    ...as,
+    answer: ({ method }) => {
+      if (method !== "DELETE") return null;
+      asked += 1;
+      return asked === 1
+        ? refused(409, "storage.location_keeps_copies", "“archive” holds copies from before.")
+        : { ok: true, status: 204, body: null };
+    },
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Remove archive" }));
+  fireEvent.click(
+    within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Remove" }),
+  );
+  assert.ok(await screen.findByText("“archive” holds copies from before."));
+  const again = within(screen.getByRole("alertdialog"));
+  const go = again.getByRole("button", { name: "Remove" }) as HTMLButtonElement;
+  assert.equal(go.disabled, true);
+  fireEvent.click(again.getByRole("checkbox", { name: /stay in this location/ }));
+  fireEvent.click(go);
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.deepEqual(writes(sent)[1]!.query, { forgetCopies: "true" });
+});
+
+test("a former mirror whose settings are gone can be forgotten", async () => {
+  const { sent } = renderScreen(<StorageScreen view="overview" />, as);
+  await openTab("Roles");
+  fireEvent.click(await screen.findByRole("button", { name: "Forget old_mirror" }));
+  const dialog = within(await screen.findByRole("alertdialog"));
+  fireEvent.click(dialog.getByRole("checkbox", { name: /stay in this location/ }));
+  fireEvent.click(dialog.getByRole("button", { name: "Forget" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  await waitFor(() =>
+    assert.equal(screen.queryByRole("button", { name: "Forget old_mirror" }), null),
+  );
+});
+
+test("a location that receives private files cannot be made public, said under the switch", async () => {
+  renderScreen(<StorageScreen view="overview" />, {
+    ...as,
+    answer: ({ method }) =>
+      method === "PATCH"
+        ? refused(
+            409,
+            "storage.location_receives_private_files",
+            "“archive” receives private files, so it cannot be public.",
+          )
+        : null,
+  });
+  await screen.findByRole("table", { name: "Locations" });
+  const edit = screen.getByRole("button", { name: "Edit archive" }) as HTMLButtonElement;
+  await waitFor(() => assert.equal(edit.disabled, false));
+  fireEvent.click(edit);
+  const dialog = within(await screen.findByRole("dialog"));
+  fireEvent.click(dialog.getByRole("switch", { name: /^Public/ }));
+  fireEvent.click(dialog.getByRole("button", { name: "Save" }));
+  assert.ok(await dialog.findByText(/receives private files, so it cannot be public/));
+  assert.equal(dialog.queryByText(/could not be saved|not saved/i), null);
 });
