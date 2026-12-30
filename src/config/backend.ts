@@ -219,6 +219,10 @@ export const experimentalOperations: readonly string[] = [
   "listTerms",
   // An allowance used outside the shop, such as at a counter.
   "recordCustomerMembershipUsage",
+  // The acting organisation's own people, for whom an operator of one shop has
+  // no other page: the accounts are the instance's.
+  "listPeople",
+  "getPerson",
   // The labels on one record, and renaming a label: nothing promised reads the
   // first or does the second.
   "listLabelsOnRecord",

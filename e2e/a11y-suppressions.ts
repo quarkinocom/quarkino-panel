@@ -181,6 +181,12 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
       "the catalogue. The entry sweep in this same spec opens it once per entry in four " +
       "combinations, which is every value it can take.",
   },
+  {
+    file: "src/app/(admin)/people/people/[id]/page.tsx",
+    reason:
+      "A dynamic segment has no address until a record is chosen. e2e/screens.spec.ts opens " +
+      "it on a fixture record and runs the same axe rules there.",
+  },
   ...["", "/edit"].map((page) => ({
     file: `src/app/(admin)/people/users/[id]${page}/page.tsx`,
     reason:

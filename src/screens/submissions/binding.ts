@@ -21,6 +21,7 @@ import type {
   TimelineBlockBinding,
 } from "@/lib/pages/binding";
 
+import { OnePerson } from "../people/OnePerson";
 import { FormAnswers } from "./FormAnswers";
 import {
   nameOf,
@@ -88,6 +89,7 @@ const forms = (value: (form: Form) => string): ChoiceSource => ({
 const list: ListBinding<Listed> = {
   kind: "list",
   operation: listSubmissions,
+  Above: OnePerson,
   rowId: ({ id = "" }) => id,
   rowName: called,
   rowParams: ({ id = "" }) => ({ id }),

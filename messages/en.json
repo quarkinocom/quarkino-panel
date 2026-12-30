@@ -1471,6 +1471,10 @@
         "unit": "Unit",
         "options": "Option labels"
       }
+    },
+    "one-person": {
+      "only": "Only one person’s records are shown.",
+      "everyone": "Show everyone’s"
     }
   },
   "screens": {
@@ -31473,6 +31477,221 @@
         "switched-anyway": "The active location was switched before it ended this way: new files go to {to}.",
         "f-active-now": "Active location now",
         "why-failed": "Why each file failed is not in the panel; only the last error is."
+      }
+    },
+    "people": {
+      "title": "People",
+      "views": {
+        "list": {
+          "subtitle": "People who did something with this organisation themselves: ordered, wrote, or accepted an invitation. Nothing is edited here.",
+          "actions": {
+            "export": {
+              "label": "Export"
+            }
+          },
+          "search": "Search by name, email or phone",
+          "columns": {
+            "name": {
+              "label": "Name"
+            },
+            "email": {
+              "label": "Email held here"
+            },
+            "phone": {
+              "label": "Phone held here"
+            },
+            "rel": {
+              "label": "Related by"
+            },
+            "orders": {
+              "label": "Orders"
+            },
+            "first": {
+              "label": "First contact"
+            },
+            "last": {
+              "label": "Last contact"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            }
+          },
+          "empty": {
+            "title": "Nobody has dealt with this organisation yet",
+            "body": "Anyone who orders, writes or accepts an invitation appears here at once."
+          }
+        },
+        "detail": {
+          "title": "Person",
+          "tabs": {
+            "overview": {
+              "side": {
+                "in-this-organisation": {
+                  "title": "In this organisation"
+                },
+                "this-organisation-s-notes": {
+                  "title": "This organisation’s notes"
+                },
+                "nothing-to-edit-here": {
+                  "title": "Nothing to edit here",
+                  "body": "A new email, a merge or an erasure is done by the person, or by an operator of the instance."
+                },
+                "no-address-in-this-organisation-s-records": {
+                  "title": "No address in this organisation’s records",
+                  "body": "If they order later, or give this organisation an address, it appears here."
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "stats": {
+                  "items": {
+                    "orders-here": {
+                      "label": "Orders here"
+                    },
+                    "spent-here": {
+                      "label": "Spent here"
+                    },
+                    "last-paid": {
+                      "label": "Last paid"
+                    }
+                  }
+                },
+                "how-to-reach-them-as-held-here": {
+                  "title": "How to reach them, as held here",
+                  "rows": {
+                    "first-name": {
+                      "label": "First name"
+                    },
+                    "last-name": {
+                      "label": "Last name"
+                    },
+                    "email": {
+                      "label": "Email"
+                    },
+                    "phone": {
+                      "label": "Phone"
+                    }
+                  }
+                },
+                "how-they-are-related": {
+                  "title": "How they are related",
+                  "columns": {
+                    "k": {
+                      "label": "Related by"
+                    },
+                    "f": {
+                      "label": "First"
+                    },
+                    "l": {
+                      "label": "Last"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "export": {
+          "fields": {
+            "fmt": {
+              "options": {
+                "csv": {
+                  "label": "CSV"
+                },
+                "xlsx": {
+                  "label": "XLSX"
+                }
+              },
+              "label": "Format"
+            },
+            "cols": {
+              "options": {
+                "customer-since": {
+                  "label": "Customer since"
+                },
+                "last-seen-here": {
+                  "label": "Last seen here"
+                },
+                "relations": {
+                  "label": "Relations"
+                },
+                "orders": {
+                  "label": "Orders"
+                }
+              },
+              "label": "Columns"
+            },
+            "personal": {
+              "options": {
+                "first-name": {
+                  "label": "First name"
+                },
+                "last-name": {
+                  "label": "Last name"
+                },
+                "email": {
+                  "label": "Email"
+                },
+                "phone": {
+                  "label": "Phone"
+                }
+              },
+              "label": "Personal columns",
+              "help": "These columns need a reason."
+            },
+            "reason": {
+              "label": "Reason",
+              "help": "3 to 500 characters; written in the audit log."
+            }
+          },
+          "title": "Export the organisation’s people",
+          "body": "Everyone this search shows, one row each. The name, email and phone are the ones this organisation recorded.",
+          "confirm": {
+            "label": "Build the file"
+          },
+          "toast": "Queued; it will be ready under Exports"
+        }
+      },
+      "words": {
+        "count-total": "{count, plural, one {# person} other {# people}}",
+        "unnamed": "Unnamed account",
+        "no-address-here": "No address here",
+        "no-phone-here": "No phone here",
+        "kinds": "{count, plural, one {# kind of contact} other {# kinds of contact}}",
+        "nothing-spent": "Nothing spent yet",
+        "never-paid": "Never paid",
+        "no-notes": "This organisation has no note about them.",
+        "no-relations": "No contact is recorded.",
+        "orders": "Orders",
+        "orders-hint": "The orders list, this person only",
+        "submissions": "Form submissions",
+        "cases": "Cases",
+        "open": "Open",
+        "nothing-to-open": "You have no access to orders, submissions or cases.",
+        "export-none": "This export is not open to you.",
+        "relation": {
+          "commerce": {
+            "orders": "Orders",
+            "reservations": "Item held in a cart",
+            "waitlist": "Waiting for stock"
+          },
+          "engagement": {
+            "submissions": "Form",
+            "cases": "Case",
+            "posts": "Review"
+          },
+          "helpdesk": {
+            "messages": "Helpdesk message"
+          },
+          "kernel": {
+            "members": "Member",
+            "introductions": "Entered by a colleague"
+          }
+        }
       }
     }
   }

@@ -226,6 +226,7 @@ const GROUPS: [key: string, icon: string, en: string, fa: string, items: Row[]][
     "افراد",
     [
       ["people.users", "users", "/people/users", "Users", "کاربران", { creatable: true }],
+      ["people.people", "users", "/people/people", "People", "افراد"],
       ["people.roles", "shield-check", "/people/roles", "Roles", "نقش‌ها", { creatable: true }],
       [
         "people.organizations",

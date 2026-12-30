@@ -23,6 +23,7 @@ import type {
   TimelineBlockBinding,
 } from "@/lib/pages/binding";
 
+import { OnePerson } from "../people/OnePerson";
 import { nameOf } from "../users/users";
 
 type Item = Row<"listCases", "items">;
@@ -73,6 +74,7 @@ const labelAsk: BulkAskBinding = {
 const list: ListBinding<Item> = {
   kind: "list",
   operation: listCases,
+  Above: OnePerson,
   rowId: idOf,
   rowName: (one) => one.trackingCode ?? "",
   rowParams: (one) => ({ id: idOf(one) }),

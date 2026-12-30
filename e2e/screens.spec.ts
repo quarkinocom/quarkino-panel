@@ -295,6 +295,21 @@ test("a file of the library is opened, described and looked for among the unused
   expect(consoleErrors).toEqual([]);
 });
 
+test("one of the organisation's own people is found, and leads to their orders", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/people/people");
+  await page.getByRole("link", { name: /^Negar Rezaei/ }).click();
+  await expect(page).toHaveURL(/\/people\/people\/usr_negar/);
+  await expect(page.getByRole("heading", { level: 1, name: "Negar Rezaei" })).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("link", { name: "Open: Orders" }).click();
+  await expect(page.getByText("Only one person’s records are shown.")).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
 test("the pages of redirects, broken addresses, checks and short links open", async ({
   page,
   consoleErrors,

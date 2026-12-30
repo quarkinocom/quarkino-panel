@@ -234,6 +234,20 @@ const EXPORTERS: Exporter[] = [
     ],
   },
   {
+    key: "people.of_organization",
+    label: "People",
+    description: "Who dealt with this organisation, and how.",
+    formats: ["csv", "xlsx"],
+    mayIncludePersonal: true,
+    filterSchema: { type: "object", properties: { q: { type: "string" } } },
+    columns: [
+      { key: "firstRelationAt", label: "Customer since", type: "date" },
+      { key: "orders", label: "Orders", type: "integer" },
+      { key: "firstName", label: "First name", type: "text", personal: true },
+      { key: "email", label: "Email", type: "text", personal: true },
+    ],
+  },
+  {
     key: "commerce.orders",
     label: "Orders",
     description: "Every order placed.",

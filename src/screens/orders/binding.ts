@@ -21,6 +21,7 @@ import type {
 } from "@/lib/pages/binding";
 import { perAnswer } from "@/lib/pages/per-answer";
 
+import { OnePerson } from "../people/OnePerson";
 import { savedViewsFor } from "../saved-views";
 import { CANCELLED, CancelDialog } from "./CancelDialog";
 import { CouponDialog } from "./CouponDialog";
@@ -98,6 +99,7 @@ const payable = (order: ListedOrder & Partial<Pick<Order, "settlement">>) =>
 const list: ListBinding<ListedOrder> = {
   kind: "list",
   operation: listOrders,
+  Above: OnePerson,
   // The design's tabs are fixed questions; the operator's own saved views are offered instead.
   savedViews: savedViewsFor("orders", listOrders.list),
   rowId: ({ id }) => id,

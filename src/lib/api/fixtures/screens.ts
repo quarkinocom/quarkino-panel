@@ -47,6 +47,7 @@ import { ugcAnswers } from "./screen-ugc.ts";
 import { specFormAnswers } from "./screen-spec-forms.ts";
 import { notificationAnswers } from "./screen-notifications.ts";
 import { userAnswers } from "./screen-users.ts";
+import { peopleAnswers } from "./screen-people.ts";
 import { menuAnswers } from "./screen-menus.ts";
 import { submissionAnswers } from "./screen-submissions.ts";
 import { taxonomyAnswers } from "./screen-taxonomies.ts";
@@ -105,6 +106,7 @@ const everyAnswer = (transfers = jobStore()) => [
   // Before the users': it answers for the other kinds of record alone.
   ...platformAnswers(),
   ...userAnswers(),
+  ...peopleAnswers(),
   ...securityAnswers(),
   ...serviceClientAnswers(),
   ...profileFieldAnswers(),
