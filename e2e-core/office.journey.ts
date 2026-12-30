@@ -18,7 +18,7 @@ test("an entry is written, published and found", async ({ page }) => {
   // The server searches one language at a time: the entry's own is the one asked for.
   const id = /entries\/([^/?]+)/.exec(page.url())![1]!;
   const { entry } = await read<{ entry: { locale: string } }>(page, `/admin/entries/${id}`);
-  await page.goto(`/content/entries?q=${encodeURIComponent(title)}&locale=${entry.locale}`);
+  await page.goto(`/content/entries?q=${encodeURIComponent(title)}&f.locale=${entry.locale}`);
   await expect(page.getByRole("link", { name: title })).toBeVisible();
 });
 

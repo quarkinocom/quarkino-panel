@@ -60,18 +60,16 @@ test("an order is taken at the desk, finalised, paid by hand and edited", async 
   await page.getByRole("button", { name: "Change", exact: true }).first().click();
   const address = page.getByRole("dialog");
   for (const [label, value] of [
-    [/^(Recipient|First name)/, "Casey"],
-    [/^Last name/, "Customer"],
-    [/phone/i, "+989120000000"],
-    [/^(Address|Street|Line 1)/, "12 Example Street"],
-    [/^City/, "Tehran"],
-    [/^(Province|State|Region)/, "Tehran"],
-    [/^Postcode/, "1234567890"],
-  ] as const) {
-    const field = address.getByLabel(label).first();
-    if (await field.isVisible().catch(() => false))
-      if (await field.evaluate((one) => one.tagName === "INPUT")) await field.fill(value);
-  }
+    ["First name", "Casey"],
+    ["Last name", "Customer"],
+    ["Phone", "+989120000000"],
+    ["Street address", "12 Example Street"],
+    ["City", "Tehran"],
+    ["Province", "Tehran"],
+    ["Postcode", "1234567890"],
+    ["Country code", "IR"],
+  ] as const)
+    await address.getByRole("textbox", { name: label, exact: true }).fill(value);
   await address.getByRole("button", { name: "Save" }).click();
   await expect(address).toHaveCount(0);
 
