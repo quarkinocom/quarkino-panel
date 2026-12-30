@@ -19707,13 +19707,7 @@
                   "body": "REF-0931: 2 of 3 accepted; reason for the rest: one of the three had been used."
                 },
                 "customer-s-evidence": {
-                  "title": "Customer’s evidence",
-                  "actions": {
-                    "open-a-photo": {
-                      "label": "Open a photo",
-                      "toast": "The photo opened in a new tab"
-                    }
-                  }
+                  "title": "Customer’s evidence"
                 }
               }
             }

@@ -83,6 +83,10 @@
     {
       "at": "views.detail.more.open-the-customer",
       "why": "The entry that opens the account is offered only to whoever may read a person."
+    },
+    {
+      "at": "views.detail.tabs.items.main.customer-s-evidence.actions.open-a-photo",
+      "why": "Each photo has a button of its own."
     }
   ],
   "text": {

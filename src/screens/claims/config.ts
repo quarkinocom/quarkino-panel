@@ -286,17 +286,6 @@ export const config: PageConfig = {
               type: "custom",
               design: "media",
               title: "views.detail.tabs.items.main.customer-s-evidence.title",
-              actions: [
-                {
-                  id: "open-a-photo",
-                  label:
-                    "views.detail.tabs.items.main.customer-s-evidence.actions.open-a-photo.label",
-                  icon: "external",
-                  operation: mintMediaPrivateLink,
-                  toast:
-                    "views.detail.tabs.items.main.customer-s-evidence.actions.open-a-photo.toast",
-                },
-              ],
             },
           ],
           side: [

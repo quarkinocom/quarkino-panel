@@ -157,7 +157,11 @@ export const binding: PageBinding = {
     review: { kind: "custom", Component: ReviewDialog },
     confirm,
     reject: refuse,
+    // One dialog: the question, then whichever of the gateway's answers came.
     askAgain: { kind: "custom", Component: AskAgainDialog },
+    saidNo: { kind: "custom", Component: AskAgainDialog },
+    stillSilent: { kind: "custom", Component: AskAgainDialog },
+    cannotAsk: { kind: "custom", Component: AskAgainDialog },
     unflag: refuse,
   },
 };

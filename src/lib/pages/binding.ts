@@ -695,5 +695,7 @@ export interface PageBinding {
   views: Readonly<Record<string, ViewBinding>>;
   /** By the action's id, wherever on the page it is. */
   actions?: Readonly<Record<string, ActionBinding<unknown>>>;
+  /** Of those, the ones no config has: actions of a view a component draws by hand. */
+  drawsItself?: readonly string[];
   dialogs?: Readonly<Record<string, DialogBinding>>;
 }

@@ -110,7 +110,7 @@ const seed = (): Deposit[] => [
     priceMinor: 500000,
     priceCurrencyCode: "IRT",
     product: { key: "credit-500", title: "500,000 + bonus" },
-    paidBy: { kind: "provider", key: "cafebazaar", label: "Cafe Bazaar" },
+    paidBy: { kind: "store", key: "cafebazaar", label: "Cafe Bazaar" },
     payment: null,
     rejectReason: null,
     reversedMinor: 0,
