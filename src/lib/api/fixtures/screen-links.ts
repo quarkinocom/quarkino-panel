@@ -56,6 +56,7 @@ const rule = (
   provenance: "MANUAL",
   hitCount: 0,
   note: null,
+  appliesTo: null,
   actor: SARA,
   createdById: SARA.id,
   createdAt: MADE,
@@ -82,6 +83,14 @@ const REDIRECTS: Redirect[] = [
     statusCode: 302,
     targetKind: "external",
     hitCount: 55,
+  }),
+  rule("red_6", "/blog/{type:product}", "{type:product}", {
+    matchKind: "address",
+    provenance: "AUTOMATIC",
+    actor: null,
+    createdById: null,
+    hitCount: 214,
+    appliesTo: { kind: "type", key: "product", id: "cty_1", name: "Product" },
   }),
 ];
 

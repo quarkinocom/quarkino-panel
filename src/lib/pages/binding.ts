@@ -665,6 +665,12 @@ interface Named<T> {
   values?(record: T, reading: Reading): Record<string, string | number>;
 }
 
+/** What a dialog named under `refusals` is opened with. */
+export interface Refusal<T = unknown> {
+  error: AppError;
+  record: T;
+}
+
 export interface ConfirmDialogBinding<T> extends Named<T> {
   kind: "confirm";
   /** `asked` is what the list shows now, for an action above one. */
@@ -694,6 +700,11 @@ export interface FormDialogBinding<T> extends Named<T> {
    * the page is read again.
    */
   overtaken?: readonly string[];
+  /**
+   * Refusals that are more than a sentence, by `error.key`: the dialog that says
+   * them, opened with a `Refusal` in place of this one.
+   */
+  refusals?: Readonly<Record<string, string>>;
   /** `values` are what was sent, for a dialog that leads to another about the same thing. */
   after?(answer: never, tools: PageTools, values: FormValues): void;
 }

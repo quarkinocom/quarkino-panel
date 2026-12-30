@@ -9610,16 +9610,22 @@
             "edit": {
               "label": "Edit"
             },
-            "pause": {
-              "label": "Pause",
-              "toast": "Redirect paused"
-            },
             "resume": {
               "label": "Resume",
               "toast": "Redirect enabled"
             },
+            "pause": {
+              "label": "Pause",
+              "toast": "Redirect paused"
+            },
             "delete": {
               "label": "Delete"
+            },
+            "delete-2": {
+              "label": "Delete"
+            },
+            "delete-the-rule": {
+              "label": "Delete the rule"
             }
           },
           "empty": {
@@ -9648,18 +9654,32 @@
           "more": {
             "delete": {
               "label": "Delete"
+            },
+            "delete-the-rule": {
+              "label": "Delete the rule"
             }
           },
           "callout": {
-            "title": "A paused exact rule also stops patterns",
-            "body": "While this rule exists, {path} answers “not found” even if a pattern would cover it."
+            "title": "This rule is paused",
+            "body": "Until resumed it is as if it were not there: a pattern that covers this address applies, otherwise the answer is “not found”."
           },
           "tabs": {
             "rule": {
               "side": {
-                "hit-counts-run-low": {
-                  "title": "Hit counts run low",
-                  "body": "Answers from the cache are not counted. Do not delete by this number."
+                "this-rule-follows-the-page-address-of-product": {
+                  "title": "This rule follows a page address",
+                  "body": "When the page address of a content type or a taxonomy changes, one rule sends every old address to where the same page is today. To change the addresses, change the type’s own page address.",
+                  "action": {
+                    "label": "Open that type or taxonomy"
+                  }
+                },
+                "hand-made-rules-come-first": {
+                  "title": "Hand-made rules come first",
+                  "body": "If an exact rule or a pattern covers the address, that one applies. If another page lives at the address today, that page opens."
+                },
+                "hit-count": {
+                  "title": "Hit count",
+                  "body": "Answers from the cache are counted too. The number may lag a little."
                 }
               },
               "label": "Rule",
@@ -9705,7 +9725,7 @@
               "body": "Only the site’s own host is allowed, and the hosts the setting redirect_allowed_hosts names."
             },
             "callout": {
-              "body": "At most 100 patterns, paused ones included. A chain of more than 3 steps answers “not found”."
+              "body": "At most 100 patterns, paused ones included. A chain of more than 5 steps answers “not found”."
             }
           },
           "sections": {
@@ -9774,22 +9794,37 @@
           "title": "Edit {name}",
           "side": {
             "callout": {
-              "body": "Every check runs again over the whole rule, even if you change only the note. The last save wins."
+              "body": "The target’s host is checked again only when you change the target; a change of the note always saves. The last save wins."
             }
           },
           "sections": {
             "rule": {
               "title": "Rule",
               "fields": {
+                "covers": {
+                  "label": "Covers",
+                  "help": "Its addresses are not changed here."
+                },
                 "sourcePath": {
                   "label": "Source path"
                 },
-                "target": {
-                  "label": "Target"
+                "matchKind": {
+                  "options": {
+                    "one-address": {
+                      "label": "One address"
+                    },
+                    "pattern": {
+                      "label": "Pattern"
+                    }
+                  },
+                  "label": "Match"
                 },
                 "sortOrder": {
                   "label": "Order",
-                  "help": "For patterns only. Lowest is tried first (0 to 10,000)."
+                  "help": "Matters among patterns only."
+                },
+                "target": {
+                  "label": "Target"
                 },
                 "statusCode": {
                   "options": {
@@ -9914,7 +9949,7 @@
               "side": {
                 "what-was-read": {
                   "title": "What was read",
-                  "body": "The 500 latest entries, drafts included. Blocks, menus, terms and products are not read. A site that refuses robots (403) shows as broken."
+                  "body": "{coverage}"
                 }
               },
               "label": "Broken",
@@ -9955,6 +9990,9 @@
                   "rowActions": {
                     "open-the-entry": {
                       "label": "Open the entry"
+                    },
+                    "open-the-address": {
+                      "label": "Open the address"
                     }
                   }
                 }
@@ -10089,6 +10127,17 @@
                 "clicks-per-day-last-30-days": {
                   "title": "Clicks per day · last 30 days",
                   "note": "Days are UTC; a click after midnight in Tehran falls on the day before. Messenger preview robots are counted too."
+                },
+                "campaigns": {
+                  "title": "Campaigns",
+                  "actions": {
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "Days are UTC; a click after midnight in Tehran falls on the day before. The end day of the window is not counted."
                 }
               }
             }
@@ -10099,6 +10148,10 @@
           "side": {
             "callout": {
               "body": "admin, cart and other site words are reserved. A deleted key is never given to another organisation."
+            },
+            "if-the-key-is-taken": {
+              "title": "If the key is taken",
+              "body": "This key is taken; choose another."
             }
           },
           "sections": {
@@ -10215,6 +10268,14 @@
           },
           "toast": "Rule deleted"
         },
+        "deleteAddressRule": {
+          "title": "Delete “{name}”?",
+          "body": "From the next request the old addresses answer “not found” unless another rule covers them, and the hit count ({count, number}) is lost. This rule cannot be made by hand; it returns only when the page address changes again. To stop it for now, pause it.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Rule deleted"
+        },
         "nfRedirect": {
           "fields": {
             "target": {
@@ -10244,6 +10305,14 @@
             "label": "Create redirect"
           },
           "toast": "Redirect created"
+        },
+        "nfRuleExists": {
+          "title": "A rule for this path exists",
+          "body": "It may be paused. Switch it on or edit it, or dismiss this row from the queue.",
+          "confirm": {
+            "label": "Dismiss"
+          },
+          "toast": "Dismissed"
         },
         "startCheck": {
           "title": "Check outbound links?",
@@ -10282,12 +10351,12 @@
             },
             "includeInactive": {
               "label": "Even if inactive",
-              "help": "A code is made for a paused or expired link, but nobody would arrive."
+              "help": "Without it, a paused or expired link gets no code. With it one is made, but nobody would arrive."
             }
           },
           "title": "QR code for {name}",
           "callout": {
-            "body": "The browser keeps the code a day. If the store’s address changed, reload without the cache before printing. Publish the page before the poster goes up."
+            "body": "Publish the page before the poster goes up; the code of an unpublished page leads nowhere today."
           },
           "confirm": {
             "label": "Download SVG"
@@ -10356,7 +10425,25 @@
         "count-total": "{count, plural, one {# rule} other {# rules}}",
         "count-patterns": "{count, plural, one {# pattern} other {# patterns}}",
         "count-not-found": "{count, plural, other {# waiting}}",
-        "count-short-links": "{count, plural, one {# link} other {# links}}"
+        "count-short-links": "{count, plural, one {# link} other {# links}}",
+        "old-addresses-of": "Old addresses of {name}",
+        "address-today": "The page’s address today",
+        "old-addresses": "Old addresses",
+        "covers-type": "Content type {name}",
+        "covers-vocabulary": "Taxonomy {name}",
+        "tab-manual": "Manual",
+        "tab-automatic": "Automatic",
+        "tab-patterns": "Patterns",
+        "tab-addresses": "Old addresses",
+        "tab-paused": "Paused",
+        "no-campaign": "No name",
+        "other-campaigns": "Other campaigns",
+        "no-clicks-yet": "Nobody clicked it in this window.",
+        "open-rule": "Open that rule",
+        "rule-from": "From",
+        "rule-to": "To",
+        "rule-unread": "Could not be read",
+        "no-coverage": "The server did not say what was read."
       }
     },
     "translation": {

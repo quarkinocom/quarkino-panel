@@ -292,6 +292,41 @@ const gone = () => ok(null, 204);
 type Refusal = ReturnType<typeof refuse>;
 const isRefusal = (value: Schedule | Refusal): value is Refusal => "body" in value;
 
+/** A short link's page asks for this one by its key; the list of reports is short without it. */
+const CAMPAIGNS = {
+  key: "links.short_link_campaigns",
+  label: "Short-link campaigns",
+  columns: [
+    { key: "key", label: "Short link", type: "text" },
+    { key: "campaign", label: "Campaign", type: "text" },
+    { key: "clicks", label: "Clicks", type: "integer" },
+  ],
+} satisfies Pick<Result, "key" | "label" | "columns">;
+
+const campaigns = ({ query }: FixtureRequest): Result => {
+  const rows = [
+    { campaign: "instagram", clicks: 31 },
+    { campaign: "", clicks: 14 },
+    { campaign: "(other)", clicks: 6 },
+  ].map((row) => ({ key: query.key ?? "spring", ...row }));
+  return {
+    ...CAMPAIGNS,
+    calendar: "gregory",
+    timeZone: "UTC",
+    granularity: "day",
+    filters: { key: query.key },
+    window: { from: query.from ?? "2026-12-01", to: query.to ?? "2026-12-30" },
+    rowCount: rows.length,
+    rows,
+    page: 1,
+    pageSize: 20,
+    total: rows.length,
+    series: [],
+    meta: {},
+    cache: { cached: false, cachedAt: NOW, ageSeconds: 0, periodClosed: false, ttlSeconds: 900 },
+  };
+};
+
 export function reportAnswers(): FixtureAnswer[] {
   let notes = seedNotes();
   let schedules = seedSchedules();
@@ -483,6 +518,7 @@ export function reportAnswers(): FixtureAnswer[] {
     [
       runReport,
       (request) => {
+        if (request.params.key === CAMPAIGNS.key) return ok(campaigns(request));
         const report = reportOf(request.params.key);
         if (!report) return noReport();
         const { from, to } = request.query;

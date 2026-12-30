@@ -301,7 +301,7 @@ test("the pages of redirects, broken addresses, checks and short links open", as
 }) => {
   await page.goto("/content/links");
   await page.getByRole("link", { name: "/winter-sale", exact: true }).click();
-  await expect(page.getByText("A paused exact rule also stops patterns")).toBeVisible();
+  await expect(page.getByText("This rule is paused")).toBeVisible();
   await passesAxe(page);
   for (const [address, seen] of [
     ["redirects/red_2/edit", "Edit /blog/*"],

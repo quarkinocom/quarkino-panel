@@ -18,7 +18,7 @@ import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 
 import { useLastRun } from "./LastRun";
-import { REFUSED_RUNS, type RefusedRun } from "./RunRefused";
+import { REFUSED_RUNS, type RefusedRun } from "./run-refused";
 import { languageName, type Asked, type Estimate } from "./translation";
 
 export interface Quote {

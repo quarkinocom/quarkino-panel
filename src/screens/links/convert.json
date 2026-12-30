@@ -79,20 +79,6 @@
       "why": "A paused link has to come back."
     },
     {
-      "to": "views.redirectEdit.sections.0.fields",
-      "index": 2,
-      "entry": {
-        "k": "sortOrder",
-        "label": ["ترتیب", "Order"],
-        "type": "number",
-        "help": [
-          "فقط برای الگوها. کمترین، اول امتحان می‌شود (۰ تا ۱۰٬۰۰۰).",
-          "For patterns only. Lowest is tried first (0 to 10,000)."
-        ]
-      },
-      "why": "The order of a pattern can be changed, and without the field it is set for ever when the rule is made."
-    },
-    {
       "to": "views.notFound.filters",
       "index": 0,
       "entry": {
@@ -152,16 +138,98 @@
         ]
       },
       "why": "A link that leads to an address has to be able to lead to another."
+    },
+    {
+      "to": "views.redirect.tabs.0.side",
+      "index": 0,
+      "entry": {
+        "tone": "info",
+        "title": [
+          "این قانون از نشانی صفحه‌های «محصول» پیروی می‌کند",
+          "This rule follows the page address of Product"
+        ],
+        "body": [
+          "وقتی نشانی صفحه‌های یک نوع محتوا یا طبقه‌بندی عوض می‌شود، یک قانون همه‌ی نشانی‌های قبلی را به نشانی امروز همان صفحه می‌فرستد. برای عوض کردن نشانی‌ها، نشانی همان نوع را عوض کنید.",
+          "When the page address of a content type or a taxonomy changes, one rule sends every old address to where the same page is today. To change the addresses, change the type’s own page address."
+        ],
+        "action": {
+          "label": ["باز کردن نوع «محصول»", "Open the type Product"],
+          "icon": "external",
+          "read": true
+        },
+        "type": "callout"
+      },
+      "why": "A rule for old addresses is a redirect like the others, at the same address: the redirect's own page and form say what is different about it."
+    },
+    {
+      "to": "views.redirect.tabs.0.side",
+      "index": 1,
+      "entry": {
+        "type": "callout",
+        "tone": "info",
+        "title": ["اول قانون‌های دستی", "Hand-made rules come first"],
+        "body": [
+          "اگر برای همان نشانی قانون دقیق یا الگویی باشد، آن اجرا می‌شود. اگر امروز صفحه‌ی دیگری در آن نشانی باشد، همان صفحه باز می‌شود.",
+          "If an exact rule or a pattern covers the address, that one applies. If another page lives at the address today, that page opens."
+        ]
+      },
+      "why": "A rule for old addresses is a redirect like the others, at the same address: the redirect's own page and form say what is different about it."
+    },
+    {
+      "to": "views.redirect.more",
+      "entry": {
+        "label": ["حذف قانون", "Delete the rule"],
+        "icon": "trash",
+        "tone": "bad",
+        "to": "dialog:deleteAddressRule",
+        "op": "deleteRedirect",
+        "perm": "links.destroy"
+      },
+      "why": "A rule for old addresses is a redirect like the others, at the same address: the redirect's own page and form say what is different about it."
+    },
+    {
+      "to": "views.redirectEdit.sections.0.fields",
+      "index": 0,
+      "entry": {
+        "k": "covers",
+        "label": ["برای", "Covers"],
+        "type": "readonly",
+        "value": ["نوع محتوای «محصول»", "Content type Product"],
+        "help": ["نشانی‌هایش از اینجا عوض نمی‌شوند.", "Its addresses are not changed here."]
+      },
+      "why": "A rule for old addresses is a redirect like the others, at the same address: the redirect's own page and form say what is different about it."
+    },
+    {
+      "to": "ops",
+      "entry": "runReport",
+      "why": "A short link's campaigns come from a report."
+    },
+    {
+      "to": "ops",
+      "entry": "listContentTypes",
+      "why": "The page a rule's type is on is offered to whoever may read it."
+    },
+    {
+      "to": "views.redirects.rowActions",
+      "entry": {
+        "label": ["حذف قانون", "Delete the rule"],
+        "icon": "trash",
+        "tone": "bad",
+        "to": "dialog:deleteAddressRule",
+        "op": "deleteRedirect",
+        "perm": "links.destroy"
+      },
+      "why": "A rule for old addresses is a redirect like the others, at the same address: the redirect's own page and form say what is different about it."
     }
   ],
   "omit": [
     {
       "at": "views.redirects.views",
-      "why": "Saved views come with their own control; the filters reach the same rows until then."
+      "why": "The tabs are the binding's: each is a filter the server counts."
     },
     {
       "at": "views.notFound.views",
-      "why": "Saved views come with their own control; the filters reach the same rows until then."
+      "why": "The Status filter above the list says the same."
     },
     {
       "at": "views.shortLinks.views",
@@ -192,10 +260,6 @@
       "why": "The contract gives a link's key and not its full address. The QR code holds the address."
     },
     {
-      "at": "views.shortLink.tabs.clicks.main.campaigns-utm-source",
-      "why": "The contract counts clicks by day and not by campaign."
-    },
-    {
       "at": "views.shortLink.tabs.clicks.main.clicks-per-day-last-30-days.actions.30-days",
       "why": "The chart shows the last thirty days. Another window comes with a control for it."
     },
@@ -204,20 +268,40 @@
       "why": "The tab beside it has them."
     },
     {
-      "at": "views.check.tabs.broken.main.broken-links.rowActions.open-the-address",
-      "why": "The page has no action that leaves the panel. The address stands in the row."
-    },
-    {
       "at": "dialogs.qr.blocks",
       "why": "The code is saved as a file. The panel does not draw a picture that an answer holds."
+    },
+    {
+      "at": "views.addressRule",
+      "why": "A rule for old addresses is a redirect like the others, at the same address: the redirect's own page and form say what is different about it."
+    },
+    {
+      "at": "views.addressEdit",
+      "why": "A rule for old addresses is a redirect like the others, at the same address: the redirect's own page and form say what is different about it."
+    },
+    {
+      "at": "views.redirects.filters.updated",
+      "why": "A list sends one pair of days, which is when a rule was made."
+    },
+    {
+      "at": "dialogs.nfRuleExists.blocks",
+      "why": "Drawn by the dialog itself, from the rule there is."
+    },
+    {
+      "at": "dialogs.nfRuleExists.callout",
+      "why": "The server's own sentence stands there."
+    },
+    {
+      "at": "views.redirects.rowActions.open-2",
+      "why": "A rule for old addresses is a redirect like the others, at the same address: the redirect's own page and form say what is different about it."
+    },
+    {
+      "at": "views.redirects.rowActions.code-and-note",
+      "why": "A rule for old addresses is a redirect like the others, at the same address: the redirect's own page and form say what is different about it."
     }
   ],
   "text": {
     "views.redirect.title": ["تغییر مسیر", "Redirect"],
-    "views.redirect.callout.body": [
-      "تا وقتی این قانون هست، نشانی {path} «پیدا نشد» می‌دهد، حتی اگر الگویی آن را بپوشاند.",
-      "While this rule exists, {path} answers “not found” even if a pattern would cover it."
-    ],
     "views.redirectForm.subtitle": [
       "از درخواست بعدی، نشانی قدیمی به جای تازه می‌رود. رشتهٔ پرس‌وجو منتقل نمی‌شود.",
       "From the next request the old address leads to the new one. The query string is not carried."
@@ -244,7 +328,22 @@
     "dialogs.deleteShort.body": [
       "هر کد چاپ‌شده «پیدا نشد» می‌دهد و شمار کلیک‌ها ({count, number}) از بین می‌رود. کلید کنار گذاشته می‌شود و فقط همین سازمان می‌تواند دوباره بسازدش. بهتر: متوقف کنید یا مقصد را عوض کنید.",
       "Every printed code answers “not found” and the click count ({count, number}) is lost. The key is retired; only this organisation can mint it again. Better: pause it or change the target."
-    ]
+    ],
+    "views.redirect.tabs.rule.side.this-rule-follows-the-page-address-of-product.title": [
+      "این قانون از نشانی صفحه‌ها پیروی می‌کند",
+      "This rule follows a page address"
+    ],
+    "views.redirect.tabs.rule.side.this-rule-follows-the-page-address-of-product.action.label": [
+      "باز کردن آن نوع یا طبقه‌بندی",
+      "Open that type or taxonomy"
+    ],
+    "dialogs.deleteAddressRule.title": ["حذف «{name}»؟", "Delete “{name}”?"],
+    "dialogs.deleteAddressRule.body": [
+      "نشانی‌های قدیمی، اگر قانون دیگری آن‌ها را نپوشاند، از درخواست بعدی «پیدا نشد» می‌دهند و شمارش بازدید ({count, number}) پاک می‌شود. این قانون دستی ساخته نمی‌شود؛ فقط با تغییر دوباره‌ی نشانی صفحه‌ها برمی‌گردد. برای توقف موقت، متوقفش کنید.",
+      "From the next request the old addresses answer “not found” unless another rule covers them, and the hit count ({count, number}) is lost. This rule cannot be made by hand; it returns only when the page address changes again. To stop it for now, pause it."
+    ],
+    "dialogs.nfRuleExists.confirm.label": ["کنار گذاشتن", "Dismiss"],
+    "views.check.tabs.broken.side.what-was-read.body": ["{coverage}", "{coverage}"]
   },
   "words": {
     "exact": ["دقیق", "Exact"],
@@ -308,6 +407,24 @@
     "count-short-links": [
       "{count, plural, other {# پیوند}}",
       "{count, plural, one {# link} other {# links}}"
-    ]
+    ],
+    "old-addresses-of": ["نشانی‌های قدیمی «{name}»", "Old addresses of {name}"],
+    "address-today": ["نشانی امروز همان صفحه", "The page’s address today"],
+    "old-addresses": ["نشانی‌های قدیمی", "Old addresses"],
+    "covers-type": ["نوع محتوای «{name}»", "Content type {name}"],
+    "covers-vocabulary": ["طبقه‌بندی «{name}»", "Taxonomy {name}"],
+    "tab-manual": ["دستی", "Manual"],
+    "tab-automatic": ["خودکار", "Automatic"],
+    "tab-patterns": ["الگو", "Patterns"],
+    "tab-addresses": ["نشانی‌های قدیمی", "Old addresses"],
+    "tab-paused": ["متوقف", "Paused"],
+    "no-campaign": ["بدون نام", "No name"],
+    "other-campaigns": ["بقیه‌ی کمپین‌ها", "Other campaigns"],
+    "no-clicks-yet": ["در این بازه کلیکی نبوده است.", "Nobody clicked it in this window."],
+    "open-rule": ["باز کردن آن قانون", "Open that rule"],
+    "rule-from": ["از", "From"],
+    "rule-to": ["به", "To"],
+    "rule-unread": ["خوانده نشد", "Could not be read"],
+    "no-coverage": ["سرور نگفته چه چیزی خوانده شده است.", "The server did not say what was read."]
   }
 }

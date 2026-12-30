@@ -152,6 +152,11 @@ function FormDialog({
                 // The form has gone, and must not say that anything was saved.
                 return new Promise<never>(() => {});
               }
+              const said = isAppError(error) && error.key && binding.refusals?.[error.key];
+              if (said && isAppError(error)) {
+                tools.open(said, { error, record: subject.record }, subject.name);
+                return new Promise<never>(() => {});
+              }
               throw error;
             }
             onClose();

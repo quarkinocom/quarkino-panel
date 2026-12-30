@@ -26,7 +26,7 @@ import { CoveragePage } from "./CoveragePage";
 import { ImportDialog } from "./ImportDialog";
 import { KindsDialog } from "./KindsDialog";
 import { LeftOut } from "./LeftOut";
-import { NotPriced, refusedRun } from "./RunRefused";
+import { NotPriced, refusedRun } from "./run-refused";
 import { QuoteDialog, type Quote } from "./QuoteDialog";
 import { RecordForm } from "./RecordForm";
 import { RunProgress } from "./RunProgress";

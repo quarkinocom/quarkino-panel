@@ -9,6 +9,7 @@ import {
   getRedirect,
   getShortLink,
   getShortLinkQrCode,
+  listContentTypes,
   listEntries,
   listLinkCheckResults,
   listLinkChecks,
@@ -18,6 +19,7 @@ import {
   listShortLinks,
   redirectNotFoundUrl,
   restoreNotFoundUrl,
+  runReport,
   startLinkCheck,
   updateRedirect,
   updateShortLink,
@@ -38,6 +40,7 @@ export const config: PageConfig = {
     getRedirect,
     getShortLink,
     getShortLinkQrCode,
+    listContentTypes,
     listEntries,
     listLinkCheckResults,
     listLinkChecks,
@@ -47,6 +50,7 @@ export const config: PageConfig = {
     listShortLinks,
     redirectNotFoundUrl,
     restoreNotFoundUrl,
+    runReport,
     startLinkCheck,
     updateRedirect,
     updateShortLink,
@@ -165,18 +169,18 @@ export const config: PageConfig = {
           to: "view:redirectEdit",
         },
         {
-          id: "pause",
-          label: "views.redirects.rowActions.pause.label",
-          icon: "pause",
-          operation: updateRedirect,
-          toast: "views.redirects.rowActions.pause.toast",
-        },
-        {
           id: "resume",
           label: "views.redirects.rowActions.resume.label",
           icon: "play",
           operation: updateRedirect,
           toast: "views.redirects.rowActions.resume.toast",
+        },
+        {
+          id: "pause",
+          label: "views.redirects.rowActions.pause.label",
+          icon: "pause",
+          operation: updateRedirect,
+          toast: "views.redirects.rowActions.pause.toast",
         },
         {
           id: "delete",
@@ -185,6 +189,22 @@ export const config: PageConfig = {
           tone: "danger",
           operation: deleteRedirect,
           to: "dialog:deleteRedirect",
+        },
+        {
+          id: "delete-2",
+          label: "views.redirects.rowActions.delete-2.label",
+          icon: "trash",
+          tone: "danger",
+          operation: deleteRedirect,
+          to: "dialog:deleteAddressRule",
+        },
+        {
+          id: "delete-the-rule",
+          label: "views.redirects.rowActions.delete-the-rule.label",
+          icon: "trash",
+          tone: "danger",
+          operation: deleteRedirect,
+          to: "dialog:deleteAddressRule",
         },
       ],
       open: "view:redirect",
@@ -238,12 +258,20 @@ export const config: PageConfig = {
           operation: deleteRedirect,
           to: "dialog:deleteRedirect",
         },
+        {
+          id: "delete-the-rule",
+          label: "views.redirect.more.delete-the-rule.label",
+          icon: "trash",
+          tone: "danger",
+          operation: deleteRedirect,
+          to: "dialog:deleteAddressRule",
+        },
       ],
       callout: {
         id: "callout",
         type: "callout",
         title: "views.redirect.callout.title",
-        tone: "warning",
+        tone: "info",
         body: "views.redirect.callout.body",
       },
       tabs: [
@@ -300,11 +328,32 @@ export const config: PageConfig = {
           ],
           side: [
             {
-              id: "hit-counts-run-low",
+              id: "this-rule-follows-the-page-address-of-product",
               type: "callout",
-              title: "views.redirect.tabs.rule.side.hit-counts-run-low.title",
+              title:
+                "views.redirect.tabs.rule.side.this-rule-follows-the-page-address-of-product.title",
               tone: "info",
-              body: "views.redirect.tabs.rule.side.hit-counts-run-low.body",
+              body: "views.redirect.tabs.rule.side.this-rule-follows-the-page-address-of-product.body",
+              action: {
+                id: "open-the-type-product",
+                label:
+                  "views.redirect.tabs.rule.side.this-rule-follows-the-page-address-of-product.action.label",
+                icon: "external",
+              },
+            },
+            {
+              id: "hand-made-rules-come-first",
+              type: "callout",
+              title: "views.redirect.tabs.rule.side.hand-made-rules-come-first.title",
+              tone: "info",
+              body: "views.redirect.tabs.rule.side.hand-made-rules-come-first.body",
+            },
+            {
+              id: "hit-count",
+              type: "callout",
+              title: "views.redirect.tabs.rule.side.hit-count.title",
+              tone: "info",
+              body: "views.redirect.tabs.rule.side.hit-count.body",
             },
           ],
         },
@@ -438,22 +487,46 @@ export const config: PageConfig = {
           title: "views.redirectEdit.sections.rule.title",
           fields: [
             {
+              id: "covers",
+              label: "views.redirectEdit.sections.rule.fields.covers.label",
+              kind: "readonly",
+              help: "views.redirectEdit.sections.rule.fields.covers.help",
+            },
+            {
               id: "sourcePath",
               label: "views.redirectEdit.sections.rule.fields.sourcePath.label",
               kind: "text",
               ltr: true,
             },
             {
-              id: "target",
-              label: "views.redirectEdit.sections.rule.fields.target.label",
-              kind: "text",
-              ltr: true,
+              id: "matchKind",
+              label: "views.redirectEdit.sections.rule.fields.matchKind.label",
+              kind: "select",
+              width: "half",
+              options: [
+                {
+                  id: "one-address",
+                  label:
+                    "views.redirectEdit.sections.rule.fields.matchKind.options.one-address.label",
+                },
+                {
+                  id: "pattern",
+                  label: "views.redirectEdit.sections.rule.fields.matchKind.options.pattern.label",
+                },
+              ],
             },
             {
               id: "sortOrder",
               label: "views.redirectEdit.sections.rule.fields.sortOrder.label",
               kind: "number",
+              width: "half",
               help: "views.redirectEdit.sections.rule.fields.sortOrder.help",
+            },
+            {
+              id: "target",
+              label: "views.redirectEdit.sections.rule.fields.target.label",
+              kind: "text",
+              ltr: true,
             },
             {
               id: "statusCode",
@@ -719,7 +792,7 @@ export const config: PageConfig = {
                 {
                   id: "e",
                   label: "views.check.tabs.broken.main.broken-links.columns.e.label",
-                  kind: "code",
+                  kind: "text",
                 },
                 {
                   id: "t",
@@ -732,6 +805,12 @@ export const config: PageConfig = {
                   id: "open-the-entry",
                   label:
                     "views.check.tabs.broken.main.broken-links.rowActions.open-the-entry.label",
+                  icon: "external",
+                },
+                {
+                  id: "open-the-address",
+                  label:
+                    "views.check.tabs.broken.main.broken-links.rowActions.open-the-address.label",
                   icon: "external",
                 },
               ],
@@ -940,6 +1019,26 @@ export const config: PageConfig = {
               title: "views.shortLink.tabs.clicks.main.clicks-per-day-last-30-days.title",
               note: "views.shortLink.tabs.clicks.main.clicks-per-day-last-30-days.note",
             },
+            {
+              id: "campaigns",
+              type: "custom",
+              design: "bars",
+              title: "views.shortLink.tabs.clicks.main.campaigns.title",
+              actions: [
+                {
+                  id: "refresh",
+                  label: "views.shortLink.tabs.clicks.main.campaigns.actions.refresh.label",
+                  icon: "refresh",
+                  operation: runReport,
+                },
+              ],
+            },
+            {
+              id: "callout",
+              type: "callout",
+              tone: "info",
+              body: "views.shortLink.tabs.clicks.main.callout.body",
+            },
           ],
           side: [
             {
@@ -1071,6 +1170,13 @@ export const config: PageConfig = {
           tone: "info",
           body: "views.shortLinkForm.side.callout.body",
         },
+        {
+          id: "if-the-key-is-taken",
+          type: "callout",
+          title: "views.shortLinkForm.side.if-the-key-is-taken.title",
+          tone: "info",
+          body: "views.shortLinkForm.side.if-the-key-is-taken.body",
+        },
       ],
       submit: {
         id: "submit",
@@ -1170,6 +1276,18 @@ export const config: PageConfig = {
       },
       toast: "dialogs.deleteRedirect.toast",
     },
+    deleteAddressRule: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.deleteAddressRule.title",
+      body: "dialogs.deleteAddressRule.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.deleteAddressRule.confirm.label",
+        operation: deleteRedirect,
+      },
+      toast: "dialogs.deleteAddressRule.toast",
+    },
     nfRedirect: {
       kind: "form",
       icon: "external",
@@ -1214,6 +1332,18 @@ export const config: PageConfig = {
         operation: redirectNotFoundUrl,
       },
       toast: "dialogs.nfRedirect.toast",
+    },
+    nfRuleExists: {
+      kind: "confirm",
+      icon: "alert",
+      title: "dialogs.nfRuleExists.title",
+      body: "dialogs.nfRuleExists.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.nfRuleExists.confirm.label",
+        operation: dismissNotFoundUrl,
+      },
+      toast: "dialogs.nfRuleExists.toast",
     },
     startCheck: {
       kind: "confirm",

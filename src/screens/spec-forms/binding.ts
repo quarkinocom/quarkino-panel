@@ -19,7 +19,7 @@ import type {
   RecordBinding,
 } from "@/lib/pages/binding";
 
-import { ClearTranslationDialog, translateDialog } from "../translation/TranslateDialogs";
+import { ClearTranslationDialog, translateDialog } from "../translation/translate-dialogs";
 import { Coverage } from "./Coverage";
 import { Groups } from "./Groups";
 import { KEY_TYPES, thisForm, typeOptions } from "./spec-forms";
