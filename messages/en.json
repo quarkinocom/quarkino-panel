@@ -25820,6 +25820,11 @@
               "label": "New schedule"
             }
           },
+          "filters": {
+            "on-or-off": {
+              "label": "On or off"
+            }
+          },
           "columns": {
             "name": {
               "label": "Name"
@@ -25827,7 +25832,7 @@
             "cad": {
               "label": "Repeats"
             },
-            "to": {
+            "rcpt": {
               "label": "Recipients"
             },
             "next": {
@@ -25838,6 +25843,9 @@
             },
             "by": {
               "label": "Made by"
+            },
+            "org": {
+              "label": "Organisation"
             },
             "on": {
               "label": "On"
@@ -25879,6 +25887,10 @@
             "switch-off": {
               "label": "Switch off"
             },
+            "switch-on": {
+              "label": "Switch on",
+              "toast": "Switched on"
+            },
             "open-the-report": {
               "label": "Open the report"
             },
@@ -25903,7 +25915,7 @@
                   }
                 },
                 "callout": {
-                  "body": "The file link opens only in a browser where that recipient is signed in to the panel."
+                  "body": "Each recipient also has their own file on the Exports page. The link in the email opens the download page of the panel, after signing in if needed. It opens for that recipient only."
                 }
               },
               "label": "Overview",
@@ -25931,6 +25943,20 @@
                     }
                   }
                 },
+                "alert": {
+                  "title": "Alert",
+                  "rows": {
+                    "figure-watched": {
+                      "label": "Figure watched"
+                    },
+                    "compared-with": {
+                      "label": "Compared with"
+                    },
+                    "tells-you-when": {
+                      "label": "Tells you when"
+                    }
+                  }
+                },
                 "when": {
                   "title": "When",
                   "rows": {
@@ -25945,26 +25971,6 @@
                     },
                     "last-run": {
                       "label": "Last run"
-                    }
-                  }
-                },
-                "alert-band": {
-                  "title": "Alert band",
-                  "rows": {
-                    "figure-watched": {
-                      "label": "Figure watched"
-                    },
-                    "compared-with": {
-                      "label": "Compared with"
-                    },
-                    "below": {
-                      "label": "Below"
-                    },
-                    "above": {
-                      "label": "Above"
-                    },
-                    "re-alert": {
-                      "label": "Re-alert"
                     }
                   }
                 }
@@ -26003,7 +26009,7 @@
           "subtitle": "Each recipient gets their own file, with their own rights. The window is relative: the last few days, ending yesterday.",
           "side": {
             "callout": {
-              "body": "It runs with your rights. If you lose them it is switched off and administrators are told."
+              "body": "It runs with your rights. If you lose them in this organisation it is switched off, and the people there who hold the right are told."
             }
           },
           "sections": {
@@ -26078,7 +26084,7 @@
             },
             "recipients": {
               "title": "Recipients",
-              "description": "Up to 50. Each must be allowed to run this report.",
+              "description": "Up to 50. Each must be an active member of this organisation and allowed to run this report.",
               "fields": {
                 "recipientIds": {
                   "label": "Recipients"
@@ -26087,12 +26093,23 @@
             },
             "alert-optional": {
               "title": "Alert (optional)",
-              "description": "When the figure leaves the band, every recipient is told once.",
+              "description": "When the figure leaves the band, recipients who see the same figure are told once, and once more when it comes back.",
               "fields": {
                 "anomaly": {
                   "label": "Watch a figure"
                 },
                 "metric": {
+                  "options": {
+                    "gross-revenue": {
+                      "label": "Gross revenue"
+                    },
+                    "net-revenue": {
+                      "label": "Net revenue"
+                    },
+                    "orders": {
+                      "label": "Orders"
+                    }
+                  },
                   "label": "Figure"
                 },
                 "comparison": {
@@ -26156,7 +26173,7 @@
           "title": "Export “{name}”",
           "body": "The same window and filters go into the file. It is built as a job under Exports → My jobs.",
           "callout": {
-            "body": "Headers are always English. Amounts come in minor units beside a currency code."
+            "body": "Headers are always English. Amounts come in minor units beside a currency code. Each person may build 30 files an hour."
           },
           "confirm": {
             "label": "Build the file"
@@ -26204,11 +26221,18 @@
         },
         "noteDelete": {
           "title": "Remove this note?",
-          "body": "Removal is final and leaves no trace. Replies to it stay where they are.",
+          "body": "Removal is final. Every reply under this note is removed too.",
           "confirm": {
             "label": "Remove"
           },
           "toast": "Note removed"
+        },
+        "creatorLacksRight": {
+          "title": "“{name}” was not switched on",
+          "body": "{reason}",
+          "confirm": {
+            "label": "Make a new one"
+          }
         },
         "schedOff": {
           "title": "Switch “{name}” off?",
@@ -26228,11 +26252,6 @@
         }
       },
       "words": {
-        "category-commerce": "Sales",
-        "category-catalog": "Stock and catalogue",
-        "category-people": "Customers",
-        "category-tax": "Tax",
-        "category-operations": "Operations",
         "can-compare": "Compare",
         "can-alert": "Alerts",
         "can-open": "Opens records",
@@ -26344,7 +26363,6 @@
         "no-runs": "It has not run yet",
         "creator": "Creator",
         "recipients-note": "Each file is made with its recipient’s own rights, and its link opens for them alone.",
-        "once": "Once, until it comes back",
         "percent-of": "{value, number}%",
         "last-run-was": "Last run: {outcome}",
         "last-run-line": "{when} · {outcome} · {delivered, number} delivered, {refused, number} refused",
@@ -26462,7 +26480,23 @@
         "count-total": "{count, plural, one {# report} other {# reports}}",
         "count-schedules": "{count, plural, one {# schedule} other {# schedules}}",
         "figure-on": "On",
-        "figure-off": "Off"
+        "figure-off": "Off",
+        "totals": "Totals of the window, per currency",
+        "totals-title": "Each currency has its own total",
+        "totals-body": "Currencies are never added together or converted. To read one, filter the report by it.",
+        "col-currency": "Currency",
+        "col-undated": "Refunds with no date",
+        "has-personal": "Personal columns",
+        "not-allowed": "{name} · may not run this report",
+        "open-twin": "Open “{name}”",
+        "of-other-title": "This schedule belongs to “{name}”",
+        "of-other-body": "Here it can only be read. To edit, switch off or delete it, switch to that organisation.",
+        "act-in": "Act in “{name}”",
+        "make-new": "Make a new one",
+        "wait-minutes": "{minutes, plural, one {No new file for # minute.} other {No new file for # minutes.}} The files you built earlier are on the Exports page.",
+        "tell-below": "It is more than {value, number}% below",
+        "tell-above": "It is more than {value, number}% above",
+        "tell-either": "It is more than {below, number}% below or {above, number}% above"
       }
     },
     "platform": {

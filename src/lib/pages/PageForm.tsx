@@ -11,7 +11,7 @@ import { useApi } from "@/lib/api/react/hooks";
 import { RefusedInside } from "@/lib/forms/refused-inside";
 import type { FieldMetadata, FormValues } from "@/lib/forms/types";
 
-import type { FieldBinding, FieldBindings } from "./binding";
+import type { FieldBinding, FieldBindings, FieldChoice } from "./binding";
 import { useChoices } from "./choices";
 import { fieldMetadata, registerPageFields } from "./fields";
 import { usePage } from "./PageProvider";
@@ -149,6 +149,20 @@ export function PageForm({
   const { byId, failed } = useChoices(asked, about, now);
   const services = useSearch(groups, bindings, about);
 
+  // By property, the options a refusal was about: each says so until the next save.
+  const [refusedOptions, setRefusedOptions] = React.useState<
+    Readonly<Record<string, readonly string[]>>
+  >({});
+  const marked = (binding: FieldBinding, choices: readonly FieldChoice[] | undefined) =>
+    choices?.map((choice) =>
+      refusedOptions[binding.name]?.includes(choice.value)
+        ? {
+            ...choice,
+            label: reading.words(binding.refusedOptions!.words, { name: choice.label }),
+          }
+        : choice,
+    );
+
   const pathOf = new Map<string, string>();
   const drawn: FieldBinding[] = [];
   const fields = groups.flatMap((group): FieldMetadata[] => {
@@ -160,7 +174,7 @@ export function PageForm({
       return fieldMetadata(field, binding, {
         t,
         editing,
-        choices: byId[field.id],
+        choices: marked(binding, byId[field.id]),
         chosen: binding.choices?.search?.chosen?.(about as never, reading),
         reading,
         about,
@@ -189,10 +203,21 @@ export function PageForm({
   const [inside, setInside] = React.useState<Readonly<Record<string, string>>>({});
   const submit = async (values: FormValues) => {
     setInside({});
+    setRefusedOptions({});
     try {
       await onSubmit(flattened(values));
     } catch (error) {
       if (isAppError(error) && error.fields) setInside(error.fields);
+      if (isAppError(error)) {
+        setRefusedOptions(
+          Object.fromEntries(
+            drawn.flatMap(({ name, refusedOptions: about }) => {
+              const values = about?.of(error) ?? [];
+              return values.length > 0 ? [[name, values]] : [];
+            }),
+          ),
+        );
+      }
       throw isAppError(error) ? placeRefusal(error, pathOf, drawn) : error;
     }
   };

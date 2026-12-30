@@ -75,6 +75,30 @@ const REPORTS: Report[] = [
     openPeriodTtlSeconds: 300,
   },
   {
+    key: "commerce.tax_by_period",
+    label: "VAT by period",
+    labelKey: null,
+    description: "Net and tax per period, per currency.",
+    descriptionKey: null,
+    category: "tax",
+    permission: "tax.report",
+    filterSchema: { type: "object", properties: {} },
+    defaultRangeDays: 90,
+    granularities: ["month"],
+    columns: [
+      plain("period", "Period"),
+      plain("currency", "Currency"),
+      plain("orders", "Orders", "integer"),
+      money("netMinor", "Net"),
+      money("taxMinor", "Tax"),
+    ],
+    series: [],
+    alertMetrics: [],
+    heavy: false,
+    scoped: false,
+    openPeriodTtlSeconds: 300,
+  },
+  {
     key: "commerce.best_sellers",
     label: "Best sellers",
     description: "What sold most in the window.",
@@ -137,6 +161,20 @@ const REPORTS: Report[] = [
   },
 ];
 
+/** The catalogue's own headings, in its order. */
+const CATEGORIES = [
+  { key: "commerce", label: "Sales", labelKey: "report.category.commerce" },
+  { key: "tax", label: "Tax", labelKey: "report.category.tax" },
+  { key: "people", label: "Customers", labelKey: "report.category.people" },
+];
+
+/** Settled in more currencies than one. */
+const VAT_REPORT = "commerce.tax_by_period";
+const VAT = [
+  { period: "2026-11", currency: "AED", orders: 12, netMinor: 920_000, taxMinor: 46_000 },
+  { period: "2026-12", currency: "EUR", orders: 41, netMinor: 740_000, taxMinor: 140_600 },
+];
+
 const MONTHS = [
   { period: "2026-10", orders: 118, netMinor: 940_000, currency: "EUR" },
   { period: "2026-11", orders: 131, netMinor: 1_020_000, currency: "EUR" },
@@ -188,6 +226,11 @@ const seedNotes = (): Note[] => [
   },
 ];
 
+const LOST_RIGHT = "transfer.schedule.reason.creator_lost_right";
+/** The organisation the operator acts in, and one more they may read. */
+const HERE = { id: "org_ws-north", name: "North" };
+const SOUTH = { id: "org_ws-south", name: "South" };
+
 const seedSchedules = (): Schedule[] => [
   {
     id: "rsc_weekly",
@@ -201,6 +244,7 @@ const seedSchedules = (): Schedule[] => [
     granularity: "day",
     calendar: null,
     filters: { currency: "EUR" },
+    organization: HERE,
     format: "CSV",
     isEnabled: true,
     nextRunAt: "2026-12-28T02:30:00.000Z",
@@ -252,6 +296,34 @@ const seedSchedules = (): Schedule[] => [
     },
     disabledAt: "2026-12-10T04:30:00.000Z",
     disabledReason: "its creator may no longer run this report",
+    disabledReasonKey: LOST_RIGHT,
+    disabledReasonParams: { permission: "catalog.report" },
+    organization: HERE,
+    createdById: AMIR.id,
+    createdBy: AMIR,
+    recipients: [{ userId: "usr_amir", email: "amir@example.com" }],
+    anomalyRule: null,
+  },
+  {
+    id: "rsc_south",
+    name: "Monthly VAT",
+    reportKey: VAT_REPORT,
+    cadence: "MONTHLY",
+    dayOfWeek: null,
+    dayOfMonth: 1,
+    sendAtMinute: 420,
+    rangeDays: 30,
+    granularity: null,
+    calendar: null,
+    filters: {},
+    format: "CSV",
+    isEnabled: true,
+    nextRunAt: "2027-01-01T03:30:00.000Z",
+    lastRunAt: null,
+    lastRun: null,
+    disabledAt: null,
+    disabledReason: null,
+    organization: SOUTH,
     createdById: AMIR.id,
     createdBy: AMIR,
     recipients: [{ userId: "usr_amir", email: "amir@example.com" }],
@@ -341,7 +413,9 @@ export function reportAnswers(): FixtureAnswer[] {
       ? MONTHS
       : report.key === "commerce.best_sellers"
         ? PRODUCTS
-        : CUSTOMERS;
+        : report.key === VAT_REPORT
+          ? VAT
+          : CUSTOMERS;
     const page = Number(query.page ?? 1);
     const pageSize = Number(query.pageSize ?? 20);
     const fresh = query.refresh === "hard";
@@ -383,6 +457,14 @@ export function reportAnswers(): FixtureAnswer[] {
             discretionaryDiscountNote: "Discretionary discounts are part of the coupon figure.",
           }
         : {},
+      ...(report.key === VAT_REPORT && {
+        totalsByCurrency: VAT.map(({ currency, netMinor, taxMinor }) => ({
+          currency,
+          netMinor,
+          taxMinor,
+          undatedRefundedMinor: 0,
+        })),
+      }),
       ...(compared && {
         comparison: {
           mode: query.compare,
@@ -438,7 +520,20 @@ export function reportAnswers(): FixtureAnswer[] {
       );
     }
     if (schedules.some(({ id, name }) => id !== keep.id && name === given.name)) {
-      return refuse(409, "CONFLICT", "report_schedule.duplicate", "There is such a schedule.");
+      const twin = schedules.find(({ name }) => name === given.name)!;
+      return refuse(409, "CONFLICT", "report_schedule.duplicate", "There is such a schedule.", {
+        schedule: { id: twin.id, name: twin.name },
+      });
+    }
+    if (given.recipientIds.includes("usr_reza")) {
+      const name = "Reza Akbari";
+      return refuse(
+        400,
+        "BAD_REQUEST",
+        "report_schedule.recipient_not_permitted",
+        `${name} may not run this report.`,
+        { recipients: [{ userId: "usr_reza", name }] },
+      );
     }
     const { recipientIds, ...own } = given;
     return {
@@ -460,7 +555,7 @@ export function reportAnswers(): FixtureAnswer[] {
     };
   };
   return [
-    [listReports, () => ok({ reports: REPORTS })],
+    [listReports, () => ok({ reports: REPORTS, categories: CATEGORIES })],
     [
       getReportRun,
       ({ params, query, body, locale }) => {
@@ -640,6 +735,14 @@ export function reportAnswers(): FixtureAnswer[] {
         const found = schedules.find(({ id }) => id === params.id);
         if (!found) return noSchedule();
         const isEnabled = body.enabled === true;
+        if (isEnabled && found.disabledReasonKey === LOST_RIGHT) {
+          return refuse(
+            409,
+            "CONFLICT",
+            "report_schedule.creator_lacks_right",
+            "They no longer hold catalog.report here. Somebody who holds it must make a new one.",
+          );
+        }
         const schedule: Schedule = {
           ...found,
           isEnabled,

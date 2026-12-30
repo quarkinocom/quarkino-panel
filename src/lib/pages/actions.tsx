@@ -10,8 +10,9 @@ import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/toast";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { isAppError } from "@/lib/api/app-error";
+import { useSession } from "@/lib/api/react/SessionProvider";
 
-import type { PageBinding } from "./binding";
+import type { ActionRefused, PageBinding } from "./binding";
 import { PageIcon } from "./icons";
 import { operationOf, usePage, type Subject } from "./PageProvider";
 import type { PageAction, PageConfig } from "./schema";
@@ -48,13 +49,15 @@ export function usePageActions() {
   const tPages = useTranslations("pages");
   const useKnown = binding.useKnown ?? nothingKnown;
   const known = useKnown();
+  const { workspaceId } = useSession();
+  const place = { workspaceId };
 
   const available = (action: PageAction, subject: Subject): boolean =>
     offered(operationOf(config, action)) &&
     // One that opens a dialog also needs what the dialog calls.
     (!action.to?.startsWith("dialog:") ||
       offered(operationOf(config, { ...action, operation: undefined }))) &&
-    (binding.actions?.[action.id]?.when?.(subject.record, known) ?? true) &&
+    (binding.actions?.[action.id]?.when?.(subject.record, known, place) ?? true) &&
     binding.actions?.[action.id]?.copies?.(subject.record, reading) !== null &&
     // One that opens another screen, for a record that has nothing there; or a
     // page of this one that the record has none of.
@@ -78,10 +81,23 @@ export function usePageActions() {
   const call = async (action: PageAction, subject: Subject): Promise<void> => {
     const own = binding.actions?.[action.id];
     if (!action.operation) return;
-    const answer = await perform(
-      action.operation,
-      own?.request?.(subject.record, params, subject.query),
-    );
+    let answer: unknown;
+    try {
+      answer = await perform(
+        action.operation,
+        own?.request?.(subject.record, params, subject.query),
+      );
+    } catch (error) {
+      const leads = isAppError(error) && error.key ? own?.refusedTo?.[error.key] : undefined;
+      if (!leads || !isAppError(error)) throw error;
+      tools.open(
+        leads,
+        { record: subject.record, reason: error.message } satisfies ActionRefused<unknown>,
+        subject.name,
+      );
+      // The question gives way to the answer, and must not close it.
+      return new Promise<never>(() => {});
+    }
     // The browser says a file has come, and `perform` when it has not yet.
     const operation = action.operation;
     // A reversible action is done at once and offers its undo, rather than asking first.

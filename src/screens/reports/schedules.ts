@@ -12,13 +12,13 @@ import type {
   FieldBindings,
   FormBinding,
   ListBinding,
-  PageParams,
   Reading,
   RecordBinding,
   RecordSource,
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
+import { OfAnother } from "./OfAnother";
 import { Recipients } from "./Recipients";
 import {
   clockOf,
@@ -48,7 +48,7 @@ export const FIELDS: FieldBindings = {
       operation: listReports,
       params: () => ({}),
       pick: reportsOf,
-      choice: (report: Report, _page: PageParams, _about: never, reading: Reading) =>
+      choice: (report: Report) =>
         report.key ? { value: report.key, label: report.label ?? report.key ?? "" } : null,
     },
     errors: ["report.unknown_report"],
@@ -100,6 +100,14 @@ export const FIELDS: FieldBindings = {
       },
     },
     errors: ["report_schedule.no_recipients", "report_schedule.recipient_not_permitted"],
+    // The refusal names all of them at once, and each is marked where it is chosen.
+    refusedOptions: {
+      words: "not-allowed",
+      of: ({ details, key }) =>
+        key === "report_schedule.recipient_not_permitted" && Array.isArray(details?.recipients)
+          ? (details.recipients as { userId?: string }[]).flatMap(({ userId }) => userId ?? [])
+          : [],
+    },
   },
   anomaly: { name: "anomaly", errors: ["report_schedule.anomaly_rule_invalid"] },
   metric: {
@@ -137,6 +145,21 @@ export const THIS_SCHEDULE: RecordSource<Schedule> = {
   pick: ({ schedule }: Answer<"getReportSchedule">) => schedule,
 };
 
+/** The schedule that already sends the same thing to the same people, where a refusal names it. */
+export const twinOf: NonNullable<FormBinding<unknown>["leadsTo"]> = (
+  { details, key },
+  { words },
+) => {
+  const twin = details?.schedule as { id?: string; name?: string } | undefined;
+  return key === "report_schedule.duplicate" && twin?.id
+    ? {
+        label: words("open-twin", { name: twin.name ?? twin.id }),
+        view: "schedule",
+        params: { id: twin.id },
+      }
+    : null;
+};
+
 export const schedForm: FormBinding<Report> = {
   kind: "form",
   fields: FIELDS,
@@ -155,6 +178,7 @@ export const schedForm: FormBinding<Report> = {
     ...(report && { reportKey: report.key, rangeDays: report.defaultRangeDays ?? null }),
   }),
   request: (values) => ({ body: scheduleBody(values) }),
+  leadsTo: twinOf,
   after: ({ schedule }: Answer<"createReportSchedule">, tools) =>
     schedule?.id ? tools.go("schedule", { id: schedule.id }) : tools.go("schedules"),
 };
@@ -183,13 +207,23 @@ export const schedules: ListBinding<Schedule> = {
   rowId: ({ id }) => id ?? "",
   rowName: ({ name }) => name ?? "",
   rowParams: ({ id }) => ({ id: id ?? "" }),
+  filters: {
+    "on-or-off": {
+      key: "enabled",
+      options: ({ words }) => [
+        { value: "true", label: words("on") },
+        { value: "false", label: words("off") },
+      ],
+    },
+  },
   columns: {
     name: { value: ({ name, reportKey }) => ({ title: name ?? "", subtitle: reportKey }) },
     cad: { value: repeats },
-    to: { value: ({ recipients }) => recipients?.length },
+    rcpt: { value: ({ recipients }) => recipients?.length },
     next: { value: ({ isEnabled, nextRunAt }) => (isEnabled ? nextRunAt : null) },
     last: { value: lastOutcome },
     by: { value: ({ createdBy }) => createdBy?.displayName },
+    org: { value: ({ organization }) => organization?.name },
     on: {
       value: ({ isEnabled }) => isEnabled ?? false,
       toggle: { on: "switch-on", off: "switch-off" },
@@ -215,8 +249,13 @@ const runs: TableBlockBinding<ScheduleRun> = {
 const moment = (value: string | null | undefined, { locale }: Reading) =>
   value ? formatDateTime(value, { locale }) : null;
 
-const percent = (value: number | undefined, { words }: Reading) =>
-  value === undefined ? null : words("percent-of", { value });
+/** The band an alert watches, in one sentence. */
+function bandText({ anomalyRule }: Schedule, { words }: Reading): string | null {
+  const { belowPercent: below, abovePercent: above } = anomalyRule?.band ?? {};
+  if (below !== undefined && above !== undefined) return words("tell-either", { below, above });
+  if (below !== undefined) return words("tell-below", { value: below });
+  return above === undefined ? null : words("tell-above", { value: above });
+}
 
 /** Core's `errorKey` for a run that did not reach everyone, as the panel says it. */
 const RUN_ERRORS: Readonly<Record<string, string>> = {
@@ -305,7 +344,7 @@ export const schedule: RecordBinding<Schedule> = {
         "last-run": { value: lastRunText },
       },
     },
-    "overview.alert-band": {
+    "overview.alert": {
       kind: "fields",
       rows: {
         "figure-watched": { value: ({ anomalyRule }: Schedule) => anomalyRule?.metric },
@@ -313,19 +352,10 @@ export const schedule: RecordBinding<Schedule> = {
           value: ({ anomalyRule }: Schedule, { words }) =>
             anomalyRule && words(anomalyRule.comparison),
         },
-        below: {
-          value: ({ anomalyRule }: Schedule, reading) =>
-            percent(anomalyRule?.band.belowPercent, reading),
-        },
-        above: {
-          value: ({ anomalyRule }: Schedule, reading) =>
-            percent(anomalyRule?.band.abovePercent, reading),
-        },
-        "re-alert": {
-          value: ({ anomalyRule }: Schedule, { words }) => anomalyRule && words("once"),
-        },
+        "tells-you-when": { value: bandText },
       },
     },
+    "overview.code": { kind: "custom", Component: OfAnother },
     "overview.recipients": { kind: "custom", Component: Recipients },
     "overview.callout": { kind: "callout" },
     "runs.what-this-schedule-actually-did": runs,

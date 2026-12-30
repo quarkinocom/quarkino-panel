@@ -277,7 +277,7 @@ test("a refused run keeps the question on the page", async () => {
 test("a window the server refuses as backwards is said on the window, not as a failed page", async () => {
   report(REVENUE, { search: "from=2026-12-10&to=2026-12-01" });
   const question = await screen.findByRole("form", { name: "The question" });
-  assert.ok(await within(question).findByText("The first day has to come before the last."));
+  assert.ok(await within(question).findByText("The window starts after it ends."));
   assert.ok(screen.queryByRole("button", { name: "Try again" }) === null);
   assert.ok(screen.queryByRole("table", { name: "Revenue over time" }) === null);
 });
@@ -399,7 +399,12 @@ test("in Persian a report's filters and their choices are named in Persian", asy
 test("the categories are tabs with how many reports each holds, and a tab narrows the list", async () => {
   show(<ReportsScreen view="list" />);
   const all = await screen.findByRole("tab", { name: /^All/ });
-  assert.match(all.textContent ?? "", /3/);
+  assert.match(all.textContent ?? "", /4/);
+  // In the catalogue's own order and words.
+  assert.deepEqual(
+    screen.getAllByRole("tab").map((tab) => tab.textContent?.replace(/\d+/g, "").trim()),
+    ["All", "Sales", "Tax", "Customers"],
+  );
   const sales = screen.getByRole("tab", { name: /^Sales/ });
   assert.match(sales.textContent ?? "", /2/);
   assert.match(screen.getByRole("tab", { name: /^Customers/ }).textContent ?? "", /1/);
@@ -416,4 +421,84 @@ test("a report's description is cut to one line, and kept whole for a hover", as
   const description = within(row).getByText("What sold most in the window.").parentElement!;
   assert.ok(description.className.includes("line-clamp-1"));
   assert.equal(description.getAttribute("title"), description.textContent);
+});
+
+test("the totals of several currencies stand apart and are never added", async () => {
+  report("commerce.tax_by_period");
+  const totals = await screen.findByRole("table", { name: "Totals of the window, per currency" });
+  const rows = within(totals).getAllByRole("row");
+  assert.equal(rows.length, 3);
+  assert.match(rows[1]!.textContent ?? "", /^AED.*9,200.*460/);
+  assert.match(rows[2]!.textContent ?? "", /^EUR.*7,400.*1,406/);
+  assert.ok(screen.getByText("Each currency has its own total"));
+});
+
+test("a count of one currency is not shown as the whole window's when there are several", () => {
+  const several = answer({
+    meta: { windowCurrency: "EUR", windowNetMinor: 100, windowOrders: 4 },
+    totalsByCurrency: [
+      { currency: "EUR", orders: 4 },
+      { currency: "AED", orders: 9 },
+    ],
+  });
+  assert.deepEqual(
+    figuresOf(several, reading).map(({ id }) => id),
+    ["windowNetMinor"],
+  );
+});
+
+test("a schedule whose maker lost the right leads to a new one", async () => {
+  show(<ReportsScreen view="schedule" params={{ id: "rsc_monthly" }} />);
+  await screen.findByRole("heading", { level: 1, name: "Best sellers for buying" });
+  const menu = screen
+    .getAllByRole("button")
+    .find((one) => one.getAttribute("aria-haspopup") === "menu");
+  const direct = screen.queryByRole("button", { name: "Switch on" });
+  if (direct) fireEvent.click(direct);
+  else {
+    fireEvent.keyDown(menu!, { key: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Switch on" }));
+  }
+  const asked = await screen.findByRole("alertdialog");
+  fireEvent.click(within(asked).getByRole("button", { name: "Switch on" }));
+  assert.ok(await screen.findByText("“Best sellers for buying” was not switched on"));
+  assert.equal(
+    screen.getByRole("link", { name: "Make a new one" }).getAttribute("href"),
+    "/data/reports/schedules/new?report=commerce.best_sellers",
+  );
+});
+
+test("another organisation's schedule is only read, with the way to act there", async () => {
+  show(<ReportsScreen view="schedule" params={{ id: "rsc_south" }} />, {
+    workspaceId: "org_ws-north",
+  });
+  assert.ok(await screen.findByText("This schedule belongs to “South”"));
+  assert.ok(await screen.findByRole("button", { name: "Act in “South”" }));
+  assert.equal(screen.queryByRole("link", { name: "Edit" }), null);
+});
+
+test("a schedule that is there already is refused with the way to it", async () => {
+  show(<ReportsScreen view="schedEdit" params={{ id: "rsc_weekly" }} />);
+  fireEvent.change(await screen.findByDisplayValue("Weekly revenue"), {
+    target: { value: "Monthly VAT" },
+  });
+  fireEvent.submit(document.querySelector("form")!);
+  const twin = await screen.findByRole("link", { name: "Open “Monthly VAT”" });
+  assert.equal(twin.getAttribute("href"), "/data/reports/schedules/rsc_south");
+});
+
+test("an export over the hourly limit says when there can be one", async () => {
+  report(REVENUE, {
+    answer: ({ method, path }) =>
+      method === "POST" && path.endsWith("/export")
+        ? {
+            ...refusal(429, "RATE_LIMITED", "Too many files."),
+            retryAfter: "700",
+          }
+        : null,
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Export" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.submit(dialog.querySelector("form")!);
+  assert.ok(await within(dialog).findByText(/Too many files\. No new file for 12 minutes\./));
 });

@@ -163,6 +163,8 @@ function FormDialog({
                 const message = reading.words(own.words);
                 throw { ...(error as AppError), message, fields: { [own.field]: message } };
               }
+              const more = isAppError(error) && binding.saysAlso?.(error, reading);
+              if (more) throw { ...(error as AppError), message: `${error.message} ${more}` };
               throw error;
             }
             answered.current = binding.answered?.(answer as never) ?? {};

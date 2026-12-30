@@ -243,8 +243,52 @@ const TOTALS: Readonly<Record<string, string>> = {
 };
 const ISO_CURRENCY = /^[A-Z]{3}$/;
 
+export interface CurrencyTotals {
+  currency: string;
+  /** By the figure's name, a whole number: money in the currency's smallest unit, or a count. */
+  values: Readonly<Record<string, number>>;
+}
+export interface Totals {
+  columns: { key: string; label: string; money: boolean }[];
+  rows: CurrencyTotals[];
+}
+
+/**
+ * What the window came to in each currency, where there are several: nothing here
+ * adds them, for their sum is in none of them. A figure is called as the report's
+ * own column of it, and one with no name in the answer is left out.
+ */
+export function totalsOf({ columns, totalsByCurrency }: Result, { words }: Reading): Totals | null {
+  const rows = (totalsByCurrency ?? []).flatMap((raw) => {
+    const row = raw as Record<string, unknown>;
+    if (typeof row.currency !== "string") return [];
+    const values = Object.entries(row).filter(
+      (one): one is [string, number] => typeof one[1] === "number",
+    );
+    return { currency: row.currency, values: Object.fromEntries(values) };
+  });
+  if (rows.length < 2) return null;
+  const keys = [...new Set(rows.flatMap(({ values }) => Object.keys(values)))];
+  const drawn = keys.flatMap((key) => {
+    const own = columns.find((column) => column.key === key);
+    const label =
+      own?.label ??
+      // Only where there is any: it says that something is left out of every period.
+      (key === "undatedRefundedMinor" && rows.some(({ values }) => values[key])
+        ? words("col-undated")
+        : undefined);
+    return label ? [{ key, label, money: key.endsWith("Minor") }] : [];
+  });
+  return drawn.length > 0 ? { columns: drawn, rows } : null;
+}
+
 /** The totals the server gave for the whole window, with what it said they were before. */
-export function figuresOf({ meta, comparison }: Result, { words }: Reading): Figure[] {
+export function figuresOf(
+  { meta, comparison, totalsByCurrency }: Result,
+  { words }: Reading,
+): Figure[] {
+  // Of several currencies these are the figures of one, which a count does not say.
+  const several = (totalsByCurrency?.length ?? 0) > 1;
   const currency = [meta.windowCurrency, meta.seriesCurrency].find(
     (one): one is string => typeof one === "string" && ISO_CURRENCY.test(one),
   );
@@ -254,7 +298,7 @@ export function figuresOf({ meta, comparison }: Result, { words }: Reading): Fig
     // an amount without a currency is not an amount.
     if (!name || typeof value !== "number") return [];
     const money = id.endsWith("Minor");
-    if (money && !currency) return [];
+    if (money ? !currency : several) return [];
     const before = comparison?.deltas?.find(({ key }) => key === id);
     return {
       id,
@@ -376,11 +420,20 @@ export function openedBy(
 
 /* ----------------------------------------------------------------- catalogue */
 
-const CATEGORIES = ["commerce", "catalog", "people", "tax", "operations"];
+/** A report beside its category's heading, which only the catalogue as a whole says. */
+export type Listed = Report & { heading?: string };
 
-/** A module may bring a category of its own, and only its key says which. */
-export const categoryName = (category: string, { words }: Reading) =>
-  CATEGORIES.includes(category) ? words(`category-${category}`) : category;
+/** The catalogue in the order of its categories, each report with its category's own heading. */
+export function catalogued({ reports, categories }: Answer<"listReports">): Listed[] {
+  const place = new Map((categories ?? []).map(({ key, label }, at) => [key, { at, label }]));
+  const last = place.size;
+  return (reports ?? [])
+    .map((report) => ({ ...report, heading: place.get(report.category ?? "")?.label }))
+    .sort(
+      (a, b) =>
+        (place.get(a.category ?? "")?.at ?? last) - (place.get(b.category ?? "")?.at ?? last),
+    );
+}
 
 export function abilitiesOf(report: Report, { words }: Reading): Chip[] {
   const chip = (when: boolean | undefined, label: string, tone: Chip["tone"] = "neutral") =>

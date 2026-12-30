@@ -15,6 +15,14 @@ import { RecordActions } from "@/components/ui/record-actions";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { StatRow } from "@/components/ui/stat-row";
 import { StatusChip } from "@/components/ui/status-chip";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
 import { isAppError } from "@/lib/api/app-error";
 import {
@@ -31,7 +39,7 @@ import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
 import type { Answer } from "@/lib/api/shapes";
 import { formatDateTime, formatDayRange, formatNumber } from "@/lib/format";
 import { ReadFailure } from "@/lib/pages/blocks";
-import { PageHeaderActions, usePageHeading } from "@/lib/pages/own-heading";
+import { PageHeaderActions, PageHeaderChips, usePageHeading } from "@/lib/pages/own-heading";
 import { resourceOf, usePage, useRecord } from "@/lib/pages/PageProvider";
 import { fillPath } from "@/lib/pages/schema";
 
@@ -47,6 +55,7 @@ import {
   openedBy,
   queryOf,
   remarksOf,
+  totalsOf,
   ROWS,
   type Ask,
   type Opened,
@@ -126,6 +135,50 @@ function Figures({ result }: { result: Result }) {
           {words("against", { window: formatDayRange(before.from, before.to, { locale }) })}
         </p>
       )}
+    </Part>
+  );
+}
+
+/** What the window came to in each currency, a row for each and never a sum of them. */
+function CurrencyTotals({ result }: { result: Result }) {
+  const { reading } = usePage();
+  const { words, locale } = reading;
+  const totals = totalsOf(result, reading);
+  if (!totals) return null;
+  return (
+    <Part title={words("totals")}>
+      <Alert variant="info" title={words("totals-title")} message={words("totals-body")} />
+      <Table aria-label={words("totals")}>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{words("col-currency")}</TableHead>
+            {totals.columns.map(({ key, label }) => (
+              <TableHead key={key}>{label}</TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {totals.rows.map(({ currency, values }) => (
+            <TableRow key={currency}>
+              <TableCell>
+                <bdi dir="ltr">{currency}</bdi>
+              </TableCell>
+              {totals.columns.map(({ key, money }) => {
+                const value = values[key];
+                return (
+                  <TableCell key={key}>
+                    {value === undefined
+                      ? ""
+                      : money
+                        ? reading.money(value, currency)
+                        : formatNumber(value, { locale })}
+                  </TableCell>
+                );
+              })}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </Part>
   );
 }
@@ -261,7 +314,7 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
     { placeholderData: keepPreviousData },
     query,
   );
-  const rangeRefused = isRangeRefusal(error);
+  const rangeRefused = rangeRefusal(error);
 
   const computeAgain = async () => {
     setBusy(true);
@@ -289,6 +342,7 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
     <div className="flex flex-col gap-8" aria-busy={isPlaceholderData}>
       <Freshness result={result} ask={ask} />
       <Figures result={result} />
+      <CurrencyTotals result={result} />
       <Charts result={result} />
       <Rows
         report={report}
@@ -357,6 +411,11 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
         onAsk={onAsk}
         refused={rangeRefused}
       />
+      {report.columns?.some(({ personal }) => personal) && (
+        <PageHeaderChips>
+          <StatusChip tone="warning">{words("has-personal")}</StatusChip>
+        </PageHeaderChips>
+      )}
       {/* The report's own acts, in its page's header beside its name. */}
       <PageHeaderActions>
         <Button
@@ -413,9 +472,11 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
   );
 }
 
-/** A window whose start is after its end, refused by the server (a link can carry one). */
-const isRangeRefusal = (error: unknown) =>
-  isAppError(error) && error.status === 422 && Boolean(error.fields?.from ?? error.fields?.to);
+/** What the server says of a window whose start is after its end (a link can carry one). */
+const rangeRefusal = (error: unknown): string | undefined =>
+  isAppError(error) && error.status === 422
+    ? (error.fields?.from ?? error.fields?.to ?? undefined)
+    : undefined;
 
 /** One report: what it is asked, when its figures are from, and the figures. */
 export function ReportView() {

@@ -6,6 +6,7 @@ import {
   issueStorefrontKey,
   listOrganizationInvitations,
   listOrganizationMembers,
+  listMyOrganizations,
   listOrganizations,
   listStorefrontKeys,
   removeOrganizationMember,
@@ -16,6 +17,7 @@ import {
 } from "../generated/quarkino-operations.ts";
 import type { Answer, Row } from "../shapes.ts";
 import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
+import { FIXTURE_WORKSPACES } from "./workspaces.ts";
 
 type Org = NonNullable<Answer<"getOrganization">["organization"]>;
 type Member = Row<"listOrganizationMembers", "members">;
@@ -156,6 +158,20 @@ export function organizationAnswers(): FixtureAnswer[] {
     );
 
   return [
+    [
+      listMyOrganizations,
+      () =>
+        ok({
+          organizations: FIXTURE_WORKSPACES.map(({ id, name }, index) => ({
+            id: `org_${id}`,
+            key: id,
+            name,
+            isRoot: index === 0,
+            roleId: null,
+            status: "ACTIVE" as const,
+          })),
+        }),
+    ],
     [listOrganizations, (request) => paged("organizations", orgs, request)],
     [
       getOrganization,

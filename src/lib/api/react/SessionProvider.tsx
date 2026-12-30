@@ -31,6 +31,8 @@ interface SessionContextValue {
   /** Whether to draw the control that calls this operation. */
   offers: (operation: Operation) => Offer;
   signOut: () => Promise<void>;
+  /** The id of the workspace the operator acts in, as records carry it, where the backend says it. */
+  workspaceId: string | null;
 }
 
 const SessionContext = React.createContext<SessionContextValue | null>(null);
@@ -138,6 +140,7 @@ export function SessionProvider({
       canAll: (capabilities) => canAll(session, capabilities),
       canAny: (capabilities) => canAny(session, capabilities),
       offers: (operation) => offerOf(operation, access, experimental),
+      workspaceId: access?.workspaceId ?? null,
       signOut,
     }),
     [session, access, experimental, signOut],

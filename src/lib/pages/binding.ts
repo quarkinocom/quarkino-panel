@@ -272,6 +272,8 @@ export interface FieldBinding {
    * `config.options[2].value`.
    */
   errors?: readonly string[];
+  /** Which of its options a refusal is about, and how each is then called, under `words`, given `name`. */
+  refusedOptions?: { of(error: AppError): readonly string[]; words: string };
   /** Drawn, checked and sent only while the rest of the form, by request property, says so. */
   when?(values: FormValues): boolean;
   /** Shown and not to be changed while the rest of the form, by request property, says so. */
@@ -670,12 +672,29 @@ export type BlockBinding =
   | FormBlockBinding<unknown>
   | CustomBlockBinding;
 
+/** Where the operator is. Left out where nothing says it, as in a backend with one workspace. */
+export interface Place {
+  workspaceId?: string | null;
+}
+
+/** What a dialog that a refused action leads to is opened with. */
+export interface ActionRefused<T> {
+  record: T;
+  /** The server's own sentence. */
+  reason: string;
+}
+
 export interface ActionBinding<T> {
   /**
    * Whether this record has the action at all. `known` is what
-   * `PageBinding.useKnown` answers.
+   * `PageBinding.useKnown` answers, and `place` the workspace the operator acts in.
    */
-  when?(record: T, known?: unknown): boolean;
+  when?(record: T, known: unknown, place: Place): boolean;
+  /**
+   * For an action that calls its operation itself: by `error.key`, the dialog a
+   * refusal leads to, opened with an `ActionRefused`.
+   */
+  refusedTo?: Readonly<Record<string, string>>;
   /** For an action that calls its operation itself. */
   request?(record: T, page: PageParams, asked?: ListQuery): RequestParts;
   after?(record: T, tools: PageTools): void;
@@ -753,6 +772,8 @@ export interface FormDialogBinding<T> extends Named<T> {
    * and the request's property it is about.
    */
   saysInstead?: Readonly<Record<string, { field: string; words: string }>>;
+  /** Said after the server's own sentence, for a refusal that has more to tell than its message. */
+  saysAlso?(error: AppError, reading: Reading): string | null;
   /** `values` are what was sent, for a dialog that leads to another about the same thing. */
   after?(answer: never, tools: PageTools, values: FormValues): void;
 }
