@@ -22,6 +22,7 @@ const show = (options: ScreenOptions = {}, wrap = (ui: React.ReactNode) => ui) =
 const tile = (more: Partial<Tile>): Tile => ({
   key: "leads.unread",
   title: "Unread leads",
+  titleKey: null,
   size: "S",
   category: "leads",
   kind: "stat",

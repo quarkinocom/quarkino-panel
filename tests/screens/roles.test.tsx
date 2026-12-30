@@ -192,7 +192,7 @@ test("the permission catalogue opens on its groups", async () => {
 
 test("an edit names the version its form opened on, and a newer one is read before it is gone over", async () => {
   let refused = false;
-  const { sent } = show(<RolesScreen view="edit" editing params={at("content_editor")} />, {
+  const { sent } = show(<RolesScreen view="edit" params={at("content_editor")} />, {
     answer: ({ method }) => {
       if (method !== "PATCH" || refused) return null;
       refused = true;
