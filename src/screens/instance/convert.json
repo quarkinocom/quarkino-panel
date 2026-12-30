@@ -31,6 +31,10 @@
     {
       "at": "views.overview.tabs.build-and-modules.main.deprecated.action",
       "why": "It leads to another tab of the same page, which is one press away already."
+    },
+    {
+      "at": "dialogs.purge",
+      "why": "The purge is on the retention page, below the preview whose figures it asks about; the tab leads there."
     }
   ],
   "text": {

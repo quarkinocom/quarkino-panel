@@ -7,6 +7,7 @@ import {
   listSystemExtensionPoints,
   listSystemQueueFailedJobs,
   listSystemQueues,
+  purgeRetentionNow,
   retrySystemQueueFailedJob,
 } from "@/lib/api/generated/quarkino-operations";
 import type { PageConfig } from "@/lib/pages/schema";
@@ -23,6 +24,7 @@ export const config: PageConfig = {
     listSystemExtensionPoints,
     listSystemQueueFailedJobs,
     listSystemQueues,
+    purgeRetentionNow,
     retrySystemQueueFailedJob,
   ],
   views: {
