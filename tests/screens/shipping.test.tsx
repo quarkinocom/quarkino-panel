@@ -106,7 +106,7 @@ test("a method's lowest fees stand side by side, and why nobody is offered it is
               pageSize: 20,
             },
           }
-        : undefined,
+        : null,
   });
   const row = within(await screen.findByRole("row", { name: /Bike/ }));
   assert.ok(row.getByText(/^from .*9.*from .*45,000/));
@@ -887,7 +887,7 @@ test("the server's word on one rule stands in that rule", async () => {
               fieldParams: { rules: { index: 1, type: "flat", field: "amountMinor" } },
             },
           )
-        : undefined,
+        : null,
   });
   const title = await screen.findByLabelText(/^Title/);
   await screen.findByRole("button", { name: "Move rule 2 up" });
@@ -1046,7 +1046,7 @@ test("a new zone may be given its key, and one the shop came with is named here"
               pageSize: 20,
             },
           }
-        : undefined,
+        : null,
   });
   await tab("منطقه‌ها");
   assert.ok(await screen.findByRole("row", { name: /داخل کشور/ }));

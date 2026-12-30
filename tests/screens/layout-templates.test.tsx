@@ -79,7 +79,9 @@ test("the list says what type each is for, and has a tab for the presets", async
   const tabs = screen.getByRole("group", { name: "Saved views" });
   fireEvent.click(within(tabs).getByRole("button", { name: /^Presets/ }));
   await waitFor(() =>
-    assert.ok(sent.some(({ query }) => query?.isSeeded === "true" && query.pageSize !== 1)),
+    assert.ok(
+      sent.some(({ query }) => query?.isSeeded === "true" && String(query.pageSize) !== "1"),
+    ),
   );
 });
 

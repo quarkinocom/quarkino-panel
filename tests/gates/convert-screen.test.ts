@@ -247,6 +247,9 @@ test("a part left out needs a reason, and is gone with one", () => {
   assert.doesNotMatch(JSON.stringify(page.messages), /Remove/);
 });
 
+/** The parts of a converted view these look at. */
+type Drawn = Record<string, { back?: string; actions?: { to?: string }[] }>;
+
 test("a view drawn with another one leads there, and needs a reason", () => {
   const two = {
     ...spec(),
@@ -259,7 +262,7 @@ test("a view drawn with another one leads there, and needs a reason", () => {
   const { config, errors } = convert(two, recipe({ same }));
   assert.deepEqual(errors, []);
   assert.deepEqual(Object.keys(config.views), ["list"]);
-  assert.equal(config.views.list.actions[0].to, "view:list");
+  assert.equal((config.views as Drawn).list!.actions![0]!.to, "view:list");
   assert.match(
     convert(two, recipe({ same: [{ at: "edit", as: "list" }] })).errors.join("\n"),
     /without a reason/,
@@ -276,7 +279,7 @@ test("a view may lead back to another than the spec's, with a reason", () => {
     two,
     recipe({ paths, back: [{ at: "views.other", to: "list", why: "It has no parent here." }] }),
   );
-  assert.equal(config.views.other.back, "list");
+  assert.equal((config.views as Drawn).other!.back, "list");
   assert.match(
     convert(two, recipe({ paths, back: [{ at: "views.other", to: "list" }] })).errors.join("\n"),
     /without a reason/,

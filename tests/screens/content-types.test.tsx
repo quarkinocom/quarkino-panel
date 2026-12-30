@@ -213,8 +213,8 @@ test("a member's choices are read from one cell, and the rest of it is kept", ()
 
 test("a field moves one step, and its rule is said in words", () => {
   const order = ["a", "b", "c"];
-  assert.deepEqual(moved({ fieldId: "b", order }, -1), ["b", "a", "c"]);
-  assert.deepEqual(moved({ fieldId: "b", order }, 1), ["a", "c", "b"]);
+  assert.deepEqual(moved({ fieldId: "b", order, types: {} }, -1), ["b", "a", "c"]);
+  assert.deepEqual(moved({ fieldId: "b", order, types: {} }, 1), ["a", "c", "b"]);
   assert.equal(ruleOf({ type: "TEXT", minLength: 3, maxLength: 9 }, reading), "rule-between 3/9");
   assert.equal(ruleOf({ type: "NUMBER", config: { min: 0 } }, reading), "rule-least 0");
   assert.equal(ruleOf({ type: "TEXT", maxLength: 9 }, reading), "rule-most 9");
