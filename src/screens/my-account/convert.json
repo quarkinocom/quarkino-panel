@@ -87,7 +87,7 @@
       "New codes are made and every earlier code is void. This cannot be undone."
     ],
     "dialogs.totpDisable.callout.body": [
-      "کلیدهای عبور می‌مانند و ورود همچنان آن‌ها را می‌خواهد، ولی دیگر کد بازیابی ندارید. اگر قانون نمونه «الزامی» باشد، پنل دوباره شما را به روشن کردن می‌فرستد.",
+      "کلیدهای عبور می‌مانند و ورود همچنان آن‌ها را می‌خواهد، ولی دیگر کد بازیابی ندارید. اگر قانون سامانه «الزامی» باشد، پنل دوباره شما را به روشن کردن می‌فرستد.",
       "Any passkeys remain and sign-in still asks for one, but you will have no recovery codes. If the instance policy is required, the panel sends you back to enrol."
     ],
     "dialogs.passkeyRemove.title": ["برداشتن «{name}»؟", "Remove “{name}”?"],

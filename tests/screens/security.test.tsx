@@ -166,7 +166,7 @@ test("in Persian, the thresholds and the sign-in methods are named, not keyed", 
 test("an attempt names how the person signed in", async () => {
   show(<SecurityScreen view="attempts" />, { locale: "fa" });
   await screen.findAllByRole("row");
-  assert.ok((await screen.findAllByText("گذرواژه")).length > 0);
+  assert.ok((await screen.findAllByText("رمز عبور")).length > 0);
   assert.ok(screen.queryByText("password") === null);
 });
 

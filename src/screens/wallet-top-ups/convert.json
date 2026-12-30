@@ -45,7 +45,7 @@
       "App store key"
     ],
     "views.form.sections.how-it-is-sold.fields.prov.help": [
-      "کلیدی که سرور فروشگاه را با آن می‌شناسد؛ برای کافه‌بازار: cafebazaar. همراه شناسهٔ کالا در آنجا، یا هیچ‌کدام.",
+      "کلیدی که سرور فروشگاه را با آن می‌شناسد؛ برای کافه‌بازار: cafebazaar. همراه شناسهٔ محصول در آنجا، یا هیچ‌کدام.",
       "The key the server knows the store by; for Cafe Bazaar: cafebazaar. Together with the product’s id there, or neither."
     ],
     "views.form.sections.how-it-is-sold.fields.pid.help": [
@@ -53,7 +53,7 @@
       "Together with the store’s key, or neither."
     ],
     "views.form.sections.how-it-is-sold.fields.pid.label": [
-      "شناسهٔ کالا در فروشگاه",
+      "شناسهٔ محصول در فروشگاه",
       "Product id at the store"
     ],
     "dialogs.enable.title": ["روشن کردن «{name}»؟", "Switch “{name}” on?"],

@@ -164,7 +164,7 @@
       "Only a reason no return names and the core does not ship. Otherwise switch it off."
     ],
     "views.reasons.subtitle": [
-      "قواعد هر مرجوعی که با هر دلیل ثبت می‌شود. این‌ها قواعد نمونه‌اند، نه یک سازمان.",
+      "قواعد هر مرجوعی که با هر دلیل ثبت می‌شود. این‌ها قواعد سامانه‌اند، نه یک سازمان.",
       "The rules of every return raised under each reason. They are the instance’s, not one organisation’s."
     ],
     "views.raise.sections.order.fields.order.help": [

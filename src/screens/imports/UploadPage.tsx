@@ -19,7 +19,7 @@ import { ReadFailure } from "@/lib/pages/blocks";
 import { usePageHeading } from "@/lib/pages/own-heading";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
-import { importerWords, type Importer } from "./imports";
+import { type Importer } from "./imports";
 
 /**
  * One import: what its file must hold, the values it asks for, the file, and
@@ -44,9 +44,7 @@ export function UploadPage() {
   // Which import this is, under the page's name: «قیمت‌ها · catalog.prices».
   usePageHeading(
     null,
-    named
-      ? words("upload-of", { name: importerWords.label(named.key, named.label, words), key })
-      : null,
+    named ? words("upload-of", { name: named.label ?? named.key ?? "", key }) : null,
   );
 
   if (all.error && !all.record) {
@@ -90,7 +88,7 @@ export function UploadPage() {
       <Card>
         <CardHeader>
           <CardTitle>
-            <span dir="auto">{importerWords.label(importer.key, importer.label, words)}</span>
+            <span dir="auto">{importer.label ?? importer.key ?? ""}</span>
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
@@ -102,12 +100,12 @@ export function UploadPage() {
                 value: <code dir="ltr">{importer.key}</code>,
                 missingReason: tPages("not-set"),
               },
-              ...(importerWords.description(importer.key, importer.description, words)
+              ...(importer.description
                 ? [
                     {
                       id: "f-about",
                       label: words("f-about"),
-                      value: importerWords.description(importer.key, importer.description, words),
+                      value: importer.description,
                       missingReason: tPages("not-set"),
                     },
                   ]
@@ -124,13 +122,7 @@ export function UploadPage() {
             <Button
               type="button"
               variant="outline"
-              onClick={() =>
-                tools.open(
-                  "template",
-                  importer,
-                  importerWords.label(importer.key, importer.label, words),
-                )
-              }
+              onClick={() => tools.open("template", importer, importer.label ?? importer.key ?? "")}
             >
               {words("template")}
             </Button>

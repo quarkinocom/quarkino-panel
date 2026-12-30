@@ -450,7 +450,7 @@
     "dialogs.abandon.confirm.label": ["رها کردن", "Give up"],
     "dialogs.finalise.confirm.label": ["نهایی کردن", "Finalise"],
     "views.invoices.empty.body": [
-      "فاکتور پس از پرداخت سفارش و اعلامیه‌ی بستانکاری برای اصلاح آن صادر می‌شود.",
+      "فاکتور پس از پرداخت سفارش و اعلامیه‌ی بستانکار برای اصلاح آن صادر می‌شود.",
       "An invoice is issued once an order is paid, and a credit note to correct one."
     ],
     "views.invoice.title": ["سند مالی", "Fiscal document"],
@@ -487,7 +487,7 @@
     "link.expired": ["منقضی", "Expired"],
     "link.amount_changed": ["مبلغ عوض شده", "Amount changed"],
     "document.INVOICE": ["فاکتور", "Invoice"],
-    "document.CREDIT_NOTE": ["اعلامیه‌ی بستانکاری", "Credit note"],
+    "document.CREDIT_NOTE": ["اعلامیه‌ی بستانکار", "Credit note"],
     "language.fa": ["فارسی", "Persian"],
     "language.en": ["انگلیسی", "English"],
     "closed": ["بسته", "Closed"],
@@ -679,7 +679,7 @@
     "document-sub-alone": ["صدور {date}؛ مبلغ {amount}", "Issued {date}, {amount}"],
     "reverses": ["اصلاح {number}", "Corrects {number}"],
     "no-credit-notes": [
-      "اعلامیه‌ی بستانکاری ندارد. سند صادرشده فقط با سند دیگری اصلاح می‌شود.",
+      "اعلامیه‌ی بستانکار ندارد. سند صادرشده فقط با سند دیگری اصلاح می‌شود.",
       "There is no credit note. A document that was issued is only ever corrected by another."
     ],
     "no-document-lines": ["این سند قلمی ندارد", "This document has no lines"],

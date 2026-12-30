@@ -32,7 +32,7 @@
   "text": {
     "dialogs.row.title": ["{name}", "{name}"],
     "views.list.subtitle": [
-      "فقط خواندنی. فهرست برای کل نمونه است، نه یک سازمان.",
+      "فقط خواندنی. فهرست برای کل سامانه است، نه یک سازمان.",
       "Read only. The list belongs to the whole instance, not one organisation."
     ],
     "dialogs.export.body": [

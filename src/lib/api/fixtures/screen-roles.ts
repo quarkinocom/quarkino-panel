@@ -36,6 +36,17 @@ const role = (
   ...more,
 });
 
+const NAMES: Readonly<Record<string, string>> = {
+  "content:manage": "Manage content",
+  "history:search": "Search history",
+  "instance:manage": "Manage the instance",
+  "inventory_cost:manage": "Cost prices",
+  "media:manage": "Manage media",
+  "menus:manage": "Menus",
+  "orders:manage": "Orders",
+  "users:manage": "Users and roles",
+};
+
 const vocabulary: Grantable[] = [
   ["content:manage", "kernel", ["developer", "super_admin", "editor"]],
   ["history:search", "kernel", []],
@@ -47,7 +58,7 @@ const vocabulary: Grantable[] = [
   ["users:manage", "kernel", ["developer", "super_admin"]],
 ].map(([key, owner, grantedTo, developerOnly = false]) => ({
   key: key as string,
-  label: key as string,
+  label: NAMES[key as string] ?? (key as string),
   labelKey: null,
   owner: owner as string,
   grantedTo: grantedTo as string[],

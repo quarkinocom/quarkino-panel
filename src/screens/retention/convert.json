@@ -60,7 +60,7 @@
     "cascaded-by": ["با حذف {jobs}", "With the delete of {jobs}"],
     "nothing-to-delete": ["هیچ ردیفی پاک نمی‌شد", "No row would be deleted"],
     "slow": [
-      "این درخواست همهٔ جدول‌ها را یک‌جا می‌شمارد و روی نمونهٔ بزرگ زمان می‌برد. یک بار اجرا کنید و نتیجه را بخوانید، نه پیاپی.",
+      "این درخواست همهٔ جدول‌ها را یک‌جا می‌شمارد و روی سامانهٔ بزرگ زمان می‌برد. یک بار اجرا کنید و نتیجه را بخوانید، نه پیاپی.",
       "It counts every table in one request, which takes a while on a large instance. Run it once and read it, not repeatedly."
     ],
     "purge-now": ["پاک‌سازی همین حالا", "Purge now"],

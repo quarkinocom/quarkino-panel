@@ -91,7 +91,7 @@
       "به‌روزرسانی",
       "Refresh"
     ],
-    "dialogs.add.fields.memberId.label": ["شناسهٔ اصطلاح", "Term id"],
+    "dialogs.add.fields.memberId.label": ["شناسهٔ دسته", "Term id"],
     "views.detail.tabs.members.side.collection.rows.order-version.label": [
       "آخرین تغییر ترتیب",
       "Order last changed"

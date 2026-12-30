@@ -27,7 +27,7 @@ test("the list names every role, and leads to each", async () => {
   show(<RolesScreen view="list" />);
   const link = await screen.findByRole("link", { name: /^Content editor/ });
   assert.equal(link.getAttribute("href"), "/people/roles/role_content_editor");
-  assert.equal(screen.getAllByText("Custom").length, 2);
+  assert.equal(within(screen.getByRole("table")).getAllByText("Custom").length, 2);
 });
 
 test("a refused list is refused", async () => {
@@ -121,7 +121,7 @@ test("a role a module left behind keeps its capability", async () => {
         ? { ok: true, status: 200, body: { capabilities: [] } }
         : null,
   });
-  const menus = await screen.findByRole("radiogroup", { name: /Menus/ });
+  const menus = await screen.findByRole("radiogroup", { name: /menus:manage/ });
   assert.ok(screen.getByText("Not on this instance’s list"));
   fireEvent.click(within(menus).getByRole("radio", { name: "All organisations" }));
   fireEvent.click(screen.getByRole("button", { name: "Save capabilities" }));

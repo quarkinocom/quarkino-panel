@@ -105,7 +105,7 @@
     "format.png": ["PNG", "PNG"],
     "policy.default": ["پیش‌فرض", "Default"],
     "policy.form_file": ["بارگذاری فایل فرم", "Form file upload"],
-    "policy.import_file": ["پروندهٔ درون‌ریزی", "Import file"],
+    "policy.import_file": ["فایل ورودی", "Import file"],
     "policy.claim_evidence": ["مدرک مرجوعی", "Return evidence"],
     "policy.payment_receipt": ["رسید پرداخت", "Payment receipt"],
     "policy.ugc_attachment": ["پیوست دیدگاه", "Public-post attachment"],

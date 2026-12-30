@@ -103,7 +103,7 @@
       "Everybody in this group is charged no tax."
     ],
     "views.groupForm.sections.default.fields.def.help": [
-      "پیش‌فرضِ فعلی دیگر پیش‌فرض نیست: هر نمونه فقط یکی دارد و مهمان در آن گذاشته می‌شود.",
+      "پیش‌فرضِ فعلی دیگر پیش‌فرض نیست: هر سامانه فقط یکی دارد و مهمان در آن گذاشته می‌شود.",
       "The current default stops being one: an instance has exactly one, and it is where a guest is put."
     ],
     "views.groupEdit.submit.toast": ["ذخیره شد", "Saved"],

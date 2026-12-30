@@ -162,7 +162,7 @@
     "type.CHECKBOX": ["کادر تیک", "Checkbox"],
     "type.RADIO": ["گزینه‌ی یکتا", "Radio"],
     "type.DATE": ["تاریخ", "Date"],
-    "type.FILE": ["پرونده", "File"],
+    "type.FILE": ["فایل", "File"],
     "draft": ["پیش‌نویس", "Draft"],
     "published": ["منتشرشده", "Published"],
     "disabled": ["غیرفعال", "Disabled"],

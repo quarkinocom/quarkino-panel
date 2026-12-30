@@ -13,11 +13,7 @@ import { SearchInput } from "@/components/ui/search-input";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { isAppError } from "@/lib/api/app-error";
-import {
-  getRole,
-  listGrantableCapabilities,
-  setRoleCapabilities,
-} from "@/lib/api/generated/quarkino-operations";
+import { getRole, setRoleCapabilities } from "@/lib/api/generated/quarkino-operations";
 import { useSession } from "@/lib/api/react/SessionProvider";
 import { useUnsavedWork } from "@/lib/api/react/unsaved-work";
 import type { Answer } from "@/lib/api/shapes";
@@ -25,7 +21,8 @@ import { PageColumns, ReadFailure } from "@/lib/pages/blocks";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import {
-  nameOf,
+  everyCapability,
+  nameIn,
   read,
   scopesOf,
   SCOPES,
@@ -52,10 +49,7 @@ export function CapabilityEditor() {
     operation: getRole,
     pick: (answer: Answer<"getRole">) => answer.role,
   });
-  const vocabulary = useRecord<Grantable[]>({
-    operation: listGrantableCapabilities,
-    pick: (answer: Answer<"listGrantableCapabilities">) => answer.capabilities,
-  });
+  const vocabulary = useRecord<readonly Grantable[]>(everyCapability);
   // Only what was touched: a role read again while this is open keeps the rest.
   const [edits, setEdits] = React.useState<Readonly<Record<string, Scope>>>({});
   const [search, setSearch] = React.useState("");
@@ -90,7 +84,7 @@ export function CapabilityEditor() {
   ];
   const wanted = search.trim().toLocaleLowerCase();
   const found = rows.filter(({ key }) =>
-    `${key} ${nameOf(key, reading)}`.toLocaleLowerCase().includes(wanted),
+    `${key} ${nameIn(listed, key)}`.toLocaleLowerCase().includes(wanted),
   );
   const owners = [...new Set(found.map(({ owner }) => owner))];
 
@@ -186,7 +180,7 @@ export function CapabilityEditor() {
                       return (
                         <div key={key} className="flex flex-col gap-2">
                           <span id={id} className="text-theme-sm">
-                            <CapabilityName capability={key} reading={reading} />
+                            <CapabilityName capability={key} />
                           </span>
                           <RadioGroup
                             aria-labelledby={id}

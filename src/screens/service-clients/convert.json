@@ -32,7 +32,7 @@
       "A client has two live keys at most. If it already has two, revoke one first."
     ],
     "views.form.sections.access.fields.scopes.help": [
-      "هر دامنه در یک خط. فقط دامنه‌هایی که ماژول‌های این نمونه اعلام کرده‌اند پذیرفته می‌شوند. هر دامنه داده‌ی همه‌ی سازمان‌ها را می‌خواند.",
+      "هر دامنه در یک خط. فقط دامنه‌هایی که ماژول‌های این سامانه اعلام کرده‌اند پذیرفته می‌شوند. هر دامنه داده‌ی همه‌ی سازمان‌ها را می‌خواند.",
       "Type each scope and press Enter. Only scopes this instance’s modules declare are accepted. A scope reads every organisation’s data."
     ],
     "views.form.sections.access.fields.ips.help": [
