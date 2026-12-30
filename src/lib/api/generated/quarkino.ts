@@ -14373,7 +14373,7 @@ export interface paths {
         };
         /**
          * One of the person's payments
-         * @description What a client reads after a gateway's return, and while a receipt waits for an operator: the status, and for a refused receipt the reason the operator gave.
+         * @description What a client reads after a gateway's return, and while a receipt waits for an operator: the status, for a refused receipt the reason the operator gave, and in `failure` why it ended without paying (null while it is open and once it is paid).
          */
         get: operations["getMyPayment"];
         put?: never;
@@ -17846,10 +17846,13 @@ export interface webhooks {
                     "application/json": {
                         data: {
                             entryId: string;
+                            entryLocale?: string;
                             organizationId: string;
                             postId: string;
+                            slug?: string;
                             /** @enum {string} */
                             status: "PENDING" | "APPROVED" | "REJECTED" | "SPAM";
+                            typeKey?: string;
                         };
                         /**
                          * Format: date-time
@@ -19948,6 +19951,12 @@ export interface components {
             currencyCode: string;
             /** Format: date-time */
             failedAt?: string | null;
+            failure: {
+                reason: string;
+                /** @enum {string} */
+                reasonKey: "declined" | "abandoned" | "expired" | "no_answer" | "under_review" | "refused_by_shop" | "not_started" | "withdrawn";
+                rejectionReason: string | null;
+            } | null;
             instructions?: string | null;
             method: {
                 key: string;
@@ -19962,6 +19971,34 @@ export interface components {
             status: "PENDING" | "CLAIMED" | "CONFIRMED" | "FAILED" | "CANCELLED";
             trackingCode: string;
             transactionId: string;
+        };
+        /** @description Open by design — a JSON Schema document — its keywords are JSON Schema's, not this API's */
+        DeclaredFilters: {
+            additionalProperties?: boolean;
+            /** @description One entry for each filter, by the name a request sends it under. */
+            properties?: {
+                [key: string]: {
+                    /** @description In the request's language. */
+                    description?: string;
+                    descriptionKey?: string | null;
+                    /** @description In the request's language (backlog 1474). */
+                    label: string;
+                    /** @description The message `label` came from; null when it is a literal. */
+                    labelKey: string | null;
+                    /** @description The values to choose from, where the filter has a known list; absent otherwise. `enum`, where there is one, is what a request is held to. */
+                    options?: {
+                        label: string;
+                        labelKey: string | null;
+                        value: string;
+                    }[];
+                } & {
+                    [key: string]: unknown;
+                };
+            };
+            required?: string[];
+            type?: string;
+        } & {
+            [key: string]: unknown;
         };
         DeliverySlot: {
             capacity: number;
@@ -33747,10 +33784,7 @@ export interface operations {
                             cacheTtlSeconds?: number;
                             capability?: string | null;
                             category: string;
-                            /** @description Open by design — a JSON Schema document — its keywords are JSON Schema's, not this API's */
-                            configSchema?: {
-                                [key: string]: unknown;
-                            };
+                            configSchema?: components["schemas"]["DeclaredFilters"];
                             configurable: boolean;
                             /** @description Open by design — a widget's config follows that widget's own configSchema */
                             defaultConfig?: {
@@ -41262,17 +41296,7 @@ export interface operations {
                             }[];
                             description?: string;
                             descriptionKey?: string | null;
-                            /** @description Open by design — a JSON Schema document — its keywords are JSON Schema's, not this API's */
-                            filterSchema?: {
-                                additionalProperties?: boolean;
-                                properties?: {
-                                    [key: string]: unknown;
-                                };
-                                required?: string[];
-                                type?: string;
-                            } & {
-                                [key: string]: unknown;
-                            };
+                            filterSchema?: components["schemas"]["DeclaredFilters"];
                             formats?: ("csv" | "xlsx" | "jsonl" | "json")[];
                             key?: string;
                             label?: string;
@@ -51099,6 +51123,10 @@ export interface operations {
                         importers?: {
                             columnParams?: {
                                 key?: string;
+                                /** @description In the request's language (backlog 1474). */
+                                label?: string;
+                                /** @description The message `label` came from; null when it is a literal. */
+                                labelKey?: string | null;
                                 required?: boolean;
                             }[];
                             columns?: {
@@ -71909,6 +71937,14 @@ export interface operations {
                             labelKey: string | null;
                         }[];
                         reports?: {
+                            /** @description Each of `alertMetrics`, in its order, in the request's language. */
+                            alertMetricLabels?: {
+                                /** @description What a schedule's `anomalyRule.metric` takes. */
+                                key: string;
+                                label: string;
+                                /** @description The message `label` came from; null when it is a literal. */
+                                labelKey: string | null;
+                            }[];
                             alertMetrics?: string[];
                             category?: string;
                             columns?: {
@@ -71939,17 +71975,7 @@ export interface operations {
                                 keys?: string[];
                                 measures?: string[];
                             } | null;
-                            /** @description Open by design — a JSON Schema document — its keywords are JSON Schema's, not this API's */
-                            filterSchema?: {
-                                additionalProperties?: boolean;
-                                properties?: {
-                                    [key: string]: unknown;
-                                };
-                                required?: string[];
-                                type?: string;
-                            } & {
-                                [key: string]: unknown;
-                            };
+                            filterSchema?: components["schemas"]["DeclaredFilters"];
                             granularities?: string[];
                             heavy?: boolean;
                             key?: string;
@@ -98321,6 +98347,10 @@ export interface operations {
                             title: string;
                         }[];
                         savedCount: number;
+                        /** @description `savedCount` by content type, by its key (`product`): each is the `total` of `GET /me/saved-articles?type=` for that key. A type with nothing saved is absent. */
+                        savedCountByType: {
+                            [key: string]: number;
+                        };
                         unreadNotifications: number;
                     };
                 };
@@ -99580,7 +99610,7 @@ export interface operations {
                             /** @description Open by design — an event's payload is shaped by its event kind */
                             data?: unknown;
                             id: string;
-                            /** @description The event's key, such as `order.shipped` or `inventory.back_in_stock`. `data` holds the few values of that event a client may use, and nothing it does not have: for `inventory.back_in_stock`, `shopUrl` (the shop's address) alone. The product is named in `title` and `body`, in words. */
+                            /** @description The event's key, such as `order.shipped` or `inventory.back_in_stock`. `data` holds the few values of that event a client may use, and nothing it does not have: for `inventory.back_in_stock`, `shopUrl` (the shop's address), `productId` and `path` (the product's address on the site, from the root), as `GET /me/waitlist` gives them. The last two are absent for a product that not every visitor may open: it is named in `title` and `body`, in words. */
                             kind: string;
                             /** Format: date-time */
                             readAt?: string | null;
