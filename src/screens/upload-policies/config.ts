@@ -39,6 +39,12 @@ export const config: PageConfig = {
           to: "view:form",
         },
       ],
+      filters: [
+        {
+          id: "created",
+          label: "views.list.filters.created.label",
+        },
+      ],
       columns: [
         {
           id: "n",
@@ -78,6 +84,14 @@ export const config: PageConfig = {
         meta: ["max"],
         end: "used",
       },
+      more: [
+        {
+          id: "reload",
+          label: "views.list.more.reload.label",
+          icon: "refresh",
+          operation: listUploadPolicies,
+        },
+      ],
       rowActions: [
         {
           id: "open",

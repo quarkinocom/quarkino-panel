@@ -13,7 +13,7 @@
   "omit": [
     {
       "at": "views.list.views",
-      "why": "The saved views would each be a request of their own. Online and Offline are the Kind filter, and the Trash is a filter beside it."
+      "why": "The tabs are the binding's, each counted by the server."
     },
     {
       "at": "views.detail.tabs.credentials.main.stored",
@@ -239,7 +239,8 @@
     "register-domain-how": [
       "دامنهٔ API همین سامانه، مگر اینکه نشانی بازگشت را پر کرده باشید",
       "This instance’s API domain, unless you filled the return address"
-    ]
+    ],
+    "in-trash": ["سطل زباله", "Trash"]
   },
   "perms": [],
   "same": [

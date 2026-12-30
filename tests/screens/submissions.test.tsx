@@ -32,12 +32,12 @@ test("a lead shows each answer under the label the sender saw, and its replies",
   renderScreen(<SubmissionsScreen view="detail" params={{ id: "lead_new" }} />, as);
   assert.ok(await screen.findByText("Kind of request"));
   assert.ok(screen.getByText("Wholesale order"));
-  assert.ok(screen.getByText(/Private file/));
+  assert.ok(screen.getAllByText("drawing.pdf").length > 0);
 });
 
 test("a reply is sent as typed and not before it is asked", async () => {
   const { sent } = renderScreen(
-    <SubmissionsScreen view="detail" params={{ id: "lead_new" }} />,
+    <SubmissionsScreen view="detail" params={{ id: "lead_open" }} />,
     as,
   );
   fireEvent.click(await screen.findByRole("button", { name: "Reply by email" }));
@@ -46,13 +46,13 @@ test("a reply is sent as typed and not before it is asked", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Send reply" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
   const [made] = writes(sent);
-  assert.equal(call(made!), "POST /admin/submissions/lead_new/replies");
+  assert.equal(call(made!), "POST /admin/submissions/lead_open/replies");
   assert.deepEqual(made!.body, { body: "Hello there" });
 });
 
 test("the status is changed to the one picked", async () => {
   const { sent } = renderScreen(
-    <SubmissionsScreen view="detail" params={{ id: "lead_new" }} />,
+    <SubmissionsScreen view="detail" params={{ id: "lead_open" }} />,
     as,
   );
   fireEvent.click(await screen.findByRole("button", { name: "Change status" }));
@@ -60,7 +60,7 @@ test("the status is changed to the one picked", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Save status" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
   const [made] = writes(sent);
-  assert.equal(call(made!), "PATCH /admin/submissions/lead_new/status");
+  assert.equal(call(made!), "PATCH /admin/submissions/lead_open/status");
   assert.deepEqual(made!.body, { status: "CLOSED" });
 });
 
@@ -103,8 +103,9 @@ test("the list is asked for a form by its slug", async () => {
     search: "?f.formSlug=contact",
   });
   await screen.findByRole("link", { name: /^Old Sender/ });
-  const asked = sent.find(({ path }) => path === "/admin/submissions/");
-  assert.equal(asked?.query?.formSlug, "contact");
+  // The tabs count their own rows beside it.
+  const lists = sent.filter(({ path }) => path === "/admin/submissions/");
+  assert.ok(lists.some(({ query }) => query?.formSlug === "contact"));
 });
 
 test("a lead sent while signed in leads to the sender's account", async () => {
@@ -170,4 +171,110 @@ test("the form filter is offered only to a role that may read the forms", async 
     sent.filter(({ path }) => path.startsWith("/admin/forms")),
     [],
   );
+});
+
+const opened = (id: string) => <SubmissionsScreen view="detail" params={{ id }} />;
+
+test("opening a lead marks it read once, and marking it unread there stays", async () => {
+  const { sent } = renderScreen(opened("lead_new"), as);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(call(writes(sent)[0]!), "PATCH /admin/submissions/lead_new");
+  assert.deepEqual(writes(sent)[0]!.body, { isRead: true });
+  await screen.findByText("Read");
+  const menu = screen
+    .getAllByRole("button", { name: /^Actions/ })
+    .find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Mark as unread" }));
+  const question = await screen.findByRole("alertdialog");
+  fireEvent.click(within(question).getByRole("button", { name: "Mark as unread" }));
+  assert.ok(await screen.findByText("Unread"));
+  assert.equal(writes(sent).length, 2);
+});
+
+test("whoever may only read opens a lead without marking it", async () => {
+  const { sent } = renderScreen(opened("lead_new"), { permissions: ["submissions.view"] });
+  await screen.findByText("Kind of request");
+  assert.deepEqual(writes(sent), []);
+});
+
+test("a file is handed over only once the scanner has let it go", async (t) => {
+  const saved: string[] = [];
+  t.mock.method(URL, "createObjectURL", () => "blob:test");
+  t.mock.method(window.HTMLAnchorElement.prototype, "click", function (this: HTMLAnchorElement) {
+    saved.push(this.download);
+  });
+  renderScreen(opened("lead_new"), as);
+  fireEvent.click(await screen.findByRole("button", { name: "Download Drawing" }));
+  await waitFor(() => assert.deepEqual(saved, ["drawing.pdf"]));
+  assert.ok(screen.getByText("Being checked"));
+  assert.ok(screen.getByText("Infected"));
+  assert.ok(screen.getByText("This file is no longer on the instance."));
+  assert.equal(screen.queryByRole("button", { name: /Download (Site plan|Price list)/ }), null);
+});
+
+test("a lead with a phone only shows it in the email's place and is offered no reply", async () => {
+  const first = renderScreen(<SubmissionsScreen view="list" />, as);
+  assert.ok(await screen.findByRole("link", { name: /\+10000000001/ }));
+  first.unmount();
+  renderScreen(opened("lead_phone"), as);
+  await screen.findByRole("heading", { level: 1, name: "+10000000001" });
+  assert.ok(await screen.findByText("Answer on this number"));
+  assert.ok(screen.getByText("Phone only"));
+  assert.equal(screen.queryByRole("button", { name: "Reply by email" }), null);
+  assert.equal(screen.queryByRole("button", { name: "New reply" }), null);
+});
+
+test("a reply whose answer never came is looked for before it is sent again", async () => {
+  let posts = 0;
+  const reply = {
+    id: "r_kept",
+    body: "Hello there",
+    adminEmail: "admin@example.test",
+    createdAt: "2026-12-21T09:00:00.000Z",
+    queuedAt: null,
+    deliveredAt: null,
+    deliveryError: null,
+    deliveryState: "queued",
+  };
+  const { sent } = renderScreen(opened("lead_done"), {
+    ...as,
+    answer: ({ method, path }) => {
+      if (method === "POST") {
+        posts += 1;
+        return refusal(504, "UPSTREAM_TIMEOUT", "No answer came.");
+      }
+      return path === "/admin/submissions/lead_done" && posts > 0
+        ? {
+            ok: true,
+            status: 200,
+            body: {
+              submission: {
+                id: "lead_done",
+                contactEmail: "old@example.test",
+                isRead: true,
+                status: "CLOSED",
+                values: [],
+                replies: [reply],
+              },
+            },
+          }
+        : null;
+    },
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Reply by email" }));
+  fireEvent.change(await screen.findByRole("textbox", { name: /^Reply/ }), {
+    target: { value: "Hello there" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Send reply" }));
+  await waitFor(() => assert.equal(screen.queryByRole("dialog"), null));
+  assert.equal(writes(sent).length, 1);
+  assert.equal(screen.queryByText("No answer came."), null);
+});
+
+test("the last reply that failed is said above the lead", async () => {
+  renderScreen(opened("lead_open"), as);
+  await screen.findByText("A second note.");
+  const failed = screen.queryByText("The last reply did not arrive");
+  assert.ok(failed);
 });

@@ -5,28 +5,12 @@
   },
   "omit": [
     {
-      "at": "views.list.views",
-      "why": "Saved views would repeat the status filter, which holds each state."
-    },
-    {
       "at": "dialogs.bulk",
       "why": "The bar over the rows asks, and says what came of each one."
     },
     {
-      "at": "views.detail.callout",
-      "why": "Why a post is held is not in the contract, and the page cannot read it from the answer."
-    },
-    {
-      "at": "views.detail.more.view-the-entry-on-site",
-      "why": "The contract gives the entry's id and title and no address on the site."
-    },
-    {
       "at": "dialogs.reply.fields.bodyFormat.options.html",
       "why": "Raw HTML in a public reply is not offered: the contract does not say it is cleaned."
-    },
-    {
-      "at": "dialogs.moderate.callout",
-      "why": "Whether the author is told is not in the contract."
     },
     {
       "at": "views.detail.tabs.post-and-thread.side.reports",
@@ -45,7 +29,27 @@
       "why": "The post's page, the profiles and what they open are those of the reviews and comments screen."
     },
     {
-      "at": "views.list.filters.reports",
+      "at": "views.list.views",
+      "why": "The tabs over the list are the binding's, one filter each."
+    },
+    {
+      "at": "views.detail.tabs.post-and-thread.main.attachment-2",
+      "why": "Drawn in its place below: the button makes the link and opens it itself."
+    },
+    {
+      "at": "views.detail.tabs.reports.main.table.rowActions.see-the-account",
+      "why": "It names no operation; the entry added in its place opens the account with getUser, so a role that may not read accounts is not offered it."
+    },
+    {
+      "at": "views.detail.more.open-the-entry-in-the-panel",
+      "why": "It names no operation; the entry added in its place opens it with getEntry, so a role that may not read entries is not offered it."
+    },
+    {
+      "at": "dialogs.fileNotOpened",
+      "why": "A link that could not be made is said beside the button that asks for one, which is there to press again."
+    },
+    {
+      "at": "views.list.filters.reported-only",
       "why": "The list is always the reported posts: the sidebar link asks for them."
     }
   ],
@@ -53,28 +57,11 @@
     "views.detail.tabs.post-and-thread.main.post.rows.text-rendered.label": ["متن", "Text"],
     "views.detail.more.make-public-again.toast": ["دوباره عمومی شد", "Made public again"],
     "views.list.rowActions.approve.toast": ["تأیید شد", "Approved"],
-    "dialogs.moderate.fields.status.options.approve.description": [
-      "در صفحه نمایش داده می‌شود",
-      "Shown on the page"
-    ],
-    "dialogs.moderate.fields.status.options.reject.description": [
-      "نمایش داده نمی‌شود",
-      "Not shown"
-    ],
     "dialogs.moderate.fields.status.options.spam.description": [
       "مثل رد، با برچسب هرزنامه",
       "Like reject, marked as spam"
     ],
-    "dialogs.moderate.fields.note.help": [
-      "تا ۵۰۰ نویسه. یادداشت همراه تصمیم ثبت می‌شود و ممکن است به نویسنده برسد.",
-      "Up to 500 characters. The note is kept with the decision and may reach the author."
-    ],
     "dialogs.moderate.confirm.label": ["ثبت تصمیم", "Save decision"],
-    "dialogs.reply.fields.bodySource.help": ["۱ تا ۲۰٬۰۰۰ نویسه.", "1 to 20,000 characters."],
-    "dialogs.reply.callout.body": [
-      "پنل پاسخ رسمی را پس از انتشار نمی‌تواند ویرایش یا حذف کند.",
-      "Once published, the panel cannot edit or delete an official reply."
-    ],
     "dialogs.reply.confirm.label": ["انتشار پاسخ", "Publish reply"],
     "dialogs.reply.toast": ["پاسخ منتشر شد", "Reply published"],
     "dialogs.private.body": [
@@ -83,7 +70,12 @@
     ],
     "dialogs.private.confirm.label": ["پنهان کردن", "Make private"],
     "views.list.rowActions.make-private.label": ["پنهان کردن", "Make private"],
-    "dialogs.private.title": ["«{name}» پنهان شود؟", "Make “{name}” private?"]
+    "dialogs.private.title": ["«{name}» پنهان شود؟", "Make “{name}” private?"],
+    "views.detail.callout.title": ["این مورد گزارش شده است", "This was reported"],
+    "views.detail.callout.body": [
+      "اگر تأییدش کنید، {count, plural, one {گزارش باز بسته می‌شود} other {هر # گزارش باز بسته می‌شوند}} و به عنوان سابقه می‌مانند. شمارش از گزارش بعدی از نو شروع می‌شود.",
+      "If you approve it, {count, plural, one {the open report is} other {all # open reports are}} settled and kept as history. The count starts again from the next report."
+    ]
   },
   "words": {
     "pending": ["در انتظار", "Pending"],
@@ -120,6 +112,95 @@
     "count-still-shown": [
       "{count, plural, other {# مورد هنوز نمایش داده می‌شود}}",
       "{count, plural, other {# still shown}}"
-    ]
+    ],
+    "report-open": ["باز", "Open"],
+    "report-settled": ["بسته‌شده با تأیید", "Settled by approval"],
+    "author-private": ["خصوصی به خواست نویسنده", "Private by author"],
+    "no-attachment": ["پیوستی ندارد.", "Nothing is attached."],
+    "attachment-body": [
+      "با یک پیوند خصوصی کوتاه‌مدت باز می‌شود.",
+      "Opens by a short-lived private link."
+    ],
+    "private-open": ["باز کردن پیوست", "Open the attachment"],
+    "private-refused": ["پیوست باز نشد", "The attachment was not opened"],
+    "private-blocked": [
+      "مرورگر زبانهٔ تازه را باز نکرد. اجازهٔ باز شدن پنجره را برای این پنل بدهید و دوباره امتحان کنید.",
+      "The browser did not open a new tab. Allow this panel to open windows, then try again."
+    ],
+    "private-unopenable": [
+      "پیوندی که سرور داد قابل باز کردن نیست.",
+      "The link the server gave cannot be opened."
+    ],
+    "filter-label": ["برچسب", "Label"],
+    "still-shown": ["نمایش‌داده‌شده", "Still shown"],
+    "reported": ["گزارش‌شده", "Reported"]
+  },
+  "add": [
+    {
+      "to": "views.detail.tabs.0.main",
+      "index": 1,
+      "entry": {
+        "type": "attachment",
+        "title": ["پیوست", "Attachment"]
+      },
+      "why": "The design's list of one: its button makes a link and opens it in a tab of its own."
+    },
+    {
+      "to": "views.detail.tabs.0.main",
+      "index": 0,
+      "entry": {
+        "type": "callout",
+        "tone": "info",
+        "title": ["نویسنده آن را خصوصی نگه داشته", "The author kept this private"],
+        "body": [
+          "فقط خود نویسنده می‌تواند آن را آشکار کند. تأیید شما هم آن را در سایت نشان نمی‌دهد.",
+          "Only the author can make it public. Your approval does not show it on the site either."
+        ]
+      },
+      "why": "The design's page for such a post, on the one page there is."
+    },
+    {
+      "to": "views.detail.more",
+      "entry": {
+        "label": ["باز کردن نوشته در پنل", "Open the entry in the panel"],
+        "icon": "fileText",
+        "op": "getEntry"
+      },
+      "why": "The design's own, with the operation that says who may."
+    },
+    {
+      "to": "views.detail.tabs.1.main.0.rowActions",
+      "entry": {
+        "label": ["دیدن حساب", "See the account"],
+        "icon": "user",
+        "op": "getUser"
+      },
+      "why": "The design's own, with the operation that says who may."
+    },
+    {
+      "to": "views.detail.more",
+      "entry": {
+        "label": ["دیدگاه اصلی", "Parent comment"],
+        "icon": "message",
+        "op": "getUgcPost",
+        "perm": "ugc.view"
+      },
+      "why": "A reply is judged beside what it answers."
+    },
+    {
+      "to": "views.detail.actions",
+      "entry": {
+        "label": ["پاسخ رسمی", "Official reply"],
+        "icon": "message",
+        "to": "dialog:reply",
+        "op": "replyToUgcPost",
+        "perm": "ugc.process"
+      },
+      "why": "The design's page for a post that is shown has it; this is the one page there is."
+    }
+  ],
+  "ids": {
+    "views.detail.more.open-the-entry-in-the-panel-2": "open-the-entry",
+    "views.detail.tabs.reports.main.table.rowActions.see-the-account-2": "see-the-reporter"
   }
 }

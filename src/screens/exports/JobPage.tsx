@@ -22,12 +22,15 @@ import { formatBytes, formatNumber } from "@/lib/format";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { Cell, Chips } from "@/lib/pages/cells";
 import { usePage } from "@/lib/pages/PageProvider";
+import { namedColumns, namedFilters } from "@/lib/pages/named-filters";
 import { fillPath } from "@/lib/pages/schema";
 import type { ColumnKind } from "@/lib/pages/schema";
 import type { CellValue } from "@/lib/pages/binding";
 import { useTranslations } from "next-intl";
 
-import { collectable, directionChip, nameOf, running, stateChip, stateOf, type Job } from "./jobs";
+import { useExporters } from "./exporters";
+import { declaredFilters } from "./new-export";
+import { collectable, directionChip, nameOf, running, stateChip, stateOf } from "./jobs";
 
 type Reply = Answer<"getExportJob">;
 
@@ -36,12 +39,6 @@ const FORBIDDEN: ReadonlySet<string> = new Set([
   "transfer.export_forbidden",
   "transfer.import_forbidden",
 ]);
-
-/** The filters a job was asked with, as the words they are. */
-const filtersOf = (job: Job) =>
-  Object.entries(job.filters ?? {})
-    .map(([key, value]) => `${key}=${String(value)}`)
-    .join(", ");
 
 /**
  * One job, whatever has become of it. A job that is running is asked for again
@@ -61,6 +58,7 @@ export function JobPage() {
   const [refused, setRefused] = React.useState<AppError | null>(null);
 
   const job = data?.job;
+  const exporters = useExporters(job !== undefined && job.direction !== "IMPORT");
   if (!job) {
     if (error && !data) return <ReadFailure error={error} onRetry={() => tools.refresh()} />;
     if (data) return <ErrorState kind="not-found" />;
@@ -69,11 +67,12 @@ export function JobPage() {
 
   const state = stateOf(job);
   const name = nameOf(job);
+  const exporter = exporters.find(({ key }) => key === job.definitionKey);
   const facts: [id: string, kind: ColumnKind, value: CellValue][] = [
     ["f-list", "code", job.definitionKey],
     ["f-format", "code", job.format],
-    ["f-columns", "text", job.columnKeys?.join(", ")],
-    ["f-filters", "text", filtersOf(job)],
+    ["f-columns", "text", namedColumns(job.columnKeys, exporter?.columns ?? [])],
+    ["f-filters", "text", namedFilters(job.filters, declaredFilters(exporter))],
     ["f-view", "text", job.savedView && (job.savedView.name ?? words("view-gone"))],
     ["f-personal", "bool", job.includesPersonal],
     ["f-id", "code", job.id],

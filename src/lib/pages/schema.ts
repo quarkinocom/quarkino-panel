@@ -194,6 +194,8 @@ interface ViewBase {
 export interface PageListView extends ViewBase {
   kind: "list";
   search?: TextKey;
+  /** Behind `⋯`, beside the page's buttons. */
+  more?: readonly PageAction[];
   filters?: readonly { id: string; label: TextKey }[];
   /** The view a row's name leads to, as an action's `to`. */
   open?: string;

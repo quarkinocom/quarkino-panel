@@ -82,9 +82,12 @@ export function recordViewOf(
 
 /** The way up from a view, in the words of the views above it. */
 function useTrail(view: PageView, here: string): BreadcrumbCrumb[] {
-  const { config, t, viewHref } = usePage();
+  const { binding, config, offered, t, viewHref } = usePage();
   const above = view.back ? config.views[view.back] : undefined;
   if (!view.back || !above) return [];
+  // No way back to a list this operator may not read.
+  const list = binding.views[view.back];
+  if (list?.kind === "list" && !offered(list.operation)) return [];
   return [
     { key: view.back, label: t(above.title), href: viewHref(view.back) },
     { key: "here", label: here },
@@ -96,6 +99,7 @@ function PageFrame({
   view,
   title,
   subtitle,
+  phoneTitle,
   subject = NO_SUBJECT,
   actionsRef,
   chipsRef,
@@ -106,6 +110,8 @@ function PageFrame({
   title: string;
   /** In place of the config's own line, already in words. */
   subtitle?: React.ReactNode;
+  /** The one header of a phone, in its top bar. */
+  phoneTitle?: string;
   subject?: Subject;
   /** Where a view drawn by hand puts buttons of its own. */
   actionsRef?: (element: HTMLElement | null) => void;
@@ -120,7 +126,7 @@ function PageFrame({
   const phone = useIsMobile();
   // A page under a list lends its title to the phone's top bar, which is then
   // the one header there: a form's own heading steps back from the eye.
-  usePublishShellTitle(trail.length > 0 ? title : undefined);
+  usePublishShellTitle(phoneTitle ?? (trail.length > 0 ? title : undefined));
   const more = "more" in view ? view.more : undefined;
   return (
     <HeadingLevelProvider level={2}>
@@ -131,7 +137,13 @@ function PageFrame({
             <Breadcrumb items={trail} />
           </div>
         )}
-        <header className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-start md:justify-between">
+        {phoneTitle && <h1 className="sr-only lg:hidden">{phoneTitle}</h1>}
+        <header
+          className={cn(
+            "flex flex-col gap-4 md:flex-row md:flex-wrap md:items-start md:justify-between",
+            phoneTitle && "max-lg:hidden",
+          )}
+        >
           <div className="flex min-w-0 flex-col gap-1 md:flex-1">
             <div className="flex items-start justify-between gap-2">
               <div className="flex min-w-0 flex-wrap items-center gap-3">
@@ -191,6 +203,10 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const tPages = useTranslations("pages");
   const { session } = useSession();
   const title = t(view.title, params);
+  // A list under another page leads back to it, as every page under one does: from the
+  // phone's top bar, or from the line above its title.
+  const trail = useTrail(view, title);
+  usePublishShellTitle(trail.length > 0 ? title : undefined);
   const [asked, ask] = useListQueryUrl(PAGE);
   // Views of a list this role may not read would be refused with it.
   const saved = usePageSavedViews(
@@ -344,10 +360,12 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const hasToolbar = Boolean(saved.bar) || searchable;
   const above = { ...NO_SUBJECT, query };
   const primary = view.actions?.filter((action) => action.primary);
-  const others = view.actions?.filter((action) => !action.primary);
+  const others = view.actions?.filter((action) => !action.primary) ?? [];
+  const behind = others.length > 0 || Boolean(view.more?.length);
   const badges = binding.chips?.(reading) ?? [];
   return (
     <ListShell
+      breadcrumb={trail.length > 0 && !phone ? trail : undefined}
       title={
         badges.length > 0 ? (
           <>
@@ -376,14 +394,20 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
               : "ready"
       }
       actions={
-        others?.length && !phone ? (
-          <PageActions actions={others} subject={above} title={title} />
+        behind && !phone ? (
+          <PageActions actions={others} more={view.more} subject={above} title={title} />
         ) : undefined
       }
       // On a phone the `⋯` sits on the title's line, as on every other page.
       menu={
-        others?.length && phone ? (
-          <PageActions actions={others} subject={above} title={title} part="menu" />
+        behind && phone ? (
+          <PageActions
+            actions={others}
+            more={view.more}
+            subject={above}
+            title={title}
+            part="menu"
+          />
         ) : undefined
       }
       primaryAction={<ActionButtons actions={primary} subject={above} />}
@@ -490,15 +514,19 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   );
 }
 
+const OVERVIEW = "overview";
+
 /**
  * The count beside a tab's name: what the binding says the record carries, or
  * else the total of the one table the tab holds. A tab of several tables, or
- * of none, is not counted, since nothing says which of them it would be.
+ * of none, is not counted, since nothing says which of them it would be, and nor
+ * is an overview: its table is one part of the record, and not what the tab is.
  */
 function badgeOf(tab: PageTab, binding: RecordBinding<unknown>, record: unknown): React.ReactNode {
   const own = binding.badges?.[tab.id];
   if (own === false) return undefined;
   if (own) return own(record as never) ?? undefined;
+  if (tab.id === OVERVIEW) return undefined;
   const tables = [...tab.main, ...(tab.side ?? [])].flatMap((block) => {
     const bound = binding.blocks[`${tab.id}.${block.id}`];
     return bound && (bound.kind === "table" || bound.kind === "timeline") ? [bound] : [];
@@ -619,6 +647,16 @@ export function RecordView({
     return drawn;
   };
 
+  // What is said about the record stands over its blocks, on every tab.
+  const notice = ready && view.callout && (
+    <PageBlockView
+      key="callout"
+      block={view.callout}
+      binding={binding.blocks.callout}
+      subject={subject}
+    />
+  );
+
   const shell = (
     <DetailShell
       status={status}
@@ -675,7 +713,7 @@ export function RecordView({
               ),
               content: (
                 <PageColumns
-                  main={blocks(tab.id, tab.main)}
+                  main={notice ? [notice, ...blocks(tab.id, tab.main)] : blocks(tab.id, tab.main)}
                   side={tab.side && blocks(tab.id, tab.side)}
                 />
               ),
@@ -714,14 +752,6 @@ export function RecordView({
           )
         }
       </Closable>
-    );
-  }
-  if (ready && view.callout) {
-    return (
-      <div className="flex flex-col gap-5">
-        <PageBlockView block={view.callout} binding={binding.blocks.callout} subject={subject} />
-        {shell}
-      </div>
     );
   }
   if (status !== "loading") return shell;
@@ -793,9 +823,23 @@ export function FormView({
         status: 0,
       } satisfies AppError;
     }
+    if (edit?.movedOn) {
+      const now = await asked.refetch({ throwOnError: true });
+      const { source } = edit;
+      const fresh = source.pick ? source.pick(now.data as never, params) : now.data;
+      if (edit.movedOn(record, fresh)) {
+        setConflict(true);
+        // The bar at the foot says it, so the refusal has no words of its own.
+        throw {
+          code: TRANSPORT_ERROR.UNKNOWN,
+          message: "",
+          status: 0,
+        } satisfies AppError;
+      }
+    }
     const parts = edit
-      ? edit.request(values, params, record)
-      : binding.request?.(values, params, record ?? undefined);
+      ? edit.request(values, params, record, reading)
+      : binding.request?.(values, params, record ?? undefined, reading);
     let answer: unknown;
     setLead(null);
     try {
@@ -833,6 +877,7 @@ export function FormView({
       <PageColumns
         main={
           <>
+            {binding.Above && <binding.Above />}
             {lead && (
               <Button asChild variant="outline" className="self-start">
                 <Link href={viewHref(lead.view, lead.params)}>{lead.label}</Link>
@@ -849,7 +894,7 @@ export function FormView({
               bindings={binding.fields}
               initial={
                 edit
-                  ? edit.initial(record)
+                  ? edit.initial(record, reading)
                   : binding.initialFrom
                     ? binding.initialFrom(record ?? undefined)
                     : binding.initial
@@ -927,6 +972,7 @@ export function CustomView({
       view={view}
       title={heading?.title ?? t(view.title, params)}
       subtitle={heading?.subtitle ?? subtitle}
+      phoneTitle={heading?.phone}
       actionsRef={actionsRef}
       chipsRef={chipsRef}
     >

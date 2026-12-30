@@ -351,6 +351,14 @@ export async function forwardData(
     return routeError(TRANSPORT_ERROR_NETWORK, 502);
   }
 
+  // Not a redirect: what the browser kept is still right, and it has no body to pass on.
+  if (upstream.status === 304) {
+    return new Response(null, {
+      status: 304,
+      headers: forwardResponseHeaders(upstream.headers),
+    });
+  }
+
   // A redirect is not followed: its target was chosen by the backend and could
   // be anywhere, and the credential must never travel with it.
   if (upstream.status >= 300 && upstream.status < 400) {

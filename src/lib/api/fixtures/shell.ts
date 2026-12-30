@@ -183,6 +183,21 @@ const GROUPS: [key: string, icon: string, en: string, fa: string, items: Row[]][
         "فرم‌ها",
         { creatable: true },
       ],
+      [
+        "engagement.helpdesk",
+        "headset",
+        "/engagement/helpdesk",
+        "Helpdesk",
+        "پشتیبانی",
+        { creatable: true },
+      ],
+      [
+        "engagement.helpdesk_settings",
+        "settings",
+        "/engagement/helpdesk/settings",
+        "Helpdesk settings",
+        "تنظیمات پشتیبانی",
+      ],
       ["engagement.newsletter", "mail", "/engagement/newsletter", "Newsletter", "خبرنامه"],
       ["engagement.cases", "folder-open", "/engagement/cases", "Cases", "پرونده‌ها", { badge: 3 }],
       [
@@ -226,6 +241,7 @@ const GROUPS: [key: string, icon: string, en: string, fa: string, items: Row[]][
     "افراد",
     [
       ["people.users", "users", "/people/users", "Users", "کاربران", { creatable: true }],
+      ["people.people", "users", "/people/people", "People", "افراد"],
       ["people.roles", "shield-check", "/people/roles", "Roles", "نقش‌ها", { creatable: true }],
       [
         "people.organizations",
@@ -308,6 +324,8 @@ const GROUPS: [key: string, icon: string, en: string, fa: string, items: Row[]][
       ["system.retention", "archive", "/system/retention", "Data retention", "نگه‌داری داده"],
       ["system.realtime", "activity", "/system/realtime", "Live connections", "اتصال‌های زنده"],
       ["system.instance", "settings", "/system/instance", "Instance", "سامانه"],
+      ["system.languages", "languages", "/system/languages", "Languages", "زبان‌ها"],
+      ["system.messages", "message-square", "/system/messages", "Messages", "پیام‌ها"],
     ],
   ],
 ];

@@ -17,7 +17,7 @@ export default async function EditOrganizationPage({
   const { id } = await params;
   return (
     <RouteMessages namespaces={["screens.organizations"]}>
-      <OrganizationsScreen view="edit" editing params={{ id: decodeURIComponent(id) }} />
+      <OrganizationsScreen view="edit" params={{ id: decodeURIComponent(id) }} />
     </RouteMessages>
   );
 }

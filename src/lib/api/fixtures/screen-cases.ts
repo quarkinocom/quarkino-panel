@@ -2,7 +2,10 @@ import {
   assignCase,
   downloadCaseDocument,
   getCase,
+  listCaseAssignees,
   listCases,
+  listPendingCaseDocuments,
+  mintCaseDocumentDownloadToken,
   reviewCaseDocument,
   updateCaseStatus,
 } from "../generated/quarkino-operations.ts";
@@ -24,6 +27,7 @@ const STATUSES = [
   "closed",
 ];
 
+const SARA = { id: "usr_sara", displayName: "Sara Mohammadi", avatarUrl: null, deleted: false };
 const AMIR = { id: "usr_amir", displayName: "Amir Kazemi", avatarUrl: null, deleted: false };
 
 const doc = (id: string, type: string, status: string, reviewerNote: string | null): Document => ({
@@ -55,6 +59,7 @@ const seed = (): Case[] => [
     submittedAt: "2026-12-16T09:00:00.000Z",
     createdAt: "2026-12-15T09:00:00.000Z",
     updatedAt: "2026-12-19T10:00:00.000Z",
+    data: { full_name: "Maryam Hosseini", days: ["Monday", "Friday"], abroad: false },
     documents: [
       doc("doc_1", "Identity", "pending", null),
       doc("doc_2", "Certificate", "approved", null),
@@ -137,6 +142,8 @@ const written = (one: Case) => ({
 
 export function caseAnswers(): FixtureAnswer[] {
   let cases = seed();
+  let minted = 0;
+  const tickets = new Set<string>();
   const missing = () => refuse(404, "NOT_FOUND", "cases.not_found", "There is no such case.");
   const find = (id: string | undefined) => cases.find((one) => one.id === id);
   const keep = (next: Case): Case => {
@@ -148,10 +155,35 @@ export function caseAnswers(): FixtureAnswer[] {
     [
       listCases,
       (request) => {
-        const type = request.query.contentTypeId;
+        const { contentTypeId: type, assignedToId: whose } = request.query;
         return paged(
           "items",
-          cases.filter((one) => !type || one.contentTypeId === type).map(row),
+          cases
+            .filter((one) => !type || one.contentTypeId === type)
+            .filter((one) => !whose || one.assignedToId === whose)
+            .map(row),
+          request,
+        );
+      },
+    ],
+    [
+      listPendingCaseDocuments,
+      (request) => {
+        const { status = "pending" } = request.query;
+        const all = cases.flatMap((one) =>
+          one.documents.map(({ id, type, status: at, createdAt }) => ({
+            id,
+            type,
+            status: at,
+            createdAt,
+            caseId: one.id ?? null,
+            trackingCode: one.trackingCode ?? null,
+            ownerEmail: one.ownerEmail ?? null,
+          })),
+        );
+        return paged(
+          "items",
+          all.filter((one) => status === "any" || one.status === status),
           request,
         );
       },
@@ -164,6 +196,11 @@ export function caseAnswers(): FixtureAnswer[] {
       },
     ],
     [
+      listCaseAssignees,
+      (request) =>
+        find(request.params.id) ? paged("assignees", [SARA, AMIR], request) : missing(),
+    ],
+    [
       assignCase,
       ({ params, body }) => {
         const found = find(params.id);
@@ -172,7 +209,7 @@ export function caseAnswers(): FixtureAnswer[] {
         const next = keep({
           ...found,
           assignedToId: id,
-          assignee: id ? { ...AMIR, id, displayName: "Sara Mohammadi" } : null,
+          assignee: id ? { ...SARA, id } : null,
         });
         return ok(written(next));
       },
@@ -214,9 +251,25 @@ export function caseAnswers(): FixtureAnswer[] {
       },
     ],
     [
-      downloadCaseDocument,
+      mintCaseDocumentDownloadToken,
       ({ params }) => {
+        if (!find(params.id)?.documents.some((one) => one.id === params.docId)) return missing();
+        const token = `ticket_${(minted += 1)}`;
+        tickets.add(token);
+        return ok({ token, expiresInSeconds: 120 }, 201);
+      },
+    ],
+    [
+      downloadCaseDocument,
+      ({ params, query }) => {
         const target = find(params.id)?.documents.find((one) => one.id === params.docId);
+        // As core: a ticket opens one document, once.
+        if (!query.token) {
+          return refuse(400, "BAD_REQUEST", "case.download_token_required", "A ticket is needed.");
+        }
+        if (!tickets.delete(String(query.token))) {
+          return refuse(410, "GONE", "case.download_token_used", "That ticket was used already.");
+        }
         return target ? file(`${target.type}.txt`, "A made-up document.", "text/plain") : missing();
       },
     ],

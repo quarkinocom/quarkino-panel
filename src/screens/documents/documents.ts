@@ -9,6 +9,19 @@ export type Version = Document["versions"][number];
 export const inForce = (document: Document): Version | undefined =>
   document.versions.find((version) => version.isCurrent);
 
+/** The draft to go on with: the last of them, where two were made. */
+export const draftIn = ({ versions }: Document): Version | undefined =>
+  versions
+    .filter(({ state }) => state === "draft")
+    .toSorted((a, b) => (b.version ?? 0) - (a.version ?? 0))[0];
+
+export const versionIn = ({ versions }: Document, number: number): Version | undefined =>
+  versions.find(({ version }) => version === number);
+
+/** Whether somebody saved or published the draft since it was read: it has no version to send back. */
+export const movedOn = (held: Version, now: Version | undefined): boolean =>
+  now === undefined || now.state !== "draft" || now.updatedAt !== held.updatedAt;
+
 /** The one whose turn comes next, of those published ahead of their date. */
 export const upcoming = (document: Document): Version | undefined =>
   document.versions

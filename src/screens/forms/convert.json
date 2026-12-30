@@ -33,19 +33,11 @@
     },
     {
       "at": "views.fields.views",
-      "why": "The saved views are the active filter's two values, which the filter offers."
+      "why": "The tabs are the binding's, each counted by the server."
     },
     {
       "at": "views.field.secondary",
       "why": "Nothing draws a second submit yet."
-    },
-    {
-      "at": "views.field.side.in-these-forms",
-      "why": "The contract does not say which forms use a question."
-    },
-    {
-      "at": "views.edit.side.where-this-form-is-used.items.case-type",
-      "why": "A sample: the contract does not say where a form is used. The block is drawn by hand, as the form's questions."
     },
     {
       "at": "views.edit.side.public-address",
@@ -54,18 +46,6 @@
     {
       "at": "dialogs.addField",
       "why": "The questions are added in the screen's own block, which picks from the bank itself."
-    },
-    {
-      "at": "dialogs.hasLeads",
-      "why": "It assumes a lead count the contract does not give; the delete dialog says why a form with leads is refused."
-    },
-    {
-      "at": "dialogs.export.callout",
-      "why": "What an export leaves out for someone without the personal-data right is not in the contract."
-    },
-    {
-      "at": "views.list.columns.created",
-      "why": "The list's rows carry no creation date."
     },
     {
       "at": "views.edit.subtitle",
@@ -85,34 +65,53 @@
     },
     {
       "at": "views.edit.more.delete",
-      "why": "It leads to the dialog about leads, which is left out; the delete added after it leads to the delete dialog."
+      "why": "It leads to what a refused delete says; the entry added in its place asks first."
+    },
+    {
+      "at": "views.edit.side.where-this-form-is-used-2",
+      "why": "Drawn in its place below: its rows are what the form's own read names."
+    },
+    {
+      "at": "views.field.side.in-these-forms",
+      "why": "The dialog beside the title names them, read when it is opened."
+    },
+    {
+      "at": "views.field.more.delete",
+      "why": "It leads to what a refused delete says; the entry added in its place asks first."
+    },
+    {
+      "at": "dialogs.fieldInUse",
+      "why": "The delete dialog names the forms that hold the question itself, and then offers no delete."
+    },
+    {
+      "at": "dialogs.fieldForms.blocks",
+      "why": "Its rows are the forms core names when it opens."
+    },
+    {
+      "at": "dialogs.disableUsed.blocks",
+      "why": "Its rows are what the form's own read names."
+    },
+    {
+      "at": "dialogs.hasLeads.blocks",
+      "why": "The code of the refusal is nothing an operator reads."
+    },
+    {
+      "at": "dialogs.fieldElsewhere.blocks",
+      "why": "The code of the refusal is nothing an operator reads."
     }
   ],
   "text": {
     "views.edit.title": ["{name}", "{name}"],
     "views.field.title": ["پرسش جدید", "New question"],
-    "views.edit.sections.basics.fields.slug.help": [
-      "حروف کوچک لاتین، رقم و خط تیره. هر فرم نشانی خودش را دارد.",
-      "Lower-case letters, digits and hyphens. Each form has an address of its own."
-    ],
     "views.edit.sections.notifications.fields.notifyEmails.help": [
       "هر نشانی از هر پیام تازه خبردار می‌شود.",
       "Each address is told of every new lead."
-    ],
-    "views.edit.side.where-this-form-is-used.title": ["پرسش‌های این فرم", "Questions in this form"],
-    "views.edit.side.where-this-form-is-used.note": [
-      "هر بار ذخیره‌ی پرسش‌ها، کل مجموعه را جایگزین می‌کند.",
-      "Each save of the questions replaces the whole set."
     ],
     "views.field.sections.question.fields.type.help": [
       "شیوه‌ی پاسخ دادن به پرسش را انتخاب کنید.",
       "Choose how the question is answered."
     ],
     "views.field.submit.toast": ["پرسش ذخیره شد", "Question saved"],
-    "views.field.side.an-edit-reaches-everywhere.body": [
-      "این پرسش میان همه‌ی فرم‌هایی که از آن استفاده می‌کنند مشترک است و هر تغییرش به همه می‌رسد.",
-      "This question is shared by every form that uses it, and a change to it reaches all of them."
-    ],
     "dialogs.publish.title": ["«{name}» منتشر شود؟", "Publish “{name}”?"],
     "dialogs.publish.body": ["از این پس فرم پاسخ می‌گیرد.", "From now on the form takes answers."],
     "dialogs.publish.callout.body": [
@@ -149,7 +148,18 @@
     ],
     "dialogs.export.confirm.label": ["ساخت فایل", "Build the file"],
     "dialogs.export.toast": ["فایل ذخیره شد", "The file was saved"],
-    "views.edit.more.delete-form.label": ["حذف", "Delete"]
+    "dialogs.hasLeads.body": [
+      "«{name}» پیام دارد و با حذف فرم، پیام‌ها هم حذف می‌شدند. غیرفعالش کنید تا نشانی بسته شود و پیام‌ها بمانند.",
+      "“{name}” has leads, and deleting it would delete them too. Disable it to close the address and keep the leads."
+    ],
+    "dialogs.hasLeads.confirm.label": ["غیرفعال کردن", "Disable instead"],
+    "dialogs.disableUsed.title": ["«{name}» غیرفعال شود؟", "Disable “{name}”?"],
+    "dialogs.disableUsed.confirm.label": ["غیرفعال کردن", "Disable"],
+    "dialogs.fieldForms.title": ["فرم‌هایی که «{name}» را دارند", "Forms with “{name}”"],
+    "dialogs.export.callout.body": [
+      "شما دسترسی «خروجی داده‌ی شخصی» را ندارید: نام، ایمیل، تلفن و جواب‌ها در فایل نیست.",
+      "You do not hold the personal-data export right: names, emails, phones and answers are not in the file."
+    ]
   },
   "words": {
     "type.TEXT": ["متن کوتاه", "Short text"],
@@ -214,7 +224,34 @@
     ],
     "figure-drafts": ["پیش‌نویس", "Drafts"],
     "figure-published": ["منتشرشده", "Published"],
-    "figure-disabled": ["غیرفعال", "Disabled"]
+    "figure-disabled": ["غیرفعال", "Disabled"],
+    "use-content-type": ["نوع محتوای «{name}»", "Content type “{name}”"],
+    "use-content-type-body": [
+      "درخواست‌های این نوع با همین فرم باز می‌شوند",
+      "Its enquiries open with this form"
+    ],
+    "use-helpdesk": ["پشتیبانی", "Helpdesk"],
+    "use-helpdesk-body": ["از پیام‌های این فرم تیکت باز می‌شود", "Its leads open tickets"],
+    "used-nowhere": [
+      "جایی در این سامانه این فرم را نمی‌خواهد.",
+      "Nothing kept in this instance asks for this form."
+    ],
+    "used-storefront": [
+      "صفحه‌هایی از سایت که این فرم را نشان می‌دهند در این فهرست نیستند.",
+      "Pages of the storefront that show it are not listed."
+    ],
+    "uses-unread": ["جاهای کاربرد فرم خوانده نشد.", "Where the form is used could not be read."],
+    "leads": [
+      "{count, plural, =0 {هنوز پیامی نگرفته} other {# پیام}}",
+      "{count, plural, =0 {No leads yet} one {# lead} other {# leads}}"
+    ],
+    "see-leads": ["دیدن پیام‌ها", "See its leads"],
+    "filter-every-type": ["همه‌ی نوع‌ها", "Any type"],
+    "question-type": ["نوع پرسش", "Kind of question"],
+    "own-forms-only": [
+      "فقط فرم‌های سازمان شما. هر تغییری در پرسش، در همه‌ی این‌ها دیده می‌شود.",
+      "Forms of your organisation only. Any change to the question shows in all of them."
+    ]
   },
   "add": [
     {
@@ -229,16 +266,50 @@
       "why": "The design's row action names no operation; it opens the leads list filtered to this form, which listSubmissions answers, so a role that may not read leads is not offered it."
     },
     {
-      "to": "views.edit.more",
-      "index": 3,
+      "to": "views.edit.side",
+      "index": 0,
       "entry": {
-        "label": ["حذف فرم", "Delete form"],
+        "type": "questions",
+        "title": ["پرسش‌های این فرم", "Questions in this form"],
+        "note": [
+          "هر بار ذخیره‌ی پرسش‌ها، کل مجموعه را جایگزین می‌کند.",
+          "Each save of the questions replaces the whole set."
+        ]
+      },
+      "why": "The questions are picked from the bank, which a repeater's cells cannot read."
+    },
+    {
+      "to": "views.edit.side",
+      "index": 1,
+      "entry": {
+        "type": "uses",
+        "title": ["کجا به کار رفته", "Where this form is used"]
+      },
+      "why": "The design's list, whose rows are only known when the form is read."
+    },
+    {
+      "to": "views.edit.more",
+      "entry": {
+        "label": ["حذف", "Delete"],
         "icon": "trash",
         "tone": "bad",
         "to": "dialog:delete",
-        "op": "deleteForm"
+        "op": "deleteForm",
+        "perm": "forms.destroy"
       },
-      "why": "The design's delete leads to the dialog about leads, which is left out; this one leads to the delete dialog, which refuses a form with leads and says why."
+      "why": "The delete asks first; a form with leads is refused, and the dialog of that refusal offers to disable it."
+    },
+    {
+      "to": "views.field.more",
+      "entry": {
+        "label": ["حذف", "Delete"],
+        "icon": "trash",
+        "tone": "bad",
+        "to": "dialog:deleteField",
+        "op": "deleteFormField",
+        "perm": "forms.destroy"
+      },
+      "why": "The delete asks first and names the forms that hold the question."
     }
   ]
 }

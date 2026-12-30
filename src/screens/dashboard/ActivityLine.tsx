@@ -6,6 +6,7 @@ import * as React from "react";
 import { getUser } from "@/lib/api/generated/quarkino-operations";
 import { useDetail } from "@/lib/api/react/hooks";
 import type { Answer } from "@/lib/api/shapes";
+import { usePersonHref } from "@/lib/navigation/usePersonHref";
 import { fillPath } from "@/lib/pages/schema";
 import { knownType, subjectOf, targetOf, verbOf } from "@/screens/audit/activity";
 
@@ -53,6 +54,8 @@ export function ActivityLine({
   const t = useTranslations("screens.audit.words.activity");
   const person = actor && actor !== SYSTEM ? actor : null;
   const name = useActorName(person);
+  const personHref = usePersonHref();
+  const personPage = person ? personHref(person) : null;
   const { type, id } = target ? targetOf(target) : { type: subjectOf(action), id: null };
 
   const who = person ? (name ?? t("someone")) : t("system");
@@ -67,9 +70,9 @@ export function ActivityLine({
         who,
         what,
         actor: (chunks) =>
-          person ? (
+          personPage ? (
             <Link
-              href={`/people/users/${encodeURIComponent(person)}`}
+              href={personPage}
               className="text-foreground focus-visible:outline-ring rounded-mark font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <bdi>{chunks}</bdi>

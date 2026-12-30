@@ -111,12 +111,11 @@ export function DashboardScreen({ title }: { title: string }) {
     "dashboard-widgets",
     listDashboardWidgets.path,
     "all",
-    // Read with the board: it says which titles are still the server's own,
-    // which is what lets the panel put them in the operator's language.
+    // Read with the board, so arranging the cards opens at once.
     { staleTime: 5 * 60_000 },
   );
   const entries = catalogue.data?.widgets ?? NO_ENTRIES;
-  const words = useWidgetWords(catalogue.data?.widgets);
+  const words = useWidgetWords(catalogue.data?.categories);
   const save = useApiMutation<Answer<"saveDashboardLayout">, Body<"saveDashboardLayout">>(
     { resource: "dashboard", invalidate: "none" },
     (body) =>
@@ -262,9 +261,7 @@ export function DashboardScreen({ title }: { title: string }) {
           variant="info"
           title={t("unavailable-title", { count: unavailable.length })}
           message={t(draft ? "unavailable-save" : "unavailable-body", {
-            names: unavailable
-              .map(({ key, title }) => title ?? words.serverTitle(key, key))
-              .join(t("separator")),
+            names: unavailable.map(({ key, title }) => title ?? key).join(t("separator")),
           })}
         />
       )}

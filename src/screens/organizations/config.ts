@@ -1,17 +1,28 @@
 /** Written by scripts/convert-screen.mjs. Change convert.json and run it again. */
 import {
+  addDepartmentMember,
+  createDepartment,
   createOrganization,
   createOrganizationInvitation,
+  deleteDepartment,
   deleteOrganization,
+  getDepartment,
+  getHelpdeskDepartmentSettings,
   getOrganization,
   issueStorefrontKey,
+  listAssignableRoles,
+  listDepartmentMembers,
+  listDepartments,
   listOrganizationInvitations,
   listOrganizationMembers,
   listOrganizations,
   listStorefrontKeys,
+  removeDepartmentMember,
   removeOrganizationMember,
   revokeOrganizationInvitation,
   revokeStorefrontKey,
+  updateDepartment,
+  updateDepartmentMember,
   updateOrganization,
   updateOrganizationMember,
 } from "@/lib/api/generated/quarkino-operations";
@@ -22,18 +33,29 @@ export const config: PageConfig = {
   nav: "people.organizations",
   title: "title",
   operations: [
+    addDepartmentMember,
+    createDepartment,
     createOrganization,
     createOrganizationInvitation,
+    deleteDepartment,
     deleteOrganization,
+    getDepartment,
+    getHelpdeskDepartmentSettings,
     getOrganization,
     issueStorefrontKey,
+    listAssignableRoles,
+    listDepartmentMembers,
+    listDepartments,
     listOrganizationInvitations,
     listOrganizationMembers,
     listOrganizations,
     listStorefrontKeys,
+    removeDepartmentMember,
     removeOrganizationMember,
     revokeOrganizationInvitation,
     revokeStorefrontKey,
+    updateDepartment,
+    updateDepartmentMember,
     updateOrganization,
     updateOrganizationMember,
   ],
@@ -116,6 +138,13 @@ export const config: PageConfig = {
           to: "dialog:suspend",
         },
         {
+          id: "reactivate",
+          label: "views.list.rowActions.reactivate.label",
+          icon: "play",
+          operation: updateOrganization,
+          to: "dialog:reactivate",
+        },
+        {
           id: "delete",
           label: "views.list.rowActions.delete.label",
           icon: "trash",
@@ -182,12 +211,19 @@ export const config: PageConfig = {
           to: "dialog:archive",
         },
         {
-          id: "delete-organisation",
-          label: "views.detail.more.delete-organisation.label",
+          id: "reactivate",
+          label: "views.detail.more.reactivate.label",
+          icon: "play",
+          operation: updateOrganization,
+          to: "dialog:reactivate",
+        },
+        {
+          id: "delete",
+          label: "views.detail.more.delete.label",
           icon: "trash",
           tone: "danger",
           operation: deleteOrganization,
-          to: "dialog:deleteActive",
+          to: "dialog:delete",
         },
       ],
       tabs: [
@@ -305,7 +341,7 @@ export const config: PageConfig = {
                 {
                   id: "role",
                   label: "views.detail.tabs.members.main.members.columns.role.label",
-                  kind: "chip",
+                  kind: "chips",
                 },
                 {
                   id: "status",
@@ -324,6 +360,14 @@ export const config: PageConfig = {
                 },
               ],
               rowActions: [
+                {
+                  id: "this-person-s-page",
+                  label:
+                    "views.detail.tabs.members.main.members.rowActions.this-person-s-page.label",
+                  icon: "user",
+                  toast:
+                    "views.detail.tabs.members.main.members.rowActions.this-person-s-page.toast",
+                },
                 {
                   id: "change-role",
                   label: "views.detail.tabs.members.main.members.rowActions.change-role.label",
@@ -433,12 +477,20 @@ export const config: PageConfig = {
               foot: "new-invitation",
             },
             {
-              id: "an-expired-invitation-blocks-a-new-one",
+              id: "an-expired-invitation-does-not-block-a-new-one",
               type: "callout",
               title:
-                "views.detail.tabs.invitations.main.an-expired-invitation-blocks-a-new-one.title",
-              tone: "warning",
-              body: "views.detail.tabs.invitations.main.an-expired-invitation-blocks-a-new-one.body",
+                "views.detail.tabs.invitations.main.an-expired-invitation-does-not-block-a-new-one.title",
+              tone: "info",
+              body: "views.detail.tabs.invitations.main.an-expired-invitation-does-not-block-a-new-one.body",
+              action: {
+                id: "new-invitation",
+                label:
+                  "views.detail.tabs.invitations.main.an-expired-invitation-does-not-block-a-new-one.action.label",
+                icon: "plus",
+                operation: createOrganizationInvitation,
+                to: "dialog:invite",
+              },
             },
           ],
         },
@@ -502,6 +554,12 @@ export const config: PageConfig = {
               ],
               rowActions: [
                 {
+                  id: "copy-key",
+                  label: "views.detail.tabs.storefront-keys.main.keys.rowActions.copy-key.label",
+                  icon: "copy",
+                  toast: "views.detail.tabs.storefront-keys.main.keys.rowActions.copy-key.toast",
+                },
+                {
                   id: "revoke",
                   label: "views.detail.tabs.storefront-keys.main.keys.rowActions.revoke.label",
                   icon: "trash",
@@ -514,7 +572,379 @@ export const config: PageConfig = {
             },
           ],
         },
+        {
+          id: "teams",
+          label: "views.detail.tabs.teams.label",
+          main: [
+            {
+              id: "switch-to-this-organisation-to-see-its-teams",
+              type: "callout",
+              title:
+                "views.detail.tabs.teams.main.switch-to-this-organisation-to-see-its-teams.title",
+              tone: "info",
+              body: "views.detail.tabs.teams.main.switch-to-this-organisation-to-see-its-teams.body",
+            },
+            {
+              id: "teams",
+              type: "table",
+              title: "views.detail.tabs.teams.main.teams.title",
+              actions: [
+                {
+                  id: "new-team",
+                  label: "views.detail.tabs.teams.main.teams.actions.new-team.label",
+                  icon: "plus",
+                  operation: createDepartment,
+                  to: "view:teamForm",
+                },
+                {
+                  id: "refresh",
+                  label: "views.detail.tabs.teams.main.teams.actions.refresh.label",
+                  icon: "refresh",
+                  operation: listDepartments,
+                },
+              ],
+              columns: [
+                {
+                  id: "name",
+                  label: "views.detail.tabs.teams.main.teams.columns.name.label",
+                  kind: "title",
+                },
+                {
+                  id: "order",
+                  label: "views.detail.tabs.teams.main.teams.columns.order.label",
+                  kind: "num",
+                },
+                {
+                  id: "members",
+                  label: "views.detail.tabs.teams.main.teams.columns.members.label",
+                  kind: "num",
+                },
+                {
+                  id: "status",
+                  label: "views.detail.tabs.teams.main.teams.columns.status.label",
+                  kind: "chip",
+                },
+              ],
+              card: {
+                title: "name",
+                chips: ["status"],
+                end: "members",
+              },
+              rowActions: [
+                {
+                  id: "team-open",
+                  label: "views.detail.tabs.teams.main.teams.rowActions.team-open.label",
+                  icon: "eye",
+                  operation: getDepartment,
+                  to: "view:team",
+                },
+                {
+                  id: "team-edit",
+                  label: "views.detail.tabs.teams.main.teams.rowActions.team-edit.label",
+                  icon: "edit",
+                  operation: updateDepartment,
+                  to: "view:teamEdit",
+                },
+                {
+                  id: "team-off",
+                  label: "views.detail.tabs.teams.main.teams.rowActions.team-off.label",
+                  icon: "pause",
+                  operation: updateDepartment,
+                  to: "dialog:teamOff",
+                },
+                {
+                  id: "team-on",
+                  label: "views.detail.tabs.teams.main.teams.rowActions.team-on.label",
+                  icon: "play",
+                  operation: updateDepartment,
+                  toast: "views.detail.tabs.teams.main.teams.rowActions.team-on.toast",
+                },
+                {
+                  id: "team-delete",
+                  label: "views.detail.tabs.teams.main.teams.rowActions.team-delete.label",
+                  icon: "trash",
+                  tone: "danger",
+                  operation: deleteDepartment,
+                  to: "dialog:teamDelete",
+                },
+              ],
+              open: "view:team",
+              foot: "new-team",
+            },
+            {
+              id: "a-team-says-where-a-role-says-what",
+              type: "callout",
+              title: "views.detail.tabs.teams.main.a-team-says-where-a-role-says-what.title",
+              tone: "info",
+              body: "views.detail.tabs.teams.main.a-team-says-where-a-role-says-what.body",
+            },
+          ],
+        },
       ],
+    },
+    team: {
+      kind: "detail",
+      title: "views.team.title",
+      path: "/people/organizations/[id]/teams/[teamId]",
+      back: "detail",
+      actions: [
+        {
+          id: "helpdesk-settings",
+          label: "views.team.actions.helpdesk-settings.label",
+          icon: "settings",
+          operation: getHelpdeskDepartmentSettings,
+        },
+        {
+          id: "team-edit",
+          label: "views.team.actions.team-edit.label",
+          icon: "edit",
+          primary: true,
+          operation: updateDepartment,
+          to: "view:teamEdit",
+        },
+      ],
+      more: [
+        {
+          id: "team-off",
+          label: "views.team.more.team-off.label",
+          icon: "pause",
+          operation: updateDepartment,
+          to: "dialog:teamOff",
+        },
+        {
+          id: "team-on",
+          label: "views.team.more.team-on.label",
+          icon: "play",
+          operation: updateDepartment,
+          toast: "views.team.more.team-on.toast",
+        },
+        {
+          id: "team-delete",
+          label: "views.team.more.team-delete.label",
+          icon: "trash",
+          tone: "danger",
+          operation: deleteDepartment,
+          to: "dialog:teamDelete",
+        },
+      ],
+      tabs: [
+        {
+          id: "members",
+          label: "views.team.tabs.members.label",
+          main: [
+            {
+              id: "members-leads-first",
+              type: "table",
+              title: "views.team.tabs.members.main.members-leads-first.title",
+              actions: [
+                {
+                  id: "add-a-member",
+                  label:
+                    "views.team.tabs.members.main.members-leads-first.actions.add-a-member.label",
+                  icon: "plus",
+                  operation: addDepartmentMember,
+                  to: "dialog:teamAdd",
+                },
+                {
+                  id: "refresh",
+                  label: "views.team.tabs.members.main.members-leads-first.actions.refresh.label",
+                  icon: "refresh",
+                  operation: listDepartmentMembers,
+                },
+              ],
+              columns: [
+                {
+                  id: "who",
+                  label: "views.team.tabs.members.main.members-leads-first.columns.who.label",
+                  kind: "person",
+                },
+                {
+                  id: "marks",
+                  label: "views.team.tabs.members.main.members-leads-first.columns.marks.label",
+                  kind: "chips",
+                },
+                {
+                  id: "state",
+                  label: "views.team.tabs.members.main.members-leads-first.columns.state.label",
+                  kind: "text",
+                },
+              ],
+              card: {
+                title: "who",
+                chips: ["marks"],
+                meta: ["state"],
+              },
+              rowActions: [
+                {
+                  id: "make-lead",
+                  label:
+                    "views.team.tabs.members.main.members-leads-first.rowActions.make-lead.label",
+                  icon: "star",
+                  operation: updateDepartmentMember,
+                  toast:
+                    "views.team.tabs.members.main.members-leads-first.rowActions.make-lead.toast",
+                },
+                {
+                  id: "no-longer-lead",
+                  label:
+                    "views.team.tabs.members.main.members-leads-first.rowActions.no-longer-lead.label",
+                  icon: "star",
+                  operation: updateDepartmentMember,
+                  toast:
+                    "views.team.tabs.members.main.members-leads-first.rowActions.no-longer-lead.toast",
+                },
+                {
+                  id: "take-off-the-team",
+                  label:
+                    "views.team.tabs.members.main.members-leads-first.rowActions.take-off-the-team.label",
+                  icon: "x",
+                  tone: "danger",
+                  operation: removeDepartmentMember,
+                  to: "dialog:teamRemove",
+                },
+              ],
+              foot: "add-a-member",
+            },
+          ],
+          side: [
+            {
+              id: "about-the-team",
+              type: "fields",
+              title: "views.team.tabs.members.side.about-the-team.title",
+              rows: [
+                {
+                  id: "key",
+                  label: "views.team.tabs.members.side.about-the-team.rows.key.label",
+                  kind: "code",
+                },
+                {
+                  id: "persian-name",
+                  label: "views.team.tabs.members.side.about-the-team.rows.persian-name.label",
+                  kind: "text",
+                },
+                {
+                  id: "english-name",
+                  label: "views.team.tabs.members.side.about-the-team.rows.english-name.label",
+                  kind: "text",
+                },
+                {
+                  id: "order",
+                  label: "views.team.tabs.members.side.about-the-team.rows.order.label",
+                  kind: "text",
+                },
+              ],
+            },
+            {
+              id: "what-not-in-force-means",
+              type: "callout",
+              title: "views.team.tabs.members.side.what-not-in-force-means.title",
+              tone: "info",
+              body: "views.team.tabs.members.side.what-not-in-force-means.body",
+            },
+          ],
+        },
+      ],
+    },
+    teamForm: {
+      kind: "form",
+      title: "views.teamForm.title",
+      subtitle: "views.teamForm.subtitle",
+      path: "/people/organizations/[id]/teams/new",
+      back: "detail",
+      sections: [
+        {
+          id: "team",
+          title: "views.teamForm.sections.team.title",
+          fields: [
+            {
+              id: "name",
+              label: "views.teamForm.sections.team.fields.name.label",
+              kind: "translations",
+              required: true,
+              help: "views.teamForm.sections.team.fields.name.help",
+            },
+            {
+              id: "key",
+              label: "views.teamForm.sections.team.fields.key.label",
+              kind: "text",
+              required: true,
+              ltr: true,
+              width: "half",
+              help: "views.teamForm.sections.team.fields.key.help",
+            },
+            {
+              id: "order",
+              label: "views.teamForm.sections.team.fields.order.label",
+              kind: "number",
+              width: "half",
+            },
+            {
+              id: "desc",
+              label: "views.teamForm.sections.team.fields.desc.label",
+              kind: "translations",
+              help: "views.teamForm.sections.team.fields.desc.help",
+            },
+            {
+              id: "active",
+              label: "views.teamForm.sections.team.fields.active.label",
+              kind: "toggle",
+            },
+          ],
+        },
+      ],
+      submit: {
+        id: "submit",
+        label: "views.teamForm.submit.label",
+        operation: createDepartment,
+        toast: "views.teamForm.submit.toast",
+      },
+    },
+    teamEdit: {
+      kind: "form",
+      title: "views.teamEdit.title",
+      path: "/people/organizations/[id]/teams/[teamId]/edit",
+      back: "team",
+      editPath: "/people/organizations/[id]/teams/[teamId]/edit",
+      sections: [
+        {
+          id: "team",
+          title: "views.teamEdit.sections.team.title",
+          fields: [
+            {
+              id: "name",
+              label: "views.teamEdit.sections.team.fields.name.label",
+              kind: "translations",
+              required: true,
+            },
+            {
+              id: "key",
+              label: "views.teamEdit.sections.team.fields.key.label",
+              kind: "text",
+              required: true,
+              ltr: true,
+              width: "half",
+              help: "views.teamEdit.sections.team.fields.key.help",
+            },
+            {
+              id: "order",
+              label: "views.teamEdit.sections.team.fields.order.label",
+              kind: "number",
+              width: "half",
+            },
+            {
+              id: "desc",
+              label: "views.teamEdit.sections.team.fields.desc.label",
+              kind: "translations",
+            },
+          ],
+        },
+      ],
+      submit: {
+        id: "submit",
+        label: "views.teamEdit.submit.label",
+        operation: updateDepartment,
+        toast: "views.teamEdit.submit.toast",
+      },
     },
     form: {
       kind: "form",
@@ -524,45 +954,43 @@ export const config: PageConfig = {
       back: "list",
       sections: [
         {
-          id: "name-and-address",
-          title: "views.form.sections.name-and-address.title",
+          id: "name-and-key",
+          title: "views.form.sections.name-and-key.title",
           fields: [
             {
               id: "name",
-              label: "views.form.sections.name-and-address.fields.name.label",
+              label: "views.form.sections.name-and-key.fields.name.label",
               kind: "text",
               required: true,
               width: "half",
-              help: "views.form.sections.name-and-address.fields.name.help",
+              help: "views.form.sections.name-and-key.fields.name.help",
             },
             {
               id: "key",
-              label: "views.form.sections.name-and-address.fields.key.label",
+              label: "views.form.sections.name-and-key.fields.key.label",
               kind: "text",
               required: true,
               ltr: true,
               width: "half",
-              help: "views.form.sections.name-and-address.fields.key.help",
+              help: "views.form.sections.name-and-key.fields.key.help",
             },
             {
               id: "status",
-              label: "views.form.sections.name-and-address.fields.status.label",
+              label: "views.form.sections.name-and-key.fields.status.label",
               kind: "select",
               width: "half",
               options: [
                 {
                   id: "active",
-                  label: "views.form.sections.name-and-address.fields.status.options.active.label",
+                  label: "views.form.sections.name-and-key.fields.status.options.active.label",
                 },
                 {
                   id: "suspended",
-                  label:
-                    "views.form.sections.name-and-address.fields.status.options.suspended.label",
+                  label: "views.form.sections.name-and-key.fields.status.options.suspended.label",
                 },
                 {
                   id: "archived",
-                  label:
-                    "views.form.sections.name-and-address.fields.status.options.archived.label",
+                  label: "views.form.sections.name-and-key.fields.status.options.archived.label",
                 },
               ],
             },
@@ -732,11 +1160,28 @@ export const config: PageConfig = {
       ],
       side: [
         {
-          id: "if-you-administer-this-organisation",
+          id: "key-and-status",
+          type: "fields",
+          title: "views.edit.side.key-and-status.title",
+          rows: [
+            {
+              id: "key",
+              label: "views.edit.side.key-and-status.rows.key.label",
+              kind: "code",
+            },
+            {
+              id: "status",
+              label: "views.edit.side.key-and-status.rows.status.label",
+              kind: "chip",
+            },
+          ],
+        },
+        {
+          id: "key-and-status-belong-to-the-platform-administrator",
           type: "callout",
-          title: "views.edit.side.if-you-administer-this-organisation.title",
-          tone: "warning",
-          body: "views.edit.side.if-you-administer-this-organisation.body",
+          title: "views.edit.side.key-and-status-belong-to-the-platform-administrator.title",
+          tone: "info",
+          body: "views.edit.side.key-and-status-belong-to-the-platform-administrator.body",
         },
       ],
       submit: {
@@ -760,6 +1205,18 @@ export const config: PageConfig = {
       },
       toast: "dialogs.suspend.toast",
     },
+    reactivate: {
+      kind: "confirm",
+      icon: "play",
+      title: "dialogs.reactivate.title",
+      body: "dialogs.reactivate.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.reactivate.confirm.label",
+        operation: updateOrganization,
+      },
+      toast: "dialogs.reactivate.toast",
+    },
     archive: {
       kind: "confirm",
       icon: "archive",
@@ -772,23 +1229,15 @@ export const config: PageConfig = {
       },
       toast: "dialogs.archive.toast",
     },
-    deleteActive: {
-      kind: "confirm",
-      tone: "danger",
-      title: "dialogs.deleteActive.title",
-      body: "dialogs.deleteActive.body",
-      confirm: {
-        id: "confirm",
-        label: "dialogs.deleteActive.confirm.label",
-        operation: updateOrganization,
-      },
-      toast: "dialogs.deleteActive.toast",
-    },
     delete: {
       kind: "confirm",
       tone: "danger",
       title: "dialogs.delete.title",
       body: "dialogs.delete.body",
+      callout: {
+        tone: "warning",
+        body: "dialogs.delete.callout.body",
+      },
       confirm: {
         id: "confirm",
         label: "dialogs.delete.confirm.label",
@@ -832,6 +1281,30 @@ export const config: PageConfig = {
       },
       toast: "dialogs.invite.toast",
     },
+    inviteNoRole: {
+      kind: "form",
+      icon: "mail",
+      title: "dialogs.inviteNoRole.title",
+      callout: {
+        tone: "info",
+        body: "dialogs.inviteNoRole.callout.body",
+      },
+      fields: [
+        {
+          id: "email",
+          label: "dialogs.inviteNoRole.fields.email.label",
+          kind: "email",
+          required: true,
+          ltr: true,
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.inviteNoRole.confirm.label",
+        operation: createOrganizationInvitation,
+      },
+      toast: "dialogs.inviteNoRole.toast",
+    },
     revokeInvite: {
       kind: "confirm",
       tone: "danger",
@@ -854,6 +1327,7 @@ export const config: PageConfig = {
           id: "role",
           label: "dialogs.memberRole.fields.role.label",
           kind: "radio",
+          help: "dialogs.memberRole.fields.role.help",
           options: [
             {
               id: "no-role",
@@ -875,6 +1349,10 @@ export const config: PageConfig = {
       icon: "calendar",
       title: "dialogs.memberUntil.title",
       body: "dialogs.memberUntil.body",
+      callout: {
+        tone: "warning",
+        body: "dialogs.memberUntil.callout.body",
+      },
       fields: [
         {
           id: "until",
@@ -913,6 +1391,100 @@ export const config: PageConfig = {
         operation: removeOrganizationMember,
       },
       toast: "dialogs.memberRemove.toast",
+    },
+    teamAdd: {
+      kind: "form",
+      icon: "user",
+      title: "dialogs.teamAdd.title",
+      body: "dialogs.teamAdd.body",
+      fields: [
+        {
+          id: "who",
+          label: "dialogs.teamAdd.fields.who.label",
+          kind: "select",
+          required: true,
+          help: "dialogs.teamAdd.fields.who.help",
+        },
+        {
+          id: "lead",
+          label: "dialogs.teamAdd.fields.lead.label",
+          kind: "toggle",
+          help: "dialogs.teamAdd.fields.lead.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.teamAdd.confirm.label",
+        operation: addDepartmentMember,
+      },
+      toast: "dialogs.teamAdd.toast",
+    },
+    teamRemove: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.teamRemove.title",
+      body: "dialogs.teamRemove.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.teamRemove.confirm.label",
+        operation: removeDepartmentMember,
+      },
+      toast: "dialogs.teamRemove.toast",
+    },
+    teamHandover: {
+      kind: "form",
+      icon: "pause",
+      title: "dialogs.teamHandover.title",
+      fields: [
+        {
+          id: "to",
+          label: "dialogs.teamHandover.fields.to.label",
+          kind: "select",
+          required: true,
+          help: "dialogs.teamHandover.fields.to.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.teamHandover.confirm.label",
+        operation: updateDepartment,
+      },
+      toast: "dialogs.teamHandover.toast",
+    },
+    teamOff: {
+      kind: "confirm",
+      icon: "pause",
+      title: "dialogs.teamOff.title",
+      body: "dialogs.teamOff.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.teamOff.confirm.label",
+        operation: updateDepartment,
+      },
+      toast: "dialogs.teamOff.toast",
+    },
+    teamInUse: {
+      kind: "confirm",
+      icon: "alert",
+      title: "dialogs.teamInUse.title",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.teamInUse.confirm.label",
+        operation: updateDepartment,
+        to: "dialog:teamHandover",
+      },
+    },
+    teamDelete: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.teamDelete.title",
+      body: "dialogs.teamDelete.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.teamDelete.confirm.label",
+        operation: deleteDepartment,
+      },
+      toast: "dialogs.teamDelete.toast",
     },
     issueKey: {
       kind: "form",

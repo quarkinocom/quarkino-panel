@@ -229,11 +229,11 @@
     },
     {
       "at": "views.notFound.views",
-      "why": "The Status filter above the list says the same."
+      "why": "The tabs are the binding's, each counted by the server."
     },
     {
       "at": "views.shortLinks.views",
-      "why": "Saved views come with their own control; the filters reach the same rows until then."
+      "why": "The tabs are the binding's, each counted by the server."
     },
     {
       "at": "views.redirect.tabs.history",
@@ -390,7 +390,7 @@
     "clicks": ["کلیک", "Clicks"],
     "clicks-total": [
       "{count, number} کلیک در این بازه · {lifetime, number} در کل عمر",
-      "{count, number} clicks in this window · {lifetime, number} lifetime"
+      "{count, plural, one {# click} other {# clicks}} in this window · {lifetime, number} lifetime"
     ],
     "count-total": [
       "{count, plural, other {# قانون}}",

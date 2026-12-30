@@ -2,3 +2,4 @@
 import type { Operation } from "../../operations.ts";
 
 export const getRealtimeOverview = {"id":"getRealtimeOverview","method":"GET","path":"/admin/realtime/","access":{"kind":"permission","permission":"realtime.view"},"experimental":true} as const satisfies Operation;
+export const subscribeRealtimeSse = {"id":"subscribeRealtimeSse","method":"GET","path":"/realtime/sse","experimental":true,"file":true} as const satisfies Operation;

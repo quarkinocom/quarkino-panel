@@ -66,6 +66,7 @@ const list: ListBinding<Policy> = {
   rowName: nameOf,
   rowParams: ({ id }) => ({ id: id! }),
   counts: [{ words: "count-total" }],
+  filters: { created: { key: "created", range: true } },
   columns: {
     n: {
       value: (policy, reading) => ({

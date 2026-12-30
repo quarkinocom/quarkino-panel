@@ -1,4 +1,5 @@
 import {
+  Headset,
   Activity,
   Archive,
   BadgeCheck,
@@ -134,6 +135,7 @@ const ICONS: Record<string, LucideIcon> = {
   "credit-card": CreditCard,
   "clipboard-list": ClipboardList,
   "message-square": MessageSquare,
+  headset: Headset,
   "folder-open": Folder,
 };
 

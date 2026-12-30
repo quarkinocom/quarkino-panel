@@ -22,6 +22,7 @@ import type {
   RecordBinding,
 } from "@/lib/pages/binding";
 
+import { fixedTabs } from "../saved-views";
 import { Categories } from "./Categories";
 import { DeletePlanDialog } from "./DeletePlanDialog";
 import { entitlements } from "./entitlements";
@@ -88,6 +89,10 @@ const standing = (plan: Listed | Plan, { words }: Reading): Chip =>
 const list: ListBinding<Listed> = {
   kind: "list",
   operation: listMembershipPlans,
+  savedViews: fixedTabs("membership_plans", listMembershipPlans, {
+    active: { active: "true" },
+    inactive: { active: "false" },
+  }),
   rowId: (plan) => plan.id,
   rowName: (plan) => plan.name,
   rowParams: ({ id }) => ({ id }),

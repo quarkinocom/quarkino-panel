@@ -4,7 +4,8 @@ import test from "node:test";
 import * as React from "react";
 import { fireEvent, screen } from "@testing-library/react";
 
-import { RowsField, type RowsConfig, type RowValue } from "../../src/lib/pages/rows-field.tsx";
+import type { RowsConfig, RowValue } from "../../src/lib/pages/rows-field.tsx";
+import { RowsField } from "../../src/lib/pages/RowsField.tsx";
 import { renderPanel } from "../support/render.tsx";
 
 const rows: RowsConfig = {

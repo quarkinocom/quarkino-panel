@@ -7,7 +7,6 @@ import { registerExtendedFields } from "@/components/fields/extended";
 import { asList, asText, configNumber, textConfigOf } from "@/components/fields/options";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PasswordInput } from "@/components/ui/password-input";
 import { TagsInput } from "@/components/ui/tags-input";
 import { Textarea } from "@/components/ui/textarea";
 import { registerField, type FieldControlProps } from "@/lib/forms/registry";
@@ -17,14 +16,7 @@ import type { FieldBinding, FieldChoice, Reading } from "./binding";
 import { instantOf } from "@/lib/instant";
 import { FIELD_TYPES } from "./field-types";
 import type { PageText } from "./PageProvider";
-import {
-  isRows,
-  MoneyField,
-  RowsField,
-  validateRows,
-  type RowsConfig,
-  type RowValue,
-} from "./rows-field";
+import { isRows, MoneyField, validateRows, type RowsConfig, type RowValue } from "./rows-field";
 import type { PageField } from "./schema";
 
 export { instantOf };
@@ -46,18 +38,6 @@ function LatinField({ field, value, onChange, onBlur, disabled }: FieldControlPr
       onChange={(event) => onChange(event.target.value)}
       onBlur={onBlur}
       {...textConfigOf(field, "off")}
-    />
-  );
-}
-
-function PasswordField({ field, value, onChange, onBlur, disabled }: FieldControlProps<string>) {
-  return (
-    <PasswordInput
-      value={asText(value)}
-      disabled={disabled}
-      onChange={(event) => onChange(event.target.value)}
-      onBlur={onBlur}
-      {...textConfigOf(field, "current-password")}
     />
   );
 }
@@ -112,6 +92,12 @@ function ControlPlaceholder() {
   return <Skeleton className="rounded-control h-11 w-full" />;
 }
 
+/** Its strength meter and its eye come with it, and one form in ten asks for a password. */
+const PasswordField = dynamic(
+  () => import("./PasswordField").then((module) => module.PasswordField),
+  { loading: ControlPlaceholder },
+);
+
 /** The time picker comes with these two, and few forms draw either. */
 const TimeField = dynamic(() => import("./time-fields").then((module) => module.TimeField), {
   loading: ControlPlaceholder,
@@ -120,6 +106,12 @@ const DateTimeField = dynamic(
   () => import("./time-fields").then((module) => module.DateTimeField),
   { loading: ControlPlaceholder },
 );
+
+/** The rows of a repeater: what a form needs before they are drawn is in `rows-field`. */
+const RowsField = dynamic(() => import("./RowsField").then((module) => module.RowsField), {
+  loading: ControlPlaceholder,
+  ssr: false,
+});
 
 let registered = false;
 
@@ -196,6 +188,7 @@ export function fieldMetadata(
     t,
     editing,
     choices,
+    unread,
     chosen,
     reading,
     about,
@@ -206,6 +199,8 @@ export function fieldMetadata(
     editing: boolean;
     /** Read from the server, for a field that names a source. */
     choices?: readonly FieldChoice[];
+    /** Its choices are not this role's to read: how it says so. */
+    unread?: FieldBinding["unread"];
     /** For a field that searches: what it opens on. */
     chosen?: FieldChoice | readonly FieldChoice[] | null;
     reading: Reading;
@@ -269,7 +264,18 @@ export function fieldMetadata(
       },
     };
   }
-  const locked = about ? binding.locked?.(about as never, reading) : null;
+  const locked = unread
+    ? reading.words(unread.help)
+    : about
+      ? binding.locked?.(about as never, reading)
+      : null;
+  // What it holds is named by its place, where its names are not told.
+  const nameless = unread
+    ? [values[binding.name] ?? []].flat().map((value, index) => ({
+        value: String(value),
+        label: reading.words(unread.name, { number: index + 1 }),
+      }))
+    : undefined;
   return {
     key: binding.name,
     type,
@@ -287,16 +293,16 @@ export function fieldMetadata(
       ...binding.rules,
       // A value that misses the shape is told the shape: the field's own
       // sentence for it, or its help, before the generic one.
-      patternMessage: binding.rules?.pattern
-        ? binding.rules.patternMessage
-          ? reading.words(binding.rules.patternMessage)
-          : field.help
-            ? t(field.help)
-            : undefined
-        : undefined,
-      options: choices
-        ? withOwn([...(binding.values ? (own ?? []) : []), ...choices])
-        : (binding.options?.(reading) ?? own),
+      patternMessage: binding.rules?.patternMessage
+        ? reading.words(binding.rules.patternMessage)
+        : binding.rules?.pattern && field.help
+          ? t(field.help)
+          : undefined,
+      options:
+        nameless ??
+        (choices
+          ? withOwn([...(binding.values ? (own ?? []) : []), ...choices])
+          : (binding.options?.(reading) ?? own)),
       placeholder: field.placeholder ? t(field.placeholder) : undefined,
       autocomplete: binding.autocomplete,
       prefix: field.prefix,

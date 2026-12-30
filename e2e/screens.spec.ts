@@ -55,6 +55,13 @@ test("a place is found in the tree, opened and edited", async ({ page, consoleEr
   await page.getByRole("link", { name: "Edit", exact: true }).click();
   await expect(page.getByLabel("Base name")).toHaveValue("Asia");
   await passesAxe(page);
+
+  await page.goto("/system/divisions?tab=packs");
+  await page
+    .getByRole("button", { name: "See the conflicts: Iran: Tehran neighbourhoods" })
+    .click();
+  await expect(page.getByText("2 places are already there")).toBeVisible();
+  await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
 
@@ -291,6 +298,21 @@ test("a file of the library is opened, described and looked for among the unused
   await passesAxe(page);
   await page.goto("/content/media/unused");
   await expect(page.getByText("The text search was not complete")).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("one of the organisation's own people is found, and leads to their orders", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/people/people");
+  await page.getByRole("link", { name: /^Negar Rezaei/ }).click();
+  await expect(page).toHaveURL(/\/people\/people\/usr_negar/);
+  await expect(page.getByRole("heading", { level: 1, name: "Negar Rezaei" })).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("link", { name: "Open: Orders" }).click();
+  await expect(page.getByText("Only one person’s records are shown.")).toBeVisible();
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
@@ -795,6 +817,15 @@ test("a case is opened from the list", async ({ page, consoleErrors }) => {
   expect(consoleErrors).toEqual([]);
 });
 
+test("a case's document is reviewed from the queue", async ({ page, consoleErrors }) => {
+  await page.goto("/engagement/cases/documents");
+  await passesAxe(page);
+  await page.getByRole("button", { name: "Identity", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText("Identity · CASE-9HB4ZQ2N");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
 test("a webhook is opened from the list", async ({ page, consoleErrors }) => {
   await page.goto("/system/webhooks");
   await passesAxe(page);
@@ -1136,7 +1167,9 @@ test("storage is read, a location tested and a migration followed", async ({
 }) => {
   await page.goto("/system/storage");
   await expect(page.getByRole("table", { name: "Locations" })).toBeVisible();
-  await page.getByRole("button", { name: "Test cdn" }).click();
+  await page.getByRole("button", { name: "Actions for cdn", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Test" }).click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
   await expect(page.getByText("AccessDenied (403): Access Denied")).toBeVisible();
   await passesAxe(page);
 
@@ -1172,6 +1205,21 @@ test("an audit entry is opened, and a support visit is read", async ({ page, con
   expect(consoleErrors).toEqual([]);
 });
 
+test("a sentence of the system is reworded", async ({ page, consoleErrors }) => {
+  await page.goto("/system/messages");
+  await page.getByRole("link", { name: "Media not found." }).first().click();
+  await expect(page).toHaveURL(/\/system\/messages\/en\/media\.media_not_found(\?.*)?$/);
+  await expect(page.getByRole("textbox", { name: /^Text/ })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/system/messages/en/order_desk.query_too_short");
+  await expect(page.getByText("Readers are seeing the base")).toBeVisible();
+  await page.getByRole("button", { name: "Insert {min}" }).click();
+  await expect(page.getByText("{min} is not in the text")).toHaveCount(0);
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
 test("an import job is checked before it is applied", async ({ page, consoleErrors }) => {
   await page.goto("/data/imports");
   await page.getByRole("link", { name: "Prices" }).first().click();
@@ -1181,6 +1229,45 @@ test("an import job is checked before it is applied", async ({ page, consoleErro
   await page.goto("/data/imports/catalog.prices/jobs/tj_import");
   await page.getByRole("button", { name: "Check the file" }).click();
   await expect(page.getByRole("button", { name: "Apply" })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a chat is opened from the desk and answered, and a canned reply is read", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/engagement/helpdesk");
+  await page.getByRole("link", { name: /#12 Parcel not arrived/ }).click();
+  await expect(page).toHaveURL(/\/engagement\/helpdesk\/cnv_ticket(\?.*)?$/);
+  await expect(page.getByRole("log").getByText(/Still nothing/)).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("textbox", { name: "Reply to the customer" }).fill("It is on its way.");
+  await page.getByRole("button", { name: "Send reply" }).click();
+  await expect(page.getByRole("textbox", { name: "Reply to the customer" })).toHaveValue("");
+
+  await page.goto("/engagement/helpdesk/canned-replies/can_delay");
+  await expect(page.getByLabel(/^Shortcut/)).toHaveValue("delay");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a team's queue, its agents and a widget are set up", async ({ page, consoleErrors }) => {
+  await page.goto("/engagement/helpdesk/settings/teams/dep_support");
+  await expect(page.getByRole("radio", { name: /In turn/ })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/engagement/helpdesk/settings/teams/dep_support/agents");
+  await page.getByRole("button", { name: "Amir Kazemi" }).first().click();
+  await expect(page.getByRole("dialog").getByLabel(/Chats at once/)).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/engagement/helpdesk/settings/widgets/wdg_main");
+  await expect(page.getByRole("button", { name: /Make a new one/ })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/engagement/helpdesk/settings/widgets/wdg_main/edit");
+  await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue("Main shop");
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });

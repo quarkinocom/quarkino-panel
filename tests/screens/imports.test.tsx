@@ -10,7 +10,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { ImportsScreen } from "../../src/screens/imports/ImportsScreen.tsx";
-import { renderScreen } from "../support/screen.tsx";
+import { refusal, renderScreen } from "../support/screen.tsx";
 
 const as = { permissions: ["catalog.*"] };
 const list = <ImportsScreen view="list" />;
@@ -77,7 +77,7 @@ test("a file goes up as a form and the page goes on to the job", async () => {
 
 test("the values an import asks for are required, and go before the file", async () => {
   const { sent } = renderScreen(upload("content.entries"), as);
-  const field = await screen.findByLabelText(/typeKey/);
+  const field = await screen.findByLabelText(/Content type/);
   choose("entries.csv");
   const send = screen.getByRole("button", { name: "Upload and check" });
   assert.equal((send as HTMLButtonElement).disabled, true);
@@ -276,6 +276,18 @@ test("a big all-or-nothing apply is asked about again, and the same approval is 
   await waitFor(() => assert.equal(writes(sent).length, 3));
   assert.deepEqual(writes(sent)[2]!.query, { background: "true", acknowledgeBlocking: "true" });
   assert.deepEqual(writes(sent)[2]!.body, writes(sent)[1]!.body);
+});
+
+test("why a file was not checked stays on the page, in the server's words", async () => {
+  const message = "That file is missing columns this import needs: note.";
+  renderScreen(job("tj_places_cancelled"), {
+    ...as,
+    answer: ({ method, path }) =>
+      method === "POST" && path.endsWith("/preview") ? refusal(400, "BAD_REQUEST", message) : null,
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Check again" }));
+  assert.ok(await screen.findByText("The file was not checked"));
+  assert.ok(screen.getAllByText(message).length > 0);
 });
 
 test("a job that can no longer be checked says so and leads to a new upload", async () => {

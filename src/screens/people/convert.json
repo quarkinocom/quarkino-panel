@@ -1,0 +1,94 @@
+{
+  "paths": {
+    "list": "/people/people",
+    "detail": "/people/people/[id]"
+  },
+  "omit": [
+    {
+      "at": "views.bare",
+      "why": "Not a page of its own: the same person's page, whose facts say what is not held here."
+    },
+    {
+      "at": "views.list.views",
+      "why": "Saved views come with their own control."
+    },
+    {
+      "at": "dialogs.saveView",
+      "why": "Saved views come with their own control."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.in-this-organisation.items.orders",
+      "why": "Drawn by the screen itself: which of them lead anywhere depends on what the operator may read."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.in-this-organisation.items.form-submissions",
+      "why": "Drawn by the screen itself: which of them lead anywhere depends on what the operator may read."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.in-this-organisation.items.cases",
+      "why": "Drawn by the screen itself: which of them lead anywhere depends on what the operator may read."
+    }
+  ],
+  "add": [
+    {
+      "to": "ops",
+      "entry": "listRemarks",
+      "why": "The organisation's own notes on the person."
+    },
+    {
+      "to": "views.detail.tabs.0.side",
+      "entry": {
+        "type": "callout",
+        "tone": "info",
+        "title": ["نشانی‌ای در سوابق این سازمان نیست", "No address in this organisation’s records"],
+        "body": [
+          "اگر بعداً سفارشی بدهد یا نشانی‌اش را برای همین سازمان بنویسد، اینجا دیده می‌شود.",
+          "If they order later, or give this organisation an address, it appears here."
+        ]
+      },
+      "why": "The design draws the person without an address as a page of its own."
+    }
+  ],
+  "text": {
+    "views.detail.title": ["شخص", "Person"]
+  },
+  "words": {
+    "count-total": [
+      "{count, plural, other {# نفر}}",
+      "{count, plural, one {# person} other {# people}}"
+    ],
+    "unnamed": ["حساب بی‌نام", "Unnamed account"],
+    "no-address-here": ["اینجا نشانی‌ای نیست", "No address here"],
+    "no-phone-here": ["اینجا شماره‌ای نیست", "No phone here"],
+    "kinds": [
+      "{count, plural, other {# نوع ارتباط}}",
+      "{count, plural, one {# kind of contact} other {# kinds of contact}}"
+    ],
+    "nothing-spent": ["هنوز خریدی نکرده", "Nothing spent yet"],
+    "never-paid": ["هنوز پرداختی نیست", "Never paid"],
+    "no-notes": [
+      "این سازمان یادداشتی دربارهٔ او ندارد.",
+      "This organisation has no note about them."
+    ],
+    "no-relations": ["ارتباطی ثبت نشده است.", "No contact is recorded."],
+    "orders": ["سفارش‌ها", "Orders"],
+    "orders-hint": ["لیست سفارش‌ها، فقط این شخص", "The orders list, this person only"],
+    "submissions": ["فرم‌های فرستاده‌شده", "Form submissions"],
+    "cases": ["پرونده‌ها", "Cases"],
+    "open": ["باز کردن", "Open"],
+    "nothing-to-open": [
+      "دسترسی دیدن سفارش‌ها، فرم‌ها یا پرونده‌ها را ندارید.",
+      "You have no access to orders, submissions or cases."
+    ],
+    "export-none": ["ساخت این خروجی برای شما باز نیست.", "This export is not open to you."],
+    "relation.commerce.orders": ["سفارش", "Orders"],
+    "relation.commerce.reservations": ["کالای نگه‌داشته در سبد", "Item held in a cart"],
+    "relation.commerce.waitlist": ["انتظار موجودی", "Waiting for stock"],
+    "relation.engagement.submissions": ["فرم", "Form"],
+    "relation.engagement.cases": ["پرونده", "Case"],
+    "relation.engagement.posts": ["نظر", "Review"],
+    "relation.helpdesk.messages": ["پیام پشتیبانی", "Helpdesk message"],
+    "relation.kernel.members": ["عضو سازمان", "Member"],
+    "relation.kernel.introductions": ["ثبت‌شده به دست همکار", "Entered by a colleague"]
+  }
+}

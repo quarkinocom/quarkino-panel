@@ -9,6 +9,7 @@ import {
   listRemarks,
   runBulkAction,
 } from "@/lib/api/generated/quarkino-operations";
+import { useSession } from "@/lib/api/react/SessionProvider";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
 import type {
   Chip,
@@ -21,11 +22,13 @@ import type {
 } from "@/lib/pages/binding";
 import { perAnswer } from "@/lib/pages/per-answer";
 
+import { OnePerson } from "../people/OnePerson";
 import { savedViewsFor } from "../saved-views";
 import { CANCELLED, CancelDialog } from "./CancelDialog";
 import { CouponDialog } from "./CouponDialog";
 import { deliveries, deliveryActions } from "./deliveries-binding";
 import { DeliveryAnswers } from "./DeliveryAnswers";
+import { PRICES } from "./dialog-fields";
 import type { ReadDraft } from "./draft";
 import { draft, draftDialogs } from "./draft-binding";
 import { EditOrder } from "./EditOrder";
@@ -98,6 +101,7 @@ const payable = (order: ListedOrder & Partial<Pick<Order, "settlement">>) =>
 const list: ListBinding<ListedOrder> = {
   kind: "list",
   operation: listOrders,
+  Above: OnePerson,
   // The design's tabs are fixed questions; the operator's own saved views are offered instead.
   savedViews: savedViewsFor("orders", listOrders.list),
   rowId: ({ id }) => id,
@@ -137,7 +141,8 @@ const list: ListBinding<ListedOrder> = {
     created: { key: "created", range: true },
   },
   columns: {
-    no: { value: ({ orderNumber }) => orderNumber, sort: "number" },
+    // Not sorted by: a number is random digits, and says nothing of when it was placed.
+    no: { value: ({ orderNumber }) => orderNumber },
     who: {
       value: (order) => {
         const title = customerName(order);
@@ -369,6 +374,8 @@ type Shown = Order & Partial<Pick<Answer<"getOrder">, "availableMoves">>;
 
 const detail: RecordBinding<Shown> = {
   kind: "record",
+  // Its one table is a part of what the tab says, and not what the tab holds.
+  badges: { closing: false },
   source: {
     operation: getOrder,
     pick: ({ order, availableMoves }: Answer<"getOrder">): Shown => ({ ...order, availableMoves }),
@@ -504,6 +511,8 @@ export const binding: PageBinding = {
     edit: { kind: "custom", Component: EditOrder },
     newDraft: { kind: "custom", Component: NewDraft },
   },
+  // An agreed price and a discount are for whoever may price.
+  useKnown: () => useSession().can(PRICES),
   actions: {
     ...fiscalActions,
     ...deliveryActions,
@@ -524,11 +533,15 @@ export const binding: PageBinding = {
     "continue-the-draft": { when: isDraft },
     // A guest's order has no account to open.
     "open-the-customer-s-account": {
-      href: ({ customerUserId }: Order) =>
-        customerUserId ? `/people/users/${encodeURIComponent(customerUserId)}` : null,
+      href: ({ customerUserId }: Order, _page, { person }) =>
+        customerUserId ? person(customerUserId) : null,
     },
     "edit-the-order": { when: placed },
-    "remove-discount": { when: ({ manualDiscountCents }: Order) => Boolean(manualDiscountCents) },
+    discount: { when: (_order: Order, mayPrice) => mayPrice === true },
+    "remove-discount": {
+      when: ({ manualDiscountCents }: Order, mayPrice) =>
+        mayPrice === true && Boolean(manualDiscountCents),
+    },
     // A list's row does not say which moves there are; the order's own page does.
     "move-to": {
       when: (order: Shown) => placed(order) && order.availableMoves?.length !== 0,

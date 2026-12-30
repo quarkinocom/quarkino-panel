@@ -6,7 +6,7 @@
   "omit": [
     {
       "at": "views.list.views",
-      "why": "The saved views are All, Pending and Reversed; the status filter is the same thing, and a saved view would need a name the server does not keep."
+      "why": "The tabs are the binding's, with no number: the list is read by cursor and has no total."
     },
     {
       "at": "views.list.filters.customer",

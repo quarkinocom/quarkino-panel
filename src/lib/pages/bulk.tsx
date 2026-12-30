@@ -30,6 +30,11 @@ export function batches<Id>(ids: readonly Id[], most: number): Id[][] {
 }
 
 /** What can be done to the ticked rows, and what came of it row by row. */
+/** What a dialog opened over several rows is about. */
+export interface ChosenRows {
+  ids: readonly string[];
+}
+
 export function PageBulk({
   acts = [],
   binding,
@@ -44,7 +49,7 @@ export function PageBulk({
   /** The ids of the rows in front of the operator. */
   onPage: readonly string[];
 }) {
-  const { perform, reading, t } = usePage();
+  const { perform, reading, t, tools } = usePage();
   const tBulk = useTranslations("bulk");
   const toast = useToast();
   const { offered } = binding;
@@ -112,10 +117,16 @@ export function PageBulk({
       subject={(count) => reading.words(binding.subject, { count })}
       onClear={() => onTicked(new Set())}
       onRun={async ({ action }, { params, dryRun }) => {
+        const act = Object.keys(binding.acts).find((id) => binding.acts[id] === action);
+        const dialog = act && binding.opens?.[act];
+        if (dialog) {
+          tools.open(dialog, { ids: [...ticked.keys()] } satisfies ChosenRows);
+          return null;
+        }
         const results: BulkRecordResult[] = [];
         for (const ids of batches([...ticked.keys()], binding.most)) {
           try {
-            const request = binding.request?.(action, ids) ?? {
+            const request = binding.request?.(action, ids, params) ?? {
               body: { action, ids, ...(params ? { params } : {}), ...(dryRun ? { dryRun } : {}) },
             };
             const answer = await perform(binding.operation, {

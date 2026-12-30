@@ -1,0 +1,150 @@
+{
+  "paths": {
+    "list": "/system/languages"
+  },
+  "custom": [
+    {
+      "at": "views.list",
+      "why": "The switches are held until one save sends them all, which no table of the page engine does."
+    }
+  ],
+  "omit": [
+    {
+      "at": "views.list.actions.save-languages",
+      "why": "The save stands under the table, beside what it would change."
+    },
+    {
+      "at": "dialogs.off",
+      "why": "Said by the save dialog instead: switches are kept until the save, and all of it is sent at once."
+    },
+    {
+      "at": "dialogs.refused",
+      "why": "The default's switch is locked, with the reason beside it."
+    },
+    {
+      "at": "dialogs.save.dry",
+      "why": "Drawn by the dialog itself, from what was switched."
+    },
+    {
+      "at": "dialogs.impact.callout",
+      "why": "Drawn by the dialog itself, for each kind that counts."
+    }
+  ],
+  "add": [
+    {
+      "to": "ops",
+      "entry": "listMessages",
+      "why": "The page of the system's sentences is offered to whoever may open it."
+    }
+  ],
+  "text": {
+    "dialogs.impact.title": [
+      "{language} زبان پیش‌فرض شود؟",
+      "Make {language} the default language?"
+    ],
+    "dialogs.impact.body": [
+      "هر کس زبانی انتخاب نکرده باشد، از درخواست بعدی به این زبان پاسخ می‌گیرد. زبان پیش‌فرض سایت هم عوض می‌شود.",
+      "Anyone who has not chosen a language is answered in this one from the next request. The site’s default language changes too."
+    ],
+    "dialogs.impact.confirm.label": ["پیش‌فرض شدن", "Make default"],
+    "dialogs.impact.toast": ["{language} زبان پیش‌فرض شد", "{language} is now the default"],
+    "dialogs.units.title": ["پوشش {language} ({code})", "{language} ({code}) coverage"]
+  },
+  "words": {
+    "on-count": ["{count, plural, other {# زبان روشن}}", "{count, number} on"],
+    "default-is": ["پیش‌فرض: {language}", "Default: {language}"],
+    "about": [
+      "زبان‌های روشن و زبان پیش‌فرض با هم ذخیره می‌شوند. خاموش‌کردن یک زبان چیزی را پاک نمی‌کند: نوشته‌هایش می‌مانند و با روشن‌شدن دوباره برمی‌گردند.",
+      "The enabled languages and the default are saved together. Switching a language off deletes nothing: its content stays and comes back when you switch it on."
+    ],
+    "known": ["زبان‌هایی که این سامانه می‌شناسد", "Languages this instance knows"],
+    "language": ["زبان", "Language"],
+    "code": ["کد", "Code"],
+    "source": ["از کجا آمده", "Source"],
+    "coverage": ["پوشش پیام‌ها", "Message coverage"],
+    "default": ["پیش‌فرض", "Default"],
+    "on": ["روشن", "On"],
+    "rtl": ["راست به چپ", "Right to left"],
+    "ltr": ["چپ به راست", "Left to right"],
+    "fallback": ["زبان جایگزین", "the fallback"],
+    "source-kernel": ["هسته", "Kernel"],
+    "source-directory": ["پوشه‌ی زبان‌ها", "Directory"],
+    "source-module": ["ماژول {module}", "Module {module}"],
+    "translated": [
+      "{translated, number} از {keys, number}",
+      "{translated, number} of {keys, number}"
+    ],
+    "units-of": ["پوشش هر بخش {language}", "{language}: coverage by unit"],
+    "make-default": ["پیش‌فرض شدن", "Make it the default"],
+    "held": [
+      "زبان پیش‌فرض باید روشن بماند. اول زبان دیگری را پیش‌فرض کنید.",
+      "The default stays on. Make another language the default first."
+    ],
+    "coverage-note": [
+      "پوشش یعنی چند پیام خود سامانه به آن زبان هست، نه محتوای شما. پیامی که در زبانی نباشد به {fallback} می‌آید، حتی اگر آن زبان خاموش باشد.",
+      "Coverage counts the system’s own messages, not your content. A message a language lacks is answered in {fallback}, even when that language is off."
+    ],
+    "need-another": ["زبان دیگری لازم دارید؟", "Need another language?"],
+    "unknown-title": [
+      "زبانی که سامانه نمی‌شناسد اینجا نیست",
+      "A language the build does not know is not listed"
+    ],
+    "unknown-body": [
+      "فایل‌هایش را به پوشه‌ی زبان‌ها اضافه کنید و سامانه را دوباره راه بیندازید.",
+      "Add its files to the languages folder and restart the instance."
+    ],
+    "sentences-title": ["جمله‌های خود سامانه", "The system’s own sentences"],
+    "sentences-body": [
+      "متن هر پیام را در صفحه‌ی «پیام‌ها» عوض کنید.",
+      "Reword any of them on the Messages page."
+    ],
+    "open-messages": ["پیام‌ها", "Messages"],
+    "unsaved": [
+      "{count, plural, other {# تغییر ذخیره‌نشده}}",
+      "{count, plural, one {# unsaved change} other {# unsaved changes}}"
+    ],
+    "discard": ["صرف‌نظر", "Discard"],
+    "save": ["ذخیره‌ی زبان‌ها", "Save languages"],
+    "changes": ["آنچه عوض می‌شود", "What changes"],
+    "no-changes": [
+      "زبان‌ها همین حالا همین‌طورند؛ چیزی برای ذخیره نیست.",
+      "The languages are like this already; there is nothing to save."
+    ],
+    "goes-on": ["{language} روشن می‌شود", "{language} is switched on"],
+    "goes-on-missing": [
+      "{language} روشن می‌شود؛ {count, plural, other {# پیامش}} هنوز به {fallback} می‌آید",
+      "{language} is switched on; {count, plural, one {# of its messages still comes} other {# of its messages still come}} in {fallback}"
+    ],
+    "goes-off": [
+      "{language} خاموش می‌شود؛ کسی که زبان حسابش این است {default} می‌بیند. نوشته‌ها و انتخاب افراد می‌ماند.",
+      "{language} is switched off; people whose account language it is see {default}. Its content and people’s choices are kept."
+    ],
+    "default-stays": ["پیش‌فرض {language} می‌ماند", "The default stays {language}"],
+    "left-out": [
+      "{without, number} از {groups, number} {type} نسخه‌ی {language} ندارد. کسی که زبانی بخواهد که آن‌ها ندارند، چیزی نمی‌بیند.",
+      "{without, number} of {groups, number} {type} have no {language} version. Readers asking for a language they lack will get nothing."
+    ],
+    "impact": ["آنچه بی‌جایگزین می‌ماند", "What is left without a fallback"],
+    "kind": ["نوع", "Type"],
+    "total": ["کل", "Total"],
+    "without": ["بدون {language}", "Without {language}"],
+    "not-counted": ["شمرده نشد", "Not counted"],
+    "type.entry": ["نوشته‌ها", "entries"],
+    "type.document": ["سندها", "documents"],
+    "impact-note": [
+      "شمار همین لحظه است و جلوی کار را نمی‌گیرد. سازمانی که زبان پیش‌فرض خودش را دارد، همان را نگه می‌دارد.",
+      "A count of this moment; it does not block the change. An organisation with a default language of its own keeps it."
+    ],
+    "impact-pending": [
+      "کلیدهایی که عوض کرده‌اید و ذخیره نشده، با این کار فرستاده نمی‌شود.",
+      "Switches you changed and did not save are not sent with this."
+    ],
+    "units-translated": ["ترجمه‌شده", "Translated"],
+    "units-fallback": ["به {fallback} می‌آید", "Answered in {fallback}"],
+    "each-unit": ["هر بخش سامانه", "Each unit"],
+    "units-note": [
+      "بخش‌های ترجمه‌نشده را در فایل‌های زبان کامل کنید، یا هر جمله را در صفحه‌ی «پیام‌ها» بنویسید.",
+      "Complete the missing units in the language files, or write single sentences on the Messages page."
+    ]
+  }
+}

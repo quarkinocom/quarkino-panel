@@ -80,6 +80,8 @@ const seed = (fields: Field[]): Form[] => [
     ackSubject: null,
     ackBody: null,
     honeypotKey: null,
+    createdAt: "2026-11-02T08:00:00.000Z",
+    updatedAt: "2026-12-01T08:00:00.000Z",
     notifyEmails: ["sales@example.test"],
     fields: [asked(fields[0]!, 0, true), asked(fields[1]!, 1, true)],
   },
@@ -93,6 +95,8 @@ const seed = (fields: Field[]): Form[] => [
     ackSubject: null,
     ackBody: null,
     honeypotKey: null,
+    createdAt: "2026-11-02T08:00:00.000Z",
+    updatedAt: "2026-12-01T08:00:00.000Z",
     notifyEmails: [],
     fields: [asked(fields[1]!, 0)],
   },
@@ -106,6 +110,8 @@ const seed = (fields: Field[]): Form[] => [
     ackSubject: null,
     ackBody: null,
     honeypotKey: null,
+    createdAt: "2026-11-02T08:00:00.000Z",
+    updatedAt: "2026-12-01T08:00:00.000Z",
     notifyEmails: [],
     fields: [],
   },
@@ -137,12 +143,40 @@ export function formAnswers(): FixtureAnswer[] {
     );
 
   return [
-    [listForms, (request) => paged("forms", forms, request)],
+    [
+      listForms,
+      (request) => {
+        const { status } = request.query;
+        return paged(
+          "forms",
+          forms.filter((one) => !status || one.status === status),
+          request,
+        );
+      },
+    ],
     [
       getForm,
       ({ params }) => {
         const found = form(params.id);
-        return found ? ok({ form: found }) : noForm();
+        // Where it is used is on its own read alone, as in core.
+        const usedBy =
+          found?.id === "form_quote"
+            ? [
+                {
+                  kind: "content_type_case" as const,
+                  id: "cty_5",
+                  key: "article",
+                  name: "Article",
+                },
+                {
+                  kind: "helpdesk_intake" as const,
+                  id: null,
+                  key: "helpdesk_intake_forms",
+                  name: null,
+                },
+              ]
+            : [];
+        return found ? ok({ form: { ...found, usedBy } }) : noForm();
       },
     ],
     [

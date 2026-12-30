@@ -379,7 +379,8 @@ function SettingControl({
           <option value="">{t("unset")}</option>
           {field.enum.map((member) => (
             <option key={String(member)} value={String(member)}>
-              {optionLabel ? optionLabel(field.name, member) : String(member)}
+              {field.optionLabels?.[String(member)] ??
+                (optionLabel ? optionLabel(field.name, member) : String(member))}
             </option>
           ))}
         </NativeSelect>

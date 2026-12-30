@@ -5,18 +5,6 @@
   },
   "omit": [
     {
-      "at": "views.list.views",
-      "why": "The saved views are filters on a status, and the contract has no list of statuses: they are bare words of each case type."
-    },
-    {
-      "at": "views.detail.callout",
-      "why": "It speaks for the applicant's side (whether they may edit, what you are told), which the case answer carries only as a flag the header chip shows."
-    },
-    {
-      "at": "views.detail.tabs.answers.main.form-answers",
-      "why": "The answers are keyed by the fields of a form an operator defines at runtime, and the page draws only the facts its config names."
-    },
-    {
       "at": "views.detail.tabs.documents",
       "why": "The documents are in the table on the first tab already, with the same actions; a checklist of required types needs the form, which another operation reads."
     },
@@ -27,18 +15,6 @@
     {
       "at": "dialogs.bulkStatus",
       "why": "The bulk bar asks for the new status itself, from the statuses of the first case ticked, and an optional note."
-    },
-    {
-      "at": "views.list.rowActions.take-it",
-      "why": "Taking a case means assigning it to the signed-in person, and a page's binding has no way to say who that is. Assign to… and Unassign are there."
-    },
-    {
-      "at": "views.list.rowActions.move-to-a-status",
-      "why": "The statuses a case may take come with the case, and a row of the list does not carry them; the move is on the case's own page."
-    },
-    {
-      "at": "views.detail.more.take-it",
-      "why": "Taking a case means assigning it to the signed-in person, and a page's binding has no way to say who that is."
     },
     {
       "at": "views.detail.more.open-the-applicant",
@@ -75,10 +51,33 @@
     {
       "at": "dialogs.status.fields.status.options.rejected",
       "why": "These are samples. The statuses of the case's own type are read from the case."
+    },
+    {
+      "at": "views.list.views",
+      "why": "The tabs over the list are the binding's: the cases of the operator's own. The others are filters on a status, and a status is a bare word of each case type that nothing lists."
+    },
+    {
+      "at": "views.list.actions.switch-organisation",
+      "why": "The switcher at the top of every page does it."
+    },
+    {
+      "at": "views.list.filters.waiting",
+      "why": "The figure over the list narrows it to the same rows, and the filter has no other value."
+    },
+    {
+      "at": "views.list.rowActions.open-2",
+      "why": "One page: it says itself when the questions’ names cannot be read."
+    },
+    {
+      "at": "views.detail.tabs.answers.main.form-answers-2",
+      "why": "Drawn in its place below: the answers are keyed by a form an operator defines, so their rows are only known when they are read."
+    },
+    {
+      "at": "views.detailKeys",
+      "why": "The same page: with no right to read the form, the answers stand under their keys and the page says why."
     }
   ],
   "text": {
-    "views.list.filters.submitted.label": ["ایجاد", "Created"],
     "views.list.rowActions.assign-to.label": ["سپردن به…", "Assign to…"],
     "views.detail.tabs.timeline.main.what-happened.note": [
       "هر ردیف می‌گوید چه کسی کاری کرد.",
@@ -94,15 +93,14 @@
       "Choose who handles this case. To clear it, use Unassign."
     ],
     "dialogs.assign.fields.assignee.help": [
-      "فقط کسانی که اجازهٔ مدیریت پرونده دارند پذیرفته می‌شوند؛ سرور دیگران را رد می‌کند.",
-      "Only people allowed to manage cases are accepted; the server refuses anyone else."
+      "کسانی که می‌توانند همین پرونده را پیش ببرند.",
+      "The people who can work on this case."
     ],
     "dialogs.status.title": ["تغییر وضعیت {name}", "Move {name}"],
     "dialogs.status.callout.body": [
       "اگر این حرکت از وضعیت فعلی ممکن نباشد، سرور آن را رد می‌کند و دلیل را می‌گوید.",
       "If the case cannot move to that status from where it is, the server refuses it and says why."
     ],
-    "dialogs.status.fields.note.help": ["یادداشتی برای متقاضی.", "A note for the applicant."],
     "dialogs.status.toast": ["وضعیت تغییر کرد", "Status changed"],
     "dialogs.review.title": ["بررسی «{name}»", "Review “{name}”"],
     "dialogs.review.body": ["تصمیم این مدرک را ثبت کنید.", "Record the decision on this document."],
@@ -116,7 +114,8 @@
     "dialogs.review.confirm.label": ["ثبت تصمیم", "Save decision"],
     "dialogs.download.confirm.label": ["دانلود", "Download"],
     "views.list.bulk.label.label": ["افزودن برچسب", "Apply a label"],
-    "views.list.bulk.set-status.label": ["تعیین وضعیت", "Set the status"]
+    "views.list.bulk.set-status.label": ["تعیین وضعیت", "Set the status"],
+    "dialogs.docNotRecorded.title": ["«{name}» دانلود نشد", "“{name}” was not downloaded"]
   },
   "words": {
     "no-documents": ["مدرکی بارگذاری نشده", "No document was uploaded"],
@@ -140,7 +139,22 @@
       "{count, plural, other {# پرونده}}",
       "{count, plural, one {# case} other {# cases}}"
     ],
-    "figure-waiting": ["در انتظار", "Waiting"]
+    "figure-waiting": ["در انتظار", "Waiting"],
+    "mine": ["سپرده به من", "Assigned to me"],
+    "filter-label": ["برچسب", "Label"],
+    "no-answers": ["پاسخی ثبت نشده", "No answer was recorded"],
+    "no-answer": ["بی‌پاسخ", "Not answered"],
+    "yes": ["بله", "Yes"],
+    "no": ["خیر", "No"],
+    "keys-title": ["نام پرسش‌ها در دسترس نیست", "The questions’ names are not available"],
+    "keys-body": [
+      "فرم این پرونده خوانده نشد، پس پاسخ‌ها با کلید پرسش نشان داده می‌شوند.",
+      "This case’s form could not be read, so the answers are shown by the key of each question."
+    ],
+    "ticket-note": [
+      "هر بار دانلود یک بلیت یک‌بارمصرف می‌سازد که فقط برای شما کار می‌کند. فایل همیشه دانلود می‌شود، نه نمایش. فایلی که هنوز بررسی نشده یا آلوده است باز نمی‌شود.",
+      "Each download mints a one-time ticket that works for you alone. The file is always downloaded, never shown here. One that is not checked yet, or is infected, does not open."
+    ]
   },
   "add": [
     {
@@ -160,12 +174,15 @@
         "op": "runBulkAction"
       },
       "why": "Core's bulk actions for cases take a label off as well as put one on."
-    }
-  ],
-  "perms": [
+    },
     {
-      "at": "views.detail.tabs.0.main.1.rowActions.0",
-      "why": "Core now asks for the right to edit a case to fetch one of its documents, not the right to process it."
+      "to": "views.detail.tabs.0.main",
+      "index": 0,
+      "entry": {
+        "type": "answers",
+        "title": ["پاسخ‌های فرم", "Form answers"]
+      },
+      "why": "The design's answers, under the names the case type's form gives them."
     }
   ]
 }

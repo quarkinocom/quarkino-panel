@@ -263,7 +263,7 @@ test("the list of keys hides a secret and opens a key's properties", async () =>
       [
         "PATCH",
         "loyalty_season",
-        { label: "This season", isPublic: false, version: READ, sortOrder: 13 },
+        { label: "This season", isPublic: false, version: READ, sortOrder: 15 },
       ],
     ]),
   );
@@ -298,4 +298,12 @@ test("a new setting is defined with a value of its type", async () => {
 test("in Persian, the keys are counted as settings, in Persian digits", async () => {
   show("keys", { locale: "fa" });
   assert.ok(await screen.findByText(/^[۰-۹]+ تنظیم$/));
+});
+
+test("an order number's prefix is asked for only while the numbers are a sequence", async () => {
+  show("page", { search: "?group=commerce" });
+  const format = await screen.findByLabelText(/^How new orders are numbered/);
+  assert.equal(screen.queryByLabelText(/^What stands before an order’s number/), null);
+  fireEvent.change(format, { target: { value: "sequence" } });
+  assert.ok(await screen.findByLabelText(/^What stands before an order’s number/));
 });

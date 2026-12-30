@@ -52,9 +52,12 @@ function Form({ onSend }: { onSend: (body: Record<string, unknown>) => void }) {
   );
 }
 
-test("described settings are drawn as labelled controls, and what the server fills is not", () => {
+test("described settings are drawn as labelled controls, and what the server fills is not", async () => {
   renderPanel(<Form onSend={() => {}} />);
   assert.equal((screen.getByLabelText(/^Endpoint/) as HTMLInputElement).value, "api.example.test");
+  await waitFor(() =>
+    assert.equal((screen.getByLabelText(/^Access key/) as HTMLInputElement).tagName, "INPUT"),
+  );
   const key = screen.getByLabelText(/^Access key/) as HTMLInputElement;
   assert.equal(key.type, "password");
   assert.equal(key.value, "");

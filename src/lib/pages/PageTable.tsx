@@ -287,7 +287,7 @@ export function PageTable({
             );
           }
           const cell = <Cell kind={column.kind} value={value} />;
-          if (column === naming && asks) {
+          if (column === naming && asks && (source.opens?.(row) ?? true)) {
             return (
               <button
                 type="button"

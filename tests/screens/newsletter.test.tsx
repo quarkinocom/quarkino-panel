@@ -38,10 +38,39 @@ test("the list draws each address with its consent and where it came from", asyn
   );
 });
 
-test("nothing offers a removal or an unsubscribe on someone's behalf", async () => {
+test("whoever asked in another way is taken off with a reason, and it says there is no way back", async () => {
+  const { sent } = renderScreen(list, as);
+  await menuOf(/reader\.one@example\.test/);
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Unsubscribe on request" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  assert.ok(dialog.getByText("Unsubscribe reader.one@example.test on request"));
+  assert.ok(dialog.getByText(/It cannot be undone here/));
+  fireEvent.change(dialog.getByRole("textbox"), { target: { value: "Asked by phone." } });
+  fireEvent.click(dialog.getByRole("button", { name: "Unsubscribe" }));
+  await waitFor(() => assert.ok(sent.some(({ method }) => method === "POST")));
+  const [asked] = sent.filter(({ method }) => method === "POST");
+  assert.equal(asked!.path, "/admin/newsletter/subscribers/nl_2/unsubscribe");
+  assert.deepEqual(asked!.body, { reason: "Asked by phone." });
+});
+
+test("whoever has left is offered no second leaving, and nobody is offered a way in", async () => {
   renderScreen(list, as);
-  await screen.findByRole("row", { name: /negar@example\.test/ });
-  assert.ok(screen.queryByText(/unsubscribe on request/i) === null);
+  await menuOf(/reza@example\.test/);
+  await screen.findByRole("menuitem", { name: "Open the person" });
+  assert.equal(screen.queryByRole("menuitem", { name: "Unsubscribe on request" }), null);
+  assert.equal(screen.queryByText(/^Subscribe$/), null);
+});
+
+test("the drawer leads to the same dialog, for whoever may take somebody off", async () => {
+  const first = renderScreen(list, as);
+  await openConsent(/negar@example\.test/);
+  fireEvent.click(await screen.findByRole("button", { name: "Unsubscribe…" }));
+  assert.ok(await screen.findByText("Unsubscribe negar@example.test on request"));
+  first.unmount();
+  renderScreen(list, { permissions: ["newsletter.list"] });
+  await openConsent(/negar@example\.test/);
+  await screen.findByRole("dialog");
+  assert.equal(screen.queryByRole("button", { name: "Unsubscribe…" }), null);
 });
 
 test("the export asks for what the list shows, and is saved under the server's name", async (t) => {
@@ -65,7 +94,7 @@ test("the list and its export ask for the days a subscriber joined between", asy
   const { sent } = renderScreen(list, { ...as, search: "from=2026-11-01&to=2026-11-30" });
   assert.ok((await screen.findAllByRole("button", { name: /Joined/ })).length > 0);
   const listed = sent.find(
-    ({ method, path }) => method === "GET" && path === "/admin/newsletter/subscribers",
+    ({ path, query }) => path === "/admin/newsletter/subscribers" && query?.pageSize !== "1",
   );
   assert.equal(listed?.query?.createdFrom, "2026-11-01");
   assert.equal(listed?.query?.createdTo, "2026-11-30");

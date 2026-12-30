@@ -9,6 +9,7 @@ import type {
 } from "@/lib/pages/binding";
 import { perAnswer } from "@/lib/pages/per-answer";
 
+import { fixedTabs } from "../saved-views";
 import { CreditNotes } from "./CreditNotes";
 import {
   calendarWord,
@@ -27,6 +28,10 @@ const said = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).
 export const invoices: ListBinding<FiscalDocument> = {
   kind: "list",
   operation: listFiscalDocuments,
+  savedViews: fixedTabs("fiscal_documents", listFiscalDocuments, {
+    "document.INVOICE": { kind: "INVOICE" },
+    "document.CREDIT_NOTE": { kind: "CREDIT_NOTE" },
+  }),
   rowId: ({ id }) => id,
   rowName: ({ documentNumber }) => documentNumber,
   rowParams: ({ id }) => ({ id }),

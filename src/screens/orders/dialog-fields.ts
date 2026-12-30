@@ -78,10 +78,16 @@ const price = (unit: string): FieldBinding => ({
   config: () => ({ unit }),
 });
 
+/** What prices anything: whoever does not hold it charges what the catalogue does. */
+export const PRICES = "order_discounts:manage";
+
 /** `own` is the kind the catalogue has the piece as, which a module may have brought. */
-export const orderLineFields = (unit: string, own?: string): FieldBindings => ({
+export const orderLineFields = (unit: string, own?: string, mayPrice = true): FieldBindings => ({
   title: { name: "title", rules: { maxLength: 200 } },
-  price: price(unit),
+  price: {
+    ...price(unit),
+    locked: (_piece, { words }) => (mayPrice ? null : words("catalogue-price-only")),
+  },
   qty: quantity,
   kind: {
     name: "kind",
@@ -156,7 +162,12 @@ export const finaliseFields: FieldBindings = {
     values: { phone: "phone", "in-person": "in_person", email: "email" },
     errors: ["consent.channel"],
   },
-  doc: { name: "docVersion", rules: { maxLength: 60 }, errors: ["consent.docVersion"] },
+  doc: {
+    name: "docVersion",
+    required: true,
+    rules: { maxLength: 60 },
+    errors: ["consent.docVersion"],
+  },
 };
 
 export const customerFields: FieldBindings = {

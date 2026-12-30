@@ -27,7 +27,7 @@ const NO_SETTINGS = { type: "object", properties: {} };
 interface ArrangeTilesProps {
   widgets: readonly DashboardWidget[];
   entries: readonly Entry[];
-  /** How titles, descriptions and settings read. For display only: the draft keeps the server's. */
+  /** How a tile's comparison and a widget's heading read. For display only. */
   words: WidgetWords;
   loading: boolean;
   failed: boolean;
@@ -111,8 +111,8 @@ export function ArrangeTiles({
   const entry = edited && entryOf(edited.key);
   // Kept by identity: the dialog starts over whenever the schema it is given changes.
   const schema = React.useMemo(
-    () => (entry?.configurable && words.entry(entry).configSchema) || NO_SETTINGS,
-    [entry, words],
+    () => (entry?.configurable && entry.configSchema) || NO_SETTINGS,
+    [entry],
   );
   const shownEntries = React.useMemo(() => entries.map(words.entry), [entries, words]);
 
@@ -159,7 +159,7 @@ export function ArrangeTiles({
               return Boolean(title ?? color) || Object.keys(config ?? {}).length > 0;
             }}
             onAdd={(shown) => {
-              // What the picker showed is translated; what goes in the draft is the server's.
+              // The picker's copy carries its heading; what goes in the draft is the server's.
               const added = entries.find(({ key }) => key === shown.key) ?? shown;
               const next = addWidget(widgets, added);
               onChange(next);
@@ -174,10 +174,9 @@ export function ArrangeTiles({
         <WidgetSettings
           open
           onClose={() => setOpen(null)}
-          serverTitle={words.serverTitle(entry.key, entry.title)}
+          serverTitle={entry.title}
           override={withStored(edited, entry).override}
           schema={schema}
-          optionLabel={words.option}
           config={edited.override?.config ?? edited.config ?? entry.defaultConfig}
           onSave={(patch) => {
             // The server's own name goes back under the override, so a rename

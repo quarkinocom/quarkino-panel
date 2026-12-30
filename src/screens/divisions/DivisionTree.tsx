@@ -30,7 +30,16 @@ import { Note } from "@/lib/pages/PageDialogs";
 import { resourceOf, usePage } from "@/lib/pages/PageProvider";
 import type { TreeNode } from "@/lib/tree/model";
 
-import { levelName, MOST, pathOf, placeName, useChildren, type Level, type Place } from "./places";
+import {
+  holdsMore,
+  isRetired,
+  levelName,
+  pathOf,
+  placeName,
+  useChildren,
+  type Level,
+  type Place,
+} from "./places";
 
 /** What each level is drawn as, beside its name. Its name is said in words too. */
 const LEVEL_ICONS: Readonly<Record<string, PageIconName>> = {
@@ -78,17 +87,15 @@ function LevelCounts() {
   );
 }
 
-/** The children of a place, where they were all read. */
-const countInside = (children: readonly Place[] | undefined) =>
-  children && children.length <= MOST ? children.length : undefined;
-
 /** Its level, its code and how many are inside, as far as each is known. */
-function Meta({ place, inside, reading }: { place: Place; inside?: number; reading: Reading }) {
+function Meta({ place, reading }: { place: Place; reading: Reading }) {
+  const inside = place.childCount;
   const code = place.isoCode ?? place.countryCode;
   const parts: React.ReactNode[] = [
     levelName(place.level, reading),
     ...(code ? [<bdi key="code">{code}</bdi>] : []),
-    ...(inside !== undefined ? [reading.words("inside-count", { count: inside })] : []),
+    ...(inside ? [reading.words("inside-count", { count: inside })] : []),
+    ...(isRetired(place) ? [reading.words("retired")] : []),
   ];
   return (
     <>
@@ -108,6 +115,7 @@ export function DivisionTree() {
   const { words } = reading;
   const [opened, setOpened] = React.useState<readonly string[]>([]);
   const [chosen, setChosen] = React.useState<string>();
+  const [retired, setRetired] = React.useState(false);
   const [roots, ...branches] = useChildren([null, ...opened]);
 
   const inside = new Map<string | null, readonly Place[]>();
@@ -142,16 +150,17 @@ export function DivisionTree() {
     );
   }
 
+  const shown = (places: readonly Place[]) =>
+    retired ? places : places.filter((place) => !isRetired(place));
   const nodeOf = (place: Place): TreeNode => {
     const children = inside.get(place.id);
     const reason = failed.get(place.id);
     return {
       id: place.id,
       label: placeName(place, words),
-      ...(children && { children: children.map(nodeOf) }),
+      ...(children && { children: shown(children).map(nodeOf) }),
       ...(reason !== undefined && { failed: reason }),
-      // Nothing is below a neighbourhood. Anything else may have more inside.
-      ...(place.level !== "NEIGHBOURHOOD" && { lazy: true as const }),
+      ...(holdsMore(place) && { lazy: true as const }),
     };
   };
   const place = chosen === undefined ? undefined : byId.get(chosen);
@@ -168,20 +177,32 @@ export function DivisionTree() {
             <Card>
               <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
                 <CardTitle>{words("places")}</CardTitle>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  startIcon={<PageIcon name="refresh" />}
-                  disabled={roots.isFetching}
-                  onClick={() => void roots.refetch()}
-                >
-                  {words("reload-roots")}
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    aria-pressed={retired}
+                    startIcon={<PageIcon name="filter" />}
+                    onClick={() => setRetired(!retired)}
+                  >
+                    {words("show-retired")}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    startIcon={<PageIcon name="refresh" />}
+                    disabled={roots.isFetching}
+                    onClick={() => void roots.refetch()}
+                  >
+                    {words("reload-roots")}
+                  </Button>
+                </div>
               </CardHeader>
               <CardContent className="flex flex-col gap-4">
                 <TreeView
-                  nodes={roots.data.map(nodeOf)}
+                  nodes={shown(roots.data).map(nodeOf)}
                   label={words("places")}
                   {...(chosen !== undefined && { selectedId: chosen })}
                   onSelect={setChosen}
@@ -198,13 +219,7 @@ export function DivisionTree() {
                   }}
                   renderMeta={(node) => {
                     const one = byId.get(node.id);
-                    return one ? (
-                      <Meta
-                        place={one}
-                        inside={countInside(inside.get(one.id))}
-                        reading={reading}
-                      />
-                    ) : null;
+                    return one ? <Meta place={one} reading={reading} /> : null;
                   }}
                 />
                 {addUnder && (
@@ -228,11 +243,7 @@ export function DivisionTree() {
         }
         side={
           place ? (
-            <Chosen
-              place={place}
-              above={aboveOf(place, byId)}
-              inside={countInside(inside.get(place.id))}
-            />
+            <Chosen place={place} above={aboveOf(place, byId)} />
           ) : (
             <EmptyState title={words("pick")} description={words("pick-body")} action={null} />
           )
@@ -248,15 +259,8 @@ function aboveOf(place: Place, byId: ReadonlyMap<string, Place>): Place[] {
   return parent ? [...aboveOf(parent, byId), parent] : [];
 }
 
-function Chosen({
-  place,
-  above,
-  inside,
-}: {
-  place: Place;
-  above: readonly Place[];
-  inside: number | undefined;
-}) {
+function Chosen({ place, above }: { place: Place; above: readonly Place[] }) {
+  const inside = place.childCount;
   const { offered, reading, tools, viewHref } = usePage();
   const tPages = useTranslations("pages");
   const { words } = reading;
@@ -288,7 +292,6 @@ function Chosen({
               value: <Cell kind="code" value={place.isoCode ?? place.countryCode} />,
               missingReason: tPages("not-set"),
             },
-            // Known only once what is inside was read in full.
             ...(inside !== undefined
               ? [
                   {

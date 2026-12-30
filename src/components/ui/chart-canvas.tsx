@@ -47,6 +47,8 @@ export interface ChartCanvasProps extends Omit<React.ComponentPropsWithoutRef<"f
   kind: ChartKind;
   /** Already translated, or a record's own name. Names the chart for a reader. */
   title: string;
+  /** The card or the line above already says it, to the eye. */
+  titleHidden?: boolean;
   series: readonly (ChartSeries & { tone?: SeriesTone })[];
   /** Already formatted for the axis — months, days, labels. */
   categories: readonly string[];
@@ -90,6 +92,7 @@ export interface ChartCanvasProps extends Omit<React.ComponentPropsWithoutRef<"f
 export function ChartCanvas({
   kind,
   title,
+  titleHidden = false,
   series,
   categories,
   height = 240,
@@ -318,7 +321,9 @@ export function ChartCanvas({
 
   return (
     <figure {...props} className={cn("flex flex-col gap-2", className)}>
-      <figcaption className="text-theme-sm text-foreground font-medium">{title}</figcaption>
+      <figcaption className={titleHidden ? "sr-only" : "text-theme-sm text-foreground font-medium"}>
+        {title}
+      </figcaption>
 
       {loading ? (
         <ChartSkeleton height={height} />

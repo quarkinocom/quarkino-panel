@@ -16,6 +16,8 @@ import type { ColumnKind } from "./schema";
 const isChip = (value: object): value is Chip => "tone" in value;
 
 /** One address and nothing else: a local part, an `@`, and a domain with a dot. */
+/** How long a code may be and still be kept on one line. */
+const WHOLE_CODE = 20;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function Chips({ chips }: { chips: readonly Chip[] }) {
@@ -168,7 +170,14 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
   if (kind === "code") {
     const identifier = identifierProps();
     return (
-      <bdi dir={identifier.dir} className={cn("wrap-anywhere", identifier.className)}>
+      <bdi
+        dir={identifier.dir}
+        className={cn(
+          // A number somebody reads out stays whole; a long key may break anywhere.
+          value.length <= WHOLE_CODE ? "whitespace-nowrap" : "wrap-anywhere",
+          identifier.className,
+        )}
+      >
         {value}
       </bdi>
     );

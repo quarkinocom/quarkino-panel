@@ -146,6 +146,11 @@ export const experimentalOperations: readonly string[] = [
   "updateServiceClient",
   "issueServiceClientKey",
   "revokeServiceClientKey",
+  // One newsletter address, and taking it off for whoever asked by phone or letter.
+  "getNewsletterSubscriber",
+  "unsubscribeNewsletterSubscriber",
+  // The queue of case documents: the only read of them across cases.
+  "listPendingCaseDocuments",
   // Broadcasts: a page that sends nothing and reads nothing is not one.
   "listBroadcasts",
   "getBroadcast",
@@ -155,6 +160,9 @@ export const experimentalOperations: readonly string[] = [
   "sendBroadcast",
   "cancelBroadcast",
   "listBroadcastDeliveries",
+  "deleteBroadcast",
+  // Shows the message and sends nothing.
+  "getBroadcastMessage",
   // Stock across every product is what the inventory page opens on, and nothing
   // promised lists it. The rest is the whole of its stocktakes.
   "listStock",
@@ -219,6 +227,20 @@ export const experimentalOperations: readonly string[] = [
   "listTerms",
   // An allowance used outside the shop, such as at a counter.
   "recordCustomerMembershipUsage",
+  // The acting organisation's own people, for whom an operator of one shop has
+  // no other page: the accounts are the instance's.
+  "listPeople",
+  "getPerson",
+  // An organisation's teams, which the helpdesk's queues are kept by.
+  "listDepartments",
+  "getDepartment",
+  "createDepartment",
+  "updateDepartment",
+  "deleteDepartment",
+  "listDepartmentMembers",
+  "addDepartmentMember",
+  "updateDepartmentMember",
+  "removeDepartmentMember",
   // The labels on one record, and renaming a label: nothing promised reads the
   // first or does the second.
   "listLabelsOnRecord",
@@ -255,6 +277,56 @@ export const experimentalOperations: readonly string[] = [
   // Whether the signed-in account has a password: the account page says so beside
   // the roles. Nothing promised answers it.
   "getMyAccountSecurity",
+  // What happens as it happens. Where it is off, the page goes on asking.
+  "subscribeRealtimeSse",
+  // The helpdesk: the module itself is experimental, so all of it is.
+  "assignHelpdeskConversation",
+  "bulkHelpdeskConversations",
+  "claimHelpdeskConversation",
+  "convertHelpdeskChatToTicket",
+  "countHelpdeskConversations",
+  "createHelpdeskBan",
+  "createHelpdeskCannedReply",
+  "createHelpdeskTicket",
+  "createHelpdeskWidget",
+  "deleteHelpdeskCannedReply",
+  "editHelpdeskConversationNote",
+  "endHelpdeskChat",
+  "followHelpdeskConversation",
+  "getHelpdeskConversation",
+  "getHelpdeskConversationAttachmentLink",
+  "getHelpdeskDepartmentSettings",
+  "getHelpdeskMe",
+  "getHelpdeskWidget",
+  "liftHelpdeskBan",
+  "listHelpdeskBans",
+  "listHelpdeskCannedReplies",
+  "listHelpdeskConversationMessages",
+  "listHelpdeskConversations",
+  "listHelpdeskOperators",
+  "listHelpdeskTeams",
+  "listHelpdeskWidgets",
+  "markHelpdeskConversationSpam",
+  "postHelpdeskConversationMessage",
+  "postHelpdeskConversationPresence",
+  "postHelpdeskConversationReceipt",
+  "postHelpdeskConversationTyping",
+  "postHelpdeskMeHeartbeat",
+  "putHelpdeskDepartmentSettings",
+  "putHelpdeskMeStatus",
+  "putHelpdeskOperatorChatLimit",
+  "redactHelpdeskConversationMessage",
+  "reissueHelpdeskGuestLink",
+  "releaseHelpdeskConversation",
+  "revokeHelpdeskWidget",
+  "rotateHelpdeskWidgetSecret",
+  "transferHelpdeskChat",
+  "unfollowHelpdeskConversation",
+  "updateHelpdeskCannedReply",
+  "updateHelpdeskConversation",
+  "updateHelpdeskTicket",
+  "updateHelpdeskWidget",
+  "uploadHelpdeskConversationAttachment",
 ];
 
 /**

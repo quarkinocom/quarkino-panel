@@ -235,8 +235,10 @@ export const binding: PageBinding = {
     // A term has no page without its taxonomy, which a member does not name.
     "open-the-record": {
       when: ({ memberType, name }: Member) => name !== null && memberType !== "term",
-      href: ({ memberType, memberId }: Member) =>
-        `${memberType === "entry" ? "/content/entries" : "/people/users"}/${encodeURIComponent(memberId)}`,
+      href: ({ memberType, memberId }: Member, _page, { person }) =>
+        memberType === "entry"
+          ? `/content/entries/${encodeURIComponent(memberId)}`
+          : person(memberId),
     },
     "save-order": { when: (collection: Collection) => collection.itemCount > 1 },
   },

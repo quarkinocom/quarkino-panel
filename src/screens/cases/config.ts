@@ -4,6 +4,7 @@ import {
   downloadCaseDocument,
   getCase,
   getUser,
+  listCaseAssignees,
   listCases,
   mintCaseDocumentDownloadToken,
   reviewCaseDocument,
@@ -21,6 +22,7 @@ export const config: PageConfig = {
     downloadCaseDocument,
     getCase,
     getUser,
+    listCaseAssignees,
     listCases,
     mintCaseDocumentDownloadToken,
     reviewCaseDocument,
@@ -31,6 +33,7 @@ export const config: PageConfig = {
     list: {
       kind: "list",
       title: "title",
+      subtitle: "views.list.subtitle",
       path: "/engagement/cases",
       search: "views.list.search",
       filters: [
@@ -41,6 +44,10 @@ export const config: PageConfig = {
         {
           id: "submitted",
           label: "views.list.filters.submitted.label",
+        },
+        {
+          id: "label",
+          label: "views.list.filters.label.label",
         },
       ],
       columns: [
@@ -95,11 +102,25 @@ export const config: PageConfig = {
           to: "view:detail",
         },
         {
+          id: "take-it",
+          label: "views.list.rowActions.take-it.label",
+          icon: "user",
+          operation: assignCase,
+          toast: "views.list.rowActions.take-it.toast",
+        },
+        {
           id: "assign-to",
           label: "views.list.rowActions.assign-to.label",
           icon: "users",
           operation: assignCase,
           to: "dialog:assign",
+        },
+        {
+          id: "move-to-a-status",
+          label: "views.list.rowActions.move-to-a-status.label",
+          icon: "flag",
+          operation: updateCaseStatus,
+          to: "dialog:status",
         },
       ],
       bulk: [
@@ -155,6 +176,13 @@ export const config: PageConfig = {
       ],
       more: [
         {
+          id: "take-it",
+          label: "views.detail.more.take-it.label",
+          icon: "user",
+          operation: assignCase,
+          toast: "views.detail.more.take-it.toast",
+        },
+        {
           id: "unassign",
           label: "views.detail.more.unassign.label",
           icon: "x",
@@ -168,11 +196,24 @@ export const config: PageConfig = {
           operation: getUser,
         },
       ],
+      callout: {
+        id: "callout",
+        type: "callout",
+        title: "views.detail.callout.title",
+        tone: "info",
+        body: "views.detail.callout.body",
+      },
       tabs: [
         {
           id: "answers",
           label: "views.detail.tabs.answers.label",
           main: [
+            {
+              id: "form-answers",
+              type: "custom",
+              design: "answers",
+              title: "views.detail.tabs.answers.main.form-answers.title",
+            },
             {
               id: "documents",
               type: "table",
@@ -279,6 +320,24 @@ export const config: PageConfig = {
           kind: "select",
           help: "dialogs.assign.fields.assignee.help",
           placeholder: "dialogs.assign.fields.assignee.placeholder",
+          options: [
+            {
+              id: "nobody",
+              label: "dialogs.assign.fields.assignee.options.nobody.label",
+            },
+            {
+              id: "sara-mohammadi",
+              label: "dialogs.assign.fields.assignee.options.sara-mohammadi.label",
+            },
+            {
+              id: "amir-kazemi",
+              label: "dialogs.assign.fields.assignee.options.amir-kazemi.label",
+            },
+            {
+              id: "ali-nouri",
+              label: "dialogs.assign.fields.assignee.options.ali-nouri.label",
+            },
+          ],
         },
       ],
       confirm: {
@@ -301,6 +360,25 @@ export const config: PageConfig = {
           id: "status",
           label: "dialogs.status.fields.status.label",
           kind: "radio",
+          options: [
+            {
+              id: "draft",
+              label: "dialogs.status.fields.status.options.draft.label",
+            },
+            {
+              id: "submitted",
+              label: "dialogs.status.fields.status.options.submitted.label",
+            },
+            {
+              id: "needs-info",
+              label: "dialogs.status.fields.status.options.needs-info.label",
+              description: "dialogs.status.fields.status.options.needs-info.description",
+            },
+            {
+              id: "closed",
+              label: "dialogs.status.fields.status.options.closed.label",
+            },
+          ],
         },
         {
           id: "note",
@@ -363,6 +441,22 @@ export const config: PageConfig = {
         operation: downloadCaseDocument,
       },
       toast: "dialogs.download.toast",
+    },
+    docNotRecorded: {
+      kind: "confirm",
+      icon: "alert",
+      title: "dialogs.docNotRecorded.title",
+      callout: {
+        tone: "danger",
+        body: "dialogs.docNotRecorded.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.docNotRecorded.confirm.label",
+        operation: mintCaseDocumentDownloadToken,
+        to: "dialog:download",
+      },
+      toast: "dialogs.docNotRecorded.toast",
     },
   },
 };

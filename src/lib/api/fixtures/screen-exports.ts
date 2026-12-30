@@ -206,6 +206,19 @@ export function runJob({ jobs, next }: JobStore, id: string, became: Partial<Det
 
 const EXPORTERS: Exporter[] = [
   {
+    key: "geo.divisions",
+    label: "Places",
+    description: "The places an operator loaded from a spreadsheet.",
+    formats: ["csv", "xlsx"],
+    mayIncludePersonal: false,
+    filterSchema: { type: "object", additionalProperties: false, properties: {} },
+    columns: [
+      { key: "key", label: "Key", type: "text" },
+      { key: "name_en", label: "Name (English)", type: "text" },
+      { key: "level", label: "Level", type: "text" },
+    ],
+  },
+  {
     key: "people.customers",
     label: "Customers",
     description: "Everyone with an account.",
@@ -213,7 +226,22 @@ const EXPORTERS: Exporter[] = [
     mayIncludePersonal: true,
     filterSchema: {
       type: "object",
-      properties: { status: { type: "string" }, createdFrom: { type: "string" } },
+      properties: {
+        status: {
+          type: "string",
+          label: "Status",
+          labelKey: "transfer.filter.status",
+          options: [
+            { value: "ACTIVE", label: "Active", labelKey: "transfer.option.active" },
+            { value: "SUSPENDED", label: "Suspended", labelKey: "transfer.option.suspended" },
+          ],
+        },
+        createdFrom: {
+          type: "string",
+          label: "Created from",
+          labelKey: "transfer.filter.createdFrom",
+        },
+      },
     },
     columns: [
       { key: "name", label: "Name", type: "text" },
@@ -234,12 +262,42 @@ const EXPORTERS: Exporter[] = [
     ],
   },
   {
+    key: "people.of_organization",
+    label: "People",
+    description: "Who dealt with this organisation, and how.",
+    formats: ["csv", "xlsx"],
+    mayIncludePersonal: true,
+    filterSchema: {
+      type: "object",
+      properties: { q: { type: "string", label: "Search", labelKey: "transfer.filter.q" } },
+    },
+    columns: [
+      { key: "firstRelationAt", label: "Customer since", type: "date" },
+      { key: "orders", label: "Orders", type: "integer" },
+      { key: "firstName", label: "First name", type: "text", personal: true },
+      { key: "email", label: "Email", type: "text", personal: true },
+    ],
+  },
+  {
     key: "commerce.orders",
     label: "Orders",
     description: "Every order placed.",
     formats: ["csv", "xlsx", "json"],
     mayIncludePersonal: false,
-    filterSchema: { type: "object", properties: {} },
+    filterSchema: {
+      type: "object",
+      properties: {
+        status: {
+          type: "string",
+          label: "Status",
+          labelKey: "transfer.filter.status",
+          options: [
+            { value: "PENDING", label: "Waiting for payment", labelKey: "transfer.option.pending" },
+            { value: "PAID", label: "Paid", labelKey: "transfer.option.paid" },
+          ],
+        },
+      },
+    },
     columns: [
       { key: "number", label: "Order number", type: "text" },
       { key: "placedAt", label: "Placed", type: "date" },

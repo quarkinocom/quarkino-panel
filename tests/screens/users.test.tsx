@@ -451,6 +451,20 @@ test("only the roles whose every capability is held are offered, beside those al
   assert.equal(within(dialog).queryByLabelText(/Super/), null);
 });
 
+test("a role at or above the operator's own rank is not offered", async () => {
+  show(<UsersScreen view="detail" params={negar} />, {
+    capabilities: ["*"],
+    answer: ({ path }) =>
+      path === "/admin/me"
+        ? { ok: true, status: 200, body: { id: "usr_me", role: "ADMIN", level: 40 } }
+        : null,
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Change roles" }));
+  const dialog = await screen.findByRole("dialog");
+  assert.ok(await within(dialog).findByLabelText(/Content editor/));
+  await waitFor(() => assert.equal(within(dialog).queryByLabelText(/Super/), null));
+});
+
 test("an address says its second phone, and its point only as a way to a map", async () => {
   show(<UsersScreen view="detail" params={negar} />);
   const tab = await screen.findByRole("tab", { name: "Addresses" });

@@ -162,6 +162,29 @@ export const config: PageConfig = {
         meta: ["th", "win"],
         end: "qty",
       },
+      more: [
+        {
+          id: "stock-locations",
+          label: "views.stock.more.stock-locations.label",
+          icon: "home",
+          operation: listStockLocations,
+          to: "view:locations",
+        },
+        {
+          id: "refresh-figures",
+          label: "views.stock.more.refresh-figures.label",
+          icon: "refresh",
+          operation: listStock,
+          toast: "views.stock.more.refresh-figures.toast",
+        },
+        {
+          id: "movement-kinds",
+          label: "views.stock.more.movement-kinds.label",
+          icon: "list",
+          operation: listMovementKinds,
+          to: "dialog:kinds",
+        },
+      ],
       rowActions: [
         {
           id: "this-product-s-units",
@@ -221,7 +244,19 @@ export const config: PageConfig = {
           to: "dialog:retire",
         },
       ],
+      bulk: [
+        {
+          id: "count-these-in-a-stocktake",
+          label: "views.stock.bulk.count-these-in-a-stocktake.label",
+          icon: "clipboard",
+          operation: openStocktake,
+        },
+      ],
       open: "view:units",
+      callout: {
+        tone: "info",
+        body: "views.stock.callout.body",
+      },
       empty: {
         title: "views.stock.empty.title",
         body: "views.stock.empty.body",
@@ -274,6 +309,14 @@ export const config: PageConfig = {
         meta: ["qty"],
         end: "here",
       },
+      more: [
+        {
+          id: "refresh-figures",
+          label: "views.stockAt.more.refresh-figures.label",
+          icon: "refresh",
+          operation: listStock,
+        },
+      ],
       rowActions: [
         {
           id: "move-out-of-here",
@@ -730,6 +773,14 @@ export const config: PageConfig = {
         chips: ["s"],
         meta: ["d"],
       },
+      more: [
+        {
+          id: "refresh",
+          label: "views.locations.more.refresh.label",
+          icon: "refresh",
+          operation: listStockLocations,
+        },
+      ],
       rowActions: [
         {
           id: "what-it-holds",
@@ -974,6 +1025,14 @@ export const config: PageConfig = {
         meta: ["loc", "o"],
         end: "l",
       },
+      more: [
+        {
+          id: "refresh",
+          label: "views.stocktakes.more.refresh.label",
+          icon: "refresh",
+          operation: listStocktakes,
+        },
+      ],
       rowActions: [
         {
           id: "open",

@@ -430,6 +430,16 @@ test("closing a stocktake asks for the number of lines counted, and says what wa
   );
 });
 
+test("a stocktake leads back to the list only for somebody who may read it", async () => {
+  const reviewer = { permissions: ["stocktake.view"] };
+  const { unmount } = renderScreen(backRoom, as);
+  assert.ok(await screen.findByRole("link", { name: "Stocktakes" }));
+  unmount();
+  renderScreen(backRoom, reviewer);
+  await screen.findByRole("heading", { level: 1 });
+  assert.equal(screen.queryByRole("link", { name: "Stocktakes" }), null);
+});
+
 test("a closed stocktake shows its corrections and offers no more counting", async () => {
   renderScreen(<InventoryScreen view="stocktake" params={{ id: "stk_november" }} />, as);
   const row = await screen.findByRole("row", { name: /MUG-01/ });
@@ -877,4 +887,28 @@ test("a piece says what it cost only where the server says it, and leads to its 
   });
   assert.ok(await screen.findByText("No order recorded"));
   assert.ok(screen.queryByText("Cost") === null);
+});
+
+test("the stock page leads to the locations, and counts only the units that were chosen", async () => {
+  const { sent } = renderScreen(<InventoryScreen view="stock" />, as);
+  await screen.findByText("TS-BLK-M");
+  const header = document.querySelector("header")!;
+  fireEvent.keyDown(within(header).getByRole("button", { name: /^Actions for / }), {
+    key: "Enter",
+  });
+  assert.ok(await screen.findByRole("menuitem", { name: "Stock locations" }));
+  fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+
+  const boxes = screen.getAllByRole("checkbox").filter((box) => box.closest("td"));
+  fireEvent.click(boxes[0]!);
+  fireEvent.click(boxes[1]!);
+  fireEvent.click(screen.getByRole("button", { name: "Count these in a stocktake" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  assert.ok(await dialog.findByText(/2 units you chose/));
+  fireEvent.submit(document.querySelector("[role=dialog] form")!);
+  await waitFor(() =>
+    assert.ok(sent.some(({ method, path }) => method === "POST" && /stocktakes\/?$/.test(path))),
+  );
+  const { body } = sent.find(({ method }) => method === "POST")!;
+  assert.equal((body as { productUnitIds: string[] }).productUnitIds.length, 2);
 });

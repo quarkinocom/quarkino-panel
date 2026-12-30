@@ -312,6 +312,19 @@ test("the panel's server remembers no write, and says when there is nothing to s
   assert.ok(removed.ok, `it answered ${removed.status}`);
 });
 
+test("the event stream opens for whoever is signed in, and says nothing", async () => {
+  const ask = (cookie: string) =>
+    fixtureFetch(CONFIG)(new URL("/realtime/sse?topics=a:1", CONFIG.baseUrl), {
+      headers: { cookie },
+    });
+  assert.equal((await ask("")).status, 401);
+  const stream = await ask(signedIn);
+  assert.equal(stream.headers.get("content-type"), "text/event-stream");
+  const reader = stream.body!.getReader();
+  assert.equal(new TextDecoder().decode((await reader.read()).value), ": open\n\n");
+  await reader.cancel();
+});
+
 test("a data call the fixtures do not know goes where it was going", async () => {
   const gone: string[] = [];
   const next = (async (input: RequestInfo | URL) => {

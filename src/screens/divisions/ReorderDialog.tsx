@@ -33,9 +33,10 @@ export function ReorderDialog({ record, onClose }: CustomDialogProps) {
   const dialog = config.dialogs.reorder!;
   const places = read?.data;
   const byId = new Map(places?.map((place) => [place.id, place]));
-  const ids = order ?? places?.map(({ id }) => id) ?? [];
-  const tooMany = ids.length > MOST;
-  const sortable = ids.length > 1 && !tooMany;
+  // The server takes this many, and leaves the rest in their own order after them.
+  const ids = order ?? places?.slice(0, MOST).map(({ id }) => id) ?? [];
+  const more = places !== undefined && places.length > MOST;
+  const sortable = ids.length > 1;
 
   const save = async () => {
     setSaving(true);
@@ -62,11 +63,7 @@ export function ReorderDialog({ record, onClose }: CustomDialogProps) {
       );
     }
     if (!sortable) {
-      return (
-        <p className="text-theme-sm text-foreground">
-          {tooMany ? words("too-many", { max: MOST }) : words("nothing-to-order")}
-        </p>
-      );
+      return <p className="text-theme-sm text-foreground">{words("nothing-to-order")}</p>;
     }
     return (
       <SortableList
@@ -96,6 +93,11 @@ export function ReorderDialog({ record, onClose }: CustomDialogProps) {
           <div role="alert">
             <Alert variant="danger" title={tPages("not-saved")} message={failure} />
           </div>
+        )}
+        {more && (
+          <p className="text-theme-sm text-foreground-muted">
+            {words("first-of-many", { max: MOST })}
+          </p>
         )}
         {body()}
       </ModalBody>

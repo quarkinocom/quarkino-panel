@@ -15,15 +15,19 @@ export function Ancestors({ record }: { record: Division }) {
   }
   return (
     <ItemGroup separated>
-      {record.ancestors.map(({ id, name, level }) => (
-        <Item key={id}>
+      {record.ancestors.map((place) => (
+        <Item key={place.id}>
           <ItemContent>
             <ItemTitle>
-              <Link href={viewHref("detail", { id })} dir="auto" className="hover:underline">
-                {placeName({ name, level }, reading.words)}
+              <Link
+                href={viewHref("detail", { id: place.id })}
+                dir="auto"
+                className="hover:underline"
+              >
+                {placeName(place, reading.words)}
               </Link>
             </ItemTitle>
-            <ItemDescription>{levelName(level, reading)}</ItemDescription>
+            <ItemDescription>{levelName(place.level, reading)}</ItemDescription>
           </ItemContent>
         </Item>
       ))}

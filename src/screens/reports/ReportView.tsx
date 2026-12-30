@@ -199,6 +199,7 @@ function Charts({ result }: { result: Result }) {
             <ChartCanvas
               kind={axis === "time" ? "line" : "bar"}
               title={title}
+              titleHidden
               unit={currency}
               categories={categories}
               series={series}
@@ -410,6 +411,7 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
         ask={ask}
         onAsk={onAsk}
         refused={rangeRefused}
+        refusedFilter={filterRefusal(error)}
       />
       {report.columns?.some(({ personal }) => personal) && (
         <PageHeaderChips>
@@ -476,6 +478,12 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
 const rangeRefusal = (error: unknown): string | undefined =>
   isAppError(error) && error.status === 422
     ? (error.fields?.from ?? error.fields?.to ?? undefined)
+    : undefined;
+
+/** The filter the server would not take, which its refusal names by key. */
+const filterRefusal = (error: unknown): { key: string; message: string } | undefined =>
+  isAppError(error) && typeof error.details?.filter === "string"
+    ? { key: error.details.filter, message: error.message }
     : undefined;
 
 /** One report: what it is asked, when its figures are from, and the figures. */

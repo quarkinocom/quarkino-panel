@@ -45,3 +45,5 @@ temp/
 
 # Local planning notes, never published
 .local-reports/
+e2e-core/.auth/
+/.core/

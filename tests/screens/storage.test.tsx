@@ -34,6 +34,13 @@ const openTab = async (name: string) => {
   const tab = await screen.findByRole("tab", { name });
   fireEvent.mouseDown(tab, { button: 0 });
 };
+/** Opens a location's menu, and gives the item of it by its name. */
+async function inMenu(location: string, item: string) {
+  fireEvent.keyDown(await screen.findByRole("button", { name: `Actions for ${location}` }), {
+    key: "Enter",
+  });
+  return screen.findByRole("menuitem", { name: item });
+}
 const writes = (sent: RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
 const refused = (status: number, key: string, message: string): RawResponse => ({
   ok: false,
@@ -74,20 +81,24 @@ test("the overview draws the pointers, every location and the latest migration",
   const { sent } = renderScreen(<StorageScreen view="overview" />, as);
   const table = await screen.findByRole("table", { name: "Locations" });
   const s3 = within(table).getByRole("rowheader", { name: /s3/ });
-  assert.match(s3.textContent ?? "", /Active/);
+  assert.ok(within(s3.closest("tr")!).getByText("Active"));
   const cdn = within(table).getByText("cdn").closest("tr")!;
   assert.ok(within(cdn).getByText("No answer"));
-  assert.ok(within(cdn).getByText("Public"));
-  assert.ok(within(table).getByText(/Media files 1,240/));
+  assert.ok(within(cdn).getByText("S3 bucket · Public"));
+  assert.ok(within(table).getByText("1,359"));
   // A name whose settings are gone is said so, and nothing is offered on it.
   const gone = within(table).getByText("cdn_2025").closest("tr")!;
   assert.ok(within(gone).getByText("Not configured"));
-  assert.equal(within(gone).queryAllByRole("button").length, 0);
+  fireEvent.click(await inMenu("cdn_2025", "Files by kind"));
+  assert.ok(await screen.findByText("Files in “cdn_2025”"));
+  assert.ok(screen.queryByRole("menuitem", { name: /Test|Edit|Remove/ }) === null);
+  fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
   assert.ok(screen.getByText("The settings of “cdn_2025” must come back"));
   await openTab("Moving files");
-  assert.ok(await screen.findByText("Latest migration"));
-  assert.ok(screen.getByText("s3 to archive"));
-  assert.ok(screen.getByText("Count only"));
+  const moves = await screen.findByRole("table", { name: "Moves, newest first" });
+  const count = within(moves).getByRole("link", { name: "s3 to archive" });
+  assert.match(count.getAttribute("href") ?? "", /\/system\/storage\/migrations\/smg_count(\?|$)/);
+  assert.ok(within(count.closest("tr")!).getByText("Count only"));
   await openTab("Roles");
   // The active location has no control: it moves with a migration.
   assert.ok(await screen.findByText(/It changes only when a migration/));
@@ -130,16 +141,17 @@ test("the panel's settings failing leaves the table, and editing waits for them"
   });
   await screen.findByRole("table", { name: "Locations" });
   assert.ok(await screen.findByText(/could not be read, so they cannot be edited/));
-  const edit = screen.getByRole("button", { name: "Edit archive" }) as HTMLButtonElement;
-  assert.equal(edit.disabled, true);
+  await inMenu("archive", "Remove");
+  assert.ok(screen.queryByRole("menuitem", { name: "Edit" }) === null);
 });
 
 test("someone who may only look sees no control that changes anything", async () => {
   renderScreen(<StorageScreen view="overview" />, looking);
   await screen.findByRole("table", { name: "Locations" });
   assert.ok(screen.queryByRole("button", { name: "New location" }) === null);
-  assert.ok(screen.queryByRole("button", { name: /^Test / }) === null);
-  assert.ok(screen.queryByRole("button", { name: /^Edit / }) === null);
+  await inMenu("cdn", "Files by kind");
+  assert.ok(screen.queryByRole("menuitem", { name: /Test|Edit|Remove/ }) === null);
+  fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
   await openTab("Roles");
   const mirror = (await screen.findByRole("combobox", {
     name: /Mirror location/,
@@ -150,7 +162,7 @@ test("someone who may only look sees no control that changes anything", async ()
 test("a test that fails says which step, in the store's own words", async () => {
   const { sent } = renderScreen(<StorageScreen view="overview" />, as);
   await screen.findByRole("table", { name: "Locations" });
-  fireEvent.click(screen.getByRole("button", { name: "Test cdn" }));
+  fireEvent.click(await inMenu("cdn", "Test"));
   assert.ok(await screen.findByText("The test of “cdn” failed"));
   const step = screen.getByText("Write a test file").closest("li")!;
   assert.ok(within(step).getByText("Failed"));
@@ -163,7 +175,7 @@ test("a test that fails says which step, in the store's own words", async () => 
     ),
   );
 
-  fireEvent.click(screen.getByRole("button", { name: "Test archive" }));
+  fireEvent.click(await inMenu("archive", "Test"));
   assert.ok(await screen.findByText("“archive” works"));
   assert.equal(screen.getAllByText("Worked").length, 3);
 });
@@ -171,7 +183,7 @@ test("a test that fails says which step, in the store's own words", async () => 
 test("a location holding files keeps its endpoint and bucket, and its keys are never filled back", async () => {
   const { sent } = renderScreen(<StorageScreen view="overview" />, as);
   await screen.findByRole("table", { name: "Locations" });
-  fireEvent.click(screen.getByRole("button", { name: "Edit cdn" }));
+  fireEvent.click(await inMenu("cdn", "Edit"));
   const dialog = within(await screen.findByRole("dialog"));
   assert.ok(dialog.getByText(/Files are stored here|its endpoint and its bucket|cannot change/));
   assert.equal((dialog.getByLabelText(/^Endpoint/) as HTMLInputElement).disabled, true);
@@ -237,12 +249,12 @@ test("a new location is checked before it is sent, and sent whole", async () => 
 test("a location holding files cannot be removed, and one that holds none is asked about first", async () => {
   const { sent } = renderScreen(<StorageScreen view="overview" />, as);
   await screen.findByRole("table", { name: "Locations" });
-  const cdn = screen.getByRole("button", { name: "Remove cdn" }) as HTMLButtonElement;
-  assert.equal(cdn.disabled, true);
-  const why = document.getElementById(cdn.getAttribute("aria-describedby")!);
-  assert.match(why?.textContent ?? "", /holds files cannot be removed/);
+  await inMenu("cdn", "Edit");
+  assert.ok(screen.queryByRole("menuitem", { name: "Remove" }) === null);
+  fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+  assert.ok(screen.getByText(/holds files cannot be removed/));
 
-  fireEvent.click(screen.getByRole("button", { name: "Remove archive" }));
+  fireEvent.click(await inMenu("archive", "Remove"));
   const dialog = within(await screen.findByRole("alertdialog"));
   assert.ok(dialog.getByText("Remove “archive”?"));
   fireEvent.click(dialog.getByRole("button", { name: "Remove" }));
@@ -540,7 +552,7 @@ test("a location still in a role is not removed, and leads to where the role is 
           }
         : null,
   });
-  fireEvent.click(await screen.findByRole("button", { name: "Remove archive" }));
+  fireEvent.click(await inMenu("archive", "Remove"));
   const ask = within(await screen.findByRole("alertdialog"));
   fireEvent.click(ask.getByRole("button", { name: "Remove" }));
   assert.ok(await screen.findByText(/^“archive” is still the mirror/));
@@ -560,7 +572,7 @@ test("a location that turns out to hold a mirror's copies asks for them to be gi
         : { ok: true, status: 204, body: null };
     },
   });
-  fireEvent.click(await screen.findByRole("button", { name: "Remove archive" }));
+  fireEvent.click(await inMenu("archive", "Remove"));
   fireEvent.click(
     within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Remove" }),
   );
@@ -600,9 +612,7 @@ test("a location that receives private files cannot be made public, said under t
         : null,
   });
   await screen.findByRole("table", { name: "Locations" });
-  const edit = screen.getByRole("button", { name: "Edit archive" }) as HTMLButtonElement;
-  await waitFor(() => assert.equal(edit.disabled, false));
-  fireEvent.click(edit);
+  fireEvent.click(await inMenu("archive", "Edit"));
   const dialog = within(await screen.findByRole("dialog"));
   fireEvent.click(dialog.getByRole("switch", { name: /^Public/ }));
   fireEvent.click(dialog.getByRole("button", { name: "Save" }));

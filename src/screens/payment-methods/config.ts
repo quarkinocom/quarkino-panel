@@ -94,6 +94,14 @@ export const config: PageConfig = {
         chips: ["cf"],
         end: "n",
       },
+      more: [
+        {
+          id: "refresh",
+          label: "views.list.more.refresh.label",
+          icon: "refresh",
+          operation: listPaymentMethods,
+        },
+      ],
       rowActions: [
         {
           id: "open",

@@ -253,42 +253,33 @@ test("the activity feed reads as sentences, with no keys or ids in it", async ()
   assert.ok(links.includes("/system/records/entry/ent_winter_guide"));
 });
 
-test("in Persian, the server's English titles and labels are the panel's words", async () => {
+test("a card is called what the server calls it, and its comparison is in Persian", async () => {
   show({ locale: "fa" });
-  const revenue = await card("درآمد");
+  const revenue = await card("Revenue");
   assert.match(revenue.textContent ?? "", /نسبت به ۳۰ روز قبل/);
-  assert.ok(within(await card("آمادگی سیستم")).getByText("پایگاه داده"));
-  assert.ok(await card("فعالیت‌های اخیر"));
+  assert.ok(within(await card("System readiness")).getByText("پایگاه داده"));
   // A tile the operator renamed keeps the name they gave it.
   assert.ok(await card("Waiting for a reply"));
-  const main = document.body.textContent ?? "";
-  for (const english of [
-    "Revenue",
-    "System readiness",
-    "Database",
-    "vs previous",
-    "Recent activity",
-  ]) {
-    assert.ok(!main.includes(english), `"${english}" shows on a Persian page`);
-  }
+  assert.ok(!(document.body.textContent ?? "").includes("vs previous"));
 });
 
 test("in Persian, a save still sends no title for a tile nobody renamed", async () => {
   const { sent } = show({ locale: "fa" });
-  await card("درآمد");
+  await card("Revenue");
   fireEvent.click(screen.getByRole("button", { name: "شخصی‌سازی" }));
-  await screen.findByRole("button", { name: "افزودن «ثبت‌نام‌های جدید»" });
-  assert.ok(screen.getByText("کاربران"), "the picker's heading is not in Persian");
-  const sizes = screen.getByRole("radiogroup", { name: "اندازهٔ درآمد" });
+  await screen.findByRole("button", { name: "افزودن «New signups»" });
+  // The server's heading, and not the key it sorts by.
+  assert.ok(screen.getByText("Users"));
+  const sizes = screen.getByRole("radiogroup", { name: "اندازهٔ Revenue" });
   fireEvent.click(within(sizes).getByRole("radio", { name: "بزرگ" }));
-  fireEvent.click(screen.getByRole("button", { name: "افزودن «ثبت‌نام‌های جدید»" }));
+  fireEvent.click(screen.getByRole("button", { name: "افزودن «New signups»" }));
   fireEvent.click(screen.getByRole("button", { name: "ذخیرهٔ چیدمان" }));
   await waitFor(() => assert.ok(sent.some(({ method }) => method === "PUT")));
   const { widgets } = sent.find(({ method }) => method === "PUT")!.body as {
     widgets: { widgetKey: string; title?: string | null }[];
   };
   const titleOf = (key: string) => widgets.find(({ widgetKey }) => widgetKey === key)?.title;
-  assert.ok(titleOf("sales.revenue") === null, "a translated title was saved as a rename");
+  assert.ok(titleOf("sales.revenue") === null, "the server's own title was saved as a rename");
   assert.ok(titleOf("users.signups") === null);
   assert.equal(titleOf("leads.unread"), "Waiting for a reply");
 });
@@ -390,7 +381,7 @@ test("in Persian, the status rows use the panel's words", async () => {
     locale: "fa",
     answer: ({ path }) => (path === "/admin/dashboard/" ? board([contentByStatus]) : null),
   });
-  const rows = within(await card("محتوا بر اساس وضعیت")).getAllByRole("listitem");
+  const rows = within(await card("Content by status")).getAllByRole("listitem");
   assert.match(rows[1]!.textContent ?? "", /منتشرشده\s*۴۵/);
 });
 

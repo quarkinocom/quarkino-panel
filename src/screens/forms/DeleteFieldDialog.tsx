@@ -6,23 +6,11 @@ import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { deleteFormField, listFormFieldForms } from "@/lib/api/generated/quarkino-operations";
-import type { Answer } from "@/lib/api/shapes";
-import type { CustomDialogProps, RecordSource } from "@/lib/pages/binding";
+import { isAppError } from "@/lib/api/app-error";
+import type { CustomDialogProps, Refusal } from "@/lib/pages/binding";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
-type Usage = Answer<"listFormFieldForms">;
-
-/** The forms of this organisation that carry the question, read as the dialog opens. */
-const usageOf = (id: string): RecordSource<Usage> => ({
-  operation: listFormFieldForms,
-  params: () => ({ id }),
-});
-
-const STATUS_WORD: Record<string, string> = {
-  PUBLISHED: "published",
-  DISABLED: "disabled",
-  DRAFT: "draft",
-};
+import { UsageRows, usageOf } from "./field-forms";
 
 /**
  * The question goes for good, so it asks for its own key. It says first which
@@ -31,7 +19,7 @@ const STATUS_WORD: Record<string, string> = {
  */
 export function DeleteFieldDialog({ record, onClose }: CustomDialogProps) {
   const field = record as { id: string; key: string; label: string };
-  const { perform, t, offered, reading } = usePage();
+  const { params, perform, t, tools, offered, reading } = usePage();
   const { words } = reading;
   const tPages = useTranslations("pages");
   const toast = useToast();
@@ -43,27 +31,12 @@ export function DeleteFieldDialog({ record, onClose }: CustomDialogProps) {
     if (!offered(listFormFieldForms) || usage.error?.status === 403) return null;
     if (usage.error) return <p className="text-theme-sm">{words("used-in-unread")}</p>;
     if (!usage.record) return <SkeletonText lines={2} aria-busy />;
-    const { forms, total } = usage.record;
+    const { total } = usage.record;
     if (total === 0) return <p className="text-theme-sm">{words("used-in-none")}</p>;
     return (
       <div className="text-theme-sm text-foreground">
         <p>{words("used-in", { total })}</p>
-        <ul className="mt-1.5 space-y-1">
-          {forms.map((form) => (
-            <li key={form.id} className="flex flex-wrap items-baseline gap-x-2">
-              <span className="font-medium">{form.title}</span>
-              <span className="text-theme-xs text-foreground-subtle">
-                {STATUS_WORD[form.status] ? words(STATUS_WORD[form.status]!) : form.status}
-                {form.required && ` · ${words("required-here")}`}
-              </span>
-            </li>
-          ))}
-        </ul>
-        {total > forms.length && (
-          <p className="text-foreground-subtle mt-1.5">
-            {words("used-in-more", { count: total - forms.length })}
-          </p>
-        )}
+        <UsageRows usage={usage.record} />
         <p className="mt-3">{words("used-in-first")}</p>
       </div>
     );
@@ -90,8 +63,22 @@ export function DeleteFieldDialog({ record, onClose }: CustomDialogProps) {
       typed={held ? undefined : field.key}
       disabled={held}
       onConfirm={async () => {
-        await perform(deleteFormField, { params: { id: field.id } });
+        try {
+          await perform(deleteFormField, { params: { id: field.id } });
+        } catch (error) {
+          // None of these forms holds it and core still says one does: another organisation's.
+          if (!isAppError(error) || error.key !== "form.field_in_use" || usage.record?.total !== 0)
+            throw error;
+          tools.open(
+            "fieldElsewhere",
+            { error, record: field } satisfies Refusal<typeof field>,
+            field.label,
+          );
+          return;
+        }
         toast({ title: t("dialogs.deleteField.toast"), variant: "success" });
+        // From the question's own page, which is gone with it, back to the bank.
+        if (params.id) tools.go("fields");
       }}
     >
       {/* Beside the decision rather than in its description, which is one paragraph. */}

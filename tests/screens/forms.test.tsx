@@ -203,3 +203,106 @@ test("a form is listed with its slug under its name", async () => {
   const row = await screen.findByRole("row", { name: /Request a quote/ });
   assert.ok(within(row).getByText("quote"));
 });
+
+const edit = (id: string) => <FormsScreen view="edit" editing params={{ id }} />;
+
+test("a form's page says what asks for it and how many answered it", async () => {
+  renderScreen(edit("form_quote"), as);
+  assert.ok(await screen.findByText("Content type “Article”"));
+  assert.ok(screen.getByText("Helpdesk"));
+  assert.ok(screen.getByText("Pages of the storefront that show it are not listed."));
+  const leads = await screen.findByRole("link", { name: "See its leads" });
+  assert.equal(leads.getAttribute("href"), "/engagement/submissions?f.formSlug=quote");
+});
+
+test("whoever may not read leads is told of no number of them", async () => {
+  const { sent } = renderScreen(edit("form_quote"), { permissions: ["forms.*"] });
+  await screen.findByText("Content type “Article”");
+  assert.equal(screen.queryByRole("link", { name: "See its leads" }), null);
+  assert.ok(!sent.some(({ path }) => path.startsWith("/admin/submissions")));
+});
+
+test("switching a form off names what uses it first", async () => {
+  const { sent } = renderScreen(<FormsScreen view="list" />, as);
+  await rowMenu("Request a quote");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Disable" }));
+  const dialog = within(await screen.findByRole("alertdialog"));
+  assert.ok(await dialog.findByText("Content type “Article”"));
+  fireEvent.click(dialog.getByRole("button", { name: "Disable" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { status: "DISABLED" });
+});
+
+test("a form with leads is not deleted, and can be switched off instead", async () => {
+  const { sent } = renderScreen(<FormsScreen view="list" />, as);
+  await rowMenu("Request a quote");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+  const asked = within(await screen.findByRole("alertdialog"));
+  fireEvent.change(asked.getByRole("textbox"), { target: { value: "quote" } });
+  fireEvent.click(asked.getByRole("button", { name: "Delete forever" }));
+  assert.ok(await screen.findByText("A form with leads cannot be deleted."));
+  fireEvent.click(screen.getByRole("button", { name: "Disable instead" }));
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.deepEqual(writes(sent)[1]!.body, { status: "DISABLED" });
+});
+
+test("a question another organisation's form holds is retired instead of deleted", async () => {
+  const { sent } = renderScreen(fieldList, {
+    ...as,
+    answer: ({ method }) =>
+      method === "DELETE"
+        ? {
+            ok: false,
+            status: 409,
+            body: {
+              error: {
+                code: "CONFLICT",
+                key: "form.field_in_use",
+                message: "A form still has it.",
+              },
+            },
+          }
+        : null,
+  });
+  const dialog = await deleteQuestion("Old referral code");
+  await dialog.findByText(/None of your organisation/);
+  fireEvent.change(dialog.getByRole("textbox"), { target: { value: "old_code" } });
+  fireEvent.click(dialog.getByRole("button", { name: "Delete" }));
+  assert.ok(await screen.findByText(/A form of another organisation uses it/));
+  fireEvent.click(screen.getByRole("button", { name: "Retire" }));
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.deepEqual(writes(sent)[1]!.body, { isActive: false });
+});
+
+test("the forms with a question are a row away", async () => {
+  renderScreen(fieldList, as);
+  await rowMenu("Email");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Forms with this question" }));
+  const link = await screen.findByRole("link", { name: "Contact us" });
+  assert.equal(link.getAttribute("href"), "/engagement/forms/form_contact");
+});
+
+test("a new question warns of no form that has it", async () => {
+  renderScreen(<FormsScreen view="field" />, as);
+  await screen.findByRole("heading", { level: 1, name: "New question" });
+  assert.equal(screen.queryByText("An edit reaches everywhere"), null);
+});
+
+test("an export says what it leaves out only to whoever may not take people out", async () => {
+  const note = /You do not hold the personal-data export right/;
+  const first = renderScreen(<FormsScreen view="list" />, {
+    permissions: ["forms.*", "submissions.list", "submissions.export"],
+  });
+  await rowMenu("Request a quote");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Export leads" }));
+  assert.ok(await screen.findByText(note));
+  first.unmount();
+  // The wildcard over the leads does not cover it: core keeps it a right of its own.
+  renderScreen(<FormsScreen view="list" />, {
+    permissions: [...as.permissions, "submissions.personal.export"],
+  });
+  await rowMenu("Request a quote");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Export leads" }));
+  await screen.findByRole("alertdialog");
+  assert.equal(screen.queryByText(note), null);
+});

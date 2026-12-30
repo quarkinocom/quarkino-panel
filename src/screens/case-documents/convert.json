@@ -1,0 +1,74 @@
+{
+  "paths": {
+    "list": "/engagement/cases/documents"
+  },
+  "omit": [
+    {
+      "at": "dialogs.bulk",
+      "why": "The bulk bar asks for the note itself, and rehearses the act first."
+    },
+    {
+      "at": "views.list.views",
+      "why": "The tabs over the list are the binding's, which narrow it by its own status."
+    },
+    {
+      "at": "views.list.filters.status",
+      "why": "The tabs over the list are its status."
+    },
+    {
+      "at": "views.list.actions.switch-organisation",
+      "why": "The switcher at the top of every page does it."
+    },
+    {
+      "at": "dialogs.download.blocks",
+      "why": "The two steps are one press: each try asks for a ticket of its own."
+    },
+    {
+      "at": "dialogs.review.blocks",
+      "why": "The file, its case and its applicant are on the row, which offers the file too."
+    }
+  ],
+  "text": {
+    "dialogs.review.title": ["{name} · {code}", "{name} · {code}"],
+    "dialogs.download.title": ["دانلود «{name}»", "Download “{name}”"],
+    "dialogs.docNotRecorded.title": ["«{name}» دانلود نشد", "“{name}” was not downloaded"],
+    "views.list.callout.body": [
+      "متقاضی فقط فایل‌هایی را می‌تواند بفرستد که سیاست بارگذاری پیوست‌ها اجازه می‌دهد؛ در حالت عادی سند (PDF، Word، Excel و مانند آن) و نه عکس.",
+      "Applicants can send only what the upload policy for attachments allows: out of the box documents (PDF, Word, Excel and the like), not photographs."
+    ]
+  },
+  "words": {
+    "count-pending": [
+      "{count, plural, other {# مدرک در انتظار بررسی}}",
+      "{count, plural, one {# document waiting} other {# documents waiting}}"
+    ],
+    "tab-pending": ["در انتظار", "Pending"],
+    "tab-approved": ["تأییدشده", "Approved"],
+    "tab-rejected": ["ردشده", "Rejected"],
+    "tab-any": ["همه", "All"],
+    "doc-pending": ["در انتظار", "Pending"],
+    "doc-approved": ["تأییدشده", "Approved"],
+    "doc-rejected": ["ردشده", "Rejected"],
+    "bulk-note": ["یادداشت (برای همه)", "Note (for all)"],
+    "documents": [
+      "{count, plural, one {یک مدرک} other {# مدرک}}",
+      "{count, plural, one {one document} other {# documents}}"
+    ],
+    "no-case": ["بی‌پرونده", "No case"],
+    "ticket-note": [
+      "هر بار دانلود یک بلیت یک‌بارمصرف می‌سازد که فقط برای شما کار می‌کند. فایل همیشه دانلود می‌شود، نه نمایش. فایلی که هنوز بررسی نشده یا آلوده است باز نمی‌شود.",
+      "Each download mints a one-time ticket that works for you alone. The file is always downloaded, never shown here. One that is not checked yet, or is infected, does not open."
+    ]
+  },
+  "add": [
+    {
+      "to": "views.list.actions",
+      "entry": {
+        "label": ["سیاست‌های بارگذاری", "Upload policies"],
+        "icon": "external",
+        "op": "listUploadPolicies"
+      },
+      "why": "The callout's own link: a list's callout is only a sentence, so it stands beside the title, for whoever may read the policies."
+    }
+  ]
+}

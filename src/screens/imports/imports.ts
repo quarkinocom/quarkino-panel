@@ -51,6 +51,8 @@ export interface Pass {
   small?: boolean;
   /** Uploaded a moment ago, to be checked without another press. */
   check?: boolean;
+  /** Why the server would not check the file, in its own words: the job does not keep them. */
+  refused?: string;
 }
 
 /** Kept in memory only, so it is gone with the window and never on the disk. */

@@ -3,11 +3,20 @@ import {
   createDivision,
   deleteDivision,
   getDivision,
+  getDivisionPack,
+  getSetting,
+  installDivisionPack,
+  listAuditLogs,
+  listDivisionPacks,
   listDivisions,
+  listExporters,
+  listImporters,
   moveDivision,
   reorderDivisions,
+  requestExport,
   searchDivisions,
   setDivisionTranslation,
+  uninstallDivisionPack,
   updateDivision,
 } from "@/lib/api/generated/quarkino-operations";
 import type { PageConfig } from "@/lib/pages/schema";
@@ -20,11 +29,20 @@ export const config: PageConfig = {
     createDivision,
     deleteDivision,
     getDivision,
+    getDivisionPack,
+    getSetting,
+    installDivisionPack,
+    listAuditLogs,
+    listDivisionPacks,
     listDivisions,
+    listExporters,
+    listImporters,
     moveDivision,
     reorderDivisions,
+    requestExport,
     searchDivisions,
     setDivisionTranslation,
+    uninstallDivisionPack,
     updateDivision,
   ],
   views: {
@@ -70,6 +88,10 @@ export const config: PageConfig = {
           id: "level",
           label: "views.search.filters.level.label",
         },
+        {
+          id: "retired",
+          label: "views.search.filters.retired.label",
+        },
       ],
       columns: [
         {
@@ -80,7 +102,7 @@ export const config: PageConfig = {
         {
           id: "lv",
           label: "views.search.columns.lv.label",
-          kind: "chip",
+          kind: "chips",
         },
         {
           id: "iso",
@@ -112,6 +134,20 @@ export const config: PageConfig = {
           icon: "grip",
           operation: moveDivision,
           to: "dialog:move",
+        },
+        {
+          id: "retire",
+          label: "views.search.rowActions.retire.label",
+          icon: "archive",
+          operation: updateDivision,
+          to: "dialog:retire",
+        },
+        {
+          id: "restore",
+          label: "views.search.rowActions.restore.label",
+          icon: "undo",
+          operation: updateDivision,
+          toast: "views.search.rowActions.restore.toast",
         },
       ],
       open: "view:detail",
@@ -158,12 +194,26 @@ export const config: PageConfig = {
           to: "dialog:translation",
         },
         {
+          id: "retire",
+          label: "views.detail.more.retire.label",
+          icon: "archive",
+          operation: updateDivision,
+          to: "dialog:retire",
+        },
+        {
           id: "delete",
           label: "views.detail.more.delete.label",
           icon: "trash",
           tone: "danger",
           operation: deleteDivision,
           to: "dialog:delete",
+        },
+        {
+          id: "restore",
+          label: "views.detail.more.restore.label",
+          icon: "undo",
+          operation: updateDivision,
+          toast: "views.detail.more.restore.toast",
         },
       ],
       tabs: [
@@ -175,10 +225,16 @@ export const config: PageConfig = {
               id: "details",
               type: "fields",
               title: "views.detail.tabs.overview.main.details.title",
+              note: "views.detail.tabs.overview.main.details.note",
               rows: [
                 {
                   id: "name",
                   label: "views.detail.tabs.overview.main.details.rows.name.label",
+                  kind: "text",
+                },
+                {
+                  id: "base-name",
+                  label: "views.detail.tabs.overview.main.details.rows.base-name.label",
                   kind: "text",
                 },
                 {
@@ -205,6 +261,21 @@ export const config: PageConfig = {
                   id: "longitude",
                   label: "views.detail.tabs.overview.main.details.rows.longitude.label",
                   kind: "text",
+                },
+                {
+                  id: "where-it-came-from",
+                  label: "views.detail.tabs.overview.main.details.rows.where-it-came-from.label",
+                  kind: "text",
+                },
+                {
+                  id: "pack",
+                  label: "views.detail.tabs.overview.main.details.rows.pack.label",
+                  kind: "code",
+                },
+                {
+                  id: "source-key",
+                  label: "views.detail.tabs.overview.main.details.rows.source-key.label",
+                  kind: "code",
                 },
               ],
             },
@@ -283,6 +354,16 @@ export const config: PageConfig = {
               type: "callout",
               tone: "warning",
               body: "views.detail.tabs.overview.side.callout.body",
+            },
+          ],
+        },
+        {
+          id: "history",
+          label: "views.detail.tabs.history.label",
+          main: [
+            {
+              id: "timeline",
+              type: "timeline",
             },
           ],
         },
@@ -399,6 +480,7 @@ export const config: PageConfig = {
               id: "name",
               label: "views.edit.sections.place.fields.name.label",
               kind: "text",
+              ltr: true,
               help: "views.edit.sections.place.fields.name.help",
             },
             {
@@ -498,6 +580,94 @@ export const config: PageConfig = {
       },
       toast: "dialogs.delete.toast",
     },
+    deleteRefused: {
+      kind: "confirm",
+      icon: "alert",
+      title: "dialogs.deleteRefused.title",
+      body: "dialogs.deleteRefused.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.deleteRefused.confirm.label",
+        operation: updateDivision,
+      },
+      toast: "dialogs.deleteRefused.toast",
+    },
+    retire: {
+      kind: "confirm",
+      icon: "archive",
+      title: "dialogs.retire.title",
+      body: "dialogs.retire.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.retire.confirm.label",
+        operation: updateDivision,
+      },
+      toast: "dialogs.retire.toast",
+    },
+    pack: {
+      kind: "confirm",
+      icon: "boxes",
+      title: "dialogs.pack.title",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.pack.confirm.label",
+      },
+    },
+    installPack: {
+      kind: "confirm",
+      icon: "download",
+      title: "dialogs.installPack.title",
+      body: "dialogs.installPack.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.installPack.confirm.label",
+        operation: installDivisionPack,
+      },
+      toast: "dialogs.installPack.toast",
+    },
+    updatePack: {
+      kind: "confirm",
+      icon: "refresh",
+      title: "dialogs.updatePack.title",
+      callout: {
+        tone: "info",
+        body: "dialogs.updatePack.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.updatePack.confirm.label",
+        operation: installDivisionPack,
+      },
+      toast: "dialogs.updatePack.toast",
+    },
+    adoptPack: {
+      kind: "confirm",
+      icon: "alert",
+      title: "dialogs.adoptPack.title",
+      body: "dialogs.adoptPack.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.adoptPack.confirm.label",
+        operation: installDivisionPack,
+      },
+      toast: "dialogs.adoptPack.toast",
+    },
+    uninstallPack: {
+      kind: "confirm",
+      tone: "danger",
+      icon: "trash",
+      title: "dialogs.uninstallPack.title",
+      callout: {
+        tone: "info",
+        body: "dialogs.uninstallPack.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.uninstallPack.confirm.label",
+        operation: uninstallDivisionPack,
+      },
+      toast: "dialogs.uninstallPack.toast",
+    },
     translation: {
       kind: "form",
       icon: "languages",
@@ -523,6 +693,46 @@ export const config: PageConfig = {
         operation: setDivisionTranslation,
       },
       toast: "dialogs.translation.toast",
+    },
+    export: {
+      kind: "form",
+      icon: "download",
+      title: "dialogs.export.title",
+      body: "dialogs.export.body",
+      fields: [
+        {
+          id: "fmt",
+          label: "dialogs.export.fields.fmt.label",
+          kind: "radio",
+          options: [
+            {
+              id: "csv",
+              label: "dialogs.export.fields.fmt.options.csv.label",
+            },
+            {
+              id: "xlsx",
+              label: "dialogs.export.fields.fmt.options.xlsx.label",
+            },
+          ],
+        },
+        {
+          id: "cols",
+          label: "dialogs.export.fields.cols.label",
+          kind: "checks",
+          options: [
+            {
+              id: "all",
+              label: "dialogs.export.fields.cols.options.all.label",
+            },
+          ],
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.export.confirm.label",
+        operation: requestExport,
+      },
+      toast: "dialogs.export.toast",
     },
   },
 };

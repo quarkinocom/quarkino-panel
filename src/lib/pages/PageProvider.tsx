@@ -16,6 +16,7 @@ import { useStepUpGate } from "@/lib/api/react/step-up";
 import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
 import { formatMoney, formatNumber } from "@/lib/format";
 import { useSharedScreen } from "@/lib/navigation/NavigationProvider";
+import { usePersonHref } from "@/lib/navigation/usePersonHref";
 
 import type {
   PageBinding,
@@ -132,6 +133,7 @@ export function PageProvider({
   const queryClient = useQueryClient();
   const { offers, signOut } = useSession();
   const shared = useSharedScreen(config.nav);
+  const person = usePersonHref();
   const { switchLocale } = useSwitchLocale();
   /** The keys of the attempts nobody has heard the end of, by what they ask. */
   const attempts = attemptsOf(queryClient);
@@ -147,6 +149,7 @@ export function PageProvider({
       method: operation.method,
       path: fillPath(operation.path, { ...params, ...parts?.params }),
       query: parts?.query,
+      once: parts?.once,
       body: parts?.body,
       file: operation.file,
       ifMatch: parts?.ifMatch,
@@ -239,7 +242,7 @@ export function PageProvider({
     runElsewhere: (operation) => operation !== undefined && shared.refuses(operation),
     hrefOf: (action, subject) => {
       const elsewhere = binding.actions?.[action.id]?.href;
-      if (elsewhere) return elsewhere(subject?.record, params);
+      if (elsewhere) return elsewhere(subject?.record, params, { person });
       const id = action.to?.startsWith("view:") ? action.to.slice("view:".length) : null;
       if (id === null) return null;
       const view = config.views[id]!;

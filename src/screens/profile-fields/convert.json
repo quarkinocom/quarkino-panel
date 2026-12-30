@@ -8,60 +8,63 @@
     "edit": "/people/profile-fields/[id]/edit"
   },
   "ids": {
-    "views.list.rowActions.switch-off-answers-are-kept": "switch-off"
+    "views.list.rowActions.switch-off-answers-are-kept": "switch-off",
+    "views.edit.more.switch-off-answers-are-kept": "switch-off",
+    "views.edit.more.delete-2": "delete-answered"
   },
   "omit": [
-    {
-      "at": "views.list.views",
-      "why": "The saved views (Active, All with switched off) say what the Switched off filter says, and the filter sends includeInactive, which is what the contract has."
-    },
-    {
-      "at": "views.list.columns.created",
-      "why": "A profile field in the contract has no creation date, so the column would be empty on every row."
-    },
     {
       "at": "views.form.side.on-the-person-s-form",
       "why": "The preview follows what is being typed. The form does not hand its unsaved values to the blocks beside it."
     },
     {
       "at": "views.edit.subtitle",
-      "why": "The design's subtitle is the key and a creation date; the contract has no creation date, and the key is a read-only field of the form."
-    },
-    {
-      "at": "views.edit.callout",
-      "why": "It counts the people who answered. No operation gives an answer count for a field."
+      "why": "The key is a read-only field of the form, and the list says when the field was made."
     },
     {
       "at": "views.edit.secondary",
-      "why": "A form view draws no menu of extra actions. Switch off and Delete stay on the list's rows."
+      "why": "Behind the page's own menu, by the actions added in their place. The translations are written in a dialog of their own."
     },
     {
-      "at": "dialogs.delete.callout",
-      "why": "The dialog's own text says it: the server deletes only a field nobody answered."
+      "at": "views.list.rowActions.edit-2",
+      "why": "The first Edit opens every type of field."
     },
     {
-      "at": "views.form.sections.type-settings.fields.config",
-      "why": "A settings box written as JSON is not for the people who use this panel. Each type's own settings are drawn as controls instead, from the field registry's config schemas in Quarkino Core."
+      "at": "views.editSelect",
+      "why": "The same page, for a field of another type: its settings change with the type."
+    },
+    {
+      "at": "views.edit.callout",
+      "why": "It is true only of a field that has answers. It stands beside the form, while there are some."
+    },
+    {
+      "at": "views.edit.sections.translations",
+      "why": "Saved apart from the form, so drawn beside it: every other language of the site, each with the dialog that writes it."
     }
   ],
   "text": {
     "views.edit.title": ["ویرایش فیلد", "Edit field"],
     "dialogs.deactivate.title": ["«{name}» خاموش شود؟", "Switch off “{name}”?"],
     "dialogs.deactivate.body": [
-      "از همه‌ی فرم‌ها برداشته می‌شود و در درصد تکمیل پروفایل حساب نمی‌شود. پاسخ‌های موجود می‌ماند و با روشن کردن دوباره برمی‌گردد.",
+      "از همه‌ی فرم‌ها برداشته می‌شود و در درصد تکمیل پروفایل حساب نمی‌شود. پاسخ‌های موجود می‌ماند و با روشن‌شدن دوباره برمی‌گردد.",
       "It leaves every form and no longer counts toward profile completion. The answers stay and return when you switch it back on."
     ],
-    "dialogs.delete.title": ["«{name}» برای همیشه حذف شود؟", "Delete “{name}” for good?"],
-    "dialogs.delete.body": [
-      "فقط فیلدی حذف می‌شود که کسی به آن پاسخ نداده باشد، و برگشت ندارد. اگر پاسخی داشته باشد سرور قبول نمی‌کند و چیزی عوض نمی‌شود؛ آن‌وقت خاموشش کنید تا پاسخ‌ها بماند.",
-      "Only a field nobody has answered is deleted, and it cannot be undone. If it has answers the server refuses and nothing changes; switch it off instead, and the answers stay."
-    ],
-    "dialogs.delete.confirm.label": ["حذف برای همیشه", "Delete for good"],
-    "dialogs.delete.toast": ["فیلد حذف شد", "Field deleted"],
     "dialogs.deactivate.confirm.label": ["خاموش کردن", "Switch off"],
     "views.form.sections.type-settings.description": [
-      "هر نوع تنظیمات خودش را دارد. بله/خیر، تاریخ، ایمیل، تلفن و نشانی وب تنظیمی ندارند.",
-      "Each type has its own settings. Yes/no, date, email, phone and link have none."
+      "با عوض‌شدن «نوع»، همین بخش عوض می‌شود. بله/خیر، تاریخ، ایمیل، تلفن و نشانی وب تنظیمی ندارند.",
+      "This part changes with the type. Yes/no, date, email, phone and link have no settings."
+    ],
+    "dialogs.delete.title": ["حذف «{name}» ممکن نیست", "“{name}” cannot be deleted"],
+    "dialogs.delete.body": [
+      "{count, plural, other {# نفر}} به این پرسش پاسخ داده‌اند. فیلدی را که پاسخ دارد فقط می‌شود خاموش کرد؛ پاسخ‌ها می‌مانند.",
+      "{count, plural, one {# person} other {# people}} answered this question. A field with answers can only be switched off; the answers stay."
+    ],
+    "dialogs.delete.confirm.label": ["خاموش‌کردن به‌جای حذف", "Switch off instead"],
+    "dialogs.deleteEmpty.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
+    "dialogs.translate.title": ["ترجمه‌ی «{name}»", "Translate “{name}”"],
+    "dialogs.clearTranslation.title": [
+      "ترجمه‌ی {language} «{name}» پاک شود؟",
+      "Clear the {language} translation of “{name}”?"
     ]
   },
   "words": {
@@ -71,7 +74,7 @@
     "surface-profile": ["پروفایل", "Profile"],
     "surface-operator": ["پنل", "Panel"],
     "required-everyone": ["همه", "Everyone"],
-    "required-roles": ["{count, number} نقش", "{count, number} roles"],
+    "required-roles": ["{count, number} نقش", "{count, plural, one {# role} other {# roles}}"],
     "type-text": ["متن", "Text"],
     "type-textarea": ["متن بلند", "Long text"],
     "type-number": ["عدد", "Number"],
@@ -98,46 +101,18 @@
       "{count, plural, one {# field} other {# fields}}"
     ],
     "figure-active": ["فعال", "Active"],
-    "figure-inactive": ["خاموش", "Switched off"]
+    "figure-inactive": ["خاموش", "Switched off"],
+    "answers": [
+      "{count, plural, other {# پاسخ}}",
+      "{count, plural, one {# answer} other {# answers}}"
+    ],
+    "roles-hidden": [
+      "دیدن نقش‌ها در نقش شما نیست. مقدار فعلی همان می‌ماند.",
+      "Your role may not see the roles. The present value stays as it is."
+    ],
+    "role-numbered": ["نقش {number, number}", "Role {number, number}"]
   },
   "add": [
-    {
-      "to": "views.form.sections.1.fields",
-      "entry": {
-        "k": "minLength",
-        "label": ["کمترین تعداد حرف", "Shortest answer"],
-        "type": "number",
-        "w": "half",
-        "help": ["به حرف. خالی یعنی بدون حد.", "In characters. Leave empty for no limit."]
-      },
-      "why": "One of the type settings the field registry declares, drawn as its own control in place of the JSON box."
-    },
-    {
-      "to": "views.form.sections.1.fields",
-      "entry": {
-        "k": "maxLength",
-        "label": ["بیشترین تعداد حرف", "Longest answer"],
-        "type": "number",
-        "w": "half",
-        "help": ["به حرف. خالی یعنی بدون حد.", "In characters. Leave empty for no limit."]
-      },
-      "why": "One of the type settings the field registry declares, drawn as its own control in place of the JSON box."
-    },
-    {
-      "to": "views.form.sections.1.fields",
-      "entry": {
-        "k": "pattern",
-        "label": ["قالب پاسخ", "Answer format"],
-        "type": "text",
-        "ltr": true,
-        "ph": ["^\\d+$", "^\\d+$"],
-        "help": [
-          "عبارت باقاعده‌ای که هر پاسخ باید با آن مطابق باشد؛ برای نمونه ^\\d+$ فقط رقم می‌پذیرد. حداکثر ۲۰۰ نویسه. قالب نادرست، یا قالبی که ممکن است سرور را از کار بیندازد، پذیرفته نمی‌شود. برای پذیرفتن هر متنی، آن را خالی بگذارید.",
-          "A regular expression every answer must match; ^\\d+$, for one, takes digits only. Up to 200 characters. One that is not valid, or that could slow the server down, is refused. Leave empty to take any text."
-        ]
-      },
-      "why": "A text field's pattern, which the field registry takes since core #146, drawn as its own control in place of the JSON box."
-    },
     {
       "to": "views.form.sections.1.fields",
       "entry": {
@@ -206,90 +181,170 @@
       "why": "One of the type settings the field registry declares, drawn as its own control in place of the JSON box."
     },
     {
-      "to": "views.edit.sections",
-      "index": 1,
+      "to": "views.edit.sections.1.fields",
       "entry": {
-        "title": ["تنظیمات نوع", "Type settings"],
-        "desc": [
-          "هر نوع تنظیمات خودش را دارد. بله/خیر، تاریخ، ایمیل، تلفن و نشانی وب تنظیمی ندارند.",
-          "Each type has its own settings. Yes/no, date, email, phone and link have none."
-        ],
-        "fields": [
-          {
-            "k": "minLength",
-            "label": ["کمترین تعداد حرف", "Shortest answer"],
-            "type": "number",
-            "w": "half",
-            "help": ["به حرف. خالی یعنی بدون حد.", "In characters. Leave empty for no limit."]
-          },
-          {
-            "k": "maxLength",
-            "label": ["بیشترین تعداد حرف", "Longest answer"],
-            "type": "number",
-            "w": "half",
-            "help": ["به حرف. خالی یعنی بدون حد.", "In characters. Leave empty for no limit."]
-          },
-          {
-            "k": "pattern",
-            "label": ["قالب پاسخ", "Answer format"],
-            "type": "text",
-            "ltr": true,
-            "ph": ["^\\d+$", "^\\d+$"],
-            "help": [
-              "عبارت باقاعده‌ای که هر پاسخ باید با آن مطابق باشد؛ برای نمونه ^\\d+$ فقط رقم می‌پذیرد. حداکثر ۲۰۰ نویسه. قالب نادرست، یا قالبی که ممکن است سرور را از کار بیندازد، پذیرفته نمی‌شود. برای پذیرفتن هر متنی، آن را خالی بگذارید.",
-              "A regular expression every answer must match; ^\\d+$, for one, takes digits only. Up to 200 characters. One that is not valid, or that could slow the server down, is refused. Leave empty to take any text."
-            ]
-          },
-          {
-            "k": "min",
-            "label": ["کوچک‌ترین عدد مجاز", "Smallest number allowed"],
-            "type": "number",
-            "w": "half",
-            "help": ["خالی یعنی بدون حد.", "Leave empty for no limit."]
-          },
-          {
-            "k": "max",
-            "label": ["بزرگ‌ترین عدد مجاز", "Largest number allowed"],
-            "type": "number",
-            "w": "half",
-            "help": ["خالی یعنی بدون حد.", "Leave empty for no limit."]
-          },
-          {
-            "k": "integer",
-            "label": ["فقط عدد صحیح", "Whole numbers only"],
-            "type": "toggle",
-            "help": [
-              "روشن باشد، عددی مثل ۲٫۵ پذیرفته نمی‌شود.",
-              "When on, a number such as 2.5 is not accepted."
-            ]
-          },
-          {
-            "k": "options",
-            "label": ["گزینه‌ها", "Options"],
-            "type": "repeater",
-            "cols": [
-              ["عنوانی که دیده می‌شود", "Label people see"],
-              ["مقدار ذخیره‌شده", "Stored value"]
-            ],
-            "add": ["افزودن گزینه", "Add an option"],
-            "help": [
-              "دست‌کم یک گزینه. مقدار ذخیره‌شده را خالی بگذارید تا همان عنوان ذخیره شود؛ بعد از اینکه کسی پاسخ داد آن را عوض نکنید.",
-              "At least one. Leave the stored value empty to store the label itself; do not change it once people have answered."
-            ],
-            "req": true
-          },
-          {
-            "k": "upload",
-            "label": ["سیاست بارگذاری", "Upload rules"],
-            "type": "select",
-            "help": [
-              "اندازه و نوع فایل‌های پذیرفته را تعیین می‌کند. خالی یعنی قواعد پیش‌فرض.",
-              "Sets the size and kinds of file accepted. Leave empty for the default rules."
-            ]
-          }
+        "k": "min",
+        "label": ["کوچک‌ترین عدد مجاز", "Smallest number allowed"],
+        "type": "number",
+        "w": "half",
+        "help": ["خالی یعنی بدون حد.", "Leave empty for no limit."]
+      },
+      "why": "One of the type settings the field registry declares, drawn as its own control in place of the JSON box."
+    },
+    {
+      "to": "views.edit.sections.1.fields",
+      "entry": {
+        "k": "max",
+        "label": ["بزرگ‌ترین عدد مجاز", "Largest number allowed"],
+        "type": "number",
+        "w": "half",
+        "help": ["خالی یعنی بدون حد.", "Leave empty for no limit."]
+      },
+      "why": "One of the type settings the field registry declares, drawn as its own control in place of the JSON box."
+    },
+    {
+      "to": "views.edit.sections.1.fields",
+      "entry": {
+        "k": "integer",
+        "label": ["فقط عدد صحیح", "Whole numbers only"],
+        "type": "toggle",
+        "help": [
+          "روشن باشد، عددی مثل ۲٫۵ پذیرفته نمی‌شود.",
+          "When on, a number such as 2.5 is not accepted."
         ]
       },
-      "why": "The contract lets a field's settings change after it is made, and the design's edit page had nowhere to change them."
+      "why": "One of the type settings the field registry declares, drawn as its own control in place of the JSON box."
+    },
+    {
+      "to": "views.edit.sections.1.fields",
+      "entry": {
+        "k": "options",
+        "label": ["گزینه‌ها", "Options"],
+        "type": "repeater",
+        "cols": [
+          ["عنوانی که دیده می‌شود", "Label people see"],
+          ["مقدار ذخیره‌شده", "Stored value"]
+        ],
+        "add": ["افزودن گزینه", "Add an option"],
+        "help": [
+          "دست‌کم یک گزینه. مقدار ذخیره‌شده را خالی بگذارید تا همان عنوان ذخیره شود؛ بعد از اینکه کسی پاسخ داد آن را عوض نکنید.",
+          "At least one. Leave the stored value empty to store the label itself; do not change it once people have answered."
+        ],
+        "req": true
+      },
+      "why": "One of the type settings the field registry declares, drawn as its own control in place of the JSON box."
+    },
+    {
+      "to": "views.edit.sections.1.fields",
+      "entry": {
+        "k": "upload",
+        "label": ["سیاست بارگذاری", "Upload rules"],
+        "type": "select",
+        "help": [
+          "اندازه و نوع فایل‌های پذیرفته را تعیین می‌کند. خالی یعنی قواعد پیش‌فرض.",
+          "Sets the size and kinds of file accepted. Leave empty for the default rules."
+        ]
+      },
+      "why": "One of the type settings the field registry declares, drawn as its own control in place of the JSON box."
+    },
+    {
+      "to": "views.edit.more",
+      "entry": {
+        "label": ["خاموش کردن (پاسخ‌ها می‌مانند)", "Switch off (answers are kept)"],
+        "icon": "eyeOff",
+        "to": "dialog:deactivate",
+        "op": "deactivateProfileField",
+        "perm": "profile_fields.edit"
+      },
+      "why": "The design's buttons of the edit page, in the menu every page of a record has."
+    },
+    {
+      "to": "views.edit.more",
+      "entry": {
+        "label": ["حذف", "Delete"],
+        "icon": "trash",
+        "tone": "bad",
+        "to": "dialog:deleteEmpty",
+        "op": "deleteProfileField",
+        "perm": "profile_fields.destroy"
+      },
+      "why": "Delete, for a field nobody has answered."
+    },
+    {
+      "to": "views.edit.more",
+      "entry": {
+        "label": ["حذف", "Delete"],
+        "icon": "trash",
+        "tone": "bad",
+        "to": "dialog:delete",
+        "op": "deactivateProfileField",
+        "perm": "profile_fields.edit"
+      },
+      "why": "Delete, for a field that has answers: it says why not, and offers the switch."
+    },
+    {
+      "to": "views.edit.side",
+      "index": 0,
+      "entry": {
+        "type": "callout",
+        "tone": "info",
+        "title": ["پاسخ‌های قبلی می‌مانند", "Earlier answers stay"],
+        "body": [
+          "تغییر نوع یا حذف یک گزینه پاسخ‌های قبلی را عوض نمی‌کند؛ هر کدام وقتی صاحبش دوباره ذخیره کند بررسی می‌شود.",
+          "Changing the type or dropping an option leaves old answers as they are; each is checked when its owner next saves."
+        ]
+      },
+      "why": "The design's callout, only while there are answers."
+    },
+    {
+      "to": "views.edit.side",
+      "index": 1,
+      "entry": {
+        "type": "list",
+        "title": ["ترجمه‌ها", "Translations"],
+        "items": []
+      },
+      "why": "The design's section of translations, which is saved apart from the form."
+    },
+    {
+      "to": "dialogs",
+      "key": "translate",
+      "entry": {
+        "icon": "languages",
+        "title": ["ترجمه‌ی «{name}»", "Translate “{name}”"],
+        "body": [
+          "برچسب، گزینه‌ها و راهنما به زبان‌های دیگر. متن نمونه ترجمه ندارد.",
+          "The label, the options and the help text in the other languages. The placeholder has no translation."
+        ],
+        "confirm": {
+          "label": ["ذخیره‌ی ترجمه", "Save the translation"],
+          "op": "saveTranslations"
+        },
+        "toast": ["ترجمه ذخیره شد", "Translation saved"]
+      },
+      "why": "The dialog behind the design's Save the translation."
+    },
+    {
+      "to": "dialogs",
+      "key": "clearTranslation",
+      "entry": {
+        "type": "confirm",
+        "tone": "bad",
+        "title": [
+          "ترجمه‌ی {language} «{name}» پاک شود؟",
+          "Clear the {language} translation of “{name}”?"
+        ],
+        "body": [
+          "خواننده‌ی این زبان از این پس متن زبان پیش‌فرض را می‌بیند.",
+          "Readers of this language will see the default language’s text from now on."
+        ],
+        "confirm": {
+          "label": ["پاک کردن ترجمه", "Clear the translation"],
+          "op": "saveTranslations"
+        },
+        "toast": ["ترجمه پاک شد", "Translation cleared"]
+      },
+      "why": "The way back from a translation, as on every page that writes them."
     }
   ]
 }

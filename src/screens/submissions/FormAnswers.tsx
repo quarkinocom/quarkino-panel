@@ -11,16 +11,17 @@ import type { ColumnKind } from "@/lib/pages/schema";
 import { BlockCard } from "@/lib/pages/block-card";
 
 import type { Answered, Submission } from "./submissions";
+import { useOpened } from "./useOpened";
 
 /** What an answer is, in the words of a cell. */
 function drawn(
-  { type, value }: Answered,
-  words: (key: string, values?: Record<string, string | number>) => string,
+  { type, value, file }: Answered,
   locale: string,
 ): { kind: ColumnKind; value: CellValue } {
   if (value === null || value === undefined || value === "") return { kind: "text", value: null };
   if (type === "FILE") {
-    return { kind: "text", value: words("file-answer", { id: String(value) }) };
+    // The file itself is in the block below; one that is gone has no name left to say.
+    return { kind: "text", value: file?.name ?? null };
   }
   if (Array.isArray(value)) {
     return {
@@ -37,10 +38,11 @@ function drawn(
 }
 
 /** The answers of the form that was sent, each under the label the sender saw. */
-export function FormAnswers({ record: { values = [] } }: { record: Submission }) {
+export function FormAnswers({ record }: { record: Submission }) {
+  const { values = [] } = record;
+  useOpened(record);
   const { reading } = usePage();
   const { words, locale } = reading;
-  const hasFile = values.some(({ type, value }) => type === "FILE" && value);
   if (values.length === 0) {
     return <p className="text-theme-sm text-foreground-muted">{words("no-answers")}</p>;
   }
@@ -49,7 +51,7 @@ export function FormAnswers({ record: { values = [] } }: { record: Submission })
       <CardContent>
         <FactList
           items={values.map((answer, index) => {
-            const { kind, value } = drawn(answer, words, locale);
+            const { kind, value } = drawn(answer, locale);
             return {
               id: answer.key ?? String(index),
               label: answer.label ?? answer.key ?? "",
@@ -58,9 +60,6 @@ export function FormAnswers({ record: { values = [] } }: { record: Submission })
             };
           })}
         />
-        {hasFile && (
-          <p className="text-theme-xs text-foreground-muted mt-3">{words("file-note")}</p>
-        )}
       </CardContent>
     </BlockCard>
   );

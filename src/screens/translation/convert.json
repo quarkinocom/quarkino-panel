@@ -275,8 +275,8 @@
       "About {cost}, with {saved} saved by the memory"
     ],
     "quote-force": [
-      "متن‌های نوشته‌شدهٔ انسان هم بازنویسی می‌شود، حتی در مطلب منتشرشده و بدون بازبینی.",
-      "Text people wrote is overwritten too, even on a published page, without going to review."
+      "متن‌های نوشته‌شدهٔ انسان هم بازنویسی می‌شود. مطلبی که روی سایت است پیش‌نویس می‌شود و تا تأیید در صف بازبینی از سایت بیرون می‌ماند.",
+      "Text people wrote is overwritten too. A page that is on the site becomes a draft, and stays off it until the text is approved in the review queue."
     ],
     "unpriced": [
       "قیمت ندارد: ترجمهٔ ماشینی راه‌اندازی نشده",

@@ -114,7 +114,7 @@ function coverageOf(specPath) {
  * the two public answers that say what the instance has: its push key, and its
  * password's length.
  */
-const PANEL_PATH = /^\/(?:(?:admin|me|reference)(?:\/|$)|config\/$|auth\/config$)/;
+const PANEL_PATH = /^\/(?:(?:admin|me|reference)(?:\/|$)|config\/$|auth\/config$|realtime\/sse$)/;
 
 /**
  * Where the records are, for a list whose answer holds more than one array.

@@ -53,7 +53,8 @@ test("the list asks the server for the kind, and never sifts what it has", async
   await screen.findByRole("row", { name: /CN-2026-000031/ });
   assert.ok(screen.queryByText("INV-2026-000812") === null);
   assert.equal(
-    sent.find(({ path }) => path.startsWith("/admin/fiscal"))?.query?.kind,
+    sent.find(({ path, query }) => path.startsWith("/admin/fiscal") && query?.pageSize !== "1")
+      ?.query?.kind,
     "CREDIT_NOTE",
   );
 });

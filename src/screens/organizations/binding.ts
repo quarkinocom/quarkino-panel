@@ -3,7 +3,6 @@ import {
   listOrganizationInvitations,
   listOrganizationMembers,
   listOrganizations,
-  listRoles,
   listStorefrontKeys,
   updateOrganization,
 } from "@/lib/api/generated/quarkino-operations";
@@ -17,21 +16,38 @@ import type {
   FormDialogBinding,
   ListBinding,
   PageBinding,
-  PageParams,
   Reading,
   RecordBinding,
+  RecordSource,
   TableBlockBinding,
 } from "@/lib/pages/binding";
-import { roleKeyName, roleName } from "@/screens/roles/system-roles";
+import { roleKeyName } from "@/screens/roles/system-roles";
 
+import { atRoot, outranks, type Acting } from "./acting";
 import { DeleteOrganizationDialog } from "./DeleteOrganizationDialog";
+import { InviteDialog } from "./InviteDialog";
+import { assignable, NO_ROLE, roleIdOf } from "./roles";
+import { SwitchHere } from "./SwitchHere";
+import { TeamHandoverDialog, TeamInUseDialog } from "./team-dialogs";
+import {
+  team,
+  teamActions,
+  teamAdd,
+  teamDelete,
+  teamEdit,
+  teamForm,
+  teamName,
+  teamOff,
+  teamRemove,
+  teams,
+  type Team,
+} from "./teams";
 
 type Listed = Row<"listOrganizations", "organizations">;
 type Org = NonNullable<Answer<"getOrganization">["organization"]>;
 type Member = Row<"listOrganizationMembers", "members">;
 type Invitation = Row<"listOrganizationInvitations", "invitations">;
 type StorefrontKey = Row<"listStorefrontKeys", "storefrontKeys">;
-type Role = Row<"listRoles", "roles">;
 type Created = Body<"createOrganization">;
 type Changes = Body<"updateOrganization">;
 type MemberChanges = Body<"updateOrganizationMember">;
@@ -40,8 +56,8 @@ type Standing = Pick<Org, "status" | "isRoot">;
 
 /** The root organisation is never suspended, archived or deleted. */
 const suspendable = (org: Standing) => !org.isRoot && org.status !== "SUSPENDED";
+const dormant = (org: Standing) => !org.isRoot && org.status !== "ACTIVE";
 const archivable = (org: Standing) => !org.isRoot && org.status === "ACTIVE";
-const deletable = (org: Standing) => !org.isRoot && org.status === "SUSPENDED";
 
 const status = (org: Standing, { words }: Reading): Chip =>
   org.status === "ACTIVE"
@@ -56,19 +72,6 @@ const standing = (org: Standing, reading: Reading): Chip[] => [
 ];
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
-
-/** Chosen, not left empty: a picker needs a value for it, and the server is sent `null`. */
-const NO_ROLE = "NONE";
-const roleId = (value: unknown) => (text(value) === NO_ROLE ? null : text(value) || null);
-
-/** A role is its id to the server, and its name to a person. */
-const roles = {
-  operation: listRoles,
-  choice: (role: Role, _page: PageParams, _about: unknown, { words }: Reading) => ({
-    value: role.id,
-    label: roleName(role, words),
-  }),
-};
 
 const list: ListBinding<Listed> = {
   kind: "list",
@@ -104,7 +107,7 @@ const roleOf = (roleKey: string | null | undefined, { words }: Reading): Chip =>
     ? { label: roleKeyName(roleKey, words), tone: "neutral" }
     : { label: words("no-role"), tone: "neutral" };
 
-const members: TableBlockBinding<Member> = {
+const membersFor = (acting: Acting): TableBlockBinding<Member> => ({
   kind: "table",
   operation: listOrganizationMembers,
   rowId: (member) => member.userId,
@@ -112,7 +115,17 @@ const members: TableBlockBinding<Member> = {
   empty: "no-members",
   columns: {
     who: { value: (member) => ({ title: whoIs(member), subtitle: member.email }) },
-    role: { value: (member, reading) => roleOf(member.roleKey, reading) },
+    role: {
+      value: (member, reading) => [
+        roleOf(member.roleKey, reading),
+        // Nothing the server says: read off the role, the membership and the setting.
+        ...(acting.membersReachPanel &&
+        member.effectiveStatus === "ACTIVE" &&
+        acting.roles?.get(member.roleId ?? "")?.opensPanel
+          ? [{ label: reading.words("opens-panel"), tone: "success" as const }]
+          : []),
+      ],
+    },
     status: {
       value: (member, { words }): Chip =>
         member.expired
@@ -126,7 +139,7 @@ const members: TableBlockBinding<Member> = {
     until: { value: (member) => member.expiresAt },
     since: { value: (member) => member.createdAt, sort: "createdAt" },
   },
-};
+});
 
 const invitations: TableBlockBinding<Invitation> = {
   kind: "table",
@@ -172,7 +185,7 @@ const keys: TableBlockBinding<StorefrontKey> = {
   },
 };
 
-const detail: RecordBinding<Org> = {
+const detailFor = (acting: Acting): RecordBinding<Org> => ({
   kind: "record",
   source: {
     operation: getOrganization,
@@ -201,12 +214,20 @@ const detail: RecordBinding<Org> = {
         status: { value: status },
       },
     },
-    "overview.danger-zone": { kind: "callout", when: (org: Org) => !org.isRoot },
-    "members.members": members,
+    "overview.danger-zone": {
+      kind: "callout",
+      when: (org: Org) => atRoot(acting) && suspendable(org),
+    },
+    "members.members": membersFor(acting),
     "invitations.invitations": invitations,
     "storefront-keys.keys": keys,
+    "teams.switch-to-this-organisation-to-see-its-teams": {
+      kind: "custom",
+      Component: SwitchHere,
+    },
+    "teams.teams": teams,
   },
-};
+});
 
 const identity: FieldBindings = {
   name: { name: "name", rules: { maxLength: 160 } },
@@ -251,9 +272,21 @@ const create: FormBinding<Org> = {
     tools.go("detail", { id: created.organization.id }),
 };
 
+const thisOrganization: RecordSource<Org> = {
+  operation: getOrganization,
+  pick: (answer: Answer<"getOrganization">) => answer.organization,
+};
+
 /** The same details on an organisation that exists: its status, and a key that may change. */
 const edit: FormBinding<Org> = {
   kind: "form",
+  blocks: {
+    "key-and-status": {
+      kind: "fields",
+      source: thisOrganization,
+      rows: { key: { value: (org: Org) => org.key }, status: { value: status } },
+    },
+  },
   fields: {
     ...identity,
     key: { name: "key", rules: KEY, errors: ["organization.key_already_exists"] },
@@ -263,10 +296,7 @@ const edit: FormBinding<Org> = {
     throw new Error("The edit page never creates.");
   },
   edit: {
-    source: {
-      operation: getOrganization,
-      pick: (answer: Answer<"getOrganization">) => answer.organization,
-    },
+    source: thisOrganization,
     operation: updateOrganization,
     name: (org) => org.name,
     initial: (org) => ({
@@ -310,28 +340,13 @@ const setStatus = (next: NonNullable<Changes["status"]>) => ({
   }),
 });
 
-const invite: FormDialogBinding<Org> = {
-  kind: "form",
-  fields: {
-    email: { name: "email", rules: { maxLength: 254 } },
-    role: { name: "roleId", values: { "no-role": NO_ROLE }, choices: roles },
-  },
-  request: ({ email, roleId: role }, _page, org) => ({
-    params: { id: org.id },
-    body: {
-      email: text(email),
-      ...(roleId(role) && { roleId: roleId(role) }),
-    } satisfies Body<"createOrganizationInvitation">,
-  }),
-};
-
 const memberRole: FormDialogBinding<Member> = {
   kind: "form",
-  fields: { role: { name: "roleId", values: { "no-role": NO_ROLE }, choices: roles } },
+  fields: { role: { name: "roleId", values: { "no-role": NO_ROLE }, choices: assignable() } },
   initial: (member) => ({ roleId: member.roleId ?? NO_ROLE }),
   request: ({ roleId: role }, _page, member) => ({
     params: { userId: member.userId },
-    body: { roleId: roleId(role) } satisfies MemberChanges,
+    body: { roleId: roleIdOf(role) } satisfies MemberChanges,
   }),
 };
 
@@ -355,19 +370,37 @@ const issueKey: FormDialogBinding<Org> = {
   }),
 };
 
-export const binding: PageBinding = {
-  recordName: (org: Org) => org.name,
-  views: { list, detail, form: create, edit },
+/** What the menu of a member's row does asks for a rank above theirs. */
+const above =
+  (acting: Acting, own: (member: Member) => boolean = () => true) =>
+  (member: Member) =>
+    outranks(acting, member.roleId) && own(member);
+/** An organisation's status is changed by the instance alone. */
+const ofInstance = (acting: Acting, own: (org: Standing) => boolean) => (org: Standing) =>
+  atRoot(acting) && own(org);
+
+export const bindingFor = (acting: Acting): PageBinding => ({
+  recordName: (one: Org | Team) =>
+    typeof one.name === "string" ? one.name : teamName(one as Team, { locale: "en" }),
+  views: { list, detail: detailFor(acting), form: create, edit, team, teamForm, teamEdit },
   actions: {
-    suspend: { when: suspendable },
-    archive: { when: archivable },
-    delete: { when: deletable },
-    "delete-organisation": { when: suspendable },
+    ...teamActions,
+    suspend: { when: ofInstance(acting, suspendable) },
+    archive: { when: ofInstance(acting, archivable) },
+    reactivate: { when: ofInstance(acting, dormant) },
+    delete: { when: ofInstance(acting, dormant) },
     invite: { when: (org: Org) => org.status === "ACTIVE" },
     "new-invitation": { when: (org: Org) => org.status === "ACTIVE" },
-    "member-suspend": { when: (member: Member) => member.status === "ACTIVE" },
+    "this-person-s-page": {
+      href: ({ userId, user }: Member, _page, { person }) =>
+        user?.deleted ? null : person(userId),
+    },
+    "change-role": { when: above(acting) },
+    "set-an-end-date": { when: above(acting) },
+    "member-suspend": { when: above(acting, ({ status: now }) => now === "ACTIVE") },
+    "remove-from-organisation": { when: above(acting) },
     "member-reactivate": {
-      when: (member: Member) => member.status === "SUSPENDED",
+      when: above(acting, ({ status: now }) => now === "SUSPENDED"),
       request: (member: Member) => ({
         params: { userId: member.userId },
         body: { status: "ACTIVE" } satisfies MemberChanges,
@@ -377,14 +410,17 @@ export const binding: PageBinding = {
       when: (invitation: Invitation) =>
         invitation.status === "PENDING" || invitation.status === "EXPIRED",
     },
+    "copy-key": { copies: ({ key }: StorefrontKey) => key },
     revoke: { when: (key: StorefrontKey) => key.status === "ACTIVE" },
   },
   dialogs: {
     suspend: setStatus("SUSPENDED"),
     archive: setStatus("ARCHIVED"),
-    deleteActive: setStatus("SUSPENDED"),
+    reactivate: setStatus("ACTIVE"),
     delete: { kind: "custom", Component: DeleteOrganizationDialog },
-    invite,
+    invite: { kind: "custom", Component: InviteDialog },
+    // The same dialog opens as this one where there is no role to give.
+    inviteNoRole: { kind: "custom", Component: InviteDialog },
     revokeInvite: {
       kind: "confirm",
       request: ({ id }: Invitation) => ({ params: { invitationId: id } }),
@@ -407,5 +443,14 @@ export const binding: PageBinding = {
       kind: "confirm",
       request: ({ id }: StorefrontKey) => ({ params: { keyId: id } }),
     },
+    teamAdd,
+    teamRemove,
+    teamOff,
+    teamDelete,
+    teamHandover: { kind: "custom", Component: TeamHandoverDialog },
+    teamInUse: { kind: "custom", Component: TeamInUseDialog },
   },
-};
+});
+
+/** As it is before anything is known of where the operator acts: the server decides. */
+export const binding = bindingFor({});

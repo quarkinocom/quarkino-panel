@@ -32,44 +32,46 @@ export function useChoices(
   // refusal on a page it may open. The field, filter or column is left without them.
   const readable = asked.filter(({ choices }) => offered(choices.operation));
 
-  const answers = useQueries({
-    queries: readable.map(({ choices: { operation, params: own, pick, query: always } }) => {
-      const path = fillPath(operation.path, own?.(params) ?? params);
-      const resource = resourceOf(config, operation);
-      if (pick || !operation.list) {
-        return {
-          // The name a page's own read of the same answer has.
-          queryKey: queryKeys.detail(root, resource, path),
-          queryFn: ({ signal }: { signal: AbortSignal }): Promise<unknown> =>
-            api.request<unknown>({ method: "GET", path, signal }),
-        };
-      }
-      const list = operation.list;
-      // What the source always asks for, such as only the people of one role.
-      const query = {
-        ...emptyListQuery(Math.min(CHOICES, list.maxPageSize ?? CHOICES)),
-        ...always?.(params, about as never),
-      };
+  const queries = readable.map(({ choices: { operation, params: own, pick, query: always } }) => {
+    const path = fillPath(operation.path, own?.(params, about as never) ?? params);
+    const resource = resourceOf(config, operation);
+    if (pick || !operation.list) {
       return {
-        // Not the name of the first page alone, which a table may have read.
-        queryKey: queryKeys.list(root, `${resource}#${path}#choices`, query),
-        queryFn: async ({ signal }: { signal: AbortSignal }): Promise<unknown> => {
-          const items: unknown[] = [];
-          let next = query;
-          for (let page = 1; ; page += 1) {
-            const answer = await api.list<unknown>(path, list, next, signal);
-            items.push(...answer.items);
-            if (!answer.hasMore || page === PAGES) return { items };
-            next = { ...query, page: page + 1, cursor: answer.nextCursor ?? undefined };
-          }
-        },
+        // The name a page's own read of the same answer has.
+        queryKey: queryKeys.detail(root, resource, path),
+        queryFn: ({ signal }: { signal: AbortSignal }): Promise<unknown> =>
+          api.request<unknown>({ method: "GET", path, signal }),
       };
-    }),
+    }
+    const list = operation.list;
+    // What the source always asks for, such as only the people of one role.
+    const query = {
+      ...emptyListQuery(Math.min(CHOICES, list.maxPageSize ?? CHOICES)),
+      ...always?.(params, about as never),
+    };
+    return {
+      // Not the name of the first page alone, which a table may have read.
+      queryKey: queryKeys.list(root, `${resource}#${path}#choices`, query),
+      queryFn: async ({ signal }: { signal: AbortSignal }): Promise<unknown> => {
+        const items: unknown[] = [];
+        let next = query;
+        for (let page = 1; ; page += 1) {
+          const answer = await api.list<unknown>(path, list, next, signal);
+          items.push(...answer.items);
+          if (!answer.hasMore || page === PAGES) return { items };
+          next = { ...query, page: page + 1, cursor: answer.nextCursor ?? undefined };
+        }
+      },
+    };
   });
+  // Two fields can be offered from one answer: it is asked for once, and read by both.
+  const names = queries.map(({ queryKey }) => JSON.stringify(queryKey));
+  const unique = [...new Set(names)];
+  const answers = useQueries({ queries: unique.map((name) => queries[names.indexOf(name)]!) });
 
   const byId: Record<string, FieldChoice[]> = Object.fromEntries(asked.map(({ id }) => [id, []]));
   readable.forEach(({ id, choices }, index) => {
-    const answer = answers[index]?.data;
+    const answer = answers[unique.indexOf(names[index]!)]?.data;
     const rows =
       answer === undefined
         ? []

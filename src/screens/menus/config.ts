@@ -90,6 +90,14 @@ export const config: PageConfig = {
         chips: ["layout"],
         meta: ["loc", "updated"],
       },
+      more: [
+        {
+          id: "refresh",
+          label: "views.list.more.refresh.label",
+          icon: "refresh",
+          operation: listMenus,
+        },
+      ],
       rowActions: [
         {
           id: "open-and-edit-items",

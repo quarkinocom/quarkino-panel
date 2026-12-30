@@ -1,9 +1,11 @@
 import {
   exportNewsletterSubscribers,
+  getNewsletterSubscriber,
   listNewsletterSubscribers,
+  unsubscribeNewsletterSubscriber,
 } from "../generated/quarkino-operations.ts";
 import type { Row } from "../shapes.ts";
-import { file, paged, type FixtureAnswer } from "./screen-answers.ts";
+import { file, ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
 type Subscriber = Row<"listNewsletterSubscribers", "subscribers">;
 
@@ -60,7 +62,9 @@ const seed = (): Subscriber[] => [
 ];
 
 export function newsletterAnswers(): FixtureAnswer[] {
-  const rows = seed();
+  let rows = seed();
+  const missing = () =>
+    refuse(404, "NOT_FOUND", "newsletter.subscriber_not_found", "There is no such address.");
   const matching = ({ consentStatus, source }: Record<string, string>) =>
     rows.filter(
       (row) =>
@@ -78,6 +82,28 @@ export function newsletterAnswers(): FixtureAnswer[] {
             ...matching(query).map((row) => [row.email, row.consentStatus, row.source].join(",")),
           ].join("\n"),
         ),
+    ],
+    [
+      getNewsletterSubscriber,
+      ({ params }) => {
+        const found = rows.find(({ id }) => id === params.id);
+        return found ? ok(found) : missing();
+      },
+    ],
+    [
+      unsubscribeNewsletterSubscriber,
+      ({ params }) => {
+        const found = rows.find(({ id }) => id === params.id);
+        if (!found) return missing();
+        // Somebody who had left keeps their first time.
+        const left: Subscriber = {
+          ...found,
+          consentStatus: "UNSUBSCRIBED",
+          unsubscribedAt: found.unsubscribedAt ?? "2026-12-21T09:00:00.000Z",
+        };
+        rows = rows.map((one) => (one.id === left.id ? left : one));
+        return ok(left);
+      },
     ],
     [
       listNewsletterSubscribers,

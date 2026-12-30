@@ -1004,6 +1004,7 @@
       "حداکثر ۵ سال. بدون آن، تا وقتی بردارید می‌ماند.",
       "Up to 5 years. Without it, it stays until removed."
     ],
+    "search-in-default": ["جستجو در زبان پیش‌فرض سایت", "Search in the site’s default language"],
     "search-in": ["جستجو در نوشته‌های {language}", "Search {language} entries"],
     "no-labels": ["این نوشته برچسبی ندارد", "This entry has no labels"],
     "changed": ["تغییر «{field}»", "{field} changed"],

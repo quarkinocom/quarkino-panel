@@ -3,6 +3,7 @@ import {
   getFormField,
   listFormFields,
   listForms,
+  listLabels,
   listUploadPolicies,
   updateForm,
   updateFormField,
@@ -20,10 +21,27 @@ import type {
   RecordSource,
 } from "@/lib/pages/binding";
 
-import { DeleteFieldDialog } from "./DeleteFieldDialog";
-import { DeleteFormDialog } from "./DeleteFormDialog";
-import { FormQuestions } from "./FormQuestions";
-import { CHOICE_TYPES, TYPES, type Bank, type BankField, type Form, type Listed } from "./forms";
+import { fixedTabs, savedViewsFor } from "../saved-views";
+import {
+  CHOICE_TYPES,
+  leadsHref,
+  TYPES,
+  type Bank,
+  type BankField,
+  type Form,
+  type Listed,
+} from "./forms";
+import {
+  DeleteFieldDialog,
+  DeleteFormDialog,
+  DisableFormDialog,
+  ExportLeadsDialog,
+  FieldElsewhere,
+  FieldFormsDialog,
+  FormQuestions,
+  FormUses,
+  HasLeads,
+} from "./lazy";
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 const optional = (value: unknown) => text(value) || null;
@@ -95,8 +113,27 @@ const list: ListBinding<Listed> = {
     status: { value: ({ status }, reading) => standing(status, reading) },
     fields: { value: ({ fields }) => fields?.length ?? 0 },
     notify: { value: ({ notifyEmails }) => notifyEmails?.join(", ") },
+    created: { value: ({ createdAt }) => createdAt, sort: "createdAt" },
   },
-  filters: { created: { key: "created", range: true } },
+  filters: {
+    status: {
+      key: "status",
+      options: (reading) =>
+        Object.values(STATUSES).map((value) => ({ value, label: standing(value, reading).label })),
+    },
+    label: {
+      key: "label",
+      choices: {
+        operation: listLabels,
+        query: () => ({ filters: { ownerType: "forms" } }),
+        choice: (label: Row<"listLabels", "labels">) => ({
+          value: label.key,
+          label: label.displayName ?? label.name,
+        }),
+      },
+    },
+  },
+  savedViews: savedViewsFor("forms", listForms.list),
 };
 
 const settings = {
@@ -133,7 +170,10 @@ const edit: FormBinding<Form> = {
   request: () => {
     throw new Error("The edit page never creates.");
   },
-  blocks: { "where-this-form-is-used": { kind: "custom", Component: FormQuestions } },
+  blocks: {
+    "questions-in-this-form": { kind: "custom", Component: FormQuestions },
+    "where-this-form-is-used": { kind: "custom", Component: FormUses },
+  },
   edit: {
     source: formSource,
     operation: updateForm,
@@ -169,18 +209,12 @@ const edit: FormBinding<Form> = {
   },
 };
 
-const setting = (status: Status): ConfirmDialogBinding<Listed> => ({
+const publish: ConfirmDialogBinding<Listed> = {
   kind: "confirm",
   request: ({ id }) => ({
     params: { id: id ?? "" },
-    body: { status } satisfies Body<"updateForm">,
+    body: { status: "PUBLISHED" } satisfies Body<"updateForm">,
   }),
-});
-
-/** From the list the record is the row; from a form's own page, the page's address. */
-const exportLeads: ConfirmDialogBinding<Listed | undefined> = {
-  kind: "confirm",
-  request: (form, page) => ({ params: { id: form?.id ?? page.id ?? "" } }),
 };
 
 /* ---- The questions ------------------------------------------------------ */
@@ -193,6 +227,10 @@ const fieldSource: RecordSource<BankField> = {
 const fieldList: ListBinding<Bank> = {
   kind: "list",
   operation: listFormFields,
+  savedViews: fixedTabs("form_fields", listFormFields, {
+    "active-only": { isActive: "true" },
+    "retired-only": { isActive: "false" },
+  }),
   rowId: ({ id = "" }) => id,
   rowName: ({ label, key }) => label || key || "",
   rowParams: ({ id = "" }) => ({ id }),
@@ -219,7 +257,6 @@ const fieldList: ListBinding<Bank> = {
         { value: "false", label: words("retired-only") },
       ],
     },
-    created: { key: "created", range: true },
   },
 };
 
@@ -274,9 +311,13 @@ const question = (values: Record<string, unknown>) => {
   };
 };
 
+const kept = (one: { id?: string } | undefined) => Boolean(one?.id);
+
 const field: FormBinding<BankField> = {
   kind: "form",
   fields: fieldFields,
+  // A question that is not kept yet is in no form.
+  blocks: { "an-edit-reaches-everywhere": { kind: "callout", when: kept } },
   initial: { type: "TEXT", options: [], requiredByDefault: false, isActive: true },
   request: (values) => ({ body: question(values) satisfies Body<"createFormField"> }),
   after: (_made: Answer<"createFormField">, tools) => tools.go("fields"),
@@ -312,11 +353,8 @@ export const binding: PageBinding = {
   actions: {
     publish: { when: ({ status }: Listed) => status !== "PUBLISHED" },
     disable: { when: ({ status }: Listed) => status === "PUBLISHED" },
-    // The leads list, filtered to this form by the key its filter asks with.
-    "see-its-leads": {
-      href: ({ slug }: Listed) =>
-        slug ? `/engagement/submissions?${new URLSearchParams({ "f.formSlug": slug })}` : null,
-    },
+    "see-its-leads": { href: ({ slug }: Listed) => (slug ? leadsHref(slug) : null) },
+    "forms-with-this-question": { when: kept },
     // On the form's own page: no longer taken, and its public address closes.
     "back-to-draft": {
       when: ({ status }: Listed) => status !== undefined && status !== "DRAFT",
@@ -334,9 +372,13 @@ export const binding: PageBinding = {
     },
   },
   dialogs: {
-    publish: setting("PUBLISHED"),
-    disable: setting("DISABLED"),
-    export: exportLeads,
+    publish,
+    disable: { kind: "custom", Component: DisableFormDialog },
+    disableUsed: { kind: "custom", Component: DisableFormDialog },
+    hasLeads: { kind: "custom", Component: HasLeads },
+    export: { kind: "custom", Component: ExportLeadsDialog },
+    fieldForms: { kind: "custom", Component: FieldFormsDialog },
+    fieldElsewhere: { kind: "custom", Component: FieldElsewhere },
     delete: { kind: "custom", Component: DeleteFormDialog },
     deleteField: { kind: "custom", Component: DeleteFieldDialog },
   },

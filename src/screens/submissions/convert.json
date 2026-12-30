@@ -5,14 +5,6 @@
   },
   "omit": [
     {
-      "at": "views.list.views",
-      "why": "The list has no saved views; the status and read filters ask the same things."
-    },
-    {
-      "at": "views.detail.callout",
-      "why": "A failed delivery is shown on the reply itself, in the replies table, not as a sentence about one date."
-    },
-    {
       "at": "dialogs.bulkStatus",
       "why": "The bulk bar asks for the new status itself, before it runs."
     },
@@ -37,36 +29,36 @@
       "why": "The status is the chip under the title and its button is in the header, so the list of one item says nothing more."
     },
     {
-      "at": "views.detail.tabs.message.main.form-answers.rows.full-name",
-      "why": "A sample answer: the answers are those of the form that was sent, drawn from the lead by a block of the screen's own."
+      "at": "dialogs.export.callout",
+      "why": "What an export leaves out for someone without the personal-data right is not in the contract."
     },
     {
-      "at": "views.detail.tabs.message.main.form-answers.rows.email",
-      "why": "A sample answer: the answers are those of the form that was sent, drawn from the lead by a block of the screen's own."
+      "at": "views.list.views",
+      "why": "The tabs over the list are the binding's presets and the views an operator keeps."
     },
     {
-      "at": "views.detail.tabs.message.main.form-answers.rows.mobile",
-      "why": "A sample answer: the answers are those of the form that was sent, drawn from the lead by a block of the screen's own."
+      "at": "views.detail.tabs.message.main.form-answers-2",
+      "why": "Drawn in its place below: the answers are those of the form that was sent."
     },
     {
-      "at": "views.detail.tabs.message.main.form-answers.rows.kind-of-request",
-      "why": "A sample answer: the answers are those of the form that was sent, drawn from the lead by a block of the screen's own."
+      "at": "views.detail.tabs.message.main.files-the-sender-attached-2",
+      "why": "Drawn in its place below: the files are those the answers hold."
     },
     {
-      "at": "views.detail.tabs.message.main.form-answers.rows.approximate-quantity",
-      "why": "A sample answer: the answers are those of the form that was sent, drawn from the lead by a block of the screen's own."
+      "at": "views.phoneLead",
+      "why": "The same page: a lead with no email shows its number, and is offered no reply."
     },
     {
-      "at": "views.detail.tabs.message.main.form-answers.rows.details",
-      "why": "A sample answer: the answers are those of the form that was sent, drawn from the lead by a block of the screen's own."
+      "at": "views.list.rowActions.open-2",
+      "why": "One page, with an email or without one."
     },
     {
-      "at": "views.detail.tabs.message.main.form-answers.rows.attachment",
-      "why": "A sample answer: the answers are those of the form that was sent, drawn from the lead by a block of the screen's own."
+      "at": "dialogs.fileNotRecorded",
+      "why": "Every refusal whose key ends in _not_recorded opens the one shared dialog."
     },
     {
       "at": "dialogs.export.callout",
-      "why": "What an export leaves out for someone without the personal-data right is not in the contract."
+      "why": "Said by the dialog itself, and only to whoever may not take people out."
     }
   ],
   "text": {
@@ -90,7 +82,16 @@
       "همه‌ی پیام‌های این فرم، با ستون‌های تماس و یک ستون برای هر پرسش، در یک فایل CSV می‌آیند. فیلترهای وضعیت و تاریخ اثر ندارند. اگر ساخت فایل کمی طول بکشد، در بخش خروجی‌ها آماده می‌شود.",
       "Every lead of this form comes in one CSV file, with the contact columns and one column for each question. The status and date filters do not apply. If the file takes a while, it is prepared in Exports."
     ],
-    "dialogs.export.confirm.label": ["ساخت فایل", "Build the file"]
+    "dialogs.export.confirm.label": ["ساخت فایل", "Build the file"],
+    "views.detail.callout.title": ["آخرین پاسخ به نشانی نرسید", "The last reply did not arrive"],
+    "views.detail.callout.body": [
+      "سرویس ایمیل آن را نرساند. اگر تلفن داده شده، تماس بگیرید یا پاسخ تازه بفرستید.",
+      "The mail service could not deliver it. Call the phone number if one was given, or send a new reply."
+    ],
+    "views.detail.tabs.message.main.answer-on-this-number.body": [
+      "فرستنده ایمیلی نداده است، پس از اینجا نمی‌شود پاسخ فرستاد. تماس بگیرید یا پیام بدهید: {phone}. بعد وضعیت را تغییر دهید.",
+      "The sender gave no email, so no reply can be sent from here. Call or message them on {phone}, then change the status."
+    ]
   },
   "words": {
     "new": ["جدید", "New"],
@@ -108,12 +109,7 @@
     "no-replies": ["هنوز پاسخی فرستاده نشده.", "No reply has been sent yet."],
     "no-answers": ["فرستنده به هیچ پرسشی پاسخ نداده است.", "The sender answered no question."],
     "no-answer": ["بدون پاسخ", "No answer"],
-    "file-answer": ["پرونده‌ی خصوصی • {id}", "Private file • {id}"],
     "received": ["دریافت‌شده در {date}", "Received {date}"],
-    "file-note": [
-      "فایل‌های پیوست‌شده در پنل باز نمی‌شوند.",
-      "A file the sender attached cannot be opened in the panel."
-    ],
     "leads": [
       "{count, plural, one {یک پیام} other {# پیام}}",
       "{count, plural, one {one lead} other {# leads}}"
@@ -123,7 +119,37 @@
       "{count, plural, other {# پیام}}",
       "{count, plural, one {# lead} other {# leads}}"
     ],
-    "count-unread": ["{count, plural, other {# خوانده‌نشده}}", "{count, plural, other {# unread}}"]
+    "count-unread": ["{count, plural, other {# خوانده‌نشده}}", "{count, plural, other {# unread}}"],
+    "phone-only": ["فقط تلفن", "Phone only"],
+    "filter-label": ["برچسب", "Label"],
+    "file-download": ["دانلود", "Download"],
+    "file-download-one": ["دانلود {name}", "Download {name}"],
+    "file-checking": ["در حال بررسی", "Being checked"],
+    "file-checking-body": ["چند لحظه‌ی دیگر دوباره نگاه کنید.", "Look again in a moment."],
+    "file-infected": ["آلوده", "Infected"],
+    "file-infected-body": [
+      "ویروس‌یاب آن را نپذیرفت و دانلود نمی‌شود. از فرستنده نسخه‌ی سالم بخواهید.",
+      "The virus scanner refused it, so it is not downloaded. Ask the sender for a clean copy."
+    ],
+    "file-unchecked": ["بررسی ناموفق", "Check failed"],
+    "file-unchecked-body": [
+      "ویروس‌یاب نتوانست آن را بررسی کند، پس دانلود نمی‌شود.",
+      "The virus scanner could not check it, so it is not downloaded."
+    ],
+    "file-gone": ["حذف‌شده", "Deleted"],
+    "file-gone-body": ["این فایل دیگر در سامانه نیست.", "This file is no longer on the instance."],
+    "file-line": ["{name} · {size}", "{name} · {size}"],
+    "files-private": [
+      "فایل‌ها خصوصی‌اند و فقط از همین‌جا دانلود می‌شوند. هر دانلود در گزارش رویدادها ثبت می‌شود.",
+      "The files are private and are downloaded only from here. Each download is written to the audit log."
+    ],
+    "no-files": ["فایلی نفرستاده است.", "No file was sent."],
+    "look-again": ["نگاه دوباره", "Look again"],
+    "export-no-people": [
+      "شما دسترسی «خروجی داده‌ی شخصی» را ندارید: نام، ایمیل، تلفن و جواب‌ها در فایل نیست.",
+      "You do not hold the personal-data export right: names, emails, phones and answers are not in the file."
+    ],
+    "not-given": ["داده نشده", "Not given"]
   },
   "add": [
     {
@@ -134,6 +160,44 @@
         "op": "getUser"
       },
       "why": "A lead sent while signed in names its account, and that account's page has everything else about the sender."
+    },
+    {
+      "to": "views.detail.tabs.0.main",
+      "index": 0,
+      "entry": {
+        "type": "answers",
+        "title": ["پاسخ‌های فرم", "Form answers"],
+        "note": ["برچسب‌ها همانی است که فرستنده دید.", "Labels are as the sender saw them."]
+      },
+      "why": "The design's answers, whose rows are only known when the lead is read."
+    },
+    {
+      "to": "views.detail.tabs.0.main",
+      "index": 1,
+      "entry": {
+        "type": "files",
+        "title": ["فایل‌های فرستنده", "Files the sender attached"]
+      },
+      "why": "The design's list, whose rows are only known when the lead is read."
+    },
+    {
+      "to": "views.detail.tabs.0.main",
+      "index": 2,
+      "entry": {
+        "type": "callout",
+        "tone": "info",
+        "title": ["با همین شماره پاسخ دهید", "Answer on this number"],
+        "body": [
+          "فرستنده ایمیلی نداده است، پس از اینجا نمی‌شود پاسخ فرستاد. تماس بگیرید یا پیام بدهید: {phone}. بعد وضعیت را تغییر دهید.",
+          "The sender gave no email, so no reply can be sent from here. Call or message them on {phone}, then change the status."
+        ],
+        "action": {
+          "label": ["کپی شماره‌ی تلفن", "Copy the phone number"],
+          "icon": "phone",
+          "toast": ["شماره کپی شد", "Number copied"]
+        }
+      },
+      "why": "The design's page for a lead with a phone only, on the one page there is."
     }
   ]
 }

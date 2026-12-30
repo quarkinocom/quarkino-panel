@@ -6,6 +6,7 @@ import type { BulkRecordResult } from "@/lib/api/bulk";
 import type { ListQuery } from "@/lib/api/list-query";
 import type { Operation } from "@/lib/api/operations";
 import type { FormValues } from "@/lib/forms/types";
+import type { PersonHref } from "@/lib/navigation/usePersonHref";
 import type { SavedView, SavedViewStore } from "@/lib/views/saved-view";
 
 import type { PageIconName } from "./icons";
@@ -30,6 +31,12 @@ export interface Reading {
   locale: string;
   /** An amount in its currency's smallest unit, as the server has it, in words to read. */
   money(minor: number, currency: string): string;
+}
+
+/** Pages an address alone does not decide: which one it is depends on the operator. */
+export interface PageLinks {
+  /** Somebody's page, or `null` for an operator who may open none. */
+  person: PersonHref;
 }
 
 export interface Chip {
@@ -83,6 +90,11 @@ export interface RequestParts {
    */
   idempotencyKey?: string;
   /**
+   * It carries a one-time ticket: where its opening could not be recorded, the
+   * screen asks for another ticket instead of sending this one again.
+   */
+  once?: true;
+  /**
    * The write ends the record the page shows (a draft that becomes an order, say),
    * and the caller goes elsewhere: what the page read is marked old but not read
    * again, since asking for it now is refused.
@@ -126,6 +138,8 @@ export interface RowSource<Row> {
   rowName(row: Row, reading: Reading): string;
   /** The parameters of the row's own page. */
   rowParams?(row: Row): PageParams;
+  /** For a list whose rows open a dialog: whether this one has anything to open it on. */
+  opens?(row: Row): boolean;
   /** The operation refuses an order beside a search, so a search goes without one. */
   searchUnsorted?: true;
 }
@@ -160,7 +174,8 @@ export interface ChoiceSource {
    * that takes ids, and only those the rows on the screen carry are asked for.
    */
   byIds?: string;
-  params?(page: PageParams): PageParams;
+  /** `about` is the record the form is about, for a dialog over a row. */
+  params?(page: PageParams, about: never): PageParams;
   /** What the operation is always asked for, by the record the form is about, if any. */
   query?(page: PageParams, about: never): Pick<ListQuery, "filters" | "sort">;
   /** For an operation that answers every row at once. */
@@ -232,7 +247,8 @@ export interface FieldBinding {
     max?: number;
     pattern?: string;
     /**
-     * What a value that misses `pattern` is told, as a key under `words`.
+     * What a value that misses `pattern`, or a `repeater`'s row that is not taken, is
+     * told, as a key under `words`.
      * Left out, the field's help says it, and the generic sentence only when
      * the field has no help either.
      */
@@ -274,6 +290,12 @@ export interface FieldBinding {
   errors?: readonly string[];
   /** Which of its options a refusal is about, and how each is then called, under `words`, given `name`. */
   refusedOptions?: { of(error: AppError): readonly string[]; words: string };
+  /**
+   * For `choices` this role may not read: why its options are not there, and what
+   * each one it holds is called, by its `number`. Both are keys under `words`. The
+   * field is shown as it stands and left out of what is sent.
+   */
+  unread?: { help: string; name: string };
   /** Drawn, checked and sent only while the rest of the form, by request property, says so. */
   when?(values: FormValues): boolean;
   /** Shown and not to be changed while the rest of the form, by request property, says so. */
@@ -415,9 +437,20 @@ export interface SavedViewsBinding {
   store?(perform: (operation: Operation, parts?: RequestParts) => Promise<unknown>): SavedViewStore;
   /**
    * Views every operator has without saving any, drawn first, as the board
-   * draws a list's tabs. Each is counted by asking `operation` for one row.
+   * draws a list's tabs. Each is counted by asking `operation` for one row;
+   * left out, where a list has no total to give, the tabs have no number.
    */
-  presets?: { operation: Operation; items: readonly SavedViewPreset[] };
+  presets?: {
+    operation?: Operation;
+    /** What the list is always asked for, which the count of each view is asked for too. */
+    query?(page: PageParams): Pick<ListQuery, "filters">;
+    items: readonly SavedViewPreset[];
+  };
+  /**
+   * What the tab of no view at all is called, under `words`, where the server
+   * answers a part of the rows until it is asked for the rest. Left out: "all".
+   */
+  everything?: string;
 }
 
 /** A view the screen ships: a name and what it asks the list. */
@@ -444,9 +477,14 @@ export interface BulkBinding {
   params: PageParams;
   /**
    * The request for one batch, for an operation that takes another body than
-   * `{ action, ids, params }`: given the server's name for the act.
+   * `{ action, ids, params }`: given the server's name for the act, and what was
+   * asked for before it.
    */
-  request?(action: string, ids: readonly string[]): RequestParts;
+  request?(
+    action: string,
+    ids: readonly string[],
+    params?: Readonly<Record<string, unknown>>,
+  ): RequestParts;
   /** How each id came out, for an answer that says it in its own words. */
   results?(answer: unknown): readonly BulkRecordResult[];
   /** The server's own name for each of the config's acts, by id. */
@@ -461,6 +499,11 @@ export interface BulkBinding {
   rehearses?: true;
   /** For an act that destroys, by its id: what its question says, and the word to type. */
   warns?: Readonly<Record<string, { body: string; typed?: string }>>;
+  /**
+   * An act that is asked and sent by a dialog of the page's, by the act's id: the dialog
+   * is given the rows as `{ ids }`.
+   */
+  opens?: Readonly<Record<string, string>>;
   /** What an act asks for before it runs, by the act's id; sent as `params`. */
   asks?: Readonly<Record<string, readonly BulkAskBinding[]>>;
 }
@@ -546,7 +589,12 @@ export interface FormBinding<T> {
   /** Instead of `initial`, where it depends on that record. */
   initialFrom?(from: T | undefined): FormValues;
   /** Left out only where the form never creates. `from` is the record it started from, if any. */
-  request?(values: FormValues, page: PageParams, from?: T): RequestParts;
+  request?(
+    values: FormValues,
+    page: PageParams,
+    from: T | undefined,
+    reading: Reading,
+  ): RequestParts;
   /** Left out, the operator goes back to the view above. */
   after?(answer: never, tools: PageTools): void;
   /** Where a refusal leads, as a link over the form: to the one that is there already, say. */
@@ -559,8 +607,8 @@ export interface FormBinding<T> {
     source: RecordSource<T>;
     operation: Operation;
     name(record: T): string;
-    initial(record: T): FormValues;
-    request(values: FormValues, page: PageParams, record: T): RequestParts;
+    initial(record: T, reading: Reading): FormValues;
+    request(values: FormValues, page: PageParams, record: T, reading: Reading): RequestParts;
     /** Beside the title: where the record has got to, as its own page says it. */
     chips?(record: T, reading: Reading): Chip[];
     /** Left out, the view is only ever an edit and has the words itself. */
@@ -578,7 +626,15 @@ export interface FormBinding<T> {
      * what it confirms is its own to send.
      */
     asksFirst?(values: FormValues, record: T): string | null;
+    /**
+     * For a record the server keeps no version of: whether somebody saved it
+     * since the form was opened on `held`. It is read again before a save, and
+     * one that moved is not written over: the form says so and keeps what was typed.
+     */
+    movedOn?(held: T, now: T | undefined): boolean;
   };
+  /** Drawn above the form: the tabs of pages about one record, say. */
+  Above?: ComponentType;
   /** Blocks beside the form, by id. */
   blocks?: Readonly<Record<string, BlockBinding>>;
 }
@@ -682,6 +738,8 @@ export type BlockBinding =
 /** Where the operator is. Left out where nothing says it, as in a backend with one workspace. */
 export interface Place {
   workspaceId?: string | null;
+  /** Who is signed in: for an action about themselves. */
+  me?: string;
 }
 
 /** What a dialog that a refused action leads to is opened with. */
@@ -703,7 +761,7 @@ export interface ActionBinding<T> {
    */
   refusedTo?: Readonly<Record<string, string>>;
   /** For an action that calls its operation itself. */
-  request?(record: T, page: PageParams, asked?: ListQuery): RequestParts;
+  request?(record: T, page: PageParams, asked?: ListQuery, place?: Place): RequestParts;
   after?(record: T, tools: PageTools): void;
   /** Values for its toast's words, which only the answer has. */
   answered?(answer: never): Record<string, string | number>;
@@ -715,7 +773,7 @@ export interface ActionBinding<T> {
    * Another screen's page, for an action that opens one, or an address outside the
    * panel: a phone number, a map. `null` where this record has none.
    */
-  href?(record: T, page: PageParams): string | null;
+  href?(record: T, page: PageParams, links: PageLinks): string | null;
   /** What it puts on the clipboard, and nothing is sent. `null` where this record has none. */
   copies?(record: T, reading: Reading): string | null;
   /**

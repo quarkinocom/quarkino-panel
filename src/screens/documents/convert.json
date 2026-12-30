@@ -6,7 +6,8 @@
     "version": "/system/documents/[key]/versions/[version]"
   },
   "ids": {
-    "views.detail.tabs.text-in-force.main.version-3-in-force-from-23-sep-2026": "text"
+    "views.detail.tabs.text-in-force.main.version-3-in-force-from-23-sep-2026": "text",
+    "views.detail.more.new-version": "another-version"
   },
   "omit": [
     {
@@ -14,20 +15,8 @@
       "why": "listTermsDocuments has no parameter for what is required, so a view would hide rows on the other pages."
     },
     {
-      "at": "views.list.filters.created",
-      "why": "The page draws select filters only; a date-range filter on createdFrom and createdTo needs a kind the page does not draw yet."
-    },
-    {
       "at": "views.list.filters.updated",
-      "why": "The page draws select filters only; a date-range filter on updatedFrom and updatedTo needs a kind the page does not draw yet."
-    },
-    {
-      "at": "views.detail.tabs.acceptances",
-      "why": "No operation lists or counts who accepted which version. A tab that only says so is left out."
-    },
-    {
-      "at": "views.detail.tabs.history",
-      "why": "No operation answers the history of one document."
+      "why": "A list has one range of days, and it is the day a document was made."
     },
     {
       "at": "views.newVersion.sections.text.fields.copy",
@@ -56,6 +45,10 @@
     {
       "at": "dialogs.publish.blocks",
       "why": "The dialog's sentence says the languages and the date."
+    },
+    {
+      "at": "dialogs.publishNever.blocks",
+      "why": "The server's sentence names the version in the way, and the draft's page has the date."
     }
   ],
   "text": {
@@ -63,19 +56,11 @@
       "نسخهٔ {n, number} از {when} جاری می‌شود",
       "Version {n, number} takes effect on {when}"
     ],
-    "views.detail.callout.body": [
-      "از آن لحظه هر کسی که نسخهٔ {n, number} را نپذیرفته، حتی کسانی که نسخهٔ قبلی را پذیرفته بودند، دوباره باید بپذیرد. نسخهٔ زمان‌بندی‌شده را نمی‌شود تغییر داد یا پس گرفت؛ فقط نسخه‌ای تازه با تاریخی کمی بعدتر.",
-      "From then, everyone who has not accepted version {n, number}, including those who accepted the one before, must accept again. A scheduled version cannot be changed or withdrawn; only replaced by a new version dated a little later."
-    ],
     "views.detail.tabs.text-in-force.main.text.title": ["متن نسخهٔ جاری", "The text in force"],
     "views.newVersion.title": ["نسخهٔ تازهٔ «{key}»", "New version of “{key}”"],
     "views.newVersion.sections.text.fields.bodies.help": [
       "اگر نسخه‌ای جاری باشد، متن آن این‌جاست تا فقط تغییرها را بنویسید.",
       "If a version is in force, its text is here, so you write only the changes."
-    ],
-    "views.newVersion.sections.taking-effect.fields.effectiveAt.help": [
-      "خالی بماند، هنگام انتشار جاری می‌شود. تاریخ گذشته نسخه‌ای می‌سازد که شاید هیچ‌وقت جاری نشود.",
-      "Left empty, it takes effect when published. A past date makes a version that may never be in force."
     ],
     "views.newVersion.submit.toast": ["پیش‌نویس ساخته شد", "Draft created"],
     "views.version.title": ["نسخهٔ {name} · پیش‌نویس", "Version {name} · draft"],
@@ -83,30 +68,44 @@
       "متن و تاریخ پیش‌نویس تا وقتی منتشر نشده ویرایش می‌شود.",
       "The text and date of a draft can be edited until it is published."
     ],
-    "views.version.sections.taking-effect.fields.effectiveAt.help": [
-      "خالی بماند، هنگام انتشار جاری می‌شود.",
-      "Left empty, it takes effect when published."
-    ],
     "dialogs.settings.title": ["عنوان و الزام «{name}»", "“{name}”: title and requirement"],
-    "dialogs.settings.body": ["کلید سند تغییر نمی‌کند.", "The document’s key does not change."],
-    "dialogs.notRequired.title": ["«{name}» دیگر الزامی نباشد؟", "Stop requiring “{name}”?"],
     "dialogs.publish.title": ["انتشار نسخهٔ {n, number}؟", "Publish version {n, number}?"],
-    "dialogs.publish.body": [
-      "متن و تاریخ این نسخه ({languages}) برای همیشه ثابت می‌شوند. {when} نسخهٔ جاری است و هر کسی که آن را نپذیرفته، حتی پذیرندگان نسخه‌های قبلی، در مسیرهای محافظت‌شده رد می‌شود تا بپذیرد. این کار برگشت ندارد.",
-      "The text and date of this version ({languages}) are fixed for good. {when} it is the version in force, and everyone who has not accepted it, including those who accepted earlier versions, is refused on guarded routes until they do. This cannot be undone."
-    ],
     "dialogs.publish.toast": ["نسخهٔ {n, number} منتشر شد", "Version {n, number} published"],
-    "dialogs.text.title": ["{name}", "{name}"]
+    "dialogs.text.title": ["{name}", "{name}"],
+    "views.detail.callout.body": [
+      "از آن لحظه هر کسی که نسخهٔ {n, number} را نپذیرفته، حتی کسانی که نسخهٔ قبلی را پذیرفته بودند، در حسابش آن را «در انتظار پذیرش» می‌بیند. نسخهٔ زمان‌بندی‌شده را نمی‌شود تغییر داد یا پس گرفت؛ فقط نسخه‌ای تازه با تاریخی کمی بعدتر.",
+      "From then, everyone who has not accepted version {n, number}, including those who accepted the one before, sees it awaiting acceptance in their account. A scheduled version cannot be changed or withdrawn; only replaced by a new version dated a little later."
+    ],
+    "views.newVersion.sections.taking-effect.fields.effectiveAt.help": [
+      "خالی یعنی هنگام انتشار. تاریخ گذشته هم پذیرفته می‌شود، مگر نسخهٔ دیگری پس از آن تاریخ جاری شده باشد؛ آن وقت انتشار رد می‌شود.",
+      "Empty means when it is published. A past date is accepted too, unless another version took effect after it; publishing is refused then."
+    ],
+    "views.version.sections.taking-effect.fields.effectiveAt.help": [
+      "خالی یعنی هنگام انتشار. تاریخ گذشته هم پذیرفته می‌شود، مگر نسخهٔ دیگری پس از آن تاریخ جاری شده باشد؛ آن وقت انتشار رد می‌شود.",
+      "Empty means when it is published. A past date is accepted too, unless another version took effect after it; publishing is refused then."
+    ],
+    "dialogs.settings.body": ["کلید سند تغییر نمی‌کند.", "The document’s key does not change."],
+    "dialogs.notRequired.title": [
+      "«{name}» دیگر در حساب خواسته نشود؟",
+      "Stop asking for “{name}” on the account page?"
+    ],
+    "dialogs.notRequired.confirm.label": ["خواسته‌نشدن", "Stop asking"],
+    "dialogs.publish.body": [
+      "متن و تاریخ این نسخه برای همیشه ثابت می‌شوند. {when} نسخهٔ جاری است و هر کسی که آن را نپذیرفته، حتی پذیرندگان نسخه‌های قبلی، در حسابش آن را «در انتظار پذیرش» می‌بیند. این کار برگشت ندارد.",
+      "The text and date of this version are fixed for good. {when} it is the version in force, and everyone who has not accepted it, including those who accepted earlier versions, sees it awaiting acceptance in their account. This cannot be undone."
+    ],
+    "dialogs.publishChanged.callout.body": [
+      "این پیش‌نویس هنگام انتشار ویرایش شد. دوباره آن را بخوانید و بعد منتشر کنید.",
+      "This draft was edited while it was being published. Read it again, then publish it."
+    ]
   },
   "words": {
     "version": ["نسخهٔ {n, number}", "Version {n, number}"],
     "no-version": ["هیچ", "None"],
-    "guarded": ["مسیرهای محافظت‌شده", "Guarded routes"],
     "sign-up": ["ثبت‌نام", "Sign-up"],
     "optional": ["اختیاری", "Optional"],
     "in-force": ["نسخهٔ {n, number} جاری است", "Version {n, number} in force"],
     "nothing-in-force": ["نسخه‌ای جاری نیست", "No version in force"],
-    "required": ["الزامی", "Required"],
     "at-sign-up": ["هنگام ثبت‌نام", "At sign-up"],
     "about": [
       "کلید {key} · {count, plural, =0 {بدون نسخه} other {{count, number} نسخه}}",
@@ -138,6 +137,50 @@
     "count-total": [
       "{count, plural, other {# سند}}",
       "{count, plural, one {# document} other {# documents}}"
-    ]
-  }
+    ],
+    "account-page": ["حساب شخص", "Account page"],
+    "on-account-page": ["در حساب شخص", "On the account page"],
+    "at-checkout": ["هنگام خرید", "At checkout"],
+    "checkout-this": [
+      "هر سفارش نسخهٔ جاری را نگه می‌دارد",
+      "Each order keeps the version in force"
+    ],
+    "checkout-other": ["خریدار این سند را نمی‌پذیرد", "A buyer is not asked for this one"],
+    "cannot-change": ["پس از انتشار عوض نمی‌شود", "Cannot change after publishing"],
+    "right-away": ["همین حالا، هنگام انتشار", "Right away, when published"],
+    "before-then": ["پیش از آن", "Before then"],
+    "before-next": [
+      "نسخهٔ {n, number} از {date} جاری می‌شود",
+      "Version {n, number} takes effect on {date}"
+    ],
+    "version-id": ["شناسهٔ نسخه", "Version id"],
+    "history-by": ["{name}: {what}", "{name}: {what}"],
+    "history-system": ["سیستم", "The system"],
+    "history-none": ["هنوز چیزی ثبت نشده است", "Nothing recorded yet"],
+    "history-hidden": ["دیدن گزارش کارها در نقش شما نیست", "Your role may not read the audit log"]
+  },
+  "add": [
+    {
+      "to": "views.detail.actions",
+      "entry": {
+        "label": ["نسخه‌ی تازه", "New version"],
+        "icon": "plus",
+        "to": "view:newVersion",
+        "primary": true,
+        "op": "createTermsDocumentVersion",
+        "perm": "terms_documents.edit"
+      },
+      "why": "The main act of a document with no draft. With one, continuing it is, and this one is in the menu."
+    },
+    {
+      "to": "ops",
+      "entry": "getSetting",
+      "why": "Which document a checkout agrees to is a setting, read by whoever may."
+    },
+    {
+      "to": "ops",
+      "entry": "listAuditLogs",
+      "why": "The history of a document is the audit log's."
+    }
+  ]
 }

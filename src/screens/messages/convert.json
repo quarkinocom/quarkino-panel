@@ -1,0 +1,176 @@
+{
+  "paths": {
+    "list": "/system/messages",
+    "message": "/system/messages/[locale]/[key]"
+  },
+  "ids": {},
+  "editPaths": {
+    "message": "/system/messages/[locale]/[key]"
+  },
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "The tabs are the binding's presets, each counted in the language that is showing."
+    },
+    {
+      "at": "views.message.secondary",
+      "why": "Drawn behind the page's own menu, by the action added in its place."
+    },
+    {
+      "at": "views.list.filters.language",
+      "why": "The operation always asks for one language, so it is picked above the list and is never \"any\"."
+    },
+    {
+      "at": "views.placeholders",
+      "why": "The same page, for a sentence with placeholders."
+    },
+    {
+      "at": "views.message.callout",
+      "why": "Three states have a sentence of their own. They stand beside the form, each only while it holds."
+    },
+    {
+      "at": "views.message.side.placeholders",
+      "why": "Drawn under the sentence they belong in, where one press puts them in it."
+    },
+    {
+      "at": "views.message.side.text",
+      "why": "Said over the link to the record's history, which only some may open."
+    },
+    {
+      "at": "dialogs.remove.blocks",
+      "why": "Samples. Both sentences are on the page the dialog opens over."
+    }
+  ],
+  "add": [
+    {
+      "to": "views.message.more",
+      "entry": {
+        "label": ["برگشت به متن سامانه", "Use the system’s"],
+        "icon": "undo",
+        "tone": "bad",
+        "to": "dialog:remove",
+        "op": "deleteMessageOverride"
+      },
+      "why": "The design's second button of the form, where every form of the panel keeps what is not a save."
+    },
+    {
+      "to": "ops",
+      "entry": "listLocales",
+      "why": "The languages and units to choose from, for whoever may read them."
+    },
+    {
+      "to": "ops",
+      "entry": "listAuditLogs",
+      "why": "Who changed the sentence, as every history of the panel reads it."
+    },
+    {
+      "to": "ops",
+      "entry": "getRecordHistory",
+      "why": "The page an earlier text is put back from."
+    },
+    {
+      "to": "views.message.side",
+      "index": 0,
+      "entry": {
+        "type": "callout",
+        "tone": "warn",
+        "title": [
+          "متن پایه پس از نوشته‌ی شما عوض شده است",
+          "The base changed after you wrote this"
+        ],
+        "body": [
+          "جمله‌ی شما هنوز نمایش داده می‌شود. ببینید همان معنی را می‌دهد و دوباره ذخیره کنید تا این علامت برداشته شود.",
+          "Your sentence is still shown. Check that it says what the new base means, then save it again to clear the mark."
+        ]
+      },
+      "why": "The state of an outdated sentence."
+    },
+    {
+      "to": "views.message.side",
+      "index": 1,
+      "entry": {
+        "type": "callout",
+        "tone": "bad",
+        "title": ["خواننده متن سامانه را می‌بیند", "Readers are seeing the base"],
+        "body": [
+          "جای‌نگهدارهای جمله‌ی شما با متن پایه نمی‌خواند. تا درستش نکنید، متن خود سامانه نمایش داده می‌شود.",
+          "Your sentence’s placeholders do not match the base. Until you fix them, the system’s own text is shown."
+        ]
+      },
+      "why": "The state of an invalid sentence."
+    },
+    {
+      "to": "views.message.side",
+      "index": 2,
+      "entry": {
+        "type": "callout",
+        "tone": "warn",
+        "title": ["این جمله دیگر جایی گفته نمی‌شود", "This sentence is said nowhere any more"],
+        "body": [
+          "سامانه این کلید را دیگر ندارد. جمله‌ی شما خوانده نمی‌شود و می‌توانید آن را بردارید.",
+          "The system no longer has this key. Your sentence is not read, and can be removed."
+        ]
+      },
+      "why": "The state of an orphaned sentence, which the core's guide asks for."
+    }
+  ],
+  "text": {
+    "views.list.empty.title": ["پیامی پیدا نشد", "No message found"],
+    "views.list.empty.body": [
+      "همان کلمه‌هایی را بنویسید که روی صفحه دیدید. زبان دیگری را هم ببینید.",
+      "Type the words you saw on the screen. Look in another language too."
+    ],
+    "views.list.columns.base.label": ["متن پایه‌ی همین زبان", "Base in this language"],
+    "views.message.title": ["{name}", "{name}"],
+    "views.message.sections.the-system-s-text.fields.base.label": ["همین زبان", "In this language"],
+    "dialogs.remove.body": [
+      "جمله‌ی شما برداشته می‌شود و متن پایه‌ی همین زبان دوباره همه‌جا نمایش داده می‌شود. جمله‌ی شما در تاریخچه می‌ماند و می‌توانید برش گردانید.",
+      "Your sentence is removed and the base in this language is shown everywhere again. Yours stays in the history and can be restored."
+    ]
+  },
+  "words": {
+    "language": ["زبان", "Language"],
+    "language-help": [
+      "پیامی را پیدا نکردید؟ زبان دیگری را هم ببینید. متن دکمه‌ها و عنوان‌های خود پنل اینجا نیست.",
+      "Not finding a message? Look in another language too. The panel’s own buttons and titles are not here."
+    ],
+    "count": [
+      "{count, plural, other {# پیام}}",
+      "{count, plural, one {# message} other {# messages}}"
+    ],
+    "summary": [
+      "{overrides, number} بازنویسی در همه‌ی زبان‌ها: {outdated, number} قدیمی، {orphaned, number} بی‌کاربرد، {invalid, number} نامعتبر",
+      "{overrides, number} overridden in every language: {outdated, number} outdated, {orphaned, number} orphaned, {invalid, number} invalid"
+    ],
+    "state-base": ["متن سامانه", "System’s own"],
+    "state-overridden": ["بازنویسی‌شده", "Overridden"],
+    "state-outdated": ["قدیمی", "Outdated"],
+    "state-orphaned": ["بی‌کاربرد", "Orphaned"],
+    "state-invalid": ["نامعتبر", "Invalid"],
+    "gone": ["دیگر نیست", "Gone"],
+    "shown-nowhere": ["در جایی نمایش داده نمی‌شود", "Shown nowhere"],
+    "falls-back": ["ندارد؛ انگلیسی می‌آید", "None; falls back to English"],
+    "unknown-person": ["نامعلوم", "Not known"],
+    "placeholders": ["جای‌نگهدارهایی که باید بمانند", "Placeholders it must keep"],
+    "no-placeholders": ["این جمله جای‌نگهدار ندارد.", "This sentence has none."],
+    "insert": ["گذاشتن {name} در متن", "Insert {name}"],
+    "missing": ["{name} در متن نیست", "{name} is not in the text"],
+    "placeholders-help": [
+      "جای‌نگهدار جایی است که سامانه مقدار واقعی را می‌گذارد. بزنید تا در متن گذاشته شود. ترتیبشان مهم نیست.",
+      "A placeholder is where the system puts the real value. Press one to insert it. Their order does not matter."
+    ],
+    "orphan-held": [
+      "این کلید دیگر نیست، پس جمله‌اش عوض نمی‌شود.",
+      "The key is gone, so its sentence cannot be changed."
+    ],
+    "history-by": ["{name}: {what}", "{name}: {what}"],
+    "history-system": ["سیستم", "The system"],
+    "history-none": ["هنوز چیزی ثبت نشده است", "Nothing recorded yet"],
+    "history-hidden": ["دیدن گزارش کارها در نقش شما نیست", "Your role may not read the audit log"],
+    "restore-note": [
+      "هر متن قبلی از تاریخچه برمی‌گردد، اگر هنوز با متن پایه بخواند.",
+      "Any earlier text can be restored, if it still fits the base."
+    ],
+    "open-history": ["متن‌های قبلی", "Earlier texts"]
+  }
+}

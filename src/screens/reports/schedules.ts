@@ -17,14 +17,16 @@ import type {
   RecordSource,
   TableBlockBinding,
 } from "@/lib/pages/binding";
+import { namedFilters } from "@/lib/pages/named-filters";
 
 import { OfAnother } from "./OfAnother";
 import { Recipients } from "./Recipients";
 import {
   clockOf,
   DEFAULT,
-  filtersText,
+  filtersOf,
   GRANULARITIES,
+  metricsOf,
   repeats,
   scheduleBody,
   scheduleValues,
@@ -39,6 +41,13 @@ type ScheduleRun = Row<"listReportScheduleRuns", "runs">;
 const ADMINISTRATORS = { ...listUsers, path: `${listUsers.path}?role=ADMIN` };
 
 const reportsOf = ({ reports }: Answer<"listReports">) => reports ?? [];
+
+/** Each figure each report can watch. */
+type Watched = Pick<Report, "key" | "label"> & ReturnType<typeof metricsOf>[number];
+const watched = (answer: Answer<"listReports">): Watched[] =>
+  reportsOf(answer).flatMap((report) =>
+    metricsOf(report).map((one) => ({ key: report.key, label: report.label, ...one })),
+  );
 
 export const FIELDS: FieldBindings = {
   name: { name: "name", rules: { maxLength: 120 }, errors: ["report_schedule.duplicate"] },
@@ -116,13 +125,10 @@ export const FIELDS: FieldBindings = {
       operation: listReports,
       params: () => ({}),
       // One figure may be in two reports, so a choice says whose it is.
-      pick: (answer: Answer<"listReports">) =>
-        reportsOf(answer).flatMap(({ key, label, alertMetrics }) =>
-          (alertMetrics ?? []).map((metric) => ({ key, label, metric })),
-        ),
-      choice: ({ key, label, metric }: Pick<Report, "key" | "label"> & { metric: string }) => ({
+      pick: watched,
+      choice: ({ key, label, metric, named }: Watched) => ({
         value: `${key}|${metric}`,
-        label: `${label ?? key} · ${metric}`,
+        label: `${label ?? key} · ${named}`,
       }),
     },
     errors: ["report_schedule.anomaly_not_supported", "report_schedule.anomaly_unknown_metric"],
@@ -284,7 +290,7 @@ function lastRunText({ lastRun, lastRunAt }: Schedule, reading: Reading): string
   return why ? words("last-run-why", { line, reason: why }) : line;
 }
 
-export const schedule: RecordBinding<Schedule> = {
+export const scheduleFor = (reports: readonly Report[]): RecordBinding<Schedule> => ({
   kind: "record",
   source: THIS_SCHEDULE,
   title: ({ name }) => name ?? "",
@@ -325,7 +331,11 @@ export const schedule: RecordBinding<Schedule> = {
         },
         "file-format": { value: ({ format }: Schedule) => format },
         filters: {
-          value: (record: Schedule, { words }) => filtersText(record) || words("no-filters"),
+          value: (record: Schedule, { words }) => {
+            const report = reports.find(({ key }) => key === record.reportKey);
+            const named = namedFilters(record.filters, report ? filtersOf(report) : []);
+            return named.length > 0 ? named : words("no-filters");
+          },
         },
       },
     },
@@ -347,7 +357,19 @@ export const schedule: RecordBinding<Schedule> = {
     "overview.alert": {
       kind: "fields",
       rows: {
-        "figure-watched": { value: ({ anomalyRule }: Schedule) => anomalyRule?.metric },
+        "figure-watched": {
+          value: ({ anomalyRule, reportKey }: Schedule) =>
+            anomalyRule && `${reportKey}|${anomalyRule.metric}`,
+          names: {
+            operation: listReports,
+            params: () => ({}),
+            pick: watched,
+            choice: ({ key, metric, named }: Watched) => ({
+              value: `${key}|${metric}`,
+              label: named,
+            }),
+          },
+        },
         "compared-with": {
           value: ({ anomalyRule }: Schedule, { words }) =>
             anomalyRule && words(anomalyRule.comparison),
@@ -360,4 +382,4 @@ export const schedule: RecordBinding<Schedule> = {
     "overview.callout": { kind: "callout" },
     "runs.what-this-schedule-actually-did": runs,
   },
-};
+});

@@ -46,7 +46,8 @@ export interface BulkActionBarProps extends Omit<
    * subject; this is the one string here it cannot supply.
    */
   subject: (count: number) => string;
-  onRun: (action: BulkAction, options: BulkRunOptions) => Promise<BulkResult>;
+  /** `null` where the action went on elsewhere, and there is nothing to report here. */
+  onRun: (action: BulkAction, options: BulkRunOptions) => Promise<BulkResult | null>;
   onClear: () => void;
 }
 

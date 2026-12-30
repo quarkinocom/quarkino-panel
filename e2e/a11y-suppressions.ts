@@ -181,6 +181,12 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
       "the catalogue. The entry sweep in this same spec opens it once per entry in four " +
       "combinations, which is every value it can take.",
   },
+  {
+    file: "src/app/(admin)/people/people/[id]/page.tsx",
+    reason:
+      "A dynamic segment has no address until a record is chosen. e2e/screens.spec.ts opens " +
+      "it on a fixture record and runs the same axe rules there.",
+  },
   ...["", "/edit"].map((page) => ({
     file: `src/app/(admin)/people/users/[id]${page}/page.tsx`,
     reason:
@@ -205,11 +211,20 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
     "system/security/blocks/[id]",
     "system/service-clients/[id]",
     "engagement/cases/[id]",
+    "engagement/helpdesk/[id]",
+    "engagement/helpdesk/canned-replies/[id]",
+    "engagement/helpdesk/settings/teams/[id]",
+    "engagement/helpdesk/settings/teams/[id]/agents",
+    "engagement/helpdesk/settings/widgets/[id]",
+    "engagement/helpdesk/settings/widgets/[id]/edit",
     "system/webhooks/[id]",
     "commerce/claims/[id]",
     "people/profile-fields/[id]/edit",
     "people/organizations/[id]",
     "people/organizations/[id]/edit",
+    "people/organizations/[id]/teams/new",
+    "people/organizations/[id]/teams/[teamId]",
+    "people/organizations/[id]/teams/[teamId]/edit",
     "content/taxonomy/[id]",
     "content/taxonomy/[id]/edit",
     "content/taxonomy/[id]/terms/new",
@@ -326,6 +341,7 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
     "divisions/[id]",
     "divisions/[id]/edit",
     "instance/queues/[queue]",
+    "messages/[locale]/[key]",
     "documents/[key]",
     "documents/[key]/versions/new",
     "documents/[key]/versions/[version]",

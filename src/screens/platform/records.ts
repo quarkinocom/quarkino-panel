@@ -54,8 +54,8 @@ export const STEPS: Readonly<Record<string, readonly string[]>> = {
 /** The kinds the server puts an earlier value back on. */
 const RESTORED = ["setting", "message_override"];
 
-/** What a label may be put on, by the names the server takes. */
-export const OWNERS = [
+/** The kinds of record a label can be on that the panel has a word for. */
+const OWNERS = [
   "users",
   "orders",
   "entries",

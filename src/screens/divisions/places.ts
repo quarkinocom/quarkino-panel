@@ -6,7 +6,7 @@ import { queryKeys } from "@/lib/api/query-keys";
 import { useApi } from "@/lib/api/react/hooks";
 import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
-import type { PageParams, Reading } from "@/lib/pages/binding";
+import type { Chip, PageParams, Reading } from "@/lib/pages/binding";
 import { resourceOf, usePage } from "@/lib/pages/PageProvider";
 
 export type Division = Answer<"getDivision">["division"];
@@ -55,25 +55,45 @@ const SEEDED_CONTINENTS: Readonly<Record<string, string>> = {
   "South America": "south-america",
 };
 
-/** A place's name as the operator reads it. */
-export function placeName(
-  place: { name: string; level?: string | null },
-  words: (key: string) => string,
-): string {
-  const seeded = place.level === "CONTINENT" ? SEEDED_CONTINENTS[place.name] : undefined;
-  return seeded ? words(`continent.${seeded}`) : place.name;
+interface Named {
+  name: string;
+  displayName?: string;
+  level?: string | null;
 }
 
-export const pathOf = (
-  above: readonly { name: string; level?: string | null }[],
-  words?: (key: string) => string,
-) => above.map((place) => (words ? placeName(place, words) : place.name)).join(" › ");
+/**
+ * A place's name as the operator reads it: the server's, in their language. The
+ * server has no other name for a seeded continent than its English one.
+ */
+export function placeName(place: Named, words: (key: string) => string): string {
+  const { name, displayName = name, level } = place;
+  const seeded =
+    level === "CONTINENT" && displayName === name ? SEEDED_CONTINENTS[name] : undefined;
+  return seeded ? words(`continent.${seeded}`) : displayName;
+}
+
+/** The rows an import wrote are held under this, and the rest by a pack or by nobody. */
+const IMPORTED = "custom:";
+export const isImported = (key: string | null | undefined) => key?.startsWith(IMPORTED) ?? false;
+
+export const isRetired = ({ isActive }: { isActive: boolean }) => !isActive;
+export const retiredChip = ({ words }: Pick<Reading, "words">): Chip => ({
+  label: words("retired"),
+  tone: "neutral",
+});
+
+/** Whether the arrow is drawn: a retired place inside counts as well. */
+export const holdsMore = ({ level, childCount }: Place) =>
+  level !== "NEIGHBOURHOOD" && childCount !== 0;
+
+export const pathOf = (above: readonly Named[], words?: (key: string) => string) =>
+  above.map((place) => (words ? placeName(place, words) : place.name)).join(" › ");
 
 /** The most that `reorderDivisions` takes at once, and so the most worth reading. */
 export const MOST = 500;
 const PAGE = 100;
 
-/** Every child of each of these places. `null` is the top of the tree. */
+/** Every child of each of these places, the retired ones too. `null` is the top of the tree. */
 export function useChildren(parents: readonly (string | null)[]) {
   const { config } = usePage();
   const api = useApi();

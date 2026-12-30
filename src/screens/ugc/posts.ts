@@ -38,13 +38,15 @@ export const kindChip = ({ kind }: Pick<Post, "kind">, { words }: Reading): Chip
     : { label: known(KINDS, kind) ? words(kind.toLowerCase()) : kind, tone: "info" };
 
 export function flags(
-  post: Pick<Post, "reportCount" | "isPrivate" | "isOfficial">,
+  post: Pick<Post, "reportCount" | "isPrivate" | "isOfficial" | "authorPrivate">,
   { words }: Reading,
 ) {
   const chips: Chip[] = [];
   if (post.reportCount !== undefined && post.reportCount > 0)
     chips.push({ label: words("reports", { count: post.reportCount }), tone: "danger" });
-  if (post.isPrivate === true) chips.push({ label: words("private"), tone: "neutral" });
+  // Whose wish it was decides who may undo it.
+  if (post.authorPrivate === true) chips.push({ label: words("author-private"), tone: "neutral" });
+  else if (post.isPrivate === true) chips.push({ label: words("private"), tone: "neutral" });
   if (post.isOfficial === true) chips.push({ label: words("official"), tone: "info" });
   return chips;
 }

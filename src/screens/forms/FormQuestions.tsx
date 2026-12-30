@@ -12,6 +12,7 @@ import {
   ItemGroup,
   ItemTitle,
 } from "@/components/ui/item";
+import { NativeSelect } from "@/components/ui/native-select";
 import {
   Select,
   SelectContent,
@@ -29,18 +30,19 @@ import type { RecordSource } from "@/lib/pages/binding";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
-import { ordered, type Bank, type Form, type Question } from "./forms";
+import { ordered, TYPES, type Bank, type Form, type Question } from "./forms";
 
 const formSource: RecordSource<Form> = {
   operation: getForm,
   pick: (answer: Answer<"getForm">) => answer.form,
 };
 
-const bankSource: RecordSource<readonly Bank[]> = {
+/** What may be added: a retired question is refused, so it is not asked for. */
+const bankOf = (type: string): RecordSource<readonly Bank[]> => ({
   operation: listFormFields,
-  query: () => ({ pageSize: "100" }),
+  query: () => ({ pageSize: "100", isActive: "true", ...(type ? { type } : {}) }),
   pick: (answer: Answer<"listFormFields">) => answer.fields,
-};
+});
 
 /**
  * The questions of the form, in order, and the bank to add one from.
@@ -53,7 +55,8 @@ export function FormQuestions() {
   const { words } = reading;
   const toast = useToast();
   const { record: form, error, refetch } = useRecord(formSource);
-  const { record: bank } = useRecord(bankSource);
+  const [type, setType] = React.useState("");
+  const { record: bank } = useRecord(bankOf(type));
   const [edited, setEdited] = React.useState<readonly Question[] | null>(null);
   const [saving, setSaving] = React.useState(false);
 
@@ -215,6 +218,18 @@ export function FormQuestions() {
       )}
       {mayEdit && (
         <>
+          <NativeSelect
+            aria-label={words("question-type")}
+            value={type}
+            onChange={(event) => setType(event.target.value)}
+          >
+            <option value="">{words("filter-every-type")}</option>
+            {TYPES.map((one) => (
+              <option key={one} value={one}>
+                {words(`type.${one}`)}
+              </option>
+            ))}
+          </NativeSelect>
           {available.length > 0 ? (
             <Select value="" onValueChange={add}>
               <SelectTrigger aria-label={words("add-question")}>

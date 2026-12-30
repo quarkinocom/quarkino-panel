@@ -5,42 +5,39 @@
   "omit": [
     {
       "at": "views.list.views",
-      "why": "The consent filter already holds the three states; the saved views would repeat it."
+      "why": "The tabs are the binding's, each counted by the server."
     },
     {
       "at": "views.list.filters.last-changed",
       "why": "The list takes one date range, and it is the joining date; core has updatedFrom and updatedTo, but a list asks with one range at a time."
     },
     {
-      "at": "views.list.rowActions.unsubscribe-on-request",
-      "why": "The contract has no operation that unsubscribes or removes an address; the sheet only said so."
-    },
-    {
-      "at": "dialogs.remove",
-      "why": "The contract has no operation that unsubscribes or removes an address; the sheet only said so."
-    },
-    {
       "at": "dialogs.export.fields.onlySub",
       "why": "The file holds what the list's own consent filter holds; a second switch beside it would say the same thing twice."
     },
     {
-      "at": "dialogs.export.callout",
-      "why": "Whether an export is written to the audit log is not in the contract."
+      "at": "dialogs.rowIn",
+      "why": "The same drawer: it offers the unsubscribe itself, for whoever has not left."
+    },
+    {
+      "at": "views.list.rowActions.consent-details",
+      "why": "One drawer for both: it offers the unsubscribe itself, for whoever has not left."
+    },
+    {
+      "at": "dialogs.row.blocks",
+      "why": "Its facts are the subscriber's own."
     }
   ],
   "custom": [],
   "text": {
     "dialogs.row.title": ["{name}", "{name}"],
-    "views.list.subtitle": [
-      "فقط خواندنی. فهرست برای کل سامانه است، نه یک سازمان.",
-      "Read only. The list belongs to the whole instance, not one organisation."
-    ],
     "dialogs.export.body": [
       "فایل همهٔ ردیف‌هایی را دارد که با جست‌وجو و فیلترهای فعلی فهرست می‌خواند. اگر فیلتر رضایت برداشته شود، کسانی که اشتراکشان را لغو کرده‌اند هم در فایل می‌آیند.",
       "The file holds every row that matches the list’s search and filters now. If the consent filter is cleared, people who unsubscribed are in it too."
     ],
     "dialogs.export.confirm.label": ["دریافت CSV", "Download CSV"],
-    "dialogs.export.toast": ["فایل دریافت شد", "The file was downloaded"]
+    "dialogs.export.toast": ["فایل دریافت شد", "The file was downloaded"],
+    "dialogs.remove.title": ["لغو اشتراک {name} به درخواست شخص", "Unsubscribe {name} on request"]
   },
   "words": {
     "subscribed": ["مشترک", "Subscribed"],
@@ -61,8 +58,8 @@
     "open-account": ["صفحهٔ حساب", "Open the account"],
     "erased-account": ["حساب پاک‌شده", "Erased account"],
     "row-note": [
-      "تاریخچهٔ کامل رضایت در دسترس نیست؛ فقط آخرین زمان‌های تأیید و لغو نگه داشته می‌شود.",
-      "No full consent history is available; only the latest times of confirming and leaving are kept."
+      "این ردیف مدرک رضایت یا مخالفت شخص است و نگه داشته می‌شود. نوشتن دوباره‌ی نشانی، لغو و زمانش را پاک نمی‌کند؛ فقط باز کردن پیوند تأیید یا اقدام صاحب حساب پاک می‌کند. تاریخچه‌ی کامل رضایت در دسترس نیست؛ فقط آخرین زمان‌ها.",
+      "This row is the proof of the person’s consent or objection and is kept. Typing the address again does not erase an opt-out; only opening the confirmation link, or the account’s owner, does. No full consent history is available; only the latest times."
     ],
     "count-total": [
       "{count, plural, other {# نشانی}}",
@@ -71,7 +68,12 @@
     "count-subscribed": [
       "{count, plural, other {# مشترک}}",
       "{count, plural, other {# subscribed}}"
-    ]
+    ],
+    "asked-to-leave": [
+      "اگر این شخص با تلفن یا نامه خواسته که دیگر خبرنامه نگیرد، از همین‌جا اشتراکش را لغو کنید.",
+      "If this person asked by phone or letter to stop the newsletter, unsubscribe them from here."
+    ],
+    "unsubscribe": ["لغو اشتراک…", "Unsubscribe…"]
   },
   "kinds": [
     {

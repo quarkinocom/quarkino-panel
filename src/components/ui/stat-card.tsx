@@ -8,7 +8,7 @@ import { NumberValue } from "@/components/ui/number-value";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusChip, statusChipVariants, type StatusTone } from "@/components/ui/status-chip";
 import { cn } from "@/lib/cn";
-import { formatNumber, minorUnitsToMajor } from "@/lib/format";
+import { formatNumber, minorUnitsToMajor, scriptDirection } from "@/lib/format";
 
 const figureSize = { base: "text-title-sm", compact: "text-theme-xl" } as const;
 
@@ -59,10 +59,11 @@ export interface StatFigureProps extends Omit<React.ComponentPropsWithoutRef<"di
   caption?: string;
   /**
    * A second figure after the first, drawn `value / second`: two counts read
-   * together, like two halves of one total. Left to right whatever the page's
-   * direction, so the first stays first. `null` is a dash, as `value` is.
+   * together, like two halves of one total. `null` is a dash, as `value` is.
    */
   second?: number | null;
+  /** Which way the label that names the two is read, so the first of them is under its own name. */
+  pairDir?: "ltr" | "rtl";
   /** A word under the figure as a chip: what it means, or why it wants a look. */
   chip?: { label: string; tone: StatusTone };
   /**
@@ -106,6 +107,7 @@ export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(func
     deltaTone = "neutral",
     caption,
     second,
+    pairDir = "ltr",
     chip,
     figure,
     size = "base",
@@ -137,7 +139,7 @@ export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(func
         {figure !== undefined ? (
           <span className={cn(figureSize[size], "text-foreground font-semibold")}>{figure}</span>
         ) : second !== undefined ? (
-          <span dir="ltr" className={cn(figureSize[size], "text-foreground font-semibold")}>
+          <span dir={pairDir} className={cn(figureSize[size], "text-foreground font-semibold")}>
             {[value, second].map((one, index) => (
               <React.Fragment key={index}>
                 {index > 0 && <span className="text-foreground-subtle"> / </span>}
@@ -147,7 +149,9 @@ export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(func
                     <span className="sr-only">{t("no-value")}</span>
                   </>
                 ) : (
-                  <NumberValue value={one} className="tabular-nums" />
+                  <bdi>
+                    <NumberValue value={one} className="tabular-nums" />
+                  </bdi>
                 )}
               </React.Fragment>
             ))}
@@ -246,7 +250,7 @@ export const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(function
             <Skeleton className="h-3 w-40" />
           </div>
         ) : (
-          <StatFigure {...figure} />
+          <StatFigure pairDir={scriptDirection(label) === "rtl" ? "rtl" : "ltr"} {...figure} />
         )}
       </CardContent>
     </Card>

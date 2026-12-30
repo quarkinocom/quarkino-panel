@@ -32,20 +32,23 @@ import { instantOf } from "@/lib/instant";
 
 import { savedViewsFor } from "../saved-views";
 
-import { AbsorbDialog } from "./AbsorbDialog";
-import { DeactivateDialog, DemoteDialog } from "./account-dialogs";
-import { AddressBook } from "./AddressBook";
-import { DeleteUserDialog } from "./DeleteUserDialog";
-import { CustomerGroups } from "./CustomerGroups";
-import { Identities } from "./Identities";
-import { MakeAdminDialog } from "./MakeAdminDialog";
 import { MergedAccount } from "./MergedAccount";
-import { PersonFigures } from "./PersonFigures";
-import { PrivacyRequests } from "./PrivacyRequests";
-import { RolesDialog } from "./RolesDialog";
 import { ordersOf } from "./summaries";
-import { UserRoles } from "./UserRoles";
 import { deviceName, nameOf, type Address, type HeldRole, type Identity, type User } from "./users";
+import {
+  AbsorbDialog,
+  AddressBook,
+  CustomerGroups,
+  DeactivateDialog,
+  DeleteUserDialog,
+  DemoteDialog,
+  Identities,
+  MakeAdminDialog,
+  PersonFigures,
+  PrivacyRequests,
+  RolesDialog,
+  UserRoles,
+} from "./lazy";
 
 type Row = Answer<"listUsers">["users"][number];
 type LabelRow = Answer<"listLabels">["labels"][number];

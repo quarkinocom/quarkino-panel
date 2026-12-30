@@ -36,6 +36,7 @@ export function OpenPrivately({
   const { offered, reading } = usePage();
   const { words } = reading;
   const [failure, setFailure] = React.useState<string | null>(null);
+  const [withheld, setWithheld] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   if (!offered(mintMediaPrivateLink)) return null;
 
@@ -61,6 +62,8 @@ export function OpenPrivately({
     } catch (error) {
       tab?.close();
       setFailure(isAppError(error) ? error.message : words("private-unopenable"));
+      // Refused for good, unlike one still being checked: there is nothing to press again.
+      setWithheld(isAppError(error) && error.key === "media.private_link_withheld");
     } finally {
       setBusy(false);
     }
@@ -68,9 +71,17 @@ export function OpenPrivately({
 
   return (
     <>
-      <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void open()}>
-        {label ?? words("private-open")}
-      </Button>
+      {!withheld && (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={busy}
+          onClick={() => void open()}
+        >
+          {label ?? words("private-open")}
+        </Button>
+      )}
       {failure && (
         <Alert
           variant="danger"

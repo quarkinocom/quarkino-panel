@@ -365,12 +365,20 @@ test("an operator of one organisation, who is told no count, has no column for i
   const told = { id: "upl_9", key: "open", name: "Open", displayTitle: "Open", maxBytes: 1024 };
   renderScreen(<UploadPoliciesScreen view="list" />, {
     ...all,
-    answer: ({ method }) =>
-      method === "GET"
+    answer: ({ method, path }) =>
+      method === "GET" && path === listUploadPolicies.path
         ? { ok: true, status: 200, body: { policies: [told], total: 1, page: 1, pageSize: 20 } }
         : null,
   });
-  assert.ok((await screen.findAllByText("Open")).length > 0);
-  assert.equal(screen.queryByRole("columnheader", { name: "Assets" }), null);
-  assert.ok(screen.getByRole("columnheader", { name: "Max size" }));
+  assert.ok(await screen.findByRole("columnheader", { name: /^Max size/ }));
+  assert.equal(screen.queryByRole("columnheader", { name: /^Assets/ }), null);
+});
+
+test("the policies can be narrowed by when they were made", async () => {
+  const { sent } = renderScreen(<UploadPoliciesScreen view="list" />, {
+    permissions: ["media.*"],
+    search: "?from=2026-06-01&to=2026-06-30",
+  });
+  assert.ok((await screen.findAllByText(/Created/)).length > 0);
+  await waitFor(() => assert.ok(sent.some(({ query }) => query?.createdFrom && query.createdTo)));
 });

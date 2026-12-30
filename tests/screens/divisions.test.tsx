@@ -8,10 +8,12 @@ import * as React from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
+import { adoptable } from "../../src/screens/divisions/packs.ts";
 import { DivisionsScreen } from "../../src/screens/divisions/DivisionsScreen.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
 const all = { permissions: ["divisions.*"] };
+const packs = { permissions: ["divisions.*", "division_packs.*"], search: "tab=packs" };
 const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
 const node = (name: string) => screen.findByRole("treeitem", { name });
 /** The levels the tree asked for, leaving out the counts above it. */
@@ -42,12 +44,12 @@ test("the tree reads a level when it is opened, and shows what is chosen", async
 test("above the tree each level is counted by the server, and each place says what it is", async () => {
   const { sent } = renderScreen(<DivisionsScreen view="tree" />, all);
   const counts = await screen.findByRole("region", { name: "Places at each level" });
-  // The fixture has three countries, four provinces, five cities and no neighbourhood.
+  // The fixture has three countries, four provinces, six cities and no neighbourhood.
   await within(counts).findByText("3");
   for (const [label, value] of [
     ["Countries", "3"],
     ["Provinces", "4"],
-    ["Cities", "5"],
+    ["Cities", "6"],
     ["Neighbourhoods", "0"],
   ]) {
     assert.ok(within(counts).getByText(label));
@@ -66,11 +68,12 @@ test("above the tree each level is counted by the server, and each place says wh
   // A level is said in words beside the name, with a code and what is inside once read.
   await open("Asia");
   const iran = await node("Iran");
-  const meta = () => document.getElementById(iran.getAttribute("aria-describedby")!)!.textContent;
-  assert.equal(meta(), "Country · IR");
-  await open("Iran");
-  await node("Tehran");
-  await waitFor(() => assert.equal(meta(), "Country · IR · 4 inside"));
+  const meta = (one: HTMLElement) =>
+    document.getElementById(one.getAttribute("aria-describedby")!)!.textContent;
+  assert.equal(meta(iran), "Country · IR · 4 inside");
+  // Nothing is in Turkey, as the server counts it: there is no arrow to open.
+  assert.equal((await node("Turkey")).getAttribute("aria-expanded"), null);
+  assert.equal(meta(await node("Turkey")), "Country · TR");
   // The note is under the tree.
   assert.ok(screen.getByText(/Moving a place takes everything inside it along/));
 });
@@ -174,7 +177,7 @@ test("a new order is sent whole", async () => {
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.deepEqual(writes(sent)[0]!.body, {
     parentId: "div_3",
-    orderedIds: ["div_4", "div_6", "div_5", "div_7"],
+    orderedIds: ["div_4", "div_6", "div_5", "div_7", "div_8"],
   });
 });
 
@@ -214,4 +217,115 @@ test("a place is offered only parents above its own level", async () => {
   assert.ok(await screen.findByRole("option", { name: /^Iran \(Country\)/ }));
   assert.equal(screen.queryByRole("option", { name: /^Isfahan \(Province\)/ }), null);
   assert.equal(screen.queryByRole("option", { name: /\(City\)/ }), null);
+});
+
+test("a retired place is left out of the tree until it is asked for", async () => {
+  renderScreen(<DivisionsScreen view="tree" />, all);
+  await open("Asia");
+  await open("Iran");
+  await open("Tehran");
+  assert.ok(await node("Rey"));
+  assert.equal(screen.queryByRole("treeitem", { name: "Old Shahriar" }), null);
+  fireEvent.click(screen.getByRole("button", { name: "Show retired" }));
+  const old = await node("Old Shahriar");
+  assert.match(
+    document.getElementById(old.getAttribute("aria-describedby")!)!.textContent!,
+    /Retired$/,
+  );
+});
+
+const actOn = async (name: string, act: string) => {
+  fireEvent.keyDown(await screen.findByRole("button", { name: `Actions for ${name}` }), {
+    key: "Enter",
+  });
+  fireEvent.click(await screen.findByRole("menuitem", { name: act }));
+};
+
+test("a place a promotion names is retired instead, with the promotion one press away", async () => {
+  const { sent } = renderScreen(<DivisionsScreen view="detail" params={{ id: "div_6" }} />, {
+    permissions: ["divisions.*", "coupons.*"],
+  });
+  await actOn("Rey", "Delete");
+  fireEvent.click(
+    within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Delete" }),
+  );
+  const dialog = await screen.findByRole("dialog");
+  assert.ok(within(dialog).getByText(/^These published promotions are limited to this place/));
+  assert.equal(
+    within(dialog).getByRole("link", { name: "Open Yalda sale" }).getAttribute("href"),
+    "/commerce/coupons/promotions/rb_1",
+  );
+  fireEvent.click(within(dialog).getByRole("button", { name: "Retire" }));
+  await waitFor(() => assert.equal(writes(sent).at(-1)!.method, "PATCH"));
+  assert.deepEqual(writes(sent).at(-1)!.body, { isActive: false });
+  assert.ok((await screen.findAllByText("Retired")).length > 0);
+});
+
+test("a retired place is restored, and nothing else of it is touched", async () => {
+  const { sent } = renderScreen(<DivisionsScreen view="detail" params={{ id: "div_8" }} />, all);
+  await actOn("Old Shahriar", "Restore");
+  const confirm = screen.queryByRole("alertdialog");
+  if (confirm) fireEvent.click(within(confirm).getByRole("button", { name: "Restore" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { isActive: true });
+});
+
+test("how far an address goes is said over the tree, with the way to change it", async () => {
+  renderScreen(<DivisionsScreen view="tree" />, {
+    permissions: ["divisions.*", "settings.*"],
+  });
+  assert.ok(await screen.findByText("Address depth"));
+  assert.equal(
+    screen.getByRole("link", { name: "Change in Settings" }).getAttribute("href"),
+    "/system/settings/keys?q=address_division",
+  );
+});
+
+test("a pack that is updated is followed until its job ends", async () => {
+  const { sent } = renderScreen(<DivisionsScreen view="tree" />, packs);
+  assert.ok(await screen.findByText("2026.9.1; 2026.12.23 is ready"));
+  fireEvent.click(screen.getByRole("button", { name: "Update: Iran: provinces and cities" }));
+  const dialog = await screen.findByRole("alertdialog");
+  assert.ok(within(dialog).getByText("New places are added."));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Update" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(writes(sent)[0]!.path, "/admin/division-packs/ir/install");
+  // Its job is asked about, and the card then says the version it has now.
+  await waitFor(() => assert.equal(screen.queryByText("2026.9.1; 2026.12.23 is ready"), null));
+  await waitFor(() => assert.equal(screen.queryByText("Installing…"), null), { timeout: 5000 });
+  assert.equal(screen.queryByRole("button", { name: "Update: Iran: provinces and cities" }), null);
+});
+
+test("places of a file that stood in the way are listed, and taken over on asking", async () => {
+  const { sent } = renderScreen(<DivisionsScreen view="tree" />, packs);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "See the conflicts: Iran: Tehran neighbourhoods" }),
+  );
+  const dialog = await screen.findByRole("alertdialog");
+  assert.ok(within(dialog).getByText("2 places are already there"));
+  assert.equal(within(dialog).getAllByText("From a spreadsheet").length, 2);
+  fireEvent.click(within(dialog).getByRole("button", { name: "Take them over" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.query, { adopt: "true" });
+});
+
+test("an uninstall says what it would do first, and a refusal is the server's", async () => {
+  const { sent } = renderScreen(<DivisionsScreen view="tree" />, packs);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Uninstall: Iran: Tehran neighbourhoods" }),
+  );
+  const dialog = await screen.findByRole("alertdialog");
+  assert.ok(await within(dialog).findByText("124 places are deleted"));
+  assert.ok(within(dialog).getByText("9 named by an address"));
+  assert.equal(within(dialog).queryByText(/your own places are inside/), null);
+  fireEvent.click(within(dialog).getByRole("button", { name: "Uninstall" }));
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.equal(writes(sent)[1]!.query?.dryRun, undefined);
+});
+
+test("another pack's places are not taken over", () => {
+  const held = (heldBy: string) => ({ key: "k", name: "n", level: "CITY", heldBy });
+  assert.equal(adoptable([held("custom:a"), held("custom:b")]), true);
+  assert.equal(adoptable([held("custom:a"), held("ir:b")]), false);
+  assert.equal(adoptable([]), false);
 });

@@ -77,7 +77,7 @@
     "notification.failed": ["نرسید", "Failed"],
     "queue.paused": ["متوقف", "Paused"],
     "queue.failed": ["{count, number} ناموفق", "{count, number} failed"],
-    "queue.stuck": ["پردازشگر خاموش؟", "Worker down?"],
+    "queue.stuck": ["شاید پردازشگر خاموش است", "Worker may be down"],
     "queue.flowing": ["روان", "Flowing"],
     "kind.slot": ["جایگاه", "Slot"],
     "kind.event": ["رویداد", "Event"],

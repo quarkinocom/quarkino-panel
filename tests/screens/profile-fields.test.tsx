@@ -174,7 +174,7 @@ test("a text question takes its lengths, and a number its bounds", async () => {
 test("a text question takes a format, sent as typed", async () => {
   const { sent, pushed } = renderScreen(<ProfileFieldsScreen view="form" />, as);
   await newField("text");
-  const format = await screen.findByLabelText(/^Answer format/);
+  const format = await screen.findByLabelText(/^Answer pattern/);
   assert.equal(format.getAttribute("dir"), "ltr");
   fireEvent.change(format, { target: { value: "^\\d+$" } });
   fireEvent.submit(document.querySelector("form")!);
@@ -186,14 +186,14 @@ test("a text question takes a format, sent as typed", async () => {
 test("a format the server refuses is said on the format, and nothing is saved", async () => {
   const { pushed } = renderScreen(<ProfileFieldsScreen view="form" />, as);
   await newField("text");
-  const format = await screen.findByLabelText(/^Answer format/);
+  const format = await screen.findByLabelText(/^Answer pattern/);
   fireEvent.change(format, { target: { value: "(a" } });
   fireEvent.submit(document.querySelector("form")!);
   assert.ok(
     (await screen.findAllByText(/A pattern must be a valid regular expression/)).length > 0,
   );
   await waitFor(() =>
-    assert.equal(screen.getByLabelText(/^Answer format/).getAttribute("aria-invalid"), "true"),
+    assert.equal(screen.getByLabelText(/^Answer pattern/).getAttribute("aria-invalid"), "true"),
   );
   assert.deepEqual(pushed, []);
 });
@@ -316,28 +316,115 @@ test("switching a question off asks first, then sends the one call", async () =>
   );
 });
 
-test("a question is deleted for good, after it is asked", async () => {
+test("a question nobody has answered is deleted, after it is asked", async () => {
   const { sent } = renderScreen(list, as);
-  await openMenu("National ID");
+  await openMenu("Date of birth");
   fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
   const dialog = await screen.findByRole("alertdialog");
   assert.equal(writes(sent).length, 0);
-  fireEvent.click(within(dialog).getByRole("button", { name: "Delete for good" }));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
   await waitFor(() =>
     assert.deepEqual(
       writes(sent).map(({ method, path }) => `${method} ${path}`),
-      ["DELETE /admin/profile-fields/pf_national_id"],
+      ["DELETE /admin/profile-fields/pf_birth_date"],
     ),
   );
 });
 
-test("one that has answers is refused, and the dialog says so", async () => {
+test("a row says how many answered, and one with answers has no delete", async () => {
   renderScreen(list, as);
-  await openMenu("Company name");
+  const row = await screen.findByRole("row", { name: /National ID/ });
+  assert.ok(within(row).getByText("1,942"));
+  await openMenu("National ID");
+  assert.ok(await screen.findByRole("menuitem", { name: /^Switch off/ }));
+  assert.ok(screen.queryByRole("menuitem", { name: "Delete" }) === null);
+});
+
+test("one that was answered meanwhile is said in the server's words, and switched off instead", async () => {
+  const { sent } = renderScreen(list, {
+    ...as,
+    answer: ({ method }) =>
+      method === "DELETE"
+        ? {
+            ok: false,
+            status: 409,
+            body: {
+              error: {
+                code: "CONFLICT",
+                key: "profile_field.still_answered",
+                message: "3 account(s) still answer Date of birth.",
+              },
+            },
+          }
+        : null,
+  });
+  await openMenu("Date of birth");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+  fireEvent.click(
+    within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Delete" }),
+  );
+  assert.ok(await screen.findByText("3 account(s) still answer Date of birth."));
+  fireEvent.click(screen.getByRole("button", { name: "Switch off instead" }));
+  await waitFor(() =>
+    assert.equal(writes(sent).at(-1)!.path, "/admin/profile-fields/pf_birth_date/deactivate"),
+  );
+});
+
+test("the edit page counts the answers, and its Delete says why not", async () => {
+  const { sent, pushed } = renderScreen(edit("pf_company_name"), as);
+  assert.ok(await screen.findByText("48 answers"));
+  assert.ok(await screen.findByText("Earlier answers stay"));
+  fireEvent.keyDown(screen.getByRole("button", { name: "Actions for Company name" }), {
+    key: "Enter",
+  });
   fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
   const dialog = await screen.findByRole("alertdialog");
-  fireEvent.click(within(dialog).getByRole("button", { name: "Delete for good" }));
-  assert.ok(await within(dialog).findByText("People have answered it."));
+  assert.ok(within(dialog).getByText(/^48 people answered this question/));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Switch off instead" }));
+  await waitFor(() => assert.deepEqual(pushed, ["/people/profile-fields"]));
+  assert.equal(writes(sent)[0]!.path, "/admin/profile-fields/pf_company_name/deactivate");
+});
+
+test("a check digit is chosen by name, and None sends none", async () => {
+  const { sent, pushed } = renderScreen(<ProfileFieldsScreen view="form" />, as);
+  await newField("text");
+  const digit = await screen.findByLabelText(/^Check digit/);
+  fireEvent.change(digit, { target: { value: "luhn" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.deepEqual(pushed, ["/people/profile-fields"]));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.deepEqual(body.config, { checksum: "luhn" });
+});
+
+test("without the roles the two pickers say so, and are left out of the save", async () => {
+  const { sent, pushed } = renderScreen(edit("pf_company_name"), {
+    permissions: ["profile_fields.*"],
+  });
+  fireEvent.change(await screen.findByLabelText(/^Label/), { target: { value: "Employer" } });
+  assert.equal(screen.getAllByText(/Your role may not see the roles/).length, 2);
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.deepEqual(pushed, ["/people/profile-fields"]));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.equal("involvedRoleIds" in body, false);
+  assert.equal("requiredRoleIds" in body, false);
+  assert.equal(body.label, "Employer");
+});
+
+test("the question is translated beside the form, on its own save", async () => {
+  const { sent } = renderScreen(edit("pf_birth_date"), as);
+  assert.ok(await screen.findByText("Not translated"));
+  fireEvent.click(screen.getByRole("button", { name: /Translate|English/ }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.change(await within(dialog).findByLabelText(/^Label/), {
+    target: { value: "Date of birth" },
+  });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Save the translation" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(
+    `${writes(sent)[0]!.method} ${writes(sent)[0]!.path}`,
+    "PUT /admin/i18n/translatable/profileField/pf_birth_date",
+  );
+  assert.deepEqual(writes(sent)[0]!.body, { locale: "en", values: { label: "Date of birth" } });
 });
 
 test("a switched-off question can be switched back on, and nothing else of it is touched", async () => {

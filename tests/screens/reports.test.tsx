@@ -4,6 +4,7 @@ import test from "node:test";
 import * as React from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
+import { refuse } from "../../src/lib/api/fixtures/screen-answers.ts";
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import type { Reading } from "../../src/lib/pages/binding.ts";
 import {
@@ -351,6 +352,11 @@ test("a schedule that was switched off says why, and its runs are listed", async
   assert.ok(screen.getByText(/Day 1 of the month/));
 });
 
+test("a schedule's filters go by the names its report gives them", async () => {
+  show(<ReportsScreen view="schedule" params={{ id: "rsc_weekly" }} />);
+  assert.ok(await screen.findByText("Currency: EUR"));
+});
+
 test("an edit sends the whole schedule back", async () => {
   const { sent } = show(<ReportsScreen view="schedEdit" params={{ id: "rsc_weekly" }} />);
   fireEvent.change(await screen.findByDisplayValue("Weekly revenue"), {
@@ -386,14 +392,28 @@ test("in Persian a report is named and described in the server's Persian", async
   assert.equal(screen.queryByText("What sold most in the window."), null);
 });
 
-test("in Persian a report's filters and their choices are named in Persian", async () => {
-  report("commerce.best_sellers", { locale: "fa" });
-  const measure = (await screen.findByLabelText(/^رتبه بر اساس/)) as HTMLSelectElement;
+test("a report's filters and their choices are named by the server", async () => {
+  report("commerce.best_sellers");
+  const measure = (await screen.findByLabelText(/^Ranked by/)) as HTMLSelectElement;
   const shown = [...measure.options].map(({ textContent }) => textContent);
-  assert.ok(shown.includes("درآمد"));
-  assert.ok(shown.includes("تعداد فروش"));
+  assert.ok(shown.includes("Revenue"));
+  assert.ok(shown.includes("Units sold"));
   assert.ok(!shown.includes("revenue"));
   assert.equal(screen.queryByText("measure"), null);
+});
+
+test("a filter the server refuses is marked where it was typed", async () => {
+  report("commerce.best_sellers", {
+    answer: ({ path }) =>
+      path === "/admin/reports/commerce.best_sellers"
+        ? refuse(400, "BAD_REQUEST", "report.filter_invalid", "“Rows” must be a whole number.", {
+            filter: "limit",
+            report: "commerce.best_sellers",
+          })
+        : null,
+  });
+  const rows = await screen.findByLabelText(/^Rows/);
+  await waitFor(() => assert.equal(rows.getAttribute("aria-invalid"), "true"));
 });
 
 test("the categories are tabs with how many reports each holds, and a tab narrows the list", async () => {

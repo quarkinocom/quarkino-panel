@@ -109,6 +109,7 @@ const labelAsk: BulkAskBinding = {
   label: "bulk-label",
   choices: {
     operation: listLabels,
+    query: () => ({ filters: { ownerType: "entries" } }),
     choice: (label: Label) =>
       label.canApply === false
         ? null
@@ -160,7 +161,8 @@ const list: ListBinding<EntryRow> = {
     const locale = filters?.locale;
     return typeof locale === "string" && locale
       ? reading.words("search-in", { language: languageName(locale, reading) })
-      : undefined;
+      : // The server searches one language at a time, and its own where none is chosen.
+        reading.words("search-in-default");
   },
   columns: {
     title: { value: named, sort: "title" },
@@ -193,6 +195,7 @@ const list: ListBinding<EntryRow> = {
       key: "label",
       choices: {
         operation: listLabels,
+        query: () => ({ filters: { ownerType: "entries" } }),
         choice: ({ key, name, displayName }: Label) => ({
           value: key,
           label: displayName ?? name,

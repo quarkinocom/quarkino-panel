@@ -13,6 +13,11 @@ import { createPortal } from "react-dom";
 export interface OwnHeading {
   title?: string;
   subtitle?: string;
+  /**
+   * What the phone's top bar says, which is then the one header there: the page's
+   * heading, its line and its buttons are left to the wider layouts.
+   */
+  phone?: string;
 }
 
 interface Slots {
@@ -61,6 +66,17 @@ export function usePageHeading(title: string | null | undefined, subtitle?: stri
     );
     return () => name(null);
   }, [name, title, subtitle]);
+}
+
+/** Names the page in the phone's top bar alone, where what is open is a page of its own. */
+export function usePhoneHeading(phone: string | null | undefined) {
+  const slots = React.useContext(Context);
+  const name = slots?.name;
+  React.useEffect(() => {
+    if (!name || !phone) return;
+    name({ phone });
+    return () => name(null);
+  }, [name, phone]);
 }
 
 /** Buttons a view drawn by hand puts in its page's header, after the config's own. */

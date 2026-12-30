@@ -29,7 +29,7 @@ function Gaps({ rates }: { rates: readonly Rate[] }) {
   return rates.map((rate) => (
     <Alert
       key={rate.id}
-      variant="warning"
+      variant="danger"
       title={words("gap-title", {
         date: formatDate(rate.validTo!, { locale }),
         class: className(rate.taxClassKey, undefined, reading),

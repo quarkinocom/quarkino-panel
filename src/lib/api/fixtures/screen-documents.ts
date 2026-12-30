@@ -17,6 +17,7 @@ const HOUR = 3_600_000;
 const ago = (hours: number) => new Date(Date.now() - hours * HOUR).toISOString();
 
 const version = (number: number, more: Partial<Version>): Version => ({
+  id: `tdv_${number}`,
   version: number,
   state: "effective",
   isCurrent: false,
@@ -148,7 +149,7 @@ export function documentAnswers(): FixtureAnswer[] {
         const draft = found?.versions.find((one) => String(one.version) === params.version);
         if (!found || !draft) return missing();
         if (draft.state !== "draft") return published();
-        Object.assign(draft, body);
+        Object.assign(draft, body, { updatedAt: new Date().toISOString() });
         settle(found);
         return ok(structuredClone(draft));
       },
@@ -161,6 +162,19 @@ export function documentAnswers(): FixtureAnswer[] {
         if (!found || !draft) return missing();
         if (draft.state !== "draft") return published();
         const now = new Date().toISOString();
+        const from = draft.effectiveAt ?? now;
+        // Beside one that already took effect after its date, it would never be in force.
+        const over = found.versions.find(
+          (one) => one.state === "effective" && (one.effectiveAt ?? "") > from,
+        );
+        if (over) {
+          return refuse(
+            409,
+            "CONFLICT",
+            "documents.version_never_in_force",
+            `Version ${over.version} took effect after the date of this one, so this one would never be in force. Choose a later date, or none to put it in force now.`,
+          );
+        }
         draft.publishedAt = now;
         draft.effectiveAt ??= now;
         const ahead = draft.effectiveAt > now;

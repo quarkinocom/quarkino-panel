@@ -23,6 +23,14 @@ import { useSwitchLocale } from "@/i18n/useSwitchLocale";
 import { useSession } from "@/lib/api/react/SessionProvider";
 import { signOut } from "@/lib/api/react/session-refresh";
 
+/** Whether colleagues find this operator here, where some part of the panel keeps that. */
+export interface Presence {
+  /** Over the corner of the operator's picture, with its words for a reader. */
+  dot: React.ReactNode;
+  /** The switch, at the top of the menu below `lg`: above it the header has one of its own. */
+  menu: React.ReactNode;
+}
+
 /**
  * The account menu: who is signed in, how the panel looks and reads to them,
  * and the way out.
@@ -31,7 +39,7 @@ import { signOut } from "@/lib/api/react/session-refresh";
  * on a phone this is the only place that has room for them. Each is a radio
  * group, so which one is on is announced and not only coloured.
  */
-export default function UserDropdown() {
+export default function UserDropdown({ presence }: { presence?: Presence }) {
   const t = useTranslations("header.userdropdown");
   const locale = useLocale() as Locale;
   const { switchLocale } = useSwitchLocale();
@@ -68,12 +76,13 @@ export default function UserDropdown() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="focus-visible:outline-ring flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="focus-visible:outline-ring relative flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <Avatar name={who.name} src={who.avatar} size="medium" decorative />
           <span className="sr-only">
             {t("user")} <bdi>{who.short}</bdi>
           </span>
+          {presence?.dot}
         </button>
       </DropdownMenuTrigger>
 
@@ -89,6 +98,8 @@ export default function UserDropdown() {
             <bdi dir="ltr">{who.email}</bdi>
           </span>
         </DropdownMenuLabel>
+
+        {presence?.menu}
 
         <DropdownMenuItem asChild className="mt-3">
           <Link href="/account">

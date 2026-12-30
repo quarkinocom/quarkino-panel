@@ -32,7 +32,9 @@ test("the status filter is sent as the server's own word", async () => {
   const { sent } = renderScreen(list, { ...as, search: "f.status=CLAIMED" });
   await screen.findAllByText("Negar Rezaei");
   assert.equal(
-    sent.find(({ path }) => path === "/admin/payments/transactions")!.query?.status,
+    sent.find(
+      ({ path, query }) => query?.pageSize !== "1" && path === "/admin/payments/transactions",
+    )!.query?.status,
     "CLAIMED",
   );
 });

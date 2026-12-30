@@ -67,6 +67,14 @@ const seed = (): Post[] => [
     author: person("usr_negar", "Negar Rezaei"),
     userId: "usr_negar",
   }),
+  post("ugc_kept", {
+    kind: "REVIEW",
+    bodySource: "Only for the shop.",
+    isPrivate: true,
+    authorPrivate: true,
+    attachmentAssetId: "asset_note",
+    parentId: "ugc_2",
+  }),
   post("ugc_3", { bodySource: "Buy cheap watches here", status: "SPAM", reportCount: 1 }),
 ];
 
@@ -152,6 +160,7 @@ export function ugcAnswers(): FixtureAnswer[] {
           reporterId: `usr_reporter_${index}`,
           reason: index === 0 ? "Contains a phone number" : null,
           at: "2026-12-21T07:00:00.000Z",
+          resolvedAt: null,
         }));
         return ok({ ...found, thread, reports });
       },

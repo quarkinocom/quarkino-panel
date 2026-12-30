@@ -879,7 +879,7 @@
       "fix-marked": "Some parts of this field need fixing. They are marked.",
       "pattern-shape": "{shape}"
     },
-    "has-errors": "{count, number} fields need attention.",
+    "has-errors": "{count, plural, one {# field needs} other {# fields need}} attention.",
     "unsupported-field": "This field cannot be edited here.",
     "add-row": "Add to {group}",
     "remove-row": "Remove row {row, number} from {group}",
@@ -935,7 +935,7 @@
     "filters": "Filters",
     "clear-all": "Clear all",
     "remove-filter": "Remove the {filter} filter",
-    "result-count": "{count, number} results",
+    "result-count": "{count, plural, one {{count, number} result} other {{count, number} results}}",
     "results": "Results",
     "none-applied": "None",
     "yes": "Yes",
@@ -999,7 +999,7 @@
     "pause": "Following",
     "copy": "Copy",
     "dropped": "{count, number} earlier lines dropped",
-    "line-count": "{count, number} lines",
+    "line-count": "{count, plural, one {# line} other {# lines}}",
     "no-matches": "Nothing in the buffer matches.",
     "waiting": "Waiting for output…",
     "copied": "Copied"
@@ -1467,11 +1467,30 @@
       "field": {
         "name": "Name",
         "description": "Description",
+        "helpText": "Help text",
         "label": "Label",
         "unit": "Unit",
         "options": "Option labels"
       }
+    },
+    "one-person": {
+      "only": "Only one person’s records are shown.",
+      "everyone": "Show everyone’s"
     }
+  },
+  "agent-status": {
+    "status": "Helpdesk status",
+    "ONLINE": "Online",
+    "AWAY": "Away",
+    "OFFLINE": "Offline",
+    "connecting": "Connecting",
+    "load": "{load, number}/{limit, number}",
+    "load-words": "{load, number} of {limit, number} chats",
+    "limit-own": "your own limit",
+    "limit-team": "the team’s limit",
+    "limit-default": "the default limit",
+    "away-keeps": "Going away keeps the conversations you have.",
+    "trigger": "Helpdesk status: {status}, {load}"
   },
   "screens": {
     "currencies": {
@@ -2791,10 +2810,13 @@
         },
         "search": {
           "title": "Find a place",
-          "subtitle": "A name in any language; each result with its ancestors.",
+          "subtitle": "Any part of a name, in any language; accents, spaces and letter forms make no difference. Each result with its ancestors.",
           "filters": {
             "level": {
               "label": "Level"
+            },
+            "retired": {
+              "label": "Retired"
             }
           },
           "search": "Place name, in any language",
@@ -2803,7 +2825,7 @@
               "label": "Place"
             },
             "lv": {
-              "label": "Level"
+              "label": "Level and state"
             },
             "iso": {
               "label": "Code"
@@ -2818,6 +2840,13 @@
             },
             "move": {
               "label": "Move"
+            },
+            "retire": {
+              "label": "Retire"
+            },
+            "restore": {
+              "label": "Restore",
+              "toast": "The place can be chosen again"
             }
           },
           "empty": {
@@ -2841,8 +2870,15 @@
             "name-in-another-language": {
               "label": "Name in another language"
             },
+            "retire": {
+              "label": "Retire"
+            },
             "delete": {
               "label": "Delete"
+            },
+            "restore": {
+              "label": "Restore",
+              "toast": "The place can be chosen again"
             }
           },
           "tabs": {
@@ -2859,9 +2895,13 @@
               "main": {
                 "details": {
                   "title": "Details",
+                  "note": "A place from your own file says “From a spreadsheet” here, with a custom:… key.",
                   "rows": {
                     "name": {
                       "label": "Name"
+                    },
+                    "base-name": {
+                      "label": "Base name"
                     },
                     "level": {
                       "label": "Level"
@@ -2877,6 +2917,15 @@
                     },
                     "longitude": {
                       "label": "Longitude"
+                    },
+                    "where-it-came-from": {
+                      "label": "Where it came from"
+                    },
+                    "pack": {
+                      "label": "Pack"
+                    },
+                    "source-key": {
+                      "label": "Source key"
                     }
                   }
                 },
@@ -2914,6 +2963,9 @@
                   }
                 }
               }
+            },
+            "history": {
+              "label": "History"
             }
           }
         },
@@ -3031,7 +3083,7 @@
         },
         "reorder": {
           "title": "Order of the places",
-          "body": "Every place at this level is sent together.",
+          "body": "The ones you place come first, and the rest follow in their own order. Up to 500 at a time.",
           "confirm": {
             "label": "Save order"
           },
@@ -3039,14 +3091,72 @@
         },
         "delete": {
           "title": "Delete “{name}”?",
-          "body": "Only a place with nothing inside can be deleted. Refused while a promotion names it. This cannot be undone.",
+          "body": "Only a place with nothing inside can be deleted. Refused while a published promotion is limited to it, and the promotions are named. This cannot be undone.",
           "callout": {
-            "body": "Shipping zones that include this place are not checked; review them before deleting."
+            "body": "If a shipping zone lists this place, deletion is refused and the zones are named. In that case retire the place instead."
           },
           "confirm": {
             "label": "Delete"
           },
           "toast": "Place deleted"
+        },
+        "deleteRefused": {
+          "title": "“{name}” was not deleted",
+          "body": "Or retire the place itself instead: no new address can choose it, and whatever names it keeps it.",
+          "confirm": {
+            "label": "Retire"
+          },
+          "toast": "Place retired"
+        },
+        "retire": {
+          "title": "Retire “{name}”?",
+          "body": "It leaves the address form, and a new address cannot name it. Addresses, orders, shipping zones and promotions that name it keep it. The places inside it are not retired. You can restore it at any time.",
+          "confirm": {
+            "label": "Retire"
+          },
+          "toast": "Place retired"
+        },
+        "pack": {
+          "title": "{name}",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "installPack": {
+          "title": "Install “{name}”?",
+          "body": "{count, plural, one {# place is} other {# places are}} added to the tree. It runs in the background and the card shows its status. If places from your file have the same names, nothing is written and they are listed.",
+          "confirm": {
+            "label": "Install"
+          },
+          "toast": "The install is queued"
+        },
+        "updatePack": {
+          "title": "Update “{name}”?",
+          "callout": {
+            "body": "It does not go back to the older version."
+          },
+          "confirm": {
+            "label": "Update"
+          },
+          "toast": "The update is queued"
+        },
+        "adoptPack": {
+          "title": "{count, plural, one {# place is} other {# places are}} already there",
+          "body": "These places came from your own file. Taken over by the pack, they keep your names, and later versions leave them as they are. Or rename or delete them, and install again.",
+          "confirm": {
+            "label": "Take them over"
+          },
+          "toast": "The install is queued"
+        },
+        "uninstallPack": {
+          "title": "Uninstall “{name}”?",
+          "callout": {
+            "body": "You can install the pack again, but places it retired stay retired until you restore them in the tree."
+          },
+          "confirm": {
+            "label": "Uninstall"
+          },
+          "toast": "The uninstall is queued"
         },
         "translation": {
           "fields": {
@@ -3062,6 +3172,35 @@
             "label": "Save"
           },
           "toast": "Name saved"
+        },
+        "export": {
+          "fields": {
+            "fmt": {
+              "options": {
+                "csv": {
+                  "label": "CSV"
+                },
+                "xlsx": {
+                  "label": "XLSX"
+                }
+              },
+              "label": "Format"
+            },
+            "cols": {
+              "options": {
+                "all": {
+                  "label": "All"
+                }
+              },
+              "label": "Columns"
+            }
+          },
+          "title": "Export places",
+          "body": "Only the places that came from your own file, one row each. The file can be edited and imported again.",
+          "confirm": {
+            "label": "Build the file"
+          },
+          "toast": "Queued; it will be ready under Exports"
         }
       },
       "words": {
@@ -3090,7 +3229,6 @@
         "search-first": "Type the name of a place",
         "nothing-inside": "Nothing is inside this place",
         "top": "This is the top level",
-        "too-many": "There are more than {max, number} places here, and the server cannot take the order of so many.",
         "nothing-to-order": "There are fewer than two places here",
         "continent": {
           "africa": "Africa",
@@ -3110,7 +3248,92 @@
         "counts": "Places at each level",
         "reload-roots": "Reload roots",
         "children": "Children",
-        "inside-count": "{count, number} inside"
+        "inside-count": "{count, number} inside",
+        "retired": "Retired",
+        "show-retired": "Show retired",
+        "only-retired": "Retired only",
+        "only-active": "Without the retired",
+        "first-of-many": "The first {max, number} are here; the rest follow in their own order.",
+        "tab-places": "Places",
+        "tab-packs": "Packs",
+        "address-title": "How far a customer’s address goes",
+        "address-depth": "Address depth",
+        "address-required": "Place required",
+        "address-change": "Change in Settings",
+        "on": "On",
+        "off": "Off",
+        "address-note": "Off: an address with only text is saved too. On: an address must name its place down to this depth, and a site or app that sends only text is refused. A country whose tree stops above this depth is never asked.",
+        "from-pack": "From a pack",
+        "from-file": "From a spreadsheet",
+        "from-hand": "By hand, or from the installation",
+        "open-promotions": "Open them",
+        "open-of": "Open {name}",
+        "packs-note": "A pack is a ready list of a country’s places. It installs in the background, and what you changed is left alone.",
+        "no-packs": "This version carries no pack",
+        "status": "Status",
+        "status-NONE": "Not installed",
+        "status-INSTALLING": "Installing…",
+        "status-INSTALLED": "Installed",
+        "status-FAILED": "Failed",
+        "status-UNINSTALLING": "Uninstalling…",
+        "why": "Why",
+        "version": "Version",
+        "version-ready": "{installed}; {ready} is ready",
+        "levels": "Levels",
+        "pack-places": "Places",
+        "place-count": "{count, plural, one {# place} other {# places}}",
+        "requires": "Requires",
+        "requires-met": "{name} (installed)",
+        "requires-unmet": "{name} (install it first)",
+        "sources": "Source",
+        "read-on": "read on {date}",
+        "licence": "Licence",
+        "attribution": "Attribution",
+        "details": "Details",
+        "install": "Install",
+        "install-again": "Install again",
+        "update": "Update",
+        "uninstall": "Uninstall",
+        "see-conflicts": "See the conflicts",
+        "act-on": "{act}: {name}",
+        "job-note": "The status refreshes by itself. Until this ends, no other install or uninstall starts for this pack.",
+        "check-again": "Check again",
+        "job-lost": "The status could not be read",
+        "pack-key": "Key",
+        "country": "Country",
+        "in-tree": "In the tree now",
+        "in-tree-retired": "Retired",
+        "installed-version": "Installed version",
+        "ready-version": "Version ready",
+        "update-new": "New places are added.",
+        "update-untouched": "A place nobody touched follows the new data.",
+        "update-kept": "What you renamed, moved or deleted stays as you left it.",
+        "update-gone": "A place missing from the new version stays.",
+        "conflict-place": "Place",
+        "conflict-row": "Row of the pack",
+        "held-by": "Held by",
+        "held-by-pack": "Another pack: {key}",
+        "adopt-not": "Some of these did not come from your file, and the pack does not take those over. Rename or delete them, and install again.",
+        "what-happens": "What happens",
+        "gone": "{count, plural, one {# place is} other {# places are}} deleted",
+        "kept-retired": "{count, plural, one {# place is} other {# places are}} retired, because something still needs them",
+        "because-address": "{count, number} named by an address",
+        "because-shippingZone": "{count, number} listed by a shipping zone",
+        "because-promotion": "{count, number} named by a promotion",
+        "because-placeBelow": "{count, number} of your own places are inside them",
+        "names-kept": "{count, plural, one {# province stays} other {# provinces stay}}, with the names this pack gave",
+        "own-places": "Your own places",
+        "own-import": "Import from a spreadsheet",
+        "own-import-body": "For a country with no pack, or a list of your own.",
+        "own-export": "Export places",
+        "own-export-body": "The places that came from your file, to edit and import again.",
+        "import": "Import",
+        "export": "Export",
+        "export-none": "This export is not open to you.",
+        "history-by": "{name}: {what}",
+        "history-system": "The system",
+        "history-none": "Nothing recorded yet",
+        "history-hidden": "Your role may not read the audit log"
       }
     },
     "settings": {
@@ -3573,7 +3796,7 @@
         "queue": {
           "paused": "Paused",
           "failed": "{count, number} failed",
-          "stuck": "Worker down?",
+          "stuck": "Worker may be down",
           "flowing": "Flowing"
         },
         "kind": {
@@ -3618,6 +3841,11 @@
               "label": "New policy"
             }
           },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
           "columns": {
             "n": {
               "label": "Policy"
@@ -3636,6 +3864,11 @@
             },
             "used": {
               "label": "Assets"
+            }
+          },
+          "more": {
+            "reload": {
+              "label": "Reload"
             }
           },
           "rowActions": {
@@ -4090,6 +4323,11 @@
               "label": "New document"
             }
           },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
           "search": "Search key or title",
           "columns": {
             "title": {
@@ -4132,24 +4370,31 @@
             "title-and-requirement": {
               "label": "Title and requirement"
             },
+            "continue-the-draft": {
+              "label": "Continue the draft"
+            },
             "new-version": {
               "label": "New version"
             }
           },
           "more": {
-            "stop-requiring-it": {
-              "label": "Stop requiring it"
+            "another-version": {
+              "label": "New version"
+            },
+            "stop-asking-on-the-account-page": {
+              "label": "Stop asking on the account page"
             }
           },
           "callout": {
             "title": "Version {n, number} takes effect on {when}",
-            "body": "From then, everyone who has not accepted version {n, number}, including those who accepted the one before, must accept again. A scheduled version cannot be changed or withdrawn; only replaced by a new version dated a little later."
+            "body": "From then, everyone who has not accepted version {n, number}, including those who accepted the one before, sees it awaiting acceptance in their account. A scheduled version cannot be changed or withdrawn; only replaced by a new version dated a little later."
           },
           "tabs": {
             "versions": {
               "side": {
                 "document": {
                   "title": "Document",
+                  "note": "The document a buyer agrees to at checkout is chosen in the setting checkout_terms_document. Each order keeps the version it was placed under.",
                   "actions": {
                     "edit": {
                       "label": "Edit"
@@ -4162,14 +4407,17 @@
                     "title": {
                       "label": "Title"
                     },
-                    "required-on-guarded-routes": {
-                      "label": "Required on guarded routes"
+                    "asked-on-the-account-page": {
+                      "label": "Asked on the account page"
                     },
-                    "required-to-create-an-account": {
-                      "label": "Required to create an account"
+                    "when-creating-an-account": {
+                      "label": "When creating an account"
                     },
                     "in-force": {
                       "label": "In force"
+                    },
+                    "at-checkout": {
+                      "label": "At checkout"
                     }
                   }
                 },
@@ -4225,7 +4473,7 @@
                   }
                 },
                 "callout": {
-                  "body": "Only a draft can be edited or published. A published version is the text people accepted; to change it, make a new version. Versions and documents are never deleted."
+                  "body": "Only a draft can be edited or published. A published version is the text people accepted; to change it, make a new version. Versions and documents are never deleted. Each person’s acceptance is in their own data export."
                 }
               }
             },
@@ -4244,9 +4492,12 @@
                   }
                 },
                 "callout": {
-                  "body": "A reader whose language is missing gets the English text. The document title has one language only."
+                  "body": "A reader whose language is missing gets the English text, or without English the first language in alphabetical order. The document title has one language only."
                 }
               }
+            },
+            "history": {
+              "label": "History"
             }
           }
         },
@@ -4265,7 +4516,7 @@
           "sections": {
             "text": {
               "title": "Text",
-              "description": "One text per language. 1 to 32 languages, each up to 200,000 characters. Plain text; its direction follows the language.",
+              "description": "One text per language. 1 to 32 languages, each up to 200,000 characters. Plain text. Every language must mean the same, since the language accepted is not recorded.",
               "fields": {
                 "bodies": {
                   "label": "Version text",
@@ -4278,7 +4529,7 @@
               "fields": {
                 "effectiveAt": {
                   "label": "Date and time",
-                  "help": "Left empty, it takes effect when published. A past date makes a version that may never be in force."
+                  "help": "Empty means when it is published. A past date is accepted too, unless another version took effect after it; publishing is refused then."
                 }
               }
             }
@@ -4293,7 +4544,7 @@
           "subtitle": "The text and date of a draft can be edited until it is published.",
           "side": {
             "callout": {
-              "body": "Saving does not check for a newer copy: if a colleague edits at the same time, the last save wins. Read the text again before publishing."
+              "body": "Before saving and before publishing, the panel looks whether a colleague changed the text, and warns you if so."
             }
           },
           "sections": {
@@ -4311,7 +4562,7 @@
               "fields": {
                 "effectiveAt": {
                   "label": "Date and time",
-                  "help": "Left empty, it takes effect when published."
+                  "help": "Empty means when it is published. A past date is accepted too, unless another version took effect after it; publishing is refused then."
                 }
               }
             }
@@ -4331,11 +4582,11 @@
             },
             "title": {
               "label": "Title",
-              "help": "For the panel; up to 200 characters, one language"
+              "help": "Up to 200 characters, one language. The site shows this same title."
             },
             "isRequired": {
-              "label": "Required on guarded routes",
-              "help": "A route guarded by this document refuses until the current version is accepted."
+              "label": "Ask on the account page",
+              "help": "Until the version in force is accepted, each person’s account shows the document as awaiting acceptance. It blocks nothing."
             },
             "requiredAtRegistration": {
               "label": "Required to create an account",
@@ -4352,11 +4603,12 @@
         "settings": {
           "fields": {
             "title": {
-              "label": "Title"
+              "label": "Title",
+              "help": "The site shows this same title."
             },
             "isRequired": {
-              "label": "Required on guarded routes",
-              "help": "Off opens every guarded route to everybody at once. On closes them at once, with no date, to everyone who has not accepted."
+              "label": "Ask on the account page",
+              "help": "Until the version in force is accepted, each person’s account shows the document as awaiting acceptance. It blocks nothing."
             },
             "requiredAtRegistration": {
               "label": "Required to create an account",
@@ -4371,23 +4623,41 @@
           "toast": "Document saved"
         },
         "notRequired": {
-          "title": "Stop requiring “{name}”?",
-          "body": "Every route guarded by this document opens to everybody now, even people who accepted no version. You can switch it back on.",
+          "title": "Stop asking for “{name}” on the account page?",
+          "body": "Nobody’s account shows this document as awaiting acceptance any more. Checkout and sign-up do not change. You can switch it back on.",
           "confirm": {
-            "label": "Stop requiring"
+            "label": "Stop asking"
           },
-          "toast": "No longer required"
+          "toast": "No longer asked on the account page"
         },
         "publish": {
           "title": "Publish version {n, number}?",
-          "body": "The text and date of this version ({languages}) are fixed for good. {when} it is the version in force, and everyone who has not accepted it, including those who accepted earlier versions, is refused on guarded routes until they do. This cannot be undone.",
+          "body": "The text and date of this version are fixed for good. {when} it is the version in force, and everyone who has not accepted it, including those who accepted earlier versions, sees it awaiting acceptance in their account. This cannot be undone.",
           "callout": {
-            "body": "Nobody is notified; the first thing people see is the request to accept. If a colleague edited a moment ago, the saved text is what gets published."
+            "body": "Nobody is notified. Better choose a date some days ahead and send a broadcast yourself."
           },
           "confirm": {
             "label": "Publish for good"
           },
           "toast": "Version {n, number} published"
+        },
+        "publishNever": {
+          "title": "Not published: it would never be in force",
+          "callout": {
+            "body": "Version 3 took effect after the date of this one, so this one would never be in force. Choose a later date, or none to put it in force now."
+          },
+          "confirm": {
+            "label": "Change the date"
+          }
+        },
+        "publishChanged": {
+          "title": "Not published: the text has changed",
+          "callout": {
+            "body": "This draft was edited while it was being published. Read it again, then publish it."
+          },
+          "confirm": {
+            "label": "Read the new text"
+          }
         },
         "text": {
           "title": "{name}",
@@ -4399,12 +4669,10 @@
       "words": {
         "version": "Version {n, number}",
         "no-version": "None",
-        "guarded": "Guarded routes",
         "sign-up": "Sign-up",
         "optional": "Optional",
         "in-force": "Version {n, number} in force",
         "nothing-in-force": "No version in force",
-        "required": "Required",
         "at-sign-up": "At sign-up",
         "about": "Key {key} · {count, plural, =0 {no versions} one {# version} other {# versions}}",
         "languages": "Languages",
@@ -4426,7 +4694,21 @@
         "no-versions": "No versions yet",
         "nothing-to-read": "No version is in force, so there is no text to read.",
         "new-version": "New version",
-        "count-total": "{count, plural, one {# document} other {# documents}}"
+        "count-total": "{count, plural, one {# document} other {# documents}}",
+        "account-page": "Account page",
+        "on-account-page": "On the account page",
+        "at-checkout": "At checkout",
+        "checkout-this": "Each order keeps the version in force",
+        "checkout-other": "A buyer is not asked for this one",
+        "cannot-change": "Cannot change after publishing",
+        "right-away": "Right away, when published",
+        "before-then": "Before then",
+        "before-next": "Version {n, number} takes effect on {date}",
+        "version-id": "Version id",
+        "history-by": "{name}: {what}",
+        "history-system": "The system",
+        "history-none": "Nothing recorded yet",
+        "history-hidden": "Your role may not read the audit log"
       }
     },
     "service-clients": {
@@ -5485,6 +5767,12 @@
             },
             "status": {
               "label": "Status"
+            },
+            "ans": {
+              "label": "Answers"
+            },
+            "created": {
+              "label": "Created"
             }
           },
           "rowActions": {
@@ -5517,6 +5805,31 @@
             "the-person-sees-every-answer": {
               "title": "The person sees every answer",
               "body": "Even an answer written only in the panel is returned on the person’s own profile and data copy. Do not keep notes here they must not read."
+            },
+            "settings-of-each-type": {
+              "title": "Settings of each type",
+              "items": {
+                "text-long-text": {
+                  "label": "Text, long text",
+                  "description": "Shortest and longest, pattern, check digit"
+                },
+                "number": {
+                  "label": "Number",
+                  "description": "Minimum, maximum, whole numbers only"
+                },
+                "select-multi-select": {
+                  "label": "Select, multi-select",
+                  "description": "The options: a value and a label"
+                },
+                "image-file": {
+                  "label": "Image, file",
+                  "description": "The upload policy"
+                },
+                "every-other-type": {
+                  "label": "Every other type",
+                  "description": "No settings"
+                }
+              }
             }
           },
           "sections": {
@@ -5590,20 +5903,32 @@
             },
             "type-settings": {
               "title": "Type settings",
-              "description": "Each type has its own settings. Yes/no, date, email, phone and link have none.",
+              "description": "This part changes with the type. Yes/no, date, email, phone and link have no settings.",
               "fields": {
                 "minLength": {
-                  "label": "Shortest answer",
-                  "help": "In characters. Leave empty for no limit."
+                  "label": "Shortest answer"
                 },
                 "maxLength": {
-                  "label": "Longest answer",
-                  "help": "In characters. Leave empty for no limit."
+                  "label": "Longest answer"
                 },
                 "pattern": {
-                  "label": "Answer format",
-                  "help": "A regular expression every answer must match; ^\\d+$, for one, takes digits only. Up to 200 characters. One that is not valid, or that could slow the server down, is refused. Leave empty to take any text.",
-                  "placeholder": "^\\d+$"
+                  "label": "Answer pattern",
+                  "help": "For text and long text; up to 200 characters. Add ^ and $ to match the whole answer."
+                },
+                "checksum": {
+                  "options": {
+                    "none": {
+                      "label": "None"
+                    },
+                    "card-number-luhn": {
+                      "label": "Card number (luhn)"
+                    },
+                    "weighted-remainder-by-11-mod11-descending": {
+                      "label": "Weighted, remainder by 11 (mod11_descending)"
+                    }
+                  },
+                  "label": "Check digit",
+                  "help": "A number whose last digit does not check is refused."
                 },
                 "min": {
                   "label": "Smallest number allowed",
@@ -5684,6 +6009,26 @@
         },
         "edit": {
           "title": "Edit field",
+          "side": {
+            "earlier-answers-stay": {
+              "title": "Earlier answers stay",
+              "body": "Changing the type or dropping an option leaves old answers as they are; each is checked when its owner next saves."
+            },
+            "translations": {
+              "title": "Translations"
+            }
+          },
+          "more": {
+            "switch-off": {
+              "label": "Switch off (answers are kept)"
+            },
+            "delete": {
+              "label": "Delete"
+            },
+            "delete-answered": {
+              "label": "Delete"
+            }
+          },
           "sections": {
             "the-question": {
               "title": "The question",
@@ -5711,20 +6056,30 @@
             },
             "type-settings": {
               "title": "Type settings",
-              "description": "Each type has its own settings. Yes/no, date, email, phone and link have none.",
               "fields": {
                 "minLength": {
-                  "label": "Shortest answer",
-                  "help": "In characters. Leave empty for no limit."
+                  "label": "Shortest answer"
                 },
                 "maxLength": {
-                  "label": "Longest answer",
-                  "help": "In characters. Leave empty for no limit."
+                  "label": "Longest answer"
                 },
                 "pattern": {
-                  "label": "Answer format",
-                  "help": "A regular expression every answer must match; ^\\d+$, for one, takes digits only. Up to 200 characters. One that is not valid, or that could slow the server down, is refused. Leave empty to take any text.",
-                  "placeholder": "^\\d+$"
+                  "label": "Answer pattern",
+                  "placeholder": "No pattern"
+                },
+                "checksum": {
+                  "options": {
+                    "none": {
+                      "label": "None"
+                    },
+                    "card-number-luhn": {
+                      "label": "Card number (luhn)"
+                    },
+                    "weighted-remainder-by-11-mod11-descending": {
+                      "label": "Weighted, remainder by 11 (mod11_descending)"
+                    }
+                  },
+                  "label": "Check digit"
                 },
                 "min": {
                   "label": "Smallest number allowed",
@@ -5812,12 +6167,36 @@
           "toast": "Field switched off; answers kept"
         },
         "delete": {
-          "title": "Delete “{name}” for good?",
-          "body": "Only a field nobody has answered is deleted, and it cannot be undone. If it has answers the server refuses and nothing changes; switch it off instead, and the answers stay.",
+          "title": "“{name}” cannot be deleted",
+          "body": "{count, plural, one {# person} other {# people}} answered this question. A field with answers can only be switched off; the answers stay.",
           "confirm": {
-            "label": "Delete for good"
+            "label": "Switch off instead"
+          },
+          "toast": "Field switched off; answers kept"
+        },
+        "deleteEmpty": {
+          "title": "Delete “{name}”?",
+          "body": "Nobody has answered this question, so it can be deleted. This cannot be undone.",
+          "confirm": {
+            "label": "Delete"
           },
           "toast": "Field deleted"
+        },
+        "translate": {
+          "title": "Translate “{name}”",
+          "body": "The label, the options and the help text in the other languages. The placeholder has no translation.",
+          "confirm": {
+            "label": "Save the translation"
+          },
+          "toast": "Translation saved"
+        },
+        "clearTranslation": {
+          "title": "Clear the {language} translation of “{name}”?",
+          "body": "Readers of this language will see the default language’s text from now on.",
+          "confirm": {
+            "label": "Clear the translation"
+          },
+          "toast": "Translation cleared"
         }
       },
       "words": {
@@ -5827,7 +6206,7 @@
         "surface-profile": "Profile",
         "surface-operator": "Panel",
         "required-everyone": "Everyone",
-        "required-roles": "{count, number} roles",
+        "required-roles": "{count, plural, one {# role} other {# roles}}",
         "type-text": "Text",
         "type-textarea": "Long text",
         "type-number": "Number",
@@ -5863,7 +6242,10 @@
         },
         "count-total": "{count, plural, one {# field} other {# fields}}",
         "figure-active": "Active",
-        "figure-inactive": "Switched off"
+        "figure-inactive": "Switched off",
+        "answers": "{count, plural, one {# answer} other {# answers}}",
+        "roles-hidden": "Your role may not see the roles. The present value stays as it is.",
+        "role-numbered": "Role {number, number}"
       }
     },
     "security": {
@@ -6274,8 +6656,11 @@
             "suspend": {
               "label": "Suspend"
             },
+            "reactivate": {
+              "label": "Reactivate"
+            },
             "delete": {
-              "label": "Delete (suspended only)"
+              "label": "Delete"
             }
           },
           "empty": {
@@ -6305,8 +6690,11 @@
             "archive": {
               "label": "Archive"
             },
-            "delete-organisation": {
-              "label": "Delete organisation"
+            "reactivate": {
+              "label": "Reactivate"
+            },
+            "delete": {
+              "label": "Delete"
             }
           },
           "tabs": {
@@ -6352,7 +6740,7 @@
                 },
                 "danger-zone": {
                   "title": "Danger zone",
-                  "body": "Deleting an organisation removes all of it: members, orders, entries, carts, coupons, invitations and keys. It must be suspended first. Its key is retired for good.",
+                  "body": "Deleting an organisation removes all of it: members, orders, entries, carts, coupons, invitations and keys. It must be suspended or archived first. Its key is retired for good.",
                   "action": {
                     "label": "Suspend"
                   }
@@ -6391,6 +6779,10 @@
                     }
                   },
                   "rowActions": {
+                    "this-person-s-page": {
+                      "label": "This person’s page",
+                      "toast": "Opening the person"
+                    },
                     "change-role": {
                       "label": "Change role"
                     },
@@ -6448,9 +6840,12 @@
                     }
                   }
                 },
-                "an-expired-invitation-blocks-a-new-one": {
-                  "title": "An expired invitation blocks a new one",
-                  "body": "Until an expired invitation to an address is revoked, a new one to the same address is refused."
+                "an-expired-invitation-does-not-block-a-new-one": {
+                  "title": "An expired invitation does not block a new one",
+                  "body": "You can invite the same address again; the expired one is closed at once. Only an invitation still pending must be revoked first.",
+                  "action": {
+                    "label": "New invitation"
+                  }
                 }
               }
             },
@@ -6489,8 +6884,156 @@
                     }
                   },
                   "rowActions": {
+                    "copy-key": {
+                      "label": "Copy key",
+                      "toast": "Key copied"
+                    },
                     "revoke": {
                       "label": "Revoke"
+                    }
+                  }
+                }
+              }
+            },
+            "teams": {
+              "label": "Teams",
+              "main": {
+                "switch-to-this-organisation-to-see-its-teams": {
+                  "title": "Switch to this organisation to see its teams",
+                  "body": "Teams are listed only for the organisation you are acting in now. If you belong to this one, switch to it here."
+                },
+                "teams": {
+                  "title": "Teams",
+                  "actions": {
+                    "new-team": {
+                      "label": "New team"
+                    },
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "columns": {
+                    "name": {
+                      "label": "Team"
+                    },
+                    "order": {
+                      "label": "Order"
+                    },
+                    "members": {
+                      "label": "Members"
+                    },
+                    "status": {
+                      "label": "Status"
+                    }
+                  },
+                  "rowActions": {
+                    "team-open": {
+                      "label": "Open"
+                    },
+                    "team-edit": {
+                      "label": "Edit"
+                    },
+                    "team-off": {
+                      "label": "Deactivate"
+                    },
+                    "team-on": {
+                      "label": "Reactivate",
+                      "toast": "Team reactivated"
+                    },
+                    "team-delete": {
+                      "label": "Delete"
+                    }
+                  }
+                },
+                "a-team-says-where-a-role-says-what": {
+                  "title": "A team says where, a role says what",
+                  "body": "A team grants no access. Helpdesk tickets and chats wait in a team’s queue. This list belongs to the organisation you are acting in now."
+                }
+              }
+            }
+          }
+        },
+        "team": {
+          "title": "Team",
+          "actions": {
+            "helpdesk-settings": {
+              "label": "This team’s helpdesk settings"
+            },
+            "team-edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "team-off": {
+              "label": "Deactivate"
+            },
+            "team-on": {
+              "label": "Reactivate the team",
+              "toast": "Team reactivated"
+            },
+            "team-delete": {
+              "label": "Delete team"
+            }
+          },
+          "tabs": {
+            "members": {
+              "side": {
+                "about-the-team": {
+                  "title": "About the team",
+                  "rows": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "persian-name": {
+                      "label": "Persian name"
+                    },
+                    "english-name": {
+                      "label": "English name"
+                    },
+                    "order": {
+                      "label": "Order"
+                    }
+                  }
+                },
+                "what-not-in-force-means": {
+                  "title": "What “not in force” means",
+                  "body": "This person’s membership of the organisation is suspended or over. The place on the team stays, but no work reaches them until that is put right."
+                }
+              },
+              "label": "Members",
+              "main": {
+                "members-leads-first": {
+                  "title": "Members, leads first",
+                  "actions": {
+                    "add-a-member": {
+                      "label": "Add a member"
+                    },
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "columns": {
+                    "who": {
+                      "label": "Person"
+                    },
+                    "marks": {
+                      "label": "On the team"
+                    },
+                    "state": {
+                      "label": "Membership here"
+                    }
+                  },
+                  "rowActions": {
+                    "make-lead": {
+                      "label": "Make lead",
+                      "toast": "Now a lead of the team"
+                    },
+                    "no-longer-lead": {
+                      "label": "No longer lead",
+                      "toast": "No longer a lead; still on the team"
+                    },
+                    "take-off-the-team": {
+                      "label": "Take off the team"
                     }
                   }
                 }
@@ -6498,12 +7041,72 @@
             }
           }
         },
+        "teamForm": {
+          "title": "New team",
+          "subtitle": "The team exists in this organisation only and starts with no members.",
+          "sections": {
+            "team": {
+              "title": "Team",
+              "fields": {
+                "name": {
+                  "label": "Name",
+                  "help": "In at least one language."
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Lower-case letters, digits and _; starts with a letter; up to 64."
+                },
+                "order": {
+                  "label": "Order"
+                },
+                "desc": {
+                  "label": "Description (optional)",
+                  "help": "Up to 2000 characters for each language."
+                },
+                "active": {
+                  "label": "Active"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create team",
+            "toast": "Team created; now add its members"
+          }
+        },
+        "teamEdit": {
+          "title": "Edit the team",
+          "sections": {
+            "team": {
+              "title": "Team",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Anything that stored the old key must follow it."
+                },
+                "order": {
+                  "label": "Order"
+                },
+                "desc": {
+                  "label": "Description (optional)"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Team saved"
+          }
+        },
         "form": {
           "title": "New organisation",
-          "subtitle": "It starts empty; you do not become a member.",
+          "subtitle": "It starts with one default stock location and nothing else; you do not become a member.",
           "sections": {
-            "name-and-address": {
-              "title": "Name and address",
+            "name-and-key": {
+              "title": "Name and key",
               "fields": {
                 "name": {
                   "label": "Name",
@@ -6569,9 +7172,20 @@
         "edit": {
           "title": "Edit organisation",
           "side": {
-            "if-you-administer-this-organisation": {
-              "title": "If you administer this organisation",
-              "body": "Suspending it locks you and every member out; only someone at the root can bring it back."
+            "key-and-status": {
+              "title": "Key and status",
+              "rows": {
+                "key": {
+                  "label": "Key"
+                },
+                "status": {
+                  "label": "Status"
+                }
+              }
+            },
+            "key-and-status-belong-to-the-platform-administrator": {
+              "title": "Key and status belong to the platform administrator",
+              "body": "The organisation’s own administrator changes its name and particulars, not these two."
             }
           },
           "sections": {
@@ -6590,7 +7204,7 @@
                     },
                     "archived": {
                       "label": "Archived",
-                      "description": "Like suspended; to delete, suspend it first."
+                      "description": "Like suspended; it can be deleted from here too."
                     }
                   },
                   "label": "Status"
@@ -6645,25 +7259,28 @@
           },
           "toast": "Organisation suspended; reactivate it any time"
         },
+        "reactivate": {
+          "title": "Reactivate “{name}”?",
+          "body": "Its shop and invitations work again. Members whose role allows something get back into this organisation’s back office, unless that is turned off in Settings, security.",
+          "confirm": {
+            "label": "Reactivate"
+          },
+          "toast": "Organisation reactivated"
+        },
         "archive": {
           "title": "Archive “{name}”?",
-          "body": "Everyone is refused as when suspended. To delete it later, it must be suspended first.",
+          "body": "Everyone is refused as when suspended. It can be deleted from this state too.",
           "confirm": {
             "label": "Archive"
           },
           "toast": "Organisation archived"
         },
-        "deleteActive": {
-          "title": "Suspend it first",
-          "body": "An organisation that is active or archived cannot be deleted; suspend it first. Deleting it removes all of its data.",
-          "confirm": {
-            "label": "Suspend now"
-          },
-          "toast": "Suspended; you can delete it now"
-        },
         "delete": {
           "title": "Delete “{name}” for good?",
-          "body": "The organisation and all its data go in one transaction and its key is never given out again. Members’ accounts stay, with one membership less. Its audit rows move to the root. Only a backup brings it back.",
+          "body": "The organisation and all its data go at once and its key is never given out again. Members’ accounts stay, with one membership less. Its audit rows move to the root. Only a backup brings it back.",
+          "callout": {
+            "body": "Take your exports and tell the members yourself; the system does neither."
+          },
           "confirm": {
             "label": "Delete for good"
           },
@@ -6681,12 +7298,27 @@
                 }
               },
               "label": "Role in this organisation",
-              "help": "Only roles below your own level."
+              "help": "Only the roles you may give in this organisation."
             }
           },
           "title": "Invite to “{name}”",
           "callout": {
-            "body": "A link that expires goes to this address and is accepted only by an account with the same email. Membership does not make an operator: a customer must also be made an admin."
+            "body": "A link that expires goes to this address and is accepted only by an account with the same email. A role that allows something also opens this organisation’s back office, unless that is turned off in Settings, security."
+          },
+          "confirm": {
+            "label": "Send invitation"
+          },
+          "toast": "Invitation sent"
+        },
+        "inviteNoRole": {
+          "fields": {
+            "email": {
+              "label": "Email"
+            }
+          },
+          "title": "Invite to “{name}”",
+          "callout": {
+            "body": "There is no role you may give. Once the invitation is accepted, an administrator with more access gives the role. Until then they are a member, but the back office stays closed to them."
           },
           "confirm": {
             "label": "Send invitation"
@@ -6710,11 +7342,12 @@
                   "description": "Stays a member, with no access"
                 }
               },
-              "label": "Role"
+              "label": "Role",
+              "help": "Only the roles you may give in this organisation."
             }
           },
           "title": "{name}’s role",
-          "body": "Applies from their next request, and they get a letter.",
+          "body": "Applies from the next request, and a letter goes out. A role that allows something also opens this organisation’s back office; “No role” closes it.",
           "confirm": {
             "label": "Save role"
           },
@@ -6728,7 +7361,10 @@
             }
           },
           "title": "When {name}’s membership ends",
-          "body": "Once it ends, access stops at once and the row is swept a little later; until then you can extend it.",
+          "body": "Once it ends, access and the back office close at once, and the row is swept a little later with the places on teams; until then you can extend it.",
+          "callout": {
+            "body": "An admin with an end date does not count. If this is the last one without a date, the date is refused; make another undated admin first."
+          },
           "confirm": {
             "label": "Save"
           },
@@ -6736,7 +7372,7 @@
         },
         "memberSuspend": {
           "title": "Suspend {name} here?",
-          "body": "Their role and date are kept and return on reactivation. Refused if they are the organisation’s last admin.",
+          "body": "The role and date are kept and return on reactivation. The back office closes too when nothing else opens it. The organisation’s last admin without an end date cannot be suspended.",
           "confirm": {
             "label": "Suspend"
           },
@@ -6744,11 +7380,72 @@
         },
         "memberRemove": {
           "title": "Remove {name} from the organisation?",
-          "body": "Their membership, role and date are removed, and they get a letter. Their work stays under their name. The former role is not kept; invite them again to bring them back. Nobody leaves the root; suspend there instead.",
+          "body": "The membership, role, date and places on this organisation’s teams are removed, and a letter goes out. The back office closes too when nothing else opens it. Their work stays under their name. The former role is not kept; invite them again to bring them back. Nobody leaves the root; suspend there instead.",
           "confirm": {
             "label": "Remove"
           },
           "toast": "Removed from the organisation"
+        },
+        "teamAdd": {
+          "fields": {
+            "who": {
+              "label": "Person",
+              "help": "Only this organisation’s active members. Invite anyone else to the organisation first."
+            },
+            "lead": {
+              "label": "Make them a lead",
+              "help": "A team may have several leads."
+            }
+          },
+          "title": "Add a member to “{name}”",
+          "body": "The person is not told.",
+          "confirm": {
+            "label": "Add"
+          },
+          "toast": "Added to the team"
+        },
+        "teamRemove": {
+          "title": "Take {name} off this team?",
+          "body": "They stay a member of the organisation, with the same role. Helpdesk work they may no longer do goes back to the team’s queue.",
+          "confirm": {
+            "label": "Take off"
+          },
+          "toast": "Taken off the team"
+        },
+        "teamHandover": {
+          "fields": {
+            "to": {
+              "label": "Move the conversations to",
+              "help": "Only this organisation’s active teams. The move and the deactivation happen together."
+            }
+          },
+          "title": "“{name}” has open conversations",
+          "confirm": {
+            "label": "Move and deactivate"
+          },
+          "toast": "The conversations moved; the team is inactive"
+        },
+        "teamOff": {
+          "title": "Deactivate “{name}”?",
+          "body": "Its members stay, and you can reactivate it any time. If it has open conversations, you are asked which team takes them.",
+          "confirm": {
+            "label": "Deactivate"
+          },
+          "toast": "Team deactivated"
+        },
+        "teamInUse": {
+          "title": "“{name}” cannot be deleted",
+          "confirm": {
+            "label": "Deactivate instead"
+          }
+        },
+        "teamDelete": {
+          "title": "Delete the team “{name}”?",
+          "body": "The team and its member list go; their membership of the organisation stays. This cannot be undone. Deactivating can.",
+          "confirm": {
+            "label": "Delete team"
+          },
+          "toast": "Team deleted"
         },
         "issueKey": {
           "fields": {
@@ -6785,14 +7482,13 @@
         "accepted": "Accepted",
         "revoked": "Revoked",
         "no-role": "No role",
-        "detail-sub": "Key {key} • {count, number} members • created {date}",
+        "detail-sub": "Key {key} • {count, plural, one {# member} other {# members}} • created {date}",
         "no-members": "No members yet",
         "no-invitations": "No invitations have been sent",
         "no-keys": "No keys have been issued yet",
         "edit-title": "Edit “{name}”",
         "edit-submit": "Save",
         "edit-toast": "Changes saved",
-        "erased": "{count, plural, =0 {No memberships} one {# membership} other {# memberships}} will be erased, with its orders, entries, carts, cases, coupons, invitations and storefront keys.",
         "system-roles": {
           "developer": {
             "name": "Developer"
@@ -6810,7 +7506,23 @@
             "name": "Support"
           }
         },
-        "count-total": "{count, plural, one {# organisation} other {# organisations}}"
+        "count-total": "{count, plural, one {# organisation} other {# organisations}}",
+        "opens-panel": "Opens the panel",
+        "level": "Level {level, number}",
+        "no-role-help": "Stays a member, with no access",
+        "team-sub": "{count, plural, one {# member} other {# members}}",
+        "inactive": "Inactive",
+        "lead": "Lead",
+        "on-team": "Member",
+        "not-in-force": "Not in force",
+        "no-teams": "No teams yet",
+        "no-team-members": "Nobody is on this team yet",
+        "switch": "Switch to this organisation",
+        "edit-team-title": "Edit the team “{name}”",
+        "team-saved": "Team saved",
+        "key-help": "Lower-case letters, digits and _, starting with a letter.",
+        "one-name": "Write the name in at least one language.",
+        "erased": "{count, plural, =0 {No memberships} one {# membership} other {# memberships}} will be erased, with every order, entry, cart, case, coupon, invitation and storefront key. Take your exports and tell the members first; the system does neither."
       }
     },
     "roles": {
@@ -7756,6 +8468,11 @@
               "label": "Last changed"
             }
           },
+          "more": {
+            "refresh": {
+              "label": "Refresh"
+            }
+          },
           "rowActions": {
             "open-and-edit-items": {
               "label": "Open and edit items"
@@ -8165,6 +8882,9 @@
             "read": {
               "label": "Read"
             },
+            "label": {
+              "label": "Label"
+            },
             "received": {
               "label": "Received"
             }
@@ -8204,6 +8924,10 @@
             },
             "reply-by-email": {
               "label": "Reply by email"
+            },
+            "copy-the-phone-number": {
+              "label": "Copy the phone number",
+              "toast": "Number copied"
             },
             "change-status": {
               "label": "Change status"
@@ -8255,6 +8979,10 @@
               "label": "Export this form’s leads"
             }
           },
+          "callout": {
+            "title": "The last reply did not arrive",
+            "body": "The mail service could not deliver it. Call the phone number if one was given, or send a new reply."
+          },
           "tabs": {
             "message": {
               "side": {
@@ -8287,6 +9015,17 @@
                 "form-answers": {
                   "title": "Form answers",
                   "note": "Labels are as the sender saw them."
+                },
+                "files-the-sender-attached": {
+                  "title": "Files the sender attached"
+                },
+                "answer-on-this-number": {
+                  "title": "Answer on this number",
+                  "body": "The sender gave no email, so no reply can be sent from here. Call or message them on {phone}, then change the status.",
+                  "action": {
+                    "label": "Copy the phone number",
+                    "toast": "Number copied"
+                  }
                 },
                 "replies-sent": {
                   "title": "Replies sent",
@@ -8405,13 +9144,29 @@
         "no-replies": "No reply has been sent yet.",
         "no-answers": "The sender answered no question.",
         "no-answer": "No answer",
-        "file-answer": "Private file • {id}",
         "received": "Received {date}",
-        "file-note": "A file the sender attached cannot be opened in the panel.",
         "leads": "{count, plural, one {one lead} other {# leads}}",
         "bulk-status": "New status",
         "count-total": "{count, plural, one {# lead} other {# leads}}",
-        "count-unread": "{count, plural, other {# unread}}"
+        "count-unread": "{count, plural, other {# unread}}",
+        "phone-only": "Phone only",
+        "filter-label": "Label",
+        "file-download": "Download",
+        "file-download-one": "Download {name}",
+        "file-checking": "Being checked",
+        "file-checking-body": "Look again in a moment.",
+        "file-infected": "Infected",
+        "file-infected-body": "The virus scanner refused it, so it is not downloaded. Ask the sender for a clean copy.",
+        "file-unchecked": "Check failed",
+        "file-unchecked-body": "The virus scanner could not check it, so it is not downloaded.",
+        "file-gone": "Deleted",
+        "file-gone-body": "This file is no longer on the instance.",
+        "file-line": "{name} · {size}",
+        "files-private": "The files are private and are downloaded only from here. Each download is written to the audit log.",
+        "no-files": "No file was sent.",
+        "look-again": "Look again",
+        "export-no-people": "You do not hold the personal-data export right: names, emails, phones and answers are not in the file.",
+        "not-given": "Not given"
       }
     },
     "forms": {
@@ -8427,8 +9182,11 @@
             }
           },
           "filters": {
-            "created": {
-              "label": "Created"
+            "status": {
+              "label": "Status"
+            },
+            "label": {
+              "label": "Label"
             }
           },
           "columns": {
@@ -8443,6 +9201,9 @@
             },
             "notify": {
               "label": "Notifies"
+            },
+            "created": {
+              "label": "Created"
             }
           },
           "rowActions": {
@@ -8481,9 +9242,12 @@
             }
           },
           "side": {
-            "where-this-form-is-used": {
+            "questions-in-this-form": {
               "title": "Questions in this form",
               "note": "Each save of the questions replaces the whole set."
+            },
+            "where-this-form-is-used": {
+              "title": "Where this form is used"
             }
           },
           "more": {
@@ -8494,7 +9258,7 @@
               "label": "Back to draft",
               "toast": "Back to draft; the public address is closed"
             },
-            "delete-form": {
+            "delete-2": {
               "label": "Delete"
             }
           },
@@ -8507,7 +9271,7 @@
                 },
                 "slug": {
                   "label": "Address",
-                  "help": "Lower-case letters, digits and hyphens. Each form has an address of its own."
+                  "help": "Unique across the instance, even among forms you cannot see. Changing it breaks old links and case types that name it."
                 },
                 "description": {
                   "label": "Description"
@@ -8560,7 +9324,7 @@
               "fields": {
                 "honeypotKey": {
                   "label": "Hidden field name",
-                  "help": "A field people never see and robots fill. It must not match any question’s key, or every answer is silently thrown away."
+                  "help": "A field people never see and robots fill. It cannot be the key of a question in this form."
                 }
               }
             }
@@ -8614,9 +9378,6 @@
             },
             "active": {
               "label": "Active"
-            },
-            "created": {
-              "label": "Created"
             }
           },
           "columns": {
@@ -8640,6 +9401,9 @@
             "open-and-edit": {
               "label": "Open and edit"
             },
+            "forms-with-this-question": {
+              "label": "Forms with this question"
+            },
             "retire": {
               "label": "Retire",
               "toast": "Question retired"
@@ -8658,14 +9422,22 @@
         },
         "field": {
           "title": "New question",
+          "actions": {
+            "forms-with-this-question": {
+              "label": "Forms with this question"
+            }
+          },
           "side": {
             "an-edit-reaches-everywhere": {
               "title": "An edit reaches everywhere",
-              "body": "This question is shared by every form that uses it, and a change to it reaches all of them."
+              "body": "This question is shared by every organisation’s forms. See which forms have it before you edit.",
+              "action": {
+                "label": "See the forms"
+              }
             }
           },
           "more": {
-            "delete": {
+            "delete-2": {
               "label": "Delete"
             }
           },
@@ -8678,7 +9450,7 @@
                 },
                 "key": {
                   "label": "Key",
-                  "help": "Lower-case letters, digits and _, starting with a letter."
+                  "help": "Lower-case letters, digits and _, starting with a letter. While a form has this question its key stays; change the label instead."
                 },
                 "type": {
                   "label": "Type",
@@ -8728,7 +9500,7 @@
                 },
                 "isActive": {
                   "label": "Active",
-                  "help": "Retiring only tidies this list; it does not take the question out of forms."
+                  "help": "A retired question cannot be added to another form; forms that have it keep it."
                 }
               }
             }
@@ -8767,6 +9539,38 @@
           },
           "toast": "Form deleted"
         },
+        "hasLeads": {
+          "title": "This form cannot be deleted",
+          "body": "“{name}” has leads, and deleting it would delete them too. Disable it to close the address and keep the leads.",
+          "confirm": {
+            "label": "Disable instead"
+          },
+          "toast": "Form disabled"
+        },
+        "disableUsed": {
+          "title": "Disable “{name}”?",
+          "callout": {
+            "body": "The public address closes and earlier leads are kept. You can publish it again any time."
+          },
+          "confirm": {
+            "label": "Disable"
+          },
+          "toast": "Form disabled"
+        },
+        "fieldForms": {
+          "title": "Forms with “{name}”",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "fieldElsewhere": {
+          "title": "This question cannot be deleted",
+          "body": "A form of another organisation uses it. Retire it instead: it cannot be added to a new form, and the forms that have it keep it.",
+          "confirm": {
+            "label": "Retire"
+          },
+          "toast": "Question retired"
+        },
         "deleteField": {
           "title": "Delete the question “{name}”?",
           "body": "Only a question that is in no form can be deleted, and it goes for good.",
@@ -8781,6 +9585,9 @@
         "export": {
           "title": "Export the leads of this form",
           "body": "Every lead of this form comes in one CSV file, with the contact columns and one column for each question. If the file takes a while, it is prepared in Exports.",
+          "callout": {
+            "body": "You do not hold the personal-data export right: names, emails, phones and answers are not in the file."
+          },
           "confirm": {
             "label": "Build the file"
           },
@@ -8831,7 +9638,19 @@
         "count-questions": "{count, plural, one {# question} other {# questions}}",
         "figure-drafts": "Drafts",
         "figure-published": "Published",
-        "figure-disabled": "Disabled"
+        "figure-disabled": "Disabled",
+        "use-content-type": "Content type “{name}”",
+        "use-content-type-body": "Its enquiries open with this form",
+        "use-helpdesk": "Helpdesk",
+        "use-helpdesk-body": "Its leads open tickets",
+        "used-nowhere": "Nothing kept in this instance asks for this form.",
+        "used-storefront": "Pages of the storefront that show it are not listed.",
+        "uses-unread": "Where the form is used could not be read.",
+        "leads": "{count, plural, =0 {No leads yet} one {# lead} other {# leads}}",
+        "see-leads": "See its leads",
+        "filter-every-type": "Any type",
+        "question-type": "Kind of question",
+        "own-forms-only": "Forms of your organisation only. Any change to the question shows in all of them."
       }
     },
     "layout-templates": {
@@ -10588,7 +11407,7 @@
         "hand-picked": "hand-picked key",
         "expires": "Expires {when}",
         "clicks": "Clicks",
-        "clicks-total": "{count, number} clicks in this window · {lifetime, number} lifetime",
+        "clicks-total": "{count, plural, one {# click} other {# clicks}} in this window · {lifetime, number} lifetime",
         "count-total": "{count, plural, one {# rule} other {# rules}}",
         "count-patterns": "{count, plural, one {# pattern} other {# patterns}}",
         "count-not-found": "{count, plural, other {# waiting}}",
@@ -11168,7 +11987,7 @@
         "quote-empty": "{count, number} left out: nothing to translate",
         "quote-units": "{count, number} characters bought, {free, number} free from memory",
         "quote-cost": "About {cost}, with {saved} saved by the memory",
-        "quote-force": "Text people wrote is overwritten too, even on a published page, without going to review.",
+        "quote-force": "Text people wrote is overwritten too. A page that is on the site becomes a draft, and stays off it until the text is approved in the review queue.",
         "unpriced": "Not priced: machine translation is not set up",
         "unpriced-body": "A run cannot start until a provider is configured.",
         "nothing-to-do": "There is nothing to translate",
@@ -11258,6 +12077,11 @@
             },
             "active": {
               "label": "Active"
+            }
+          },
+          "more": {
+            "reload": {
+              "label": "Reload"
             }
           },
           "rowActions": {
@@ -13518,6 +14342,7 @@
         "order-help": "0 comes first.",
         "until": "Until (optional)",
         "until-help": "Up to 5 years. Without it, it stays until removed.",
+        "search-in-default": "Search in the site’s default language",
         "search-in": "Search {language} entries",
         "no-labels": "This entry has no labels",
         "changed": "{field} changed",
@@ -13556,7 +14381,7 @@
       "title": "Newsletter",
       "views": {
         "list": {
-          "subtitle": "Read only. The list belongs to the whole instance, not one organisation.",
+          "subtitle": "The list belongs to the whole instance, not one organisation. Nobody can be subscribed from here.",
           "actions": {
             "export-csv": {
               "label": "Export CSV"
@@ -13595,11 +14420,14 @@
             }
           },
           "rowActions": {
-            "consent-details": {
+            "consent-details-2": {
               "label": "Consent details"
             },
             "open-the-person": {
               "label": "Open the person"
+            },
+            "unsubscribe-on-request": {
+              "label": "Unsubscribe on request"
             }
           },
           "empty": {
@@ -13615,9 +14443,29 @@
             "label": "Close"
           }
         },
+        "remove": {
+          "fields": {
+            "reason": {
+              "label": "Reason",
+              "help": "3 to 500 characters. Kept in the audit log with your name."
+            }
+          },
+          "title": "Unsubscribe {name} on request",
+          "body": "No marketing message goes to this address any more, and the account that holds it leaves marketing too. Messages about orders and the account still arrive.",
+          "callout": {
+            "body": "It cannot be undone here: only the person can subscribe again."
+          },
+          "confirm": {
+            "label": "Unsubscribe"
+          },
+          "toast": "Unsubscribed"
+        },
         "export": {
           "title": "Export subscribers",
           "body": "The file holds every row that matches the list’s search and filters now. If the consent filter is cleared, people who unsubscribed are in it too.",
+          "callout": {
+            "body": "The export is written to the audit log with its filters and row count."
+          },
           "confirm": {
             "label": "Download CSV"
           },
@@ -13642,9 +14490,11 @@
         "close": "Close",
         "open-account": "Open the account",
         "erased-account": "Erased account",
-        "row-note": "No full consent history is available; only the latest times of confirming and leaving are kept.",
+        "row-note": "This row is the proof of the person’s consent or objection and is kept. Typing the address again does not erase an opt-out; only opening the confirmation link, or the account’s owner, does. No full consent history is available; only the latest times.",
         "count-total": "{count, plural, one {# address} other {# addresses}}",
-        "count-subscribed": "{count, plural, other {# subscribed}}"
+        "count-subscribed": "{count, plural, other {# subscribed}}",
+        "asked-to-leave": "If this person asked by phone or letter to stop the newsletter, unsubscribe them from here.",
+        "unsubscribe": "Unsubscribe…"
       }
     },
     "campaigns": {
@@ -14050,6 +14900,9 @@
             "edit-draft": {
               "label": "Edit draft"
             },
+            "see-the-message": {
+              "label": "See the message"
+            },
             "test-and-estimate": {
               "label": "Test and estimate"
             },
@@ -14058,6 +14911,9 @@
             },
             "stop": {
               "label": "Stop"
+            },
+            "delete-draft": {
+              "label": "Delete draft"
             }
           },
           "empty": {
@@ -14084,9 +14940,19 @@
             }
           },
           "more": {
+            "see-the-message": {
+              "label": "See the message"
+            },
             "refresh-counts": {
               "label": "Refresh counts"
+            },
+            "delete-draft": {
+              "label": "Delete draft"
             }
+          },
+          "callout": {
+            "title": "Counts are live",
+            "body": "Until it ends, Total means rows written so far. When it finishes, or stops halfway, the sender is told by email and in the panel’s inbox."
           },
           "tabs": {
             "overview": {
@@ -14138,12 +15004,18 @@
                       "label": "Failed"
                     }
                   }
+                },
+                "progress": {
+                  "title": "Progress"
                 }
               }
             },
             "not-delivered": {
               "label": "Not delivered",
               "main": {
+                "callout": {
+                  "body": "Only those not reached, by account id, never an address. This list is purged after a while and only the counts remain."
+                },
                 "failed": {
                   "title": "Failed",
                   "columns": {
@@ -14186,7 +15058,7 @@
             },
             "before-sending": {
               "title": "Before sending",
-              "body": "“Test and estimate” sends one real, possibly billed, message to you and shows the audience size and the cost."
+              "body": "“See the message” sends nothing and is free. “Test and estimate” sends one real, possibly billed, message to you and shows the audience size and the cost."
             }
           },
           "sections": {
@@ -14208,13 +15080,22 @@
                       "description": "Reaches only people whose marketing consent is recorded, with the link that withdraws it"
                     }
                   },
-                  "label": "Does this message sell something?"
+                  "label": "Does this message sell something?",
+                  "help": "Left unchosen, it counts as marketing."
+                },
+                "confirmService": {
+                  "label": "I confirm this is not marketing",
+                  "help": "Needed for a service message only."
                 },
                 "channel": {
                   "label": "Channel"
                 },
                 "audience": {
                   "label": "Audience"
+                },
+                "provider": {
+                  "label": "Which identity",
+                  "help": "Only for the “with an identity” audience; the instance gives the list."
                 },
                 "scheduledAt": {
                   "label": "Start at",
@@ -14229,11 +15110,28 @@
               "fields": {
                 "subject": {
                   "label": "Subject",
-                  "help": "Required for email, push and inbox; refused for SMS and chat."
+                  "help": "Email, push and inbox need a subject. For SMS and chat this field is not there."
                 },
                 "text": {
                   "label": "Message",
                   "help": "Up to 4,000 characters per locale."
+                },
+                "buttons": {
+                  "columns": {
+                    "label": {
+                      "label": "Label"
+                    },
+                    "url-or-data": {
+                      "label": "URL or data"
+                    }
+                  },
+                  "label": "Buttons",
+                  "help": "A link begins with https://; anything else is data the bot is sent. The buttons go with every language’s text.",
+                  "add": "Add a button (up to 8)"
+                },
+                "asset": {
+                  "label": "File",
+                  "help": "One file from the media library, sent with the message."
                 }
               }
             }
@@ -14245,6 +15143,25 @@
         }
       },
       "dialogs": {
+        "message": {
+          "fields": {
+            "locale": {
+              "label": "Language"
+            }
+          },
+          "title": "The message as a recipient sees it",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "delete": {
+          "title": "Delete the draft “{name}”?",
+          "body": "The draft is gone for good. A broadcast that was sent cannot be deleted; it stays as the record.",
+          "confirm": {
+            "label": "Delete draft"
+          },
+          "toast": "Draft deleted"
+        },
         "preview": {
           "fields": {
             "locale": {
@@ -14277,7 +15194,7 @@
           "confirm": {
             "label": "Stop sending"
           },
-          "toast": "Sending stopped"
+          "toast": "Stopped; {count, number} messages will not go"
         }
       },
       "words": {
@@ -14312,7 +15229,6 @@
         "close": "Close",
         "typed-send": "send",
         "typed-note": "To confirm, type “{word}”.",
-        "audience-params": "This audience takes parameters; this form cannot take them yet.",
         "queued-count": "Queued for {count, number} people",
         "send-summary": "{channel} · {audience} · {class} · {when}",
         "at-once": "as soon as it is sent",
@@ -14335,7 +15251,37 @@
         "figure-queued": "Queued",
         "figure-sending": "Sending",
         "figure-sent": "Sent",
-        "figure-failed": "Failed"
+        "figure-failed": "Failed",
+        "tab-cancelled": "Stopped",
+        "delivery-status": "Which",
+        "only-failed": "Failed",
+        "only-skipped": "Skipped, never tried",
+        "people": "{count, plural, one {# person} other {# people}}",
+        "handled": "Written and dealt with",
+        "message-refused": "This message would not be sent",
+        "message-frame": "The message as an email shows it",
+        "message-file": "A file goes with the message",
+        "refusal": {
+          "no-template": "There is no template for this message",
+          "without-text": "The template of this message does not show its text. Correct the template, then look again.",
+          "without-way-out": "The template of this message has no unsubscribe link. Correct the template, then look again.",
+          "render-failed": "The message could not be made from its template"
+        },
+        "skip": {
+          "email": "No email address",
+          "phone": "No phone number",
+          "identity": "Not known at this channel’s provider",
+          "device": "No device on this channel",
+          "consent": "No marketing consent",
+          "way-out": "No unsubscribe link can be made",
+          "cancelled": "Stopped before it was sent",
+          "preference": "Switched this group off",
+          "unsaid": "No reason was recorded"
+        },
+        "reasons-purged": "The reasons are removed after a while; the counts above stay.",
+        "why-passed-over": "Why these people were passed over",
+        "nothing-written": "Nothing has been written yet.",
+        "message-note": "This is only a view: nothing is sent and nothing is billed."
       }
     },
     "ugc": {
@@ -14356,6 +15302,9 @@
             },
             "reported-only": {
               "label": "Reported only"
+            },
+            "label": {
+              "label": "Label"
             }
           },
           "columns": {
@@ -14414,11 +15363,11 @@
         },
         "detail": {
           "actions": {
-            "official-reply": {
-              "label": "Official reply"
-            },
             "decide": {
               "label": "Decide"
+            },
+            "official-reply": {
+              "label": "Official reply"
             }
           },
           "more": {
@@ -14431,7 +15380,17 @@
             },
             "open-the-author": {
               "label": "Open the author"
+            },
+            "open-the-entry": {
+              "label": "Open the entry in the panel"
+            },
+            "parent-comment": {
+              "label": "Parent comment"
             }
+          },
+          "callout": {
+            "title": "This was reported",
+            "body": "If you approve it, {count, plural, one {the open report is} other {all # open reports are}} settled and kept as history. The count starts again from the next report."
           },
           "tabs": {
             "post-and-thread": {
@@ -14450,6 +15409,10 @@
               },
               "label": "Post and thread",
               "main": {
+                "the-author-kept-this-private": {
+                  "title": "The author kept this private",
+                  "body": "Only the author can make it public. Your approval does not show it on the site either."
+                },
                 "post": {
                   "title": "Post",
                   "rows": {
@@ -14467,6 +15430,9 @@
                     }
                   }
                 },
+                "attachment": {
+                  "title": "Attachment"
+                },
                 "thread-any-status": {
                   "title": "Thread (any status)"
                 }
@@ -14476,7 +15442,7 @@
               "label": "Reports",
               "main": {
                 "table": {
-                  "note": "Reports cannot be closed or dismissed.",
+                  "note": "Reports are not closed one by one; approving the post settles every open one.",
                   "columns": {
                     "r": {
                       "label": "Reason"
@@ -14486,6 +15452,14 @@
                     },
                     "at": {
                       "label": "When"
+                    },
+                    "st": {
+                      "label": "State"
+                    }
+                  },
+                  "rowActions": {
+                    "see-the-reporter": {
+                      "label": "See the account"
                     }
                   }
                 }
@@ -14540,11 +15514,11 @@
               "options": {
                 "approve": {
                   "label": "Approve",
-                  "description": "Shown on the page"
+                  "description": "Shown on the page; its open reports are settled"
                 },
                 "reject": {
                   "label": "Reject",
-                  "description": "Not shown"
+                  "description": "Not shown; replies under it are hidden too"
                 },
                 "spam": {
                   "label": "Spam",
@@ -14555,14 +15529,33 @@
             },
             "note": {
               "label": "Note to the author",
-              "help": "Up to 500 characters. The note is kept with the decision and may reach the author."
+              "help": "Up to 500 characters. Replaces the earlier note; left empty, it erases it."
             }
           },
           "title": "Decide on this comment",
+          "callout": {
+            "body": "The author is emailed, if there is an address, when a post is approved or rejected. For spam nothing is sent. Written to the audit log."
+          },
           "confirm": {
             "label": "Save decision"
           },
           "toast": "Decision saved"
+        },
+        "spam": {
+          "fields": {
+            "note": {
+              "label": "Note",
+              "help": "Optional. It is not sent to the author, but they see it if they take a copy of their data."
+            }
+          },
+          "title": "Mark this as spam?",
+          "callout": {
+            "body": "Nothing is sent to the author. The post stays off the site."
+          },
+          "confirm": {
+            "label": "Mark as spam"
+          },
+          "toast": "Marked as spam"
         },
         "reply": {
           "fields": {
@@ -14579,12 +15572,12 @@
             },
             "bodySource": {
               "label": "Reply",
-              "help": "1 to 20,000 characters."
+              "help": "1 to 20,000 characters. Published at once, approved and marked official, without your name."
             }
           },
           "title": "Official store reply",
           "callout": {
-            "body": "Once published, the panel cannot edit or delete an official reply."
+            "body": "An official reply cannot be edited or deleted, but it can be hidden. A reply under a review is shown on the site too."
           },
           "confirm": {
             "label": "Publish reply"
@@ -14652,7 +15645,19 @@
         "count-total": "{count, plural, one {# post} other {# posts}}",
         "count-waiting": "{count, plural, other {# waiting for review}}",
         "count-profiles": "{count, plural, one {# profile} other {# profiles}}",
-        "count-profiles-waiting": "{count, plural, other {# waiting}}"
+        "count-profiles-waiting": "{count, plural, other {# waiting}}",
+        "report-open": "Open",
+        "report-settled": "Settled by approval",
+        "author-private": "Private by author",
+        "no-attachment": "Nothing is attached.",
+        "attachment-body": "Opens by a short-lived private link.",
+        "private-open": "Open the attachment",
+        "private-refused": "The attachment was not opened",
+        "private-blocked": "The browser did not open a new tab. Allow this panel to open windows, then try again.",
+        "private-unopenable": "The link the server gave cannot be opened.",
+        "filter-label": "Label",
+        "still-shown": "Still shown",
+        "reported": "Reported"
       }
     },
     "ugc-reported": {
@@ -14666,6 +15671,9 @@
             },
             "kind": {
               "label": "Kind"
+            },
+            "label": {
+              "label": "Label"
             }
           },
           "columns": {
@@ -14729,6 +15737,9 @@
             },
             "decide": {
               "label": "Decide"
+            },
+            "official-reply-2": {
+              "label": "Official reply"
             }
           },
           "more": {
@@ -14741,7 +15752,17 @@
             },
             "open-the-author": {
               "label": "Open the author"
+            },
+            "open-the-entry": {
+              "label": "Open the entry in the panel"
+            },
+            "parent-comment": {
+              "label": "Parent comment"
             }
+          },
+          "callout": {
+            "title": "This was reported",
+            "body": "If you approve it, {count, plural, one {the open report is} other {all # open reports are}} settled and kept as history. The count starts again from the next report."
           },
           "tabs": {
             "post-and-thread": {
@@ -14760,6 +15781,10 @@
               },
               "label": "Post and thread",
               "main": {
+                "the-author-kept-this-private": {
+                  "title": "The author kept this private",
+                  "body": "Only the author can make it public. Your approval does not show it on the site either."
+                },
                 "post": {
                   "title": "Post",
                   "rows": {
@@ -14777,6 +15802,9 @@
                     }
                   }
                 },
+                "attachment": {
+                  "title": "Attachment"
+                },
                 "thread-any-status": {
                   "title": "Thread (any status)"
                 }
@@ -14786,7 +15814,7 @@
               "label": "Reports",
               "main": {
                 "table": {
-                  "note": "Reports cannot be closed or dismissed.",
+                  "note": "Reports are not closed one by one; approving the post settles every open one.",
                   "columns": {
                     "r": {
                       "label": "Reason"
@@ -14796,6 +15824,14 @@
                     },
                     "at": {
                       "label": "When"
+                    },
+                    "st": {
+                      "label": "State"
+                    }
+                  },
+                  "rowActions": {
+                    "see-the-reporter": {
+                      "label": "See the account"
                     }
                   }
                 }
@@ -14811,11 +15847,11 @@
               "options": {
                 "approve": {
                   "label": "Approve",
-                  "description": "Shown on the page"
+                  "description": "Shown on the page; its open reports are settled"
                 },
                 "reject": {
                   "label": "Reject",
-                  "description": "Not shown"
+                  "description": "Not shown; replies under it are hidden too"
                 },
                 "spam": {
                   "label": "Spam",
@@ -14826,14 +15862,33 @@
             },
             "note": {
               "label": "Note to the author",
-              "help": "Up to 500 characters. The note is kept with the decision and may reach the author."
+              "help": "Up to 500 characters. Replaces the earlier note; left empty, it erases it."
             }
           },
           "title": "Decide on this comment",
+          "callout": {
+            "body": "The author is emailed, if there is an address, when a post is approved or rejected. For spam nothing is sent. Written to the audit log."
+          },
           "confirm": {
             "label": "Save decision"
           },
           "toast": "Decision saved"
+        },
+        "spam": {
+          "fields": {
+            "note": {
+              "label": "Note",
+              "help": "Optional. It is not sent to the author, but they see it if they take a copy of their data."
+            }
+          },
+          "title": "Mark this as spam?",
+          "callout": {
+            "body": "Nothing is sent to the author. The post stays off the site."
+          },
+          "confirm": {
+            "label": "Mark as spam"
+          },
+          "toast": "Marked as spam"
         },
         "reply": {
           "fields": {
@@ -14850,12 +15905,12 @@
             },
             "bodySource": {
               "label": "Reply",
-              "help": "1 to 20,000 characters."
+              "help": "1 to 20,000 characters. Published at once, approved and marked official, without your name."
             }
           },
           "title": "Official store reply",
           "callout": {
-            "body": "Once published, the panel cannot edit or delete an official reply."
+            "body": "An official reply cannot be edited or deleted, but it can be hidden. A reply under a review is shown on the site too."
           },
           "confirm": {
             "label": "Publish reply"
@@ -14894,7 +15949,19 @@
         "likes": "{likes, number} / {dislikes, number}",
         "posts": "{count, plural, one {one post} other {# posts}}",
         "count-total": "{count, plural, one {# reported post} other {# reported posts}}",
-        "count-still-shown": "{count, plural, other {# still shown}}"
+        "count-still-shown": "{count, plural, other {# still shown}}",
+        "report-open": "Open",
+        "report-settled": "Settled by approval",
+        "author-private": "Private by author",
+        "no-attachment": "Nothing is attached.",
+        "attachment-body": "Opens by a short-lived private link.",
+        "private-open": "Open the attachment",
+        "private-refused": "The attachment was not opened",
+        "private-blocked": "The browser did not open a new tab. Allow this panel to open windows, then try again.",
+        "private-unopenable": "The link the server gave cannot be opened.",
+        "filter-label": "Label",
+        "still-shown": "Still shown",
+        "reported": "Reported"
       }
     },
     "inventory": {
@@ -14951,6 +16018,18 @@
               "label": "Sale window"
             }
           },
+          "more": {
+            "stock-locations": {
+              "label": "Stock locations"
+            },
+            "refresh-figures": {
+              "label": "Refresh figures",
+              "toast": "Figures refreshed"
+            },
+            "movement-kinds": {
+              "label": "Movement kinds"
+            }
+          },
           "rowActions": {
             "this-product-s-units": {
               "label": "This product’s units"
@@ -14976,6 +16055,14 @@
             "retire-variant": {
               "label": "Retire variant"
             }
+          },
+          "bulk": {
+            "count-these-in-a-stocktake": {
+              "label": "Count these in a stocktake"
+            }
+          },
+          "callout": {
+            "body": "A unit without a low-stock threshold is never “low”, and that filter never finds it."
           },
           "empty": {
             "title": "No units yet",
@@ -15005,6 +16092,11 @@
             },
             "av": {
               "label": "Availability"
+            }
+          },
+          "more": {
+            "refresh-figures": {
+              "label": "Refresh figures"
             }
           },
           "rowActions": {
@@ -15257,6 +16349,11 @@
               "label": "Retired since"
             }
           },
+          "more": {
+            "refresh": {
+              "label": "Refresh"
+            }
+          },
           "rowActions": {
             "what-it-holds": {
               "label": "What it holds"
@@ -15400,6 +16497,11 @@
             },
             "c": {
               "label": "Closed"
+            }
+          },
+          "more": {
+            "refresh": {
+              "label": "Refresh"
             }
           },
           "rowActions": {
@@ -16170,7 +17272,9 @@
         "cost-note": "The cost shows only to someone allowed to see costs.",
         "any-kind": "Any kind",
         "reasons-elsewhere": "The reasons are shared by every organisation and are changed from the instance’s own.",
-        "system-stays-on": "A system reason cannot be switched off; only renamed."
+        "system-stays-on": "A system reason cannot be switched off; only renamed.",
+        "count-chosen": "{count, plural, one {Only the unit you chose goes} other {Only the {count, number} units you chose go}} into this stocktake.",
+        "units-chosen": "{count, plural, one {{count, number} unit} other {{count, number} units}}"
       }
     },
     "shipping": {
@@ -20871,7 +21975,8 @@
         "coupon-which": "Which code",
         "dropped-title": "Changed since you last looked",
         "dropped-total": "The total has changed; tell the customer.",
-        "return-action": "Record money given back"
+        "return-action": "Record money given back",
+        "catalogue-price-only": "The catalogue’s price. Another one is set by somebody who may discount orders."
       }
     },
     "order-workflow": {
@@ -21420,12 +22525,16 @@
       "title": "Cases",
       "views": {
         "list": {
+          "subtitle": "To see another organisation’s cases, switch to it.",
           "filters": {
             "type": {
               "label": "Type"
             },
             "submitted": {
-              "label": "Created"
+              "label": "Submitted"
+            },
+            "label": {
+              "label": "Label"
             }
           },
           "search": "Search by tracking code",
@@ -21456,8 +22565,15 @@
             "open": {
               "label": "Open"
             },
+            "take-it": {
+              "label": "Take it",
+              "toast": "Case assigned to you"
+            },
             "assign-to": {
               "label": "Assign to…"
+            },
+            "move-to-a-status": {
+              "label": "Move to a status"
             }
           },
           "bulk": {
@@ -21487,6 +22603,10 @@
             }
           },
           "more": {
+            "take-it": {
+              "label": "Take it",
+              "toast": "Case assigned to you"
+            },
             "unassign": {
               "label": "Unassign",
               "toast": "Case unassigned"
@@ -21494,6 +22614,10 @@
             "open-the-applicant-s-account": {
               "label": "Open the applicant’s account"
             }
+          },
+          "callout": {
+            "title": "Waiting for the applicant",
+            "body": "The applicant can edit and submit again. Each time they do, they and the officers are told."
           },
           "tabs": {
             "answers": {
@@ -21515,6 +22639,9 @@
               },
               "label": "Answers",
               "main": {
+                "form-answers": {
+                  "title": "Form answers"
+                },
                 "documents": {
                   "title": "Documents",
                   "columns": {
@@ -21562,8 +22689,22 @@
         "assign": {
           "fields": {
             "assignee": {
+              "options": {
+                "nobody": {
+                  "label": "Nobody"
+                },
+                "sara-mohammadi": {
+                  "label": "Sara Mohammadi"
+                },
+                "amir-kazemi": {
+                  "label": "Amir Kazemi"
+                },
+                "ali-nouri": {
+                  "label": "Ali Nouri"
+                }
+              },
               "label": "Assignee",
-              "help": "Only people allowed to manage cases are accepted; the server refuses anyone else.",
+              "help": "The people who can work on this case.",
               "placeholder": "Nobody"
             }
           },
@@ -21577,11 +22718,26 @@
         "status": {
           "fields": {
             "status": {
+              "options": {
+                "draft": {
+                  "label": "draft"
+                },
+                "submitted": {
+                  "label": "submitted"
+                },
+                "needs-info": {
+                  "label": "needs_info",
+                  "description": "The current status"
+                },
+                "closed": {
+                  "label": "closed"
+                }
+              },
               "label": "New status"
             },
             "note": {
               "label": "Note for the applicant",
-              "help": "A note for the applicant."
+              "help": "The applicant reads this note on the case page, by email and in their inbox. Write internal notes as remarks."
             }
           },
           "title": "Move {name}",
@@ -21625,6 +22781,16 @@
             "label": "Download"
           },
           "toast": "File downloaded"
+        },
+        "docNotRecorded": {
+          "title": "“{name}” was not downloaded",
+          "callout": {
+            "body": "This document belongs to a person, and opening it could not be recorded, so it was not opened. Open it again in a moment."
+          },
+          "confirm": {
+            "label": "Try again"
+          },
+          "toast": "A new ticket is ready"
         }
       },
       "words": {
@@ -21643,7 +22809,16 @@
         "bulk-note": "Note",
         "bulk-label": "Label",
         "count-total": "{count, plural, one {# case} other {# cases}}",
-        "figure-waiting": "Waiting"
+        "figure-waiting": "Waiting",
+        "mine": "Assigned to me",
+        "filter-label": "Label",
+        "no-answers": "No answer was recorded",
+        "no-answer": "Not answered",
+        "yes": "Yes",
+        "no": "No",
+        "keys-title": "The questions’ names are not available",
+        "keys-body": "This case’s form could not be read, so the answers are shown by the key of each question.",
+        "ticket-note": "Each download mints a one-time ticket that works for you alone. The file is always downloaded, never shown here. One that is not checked yet, or is infected, does not open."
       }
     },
     "webhooks": {
@@ -22577,11 +23752,6 @@
         "private-blocked": "The browser did not open a new tab. Allow this panel to open windows, then try again."
       }
     },
-    "caseDocuments": {
-      "title": "Documents are reviewed inside each case",
-      "body": "The server lists documents only within one case, so there is no queue across cases. Open a case to approve or reject its documents.",
-      "action": "Open the cases"
-    },
     "payment-methods": {
       "title": "Payment methods",
       "views": {
@@ -22624,6 +23794,11 @@
             },
             "e": {
               "label": "On"
+            }
+          },
+          "more": {
+            "refresh": {
+              "label": "Refresh"
             }
           },
           "rowActions": {
@@ -22908,7 +24083,8 @@
         "register-server-ip": "This server’s address",
         "register-server-ip-how": "Ask whoever runs the server for its IP address",
         "register-domain": "The domain a payer comes back to",
-        "register-domain-how": "This instance’s API domain, unless you filled the return address"
+        "register-domain-how": "This instance’s API domain, unless you filled the return address",
+        "in-trash": "Trash"
       }
     },
     "collections": {
@@ -22938,6 +24114,11 @@
             },
             "updated": {
               "label": "Updated"
+            }
+          },
+          "more": {
+            "refresh": {
+              "label": "Refresh"
             }
           },
           "rowActions": {
@@ -26465,181 +27646,6 @@
         "percent": "Share",
         "totalCents": "Total"
       },
-      "widget": {
-        "users": {
-          "signups": {
-            "title": "New signups",
-            "description": "New customers over the selected range, with a per-day trend and delta."
-          },
-          "count": {
-            "title": "User count",
-            "description": "A single user count you can scope to admins, customers, or everyone."
-          },
-          "totals": {
-            "title": "Users at a glance",
-            "description": "Total, active, and admin account counts."
-          },
-          "recent_signups": {
-            "title": "Recent signups",
-            "description": "The newest customer accounts."
-          }
-        },
-        "security": {
-          "recent_logins": {
-            "title": "Recent logins",
-            "description": "The most recent sign-in attempts across accounts, with IP, device, and outcome."
-          },
-          "my_account": {
-            "title": "My account security",
-            "description": "Your last login, IP, and active sessions."
-          },
-          "failed_logins": {
-            "title": "Failed logins",
-            "description": "Failed sign-in attempts over the range, with a per-day trend and delta."
-          },
-          "lockouts": {
-            "title": "Account lockouts",
-            "description": "Soft account lockouts triggered over the selected range."
-          }
-        },
-        "sales": {
-          "revenue": {
-            "title": "Revenue",
-            "description": "Settled revenue over the range, in the default currency, with a prior-period delta."
-          },
-          "timeseries": {
-            "title": "Revenue trend",
-            "description": "Settled revenue per day over the range, in the default currency."
-          }
-        },
-        "orders": {
-          "by_status": {
-            "title": "Orders by status",
-            "description": "A count of orders in each status."
-          },
-          "recent": {
-            "title": "Recent orders",
-            "description": "The most recent orders."
-          }
-        },
-        "commerce": {
-          "rules": {
-            "title": "Commerce rules",
-            "description": "Per shop type: currency, tax behaviour, and misconfiguration warnings."
-          },
-          "tax_summary": {
-            "title": "Tax collected",
-            "description": "Net, tax and gross collected over the range, per currency."
-          },
-          "wallet": {
-            "title": "Wallet liability",
-            "description": "Outstanding store-credit balance owed to customers, per currency."
-          }
-        },
-        "leads": {
-          "unread": {
-            "title": "Unread leads",
-            "description": "Unread form submissions, with the count of new leads."
-          },
-          "recent": {
-            "title": "Recent leads",
-            "description": "The most recent form submissions, with status and IP."
-          }
-        },
-        "forms": {
-          "submissions_timeseries": {
-            "title": "Submissions trend",
-            "description": "Form submissions per day over the range."
-          }
-        },
-        "i18n": {
-          "coverage": {
-            "title": "Translation coverage",
-            "description": "Per-locale completeness across translatable content and reference data."
-          }
-        },
-        "content": {
-          "by_status": {
-            "title": "Content by status",
-            "description": "Draft, published, scheduled, and archived entry counts."
-          },
-          "recent_published": {
-            "title": "Recently published",
-            "description": "The most recently published entries."
-          }
-        },
-        "system": {
-          "readiness": {
-            "title": "System readiness",
-            "description": "Live database and cache health."
-          },
-          "notification_failures": {
-            "title": "Notification failures",
-            "description": "Failed deliveries over the range."
-          },
-          "model_spend": {
-            "title": "Model spend this month",
-            "description": "What this instance has spent with its external model provider so far this calendar month."
-          }
-        },
-        "kernel": {
-          "realtime": {
-            "title": "Live connections",
-            "description": "Open real-time connections across the instance."
-          }
-        },
-        "activity": {
-          "audit_feed": {
-            "title": "Recent activity",
-            "description": "The most recent admin actions from the audit log."
-          }
-        },
-        "cases": {
-          "open": {
-            "title": "Open cases",
-            "description": "Submitted cases not yet in a terminal status: the officer queue."
-          },
-          "pending_docs": {
-            "title": "Documents to review",
-            "description": "Uploaded case documents awaiting approval or rejection."
-          },
-          "recent": {
-            "title": "Recent cases",
-            "description": "The most recently opened cases, with tracking code and status."
-          }
-        },
-        "ugc": {
-          "pending": {
-            "title": "Awaiting moderation",
-            "description": "Reviews and comments waiting to be approved or rejected."
-          },
-          "recent": {
-            "title": "Recent reviews and comments",
-            "description": "The most recent reviews and comments, with status."
-          },
-          "top_reported": {
-            "title": "Most reported",
-            "description": "Approved posts carrying the most community reports."
-          }
-        }
-      },
-      "category": {
-        "users": "Users",
-        "security": "Security",
-        "sales": "Sales",
-        "leads": "Leads",
-        "content": "Content",
-        "system": "System",
-        "activity": "Activity",
-        "media": "Media",
-        "coupons": "Coupons",
-        "newsletter": "Newsletter",
-        "taxonomy": "Taxonomy",
-        "shipping": "Shipping",
-        "specs": "Specifications",
-        "cases": "Cases",
-        "ugc": "Comments and reviews"
-      },
       "check": {
         "database": "Database",
         "redis": "Cache"
@@ -26647,17 +27653,6 @@
       "delta": {
         "previous": "vs the previous {days, number} days",
         "new": "new"
-      },
-      "config": {
-        "role": {
-          "title": "Accounts",
-          "description": "Which accounts to count.",
-          "option": {
-            "ADMIN": "Admins",
-            "CUSTOMER": "Customers",
-            "all": "Everyone"
-          }
-        }
       },
       "browser-on": "{browser} on {system}",
       "nothing": "—"
@@ -27276,112 +28271,6 @@
         "run-why-partial": "Not every recipient received it.",
         "run-why-skipped": "It was not sent.",
         "schedules-of-report": "Schedules of this report",
-        "filter": {
-          "brandTermId": {
-            "help": "Narrow to one brand.",
-            "label": "Brand"
-          },
-          "campaign": {
-            "help": "Only one campaign. Left empty, it is the links followed with no campaign.",
-            "label": "Campaign"
-          },
-          "categoryTermId": {
-            "help": "Narrow to one category.",
-            "label": "Category"
-          },
-          "channelKind": {
-            "help": "Only one kind of channel, such as SMS.",
-            "label": "Channel kind"
-          },
-          "currency": {
-            "help": "One currency only; left empty, every currency is shown separately.",
-            "label": "Currency"
-          },
-          "currencyCode": {
-            "help": "One currency only. Figures are never converted.",
-            "label": "Currency"
-          },
-          "customerGroupKey": {
-            "help": "Only orders placed under one customer group.",
-            "label": "Customer group"
-          },
-          "entryId": {
-            "help": "Only one product.",
-            "label": "Product"
-          },
-          "eventKey": {
-            "help": "Only one event.",
-            "label": "Event"
-          },
-          "key": {
-            "help": "Only one short link.",
-            "label": "Short link"
-          },
-          "limit": {
-            "help": "How many rows to show at most.",
-            "label": "Rows"
-          },
-          "locale": {
-            "help": "Only one language.",
-            "label": "Language"
-          },
-          "maxDaysInStock": {
-            "help": "Items in stock at most this many days.",
-            "label": "At most, days in stock"
-          },
-          "maxPeriods": {
-            "help": "How many periods after the first the table runs across.",
-            "label": "Periods across"
-          },
-          "maxTotalMinor": {
-            "help": "Customers who spent at most this much, in the currency’s smallest unit.",
-            "label": "Highest total spend"
-          },
-          "maxUnitPriceMinor": {
-            "help": "The top of the price band, in the currency’s smallest unit.",
-            "label": "Highest unit price"
-          },
-          "measure": {
-            "help": "What the ranking is by. Both figures are always shown.",
-            "label": "Ranked by",
-            "option": {
-              "revenue": "Revenue",
-              "units": "Units sold"
-            }
-          },
-          "minDaysInStock": {
-            "help": "Items in stock at least this many days.",
-            "label": "At least, days in stock"
-          },
-          "minTotalMinor": {
-            "help": "Customers who spent at least this much, in the currency’s smallest unit.",
-            "label": "Lowest total spend"
-          },
-          "minUnitPriceMinor": {
-            "help": "The bottom of the price band, in the currency’s smallest unit.",
-            "label": "Lowest unit price"
-          },
-          "planKey": {
-            "help": "Only one plan.",
-            "label": "Plan"
-          },
-          "productUnitId": {
-            "help": "Narrow the cost side to one stock item.",
-            "label": "Stock item"
-          },
-          "provider": {
-            "help": "Only one provider.",
-            "label": "Provider"
-          },
-          "reasonKey": {
-            "help": "Only one return reason.",
-            "label": "Return reason"
-          },
-          "unusedOnly": {
-            "help": "Only the block types nobody has placed.",
-            "label": "Unused only"
-          }
-        },
         "count-total": "{count, plural, one {# report} other {# reports}}",
         "count-schedules": "{count, plural, one {# schedule} other {# schedules}}",
         "figure-on": "On",
@@ -30191,28 +31080,6 @@
         "pick-list-first-rows": "Choose a list first; its filters appear here.",
         "no-filters": "This list has no filters; every row you may see goes into the file.",
         "any": "Any",
-        "row-filter-action": "Action",
-        "row-filter-targetType": "Target type",
-        "row-filter-actorId": "Actor id",
-        "row-filter-createdFrom": "Created from",
-        "row-filter-createdTo": "Created to",
-        "row-filter-typeKey": "Content type",
-        "row-filter-locale": "Language",
-        "row-filter-status": "Status",
-        "row-filter-updatedFrom": "Updated from",
-        "row-filter-updatedTo": "Updated to",
-        "row-filter-enabled": "Enabled",
-        "row-filter-provenance": "Provenance",
-        "row-filter-matchKind": "Match kind",
-        "row-filter-priceList": "Price list",
-        "row-filter-currency": "Currency",
-        "row-filter-paidFrom": "Paid from",
-        "row-filter-paidTo": "Paid to",
-        "row-filter-kind": "Kind",
-        "row-filter-location": "Location",
-        "row-filter-productUnit": "Product unit",
-        "row-filter-retired": "Retired",
-        "row-filter-formId": "Form",
         "count-total": "{count, plural, one {# job} other {# jobs}}",
         "count-running": "{count, plural, other {# running}}",
         "count-presets": "{count, plural, one {# column set} other {# column sets}}",
@@ -30972,9 +31839,9 @@
         "best-effort-sub": "Each row on its own; bad rows are left out.",
         "apply-dry-title": "What will be written",
         "apply-created": "{n, number} new records",
-        "apply-updated": "{n, number} records change",
-        "apply-skipped": "{n, number} rows unchanged",
-        "apply-errors": "{n, number} rows with errors left out",
+        "apply-updated": "{n, plural, one {# record changes} other {# records change}}",
+        "apply-skipped": "{n, plural, one {# row} other {# rows}} unchanged",
+        "apply-errors": "{n, plural, one {# row} other {# rows}} with errors left out",
         "apply-nothing": "With these errors, all-or-nothing would write nothing.",
         "apply-warn": "There is no undo. Old values stay in each record’s history.",
         "applied": "Applied",
@@ -31140,6 +32007,7 @@
         "stop-either": "If this file is written row by row, the rows already written stay and the rest is not tried. If it is all or nothing, nothing is written.",
         "stopped-preview": "Nothing was written",
         "stopped-preview-body": "The file is still here; you do not need to upload it again.",
+        "check-refused": "The file was not checked",
         "check-ended": "The check did not finish",
         "check-ended-body": "Nothing is written and the file is still here. Check it again.",
         "stopped-title": "{count, plural, one {# row was written and stays} other {# rows were written and stay}}",
@@ -31179,13 +32047,8 @@
       "title": "Storage",
       "views": {
         "overview": {
-          "title": "File storage",
-          "subtitle": "Where files are kept, whether each location answers, and moving files from one location to another.",
-          "actions": {
-            "migrations": {
-              "label": "Migrations"
-            }
-          }
+          "title": "Storage",
+          "subtitle": "Where files are kept, whether each location answers, and moving files from one location to another."
         },
         "migrations": {
           "title": "Migrations",
@@ -31269,21 +32132,33 @@
         "mirror": "Mirror location",
         "mirror-help": "Every file written or deleted from now on is written or deleted here too. It copies nothing written before, and it is never a public location, because private files reach it as well. While it is set, uploads are a little slower.",
         "locations": "Locations",
-        "locations-body": "The locations set in the panel and those that come from the server’s settings. Test writes, finds and deletes a test file.",
         "configured-failed": "The panel’s own location settings could not be read, so they cannot be edited for now. The rest of the page is current.",
         "column": {
-          "name": "Name",
-          "kind": "Kind",
-          "source": "Set in",
-          "readable": "Access",
-          "answers": "Answers",
+          "name": "Location",
+          "source": "Defined in",
+          "answers": "State",
           "files": "Files",
           "actions": "Actions",
+          "used-as": "Used as",
           "kind-of-file": "Kind of file",
           "rows": "Rows",
           "private-rows": "Private",
-          "used-by": "Upload policies"
+          "used-by": "Upload policies",
+          "route": "From and to",
+          "status": "Status",
+          "started": "Started"
         },
+        "all-locations": "Every location",
+        "fact-new": "New files go to",
+        "fact-private": "Private files go to",
+        "fact-unrecorded": "Rows with no location",
+        "not-on-server": "Its settings are not on the server",
+        "files-by-kind": "Files by kind",
+        "files-at": "Files in “{name}”",
+        "files-at-body": "The number of rows that name this location.",
+        "active-chip": "Active: {name}",
+        "down-chip": "{count, plural, one {# location is down} other {# locations are down}}",
+        "active-note": "The active location is not chosen here: it changes when a move set to switch to its target completes. Locations from the server’s settings are changed only on the server.",
         "kind": {
           "disk": "Server disk",
           "s3": "S3 bucket"
@@ -31300,16 +32175,12 @@
         },
         "public": "Public",
         "private-bucket": "Private",
-        "reachable": "Answered",
+        "reachable": "Answers",
         "unreachable": "No answer",
-        "no-files": "No files",
         "new-location": "New location",
         "test": "Test",
-        "test-name": "Test {name}",
         "edit": "Edit",
-        "edit-name": "Edit {name}",
         "remove": "Remove",
-        "remove-name": "Remove {name}",
         "kept-holds": "A location that holds files cannot be removed. Move its files with a migration first.",
         "remove-title": "Remove “{name}”?",
         "remove-body": "Its settings and access keys are removed from the panel. No file in the bucket is deleted.",
@@ -31367,7 +32238,6 @@
         "credentials-set": "Keys are set (key fingerprint: {fingerprint}). Left empty, they stay. To change them, fill in both.",
         "unrecorded-title": "{count, plural, one {# row records} other {# rows record}} no location yet",
         "unrecorded-body": "Until the server’s upgrade (quarkino upgrade) has run once, no migration starts and no source is cleared.",
-        "latest": "Latest migration",
         "route": "{source} to {target}",
         "rows-moved": "{moved, number} of {total, number} rows moved",
         "rows-moved-short": "{moved, number} of {total, number}",
@@ -31472,7 +32342,1914 @@
         "switched-nothing": "This move did not switch the active location.",
         "switched-anyway": "The active location was switched before it ended this way: new files go to {to}.",
         "f-active-now": "Active location now",
-        "why-failed": "Why each file failed is not in the panel; only the last error is."
+        "why-failed": "Why each file failed is not in the panel; only the last error is.",
+        "moves": "Moves, newest first"
+      }
+    },
+    "people": {
+      "title": "People",
+      "views": {
+        "list": {
+          "subtitle": "People who did something with this organisation themselves: ordered, wrote, or accepted an invitation. Nothing is edited here.",
+          "actions": {
+            "export": {
+              "label": "Export"
+            }
+          },
+          "search": "Search by name, email or phone",
+          "columns": {
+            "name": {
+              "label": "Name"
+            },
+            "email": {
+              "label": "Email held here"
+            },
+            "phone": {
+              "label": "Phone held here"
+            },
+            "rel": {
+              "label": "Related by"
+            },
+            "orders": {
+              "label": "Orders"
+            },
+            "first": {
+              "label": "First contact"
+            },
+            "last": {
+              "label": "Last contact"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            }
+          },
+          "empty": {
+            "title": "Nobody has dealt with this organisation yet",
+            "body": "Anyone who orders, writes or accepts an invitation appears here at once."
+          }
+        },
+        "detail": {
+          "title": "Person",
+          "tabs": {
+            "overview": {
+              "side": {
+                "in-this-organisation": {
+                  "title": "In this organisation"
+                },
+                "this-organisation-s-notes": {
+                  "title": "This organisation’s notes"
+                },
+                "nothing-to-edit-here": {
+                  "title": "Nothing to edit here",
+                  "body": "A new email, a merge or an erasure is done by the person, or by an operator of the instance."
+                },
+                "no-address-in-this-organisation-s-records": {
+                  "title": "No address in this organisation’s records",
+                  "body": "If they order later, or give this organisation an address, it appears here."
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "stats": {
+                  "items": {
+                    "orders-here": {
+                      "label": "Orders here"
+                    },
+                    "spent-here": {
+                      "label": "Spent here"
+                    },
+                    "last-paid": {
+                      "label": "Last paid"
+                    }
+                  }
+                },
+                "how-to-reach-them-as-held-here": {
+                  "title": "How to reach them, as held here",
+                  "rows": {
+                    "first-name": {
+                      "label": "First name"
+                    },
+                    "last-name": {
+                      "label": "Last name"
+                    },
+                    "email": {
+                      "label": "Email"
+                    },
+                    "phone": {
+                      "label": "Phone"
+                    }
+                  }
+                },
+                "how-they-are-related": {
+                  "title": "How they are related",
+                  "columns": {
+                    "k": {
+                      "label": "Related by"
+                    },
+                    "f": {
+                      "label": "First"
+                    },
+                    "l": {
+                      "label": "Last"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "export": {
+          "fields": {
+            "fmt": {
+              "options": {
+                "csv": {
+                  "label": "CSV"
+                },
+                "xlsx": {
+                  "label": "XLSX"
+                }
+              },
+              "label": "Format"
+            },
+            "cols": {
+              "options": {
+                "customer-since": {
+                  "label": "Customer since"
+                },
+                "last-seen-here": {
+                  "label": "Last seen here"
+                },
+                "relations": {
+                  "label": "Relations"
+                },
+                "orders": {
+                  "label": "Orders"
+                }
+              },
+              "label": "Columns"
+            },
+            "personal": {
+              "options": {
+                "first-name": {
+                  "label": "First name"
+                },
+                "last-name": {
+                  "label": "Last name"
+                },
+                "email": {
+                  "label": "Email"
+                },
+                "phone": {
+                  "label": "Phone"
+                }
+              },
+              "label": "Personal columns",
+              "help": "These columns need a reason."
+            },
+            "reason": {
+              "label": "Reason",
+              "help": "3 to 500 characters; written in the audit log."
+            }
+          },
+          "title": "Export the organisation’s people",
+          "body": "Everyone this search shows, one row each. The name, email and phone are the ones this organisation recorded.",
+          "confirm": {
+            "label": "Build the file"
+          },
+          "toast": "Queued; it will be ready under Exports"
+        }
+      },
+      "words": {
+        "count-total": "{count, plural, one {# person} other {# people}}",
+        "unnamed": "Unnamed account",
+        "no-address-here": "No address here",
+        "no-phone-here": "No phone here",
+        "kinds": "{count, plural, one {# kind of contact} other {# kinds of contact}}",
+        "nothing-spent": "Nothing spent yet",
+        "never-paid": "Never paid",
+        "no-notes": "This organisation has no note about them.",
+        "no-relations": "No contact is recorded.",
+        "orders": "Orders",
+        "orders-hint": "The orders list, this person only",
+        "submissions": "Form submissions",
+        "cases": "Cases",
+        "open": "Open",
+        "nothing-to-open": "You have no access to orders, submissions or cases.",
+        "export-none": "This export is not open to you.",
+        "relation": {
+          "commerce": {
+            "orders": "Orders",
+            "reservations": "Item held in a cart",
+            "waitlist": "Waiting for stock"
+          },
+          "engagement": {
+            "submissions": "Form",
+            "cases": "Case",
+            "posts": "Review"
+          },
+          "helpdesk": {
+            "messages": "Helpdesk message"
+          },
+          "kernel": {
+            "members": "Member",
+            "introductions": "Entered by a colleague"
+          }
+        }
+      }
+    },
+    "languages": {
+      "title": "Languages",
+      "views": {
+        "list": {
+          "title": "Languages",
+          "subtitle": "Which languages the instance answers in, and which one when nobody asked. Developer tier only.",
+          "actions": {
+            "reload": {
+              "label": "Reload"
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "impact": {
+          "title": "Make {language} the default language?",
+          "body": "Anyone who has not chosen a language is answered in this one from the next request. The site’s default language changes too.",
+          "confirm": {
+            "label": "Make default"
+          },
+          "toast": "{language} is now the default"
+        },
+        "save": {
+          "title": "Save the languages",
+          "callout": {
+            "body": "If a colleague saves at the same time, the last save wins. The change is seen from the next request."
+          },
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Languages saved"
+        },
+        "units": {
+          "title": "{language} ({code}) coverage",
+          "confirm": {
+            "label": "Close"
+          }
+        }
+      },
+      "words": {
+        "on-count": "{count, number} on",
+        "default-is": "Default: {language}",
+        "about": "The enabled languages and the default are saved together. Switching a language off deletes nothing: its content stays and comes back when you switch it on.",
+        "known": "Languages this instance knows",
+        "language": "Language",
+        "code": "Code",
+        "source": "Source",
+        "coverage": "Message coverage",
+        "default": "Default",
+        "on": "On",
+        "rtl": "Right to left",
+        "ltr": "Left to right",
+        "fallback": "the fallback",
+        "source-kernel": "Kernel",
+        "source-directory": "Directory",
+        "source-module": "Module {module}",
+        "translated": "{translated, number} of {keys, number}",
+        "units-of": "{language}: coverage by unit",
+        "make-default": "Make it the default",
+        "held": "The default stays on. Make another language the default first.",
+        "coverage-note": "Coverage counts the system’s own messages, not your content. A message a language lacks is answered in {fallback}, even when that language is off.",
+        "need-another": "Need another language?",
+        "unknown-title": "A language the build does not know is not listed",
+        "unknown-body": "Add its files to the languages folder and restart the instance.",
+        "sentences-title": "The system’s own sentences",
+        "sentences-body": "Reword any of them on the Messages page.",
+        "open-messages": "Messages",
+        "unsaved": "{count, plural, one {# unsaved change} other {# unsaved changes}}",
+        "discard": "Discard",
+        "save": "Save languages",
+        "changes": "What changes",
+        "no-changes": "The languages are like this already; there is nothing to save.",
+        "goes-on": "{language} is switched on",
+        "goes-on-missing": "{language} is switched on; {count, plural, one {# of its messages still comes} other {# of its messages still come}} in {fallback}",
+        "goes-off": "{language} is switched off; people whose account language it is see {default}. Its content and people’s choices are kept.",
+        "default-stays": "The default stays {language}",
+        "left-out": "{without, number} of {groups, number} {type} have no {language} version. Readers asking for a language they lack will get nothing.",
+        "impact": "What is left without a fallback",
+        "kind": "Type",
+        "total": "Total",
+        "without": "Without {language}",
+        "not-counted": "Not counted",
+        "type": {
+          "entry": "entries",
+          "document": "documents"
+        },
+        "impact-note": "A count of this moment; it does not block the change. An organisation with a default language of its own keeps it.",
+        "impact-pending": "Switches you changed and did not save are not sent with this.",
+        "units-translated": "Translated",
+        "units-fallback": "Answered in {fallback}",
+        "each-unit": "Each unit",
+        "units-note": "Complete the missing units in the language files, or write single sentences on the Messages page."
+      }
+    },
+    "messages": {
+      "title": "System messages",
+      "views": {
+        "list": {
+          "title": "System messages",
+          "subtitle": "The sentences the system says by itself: a refusal, an email subject, the name of a status. You can replace any of them with your own.",
+          "actions": {
+            "reload": {
+              "label": "Reload"
+            }
+          },
+          "filters": {
+            "unit": {
+              "label": "Unit"
+            },
+            "state": {
+              "label": "State"
+            }
+          },
+          "search": "Search the key and every text",
+          "columns": {
+            "eff": {
+              "label": "What readers see"
+            },
+            "en": {
+              "label": "English base"
+            },
+            "base": {
+              "label": "Base in this language"
+            },
+            "s": {
+              "label": "State"
+            },
+            "by": {
+              "label": "Last changed by"
+            }
+          },
+          "rowActions": {
+            "open-and-write": {
+              "label": "Open and write"
+            },
+            "use-the-system-s": {
+              "label": "Use the system’s"
+            }
+          },
+          "empty": {
+            "title": "No message found",
+            "body": "Type the words you saw on the screen. Look in another language too."
+          }
+        },
+        "message": {
+          "title": "{name}",
+          "subtitle": "Persian · unit commerce · last changed by Sara Mohammadi",
+          "side": {
+            "the-base-changed-after-you-wrote-this": {
+              "title": "The base changed after you wrote this",
+              "body": "Your sentence is still shown. Check that it says what the new base means, then save it again to clear the mark."
+            },
+            "readers-are-seeing-the-base": {
+              "title": "Readers are seeing the base",
+              "body": "Your sentence’s placeholders do not match the base. Until you fix them, the system’s own text is shown."
+            },
+            "this-sentence-is-said-nowhere-any-more": {
+              "title": "This sentence is said nowhere any more",
+              "body": "The system no longer has this key. Your sentence is not read, and can be removed."
+            },
+            "it-shows-at-once": {
+              "title": "It shows at once",
+              "body": "A saved sentence reaches every reader within two seconds; later emails say it too."
+            },
+            "history": {
+              "title": "History"
+            }
+          },
+          "more": {
+            "use-the-system-s": {
+              "label": "Use the system’s"
+            }
+          },
+          "sections": {
+            "the-system-s-text": {
+              "title": "The system’s text",
+              "fields": {
+                "en": {
+                  "label": "English (what it must mean)"
+                },
+                "base": {
+                  "label": "In this language"
+                },
+                "effective": {
+                  "label": "What readers see now"
+                }
+              }
+            },
+            "your-sentence": {
+              "title": "Your sentence",
+              "fields": {
+                "message": {
+                  "label": "Text",
+                  "help": "Up to 1,000 characters, no HTML marks."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save the sentence",
+            "toast": "Saved; seen everywhere within two seconds"
+          }
+        }
+      },
+      "dialogs": {
+        "remove": {
+          "title": "Use the system’s sentence?",
+          "body": "Your sentence is removed and the base in this language is shown everywhere again. Yours stays in the history and can be restored.",
+          "confirm": {
+            "label": "Use the system’s"
+          },
+          "toast": "The system’s text is back"
+        }
+      },
+      "words": {
+        "language": "Language",
+        "language-help": "Not finding a message? Look in another language too. The panel’s own buttons and titles are not here.",
+        "count": "{count, plural, one {# message} other {# messages}}",
+        "summary": "{overrides, number} overridden in every language: {outdated, number} outdated, {orphaned, number} orphaned, {invalid, number} invalid",
+        "state-base": "System’s own",
+        "state-overridden": "Overridden",
+        "state-outdated": "Outdated",
+        "state-orphaned": "Orphaned",
+        "state-invalid": "Invalid",
+        "gone": "Gone",
+        "shown-nowhere": "Shown nowhere",
+        "falls-back": "None; falls back to English",
+        "unknown-person": "Not known",
+        "placeholders": "Placeholders it must keep",
+        "no-placeholders": "This sentence has none.",
+        "insert": "Insert {name}",
+        "missing": "{name} is not in the text",
+        "placeholders-help": "A placeholder is where the system puts the real value. Press one to insert it. Their order does not matter.",
+        "orphan-held": "The key is gone, so its sentence cannot be changed.",
+        "history-by": "{name}: {what}",
+        "history-system": "The system",
+        "history-none": "Nothing recorded yet",
+        "history-hidden": "Your role may not read the audit log",
+        "restore-note": "Any earlier text can be restored, if it still fits the base.",
+        "open-history": "Earlier texts"
+      }
+    },
+    "case-documents": {
+      "title": "Document reviews",
+      "views": {
+        "list": {
+          "subtitle": "Documents of every case of this organisation. Waiting ones come oldest first, the others newest first.",
+          "actions": {
+            "upload-policies": {
+              "label": "Upload policies"
+            }
+          },
+          "filters": {
+            "document-label": {
+              "label": "Document label"
+            }
+          },
+          "columns": {
+            "doc": {
+              "label": "Document"
+            },
+            "case": {
+              "label": "Case"
+            },
+            "owner": {
+              "label": "Applicant"
+            },
+            "st": {
+              "label": "Status"
+            },
+            "at": {
+              "label": "Uploaded"
+            }
+          },
+          "rowActions": {
+            "open-the-file": {
+              "label": "Open the file"
+            },
+            "approve": {
+              "label": "Approve",
+              "toast": "Approved; the applicant was told"
+            },
+            "reject-with-a-note": {
+              "label": "Reject with a note"
+            },
+            "open-the-case": {
+              "label": "Open the case"
+            }
+          },
+          "bulk": {
+            "approve": {
+              "label": "Approve"
+            },
+            "reject": {
+              "label": "Reject"
+            }
+          },
+          "callout": {
+            "body": "Applicants can send only what the upload policy for attachments allows: out of the box documents (PDF, Word, Excel and the like), not photographs."
+          },
+          "empty": {
+            "title": "No document is waiting",
+            "body": "When an applicant uploads a paper, it appears here."
+          }
+        }
+      },
+      "dialogs": {
+        "review": {
+          "fields": {
+            "status": {
+              "options": {
+                "approve": {
+                  "label": "Approve"
+                },
+                "reject": {
+                  "label": "Reject"
+                }
+              },
+              "label": "Decision"
+            },
+            "note": {
+              "label": "Note for the applicant",
+              "help": "Needed to reject; the applicant sees it by email and on the case page."
+            }
+          },
+          "title": "{name} · {code}",
+          "callout": {
+            "body": "A decision can be changed later, but not back to pending. Saving the same decision again for this document sends no new notice."
+          },
+          "confirm": {
+            "label": "Save decision"
+          },
+          "toast": "Decision saved"
+        },
+        "download": {
+          "title": "Download “{name}”",
+          "confirm": {
+            "label": "Download"
+          },
+          "toast": "File downloaded"
+        },
+        "docNotRecorded": {
+          "title": "“{name}” was not downloaded",
+          "callout": {
+            "body": "This document belongs to a person, and opening it could not be recorded, so it was not opened. Open it again in a moment."
+          },
+          "confirm": {
+            "label": "Try again"
+          },
+          "toast": "A new ticket is ready"
+        }
+      },
+      "words": {
+        "count-pending": "{count, plural, one {# document waiting} other {# documents waiting}}",
+        "tab-pending": "Pending",
+        "tab-approved": "Approved",
+        "tab-rejected": "Rejected",
+        "tab-any": "All",
+        "doc-pending": "Pending",
+        "doc-approved": "Approved",
+        "doc-rejected": "Rejected",
+        "bulk-note": "Note (for all)",
+        "documents": "{count, plural, one {one document} other {# documents}}",
+        "no-case": "No case",
+        "ticket-note": "Each download mints a one-time ticket that works for you alone. The file is always downloaded, never shown here. One that is not checked yet, or is infected, does not open."
+      }
+    },
+    "helpdesk": {
+      "title": "Helpdesk",
+      "views": {
+        "desk": {
+          "title": "Helpdesk",
+          "actions": {
+            "ticket-for-a-customer": {
+              "label": "Ticket for a customer"
+            }
+          }
+        },
+        "ticket": {
+          "title": "Helpdesk",
+          "actions": {
+            "ticket-for-a-customer": {
+              "label": "Ticket for a customer"
+            }
+          }
+        },
+        "table": {
+          "title": "All conversations",
+          "filters": {
+            "open": {
+              "label": "Open"
+            },
+            "team": {
+              "label": "Team"
+            },
+            "assignee": {
+              "label": "Assignee"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "priority": {
+              "label": "Priority"
+            },
+            "channel": {
+              "label": "Channel"
+            },
+            "tag": {
+              "label": "Tag"
+            }
+          },
+          "search": "Search the name and the last message",
+          "columns": {
+            "name": {
+              "label": "Conversation"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "team": {
+              "label": "Team"
+            },
+            "who": {
+              "label": "Assignee"
+            },
+            "last": {
+              "label": "Last message"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "pick-up": {
+              "label": "Pick up",
+              "toast": "The conversation is yours"
+            }
+          },
+          "bulk": {
+            "assign": {
+              "label": "Assign"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "tag": {
+              "label": "Tag"
+            },
+            "give-back": {
+              "label": "Give back",
+              "toast": "Back in the queue"
+            },
+            "spam": {
+              "label": "Spam",
+              "toast": "Marked as spam"
+            }
+          },
+          "empty": {
+            "title": "Nothing here",
+            "body": "Tickets and chats that reach your teams appear here."
+          }
+        },
+        "canned": {
+          "title": "Helpdesk",
+          "actions": {
+            "new-canned-reply": {
+              "label": "New canned reply"
+            }
+          },
+          "filters": {
+            "kind": {
+              "label": "Kind"
+            },
+            "team": {
+              "label": "Team"
+            }
+          },
+          "search": "Search by shortcut or title",
+          "columns": {
+            "sc": {
+              "label": "Shortcut"
+            },
+            "title": {
+              "label": "Title"
+            },
+            "kind": {
+              "label": "Belongs to"
+            },
+            "langs": {
+              "label": "Languages"
+            },
+            "upd": {
+              "label": "Updated"
+            }
+          },
+          "rowActions": {
+            "edit": {
+              "label": "Edit"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No canned replies yet",
+            "body": "Write the answers you repeat once, then find them with / in a conversation.",
+            "action": {
+              "label": "New canned reply"
+            }
+          }
+        },
+        "cannedForm": {
+          "title": "Canned reply",
+          "side": {
+            "placeholders": {
+              "title": "Placeholders",
+              "note": "Filled when the reply is sent.",
+              "items": {
+                "requester-name": {
+                  "label": "'{{requester.name}}'",
+                  "description": "The name the requester gave"
+                },
+                "agent-name": {
+                  "label": "'{{agent.name}}'",
+                  "description": "Your name"
+                },
+                "conversation-number": {
+                  "label": "'{{conversation.number}}'",
+                  "description": "The ticket’s number"
+                }
+              }
+            }
+          },
+          "sections": {
+            "the-reply": {
+              "title": "The reply",
+              "fields": {
+                "shortcut": {
+                  "label": "Shortcut"
+                },
+                "title": {
+                  "label": "Title"
+                },
+                "body": {
+                  "label": "Text",
+                  "help": "Shown in the conversation’s language, else the default one."
+                }
+              }
+            },
+            "who-uses-it": {
+              "title": "Who uses it",
+              "fields": {
+                "shared": {
+                  "label": "Shared in the organisation",
+                  "help": "Off: only you see it. Sharing needs the right to configure the helpdesk."
+                },
+                "departmentId": {
+                  "label": "Only for one team",
+                  "help": "Only a shared reply can be kept to a team."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Canned reply saved"
+          }
+        },
+        "bans": {
+          "title": "Helpdesk",
+          "filters": {
+            "state": {
+              "label": "State"
+            }
+          },
+          "columns": {
+            "name": {
+              "label": "Visitor"
+            },
+            "covers": {
+              "label": "Covers"
+            },
+            "reason": {
+              "label": "Reason"
+            },
+            "until": {
+              "label": "Until"
+            },
+            "state": {
+              "label": "State"
+            }
+          },
+          "rowActions": {
+            "lift-the-ban": {
+              "label": "Lift the ban"
+            }
+          },
+          "callout": {
+            "body": "A ban starts from the chat itself. The visitor is never told, and their address is not kept."
+          },
+          "empty": {
+            "title": "Nobody is banned",
+            "body": "If a visitor is abusive, ban them from their chat."
+          }
+        }
+      },
+      "dialogs": {
+        "filters": {
+          "fields": {
+            "q": {
+              "label": "Search",
+              "placeholder": "A name, or the last message"
+            },
+            "dep": {
+              "label": "Team"
+            },
+            "who": {
+              "label": "Assignee"
+            },
+            "kind": {
+              "label": "Kind"
+            },
+            "sess": {
+              "label": "Live chat"
+            },
+            "st": {
+              "label": "Ticket status"
+            },
+            "pr": {
+              "label": "Priority"
+            },
+            "tag": {
+              "label": "Tag",
+              "placeholder": "e.g. delivery"
+            }
+          },
+          "title": "Search and filter",
+          "confirm": {
+            "label": "Show"
+          },
+          "toast": "List updated"
+        },
+        "requester": {
+          "title": "Requester",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "transfer": {
+          "fields": {
+            "team": {
+              "label": "Or to a team",
+              "help": "The active teams of this organisation. If you are not on the new team, the chat leaves your desk."
+            },
+            "note": {
+              "label": "Note for the next colleague",
+              "help": "Only colleagues read it."
+            }
+          },
+          "title": "Transfer the chat",
+          "confirm": {
+            "label": "Transfer"
+          },
+          "toast": "The chat was transferred"
+        },
+        "assign": {
+          "fields": {
+            "dep": {
+              "label": "Team",
+              "help": "If you are not on the new team, the conversation may leave your list."
+            },
+            "note": {
+              "label": "Note for the next colleague",
+              "help": "Needed when the team changes. Only colleagues read it."
+            }
+          },
+          "title": "Assign",
+          "body": "A lead’s assignment does not count the chat limit.",
+          "confirm": {
+            "label": "Assign"
+          },
+          "toast": "Assigned"
+        },
+        "end": {
+          "title": "End this chat?",
+          "body": "The visitor sees that the chat ended. For a while, if they write, the same conversation goes on.",
+          "confirm": {
+            "label": "End chat"
+          },
+          "toast": "Chat ended"
+        },
+        "convert": {
+          "fields": {
+            "subject": {
+              "label": "Subject"
+            },
+            "priority": {
+              "label": "Priority"
+            }
+          },
+          "title": "Turn into a ticket",
+          "callout": {
+            "body": "The live chat ends and the messages stay. This cannot be undone."
+          },
+          "confirm": {
+            "label": "Make the ticket"
+          },
+          "toast": "The ticket was made"
+        },
+        "redact": {
+          "fields": {
+            "reason": {
+              "label": "Reason"
+            }
+          },
+          "title": "Take this message back for good?",
+          "callout": {
+            "body": "The text and every file of this message go, for you and for the customer, and never come back. The message’s place stays."
+          },
+          "confirm": {
+            "label": "Take back"
+          },
+          "toast": "The message’s text and files are gone"
+        },
+        "editNote": {
+          "fields": {
+            "body": {
+              "label": "Internal note",
+              "help": "Only its author, and only for a few minutes."
+            }
+          },
+          "title": "Edit the note",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Note saved"
+        },
+        "ticket": {
+          "fields": {
+            "subject": {
+              "label": "Subject"
+            },
+            "status": {
+              "options": {
+                "open": {
+                  "label": "Open"
+                },
+                "waiting-for-the-customer": {
+                  "label": "Waiting for the customer"
+                },
+                "on-hold": {
+                  "label": "On hold"
+                },
+                "solved": {
+                  "label": "Solved"
+                }
+              },
+              "label": "Status",
+              "help": "A solved ticket can still be answered. Closing happens by itself."
+            },
+            "priority": {
+              "options": {
+                "low": {
+                  "label": "Low"
+                },
+                "normal": {
+                  "label": "Normal"
+                },
+                "high": {
+                  "label": "High"
+                },
+                "urgent": {
+                  "label": "Urgent"
+                }
+              },
+              "label": "Priority"
+            }
+          },
+          "title": "Ticket #{number}",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Ticket saved"
+        },
+        "tags": {
+          "fields": {
+            "tags": {
+              "label": "Tags"
+            }
+          },
+          "title": "Conversation tags",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Tags saved"
+        },
+        "spam": {
+          "title": "Mark as spam?",
+          "body": "You can take the mark off any time. The sender is not banned.",
+          "confirm": {
+            "label": "Mark as spam"
+          },
+          "toast": "Marked as spam"
+        },
+        "guestLink": {
+          "title": "Send the guest a new link",
+          "body": "A new link goes to the guest’s email and the older links stop opening the ticket. If no email goes, the current link still works.",
+          "confirm": {
+            "label": "Send"
+          },
+          "toast": "Sent; the older links no longer open the ticket"
+        },
+        "overCapacity": {
+          "title": "Finish a chat first",
+          "body": "End one before picking up another.",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "newTicket": {
+          "fields": {
+            "who": {
+              "options": {
+                "an-account": {
+                  "label": "An account"
+                },
+                "an-email-address": {
+                  "label": "An email address",
+                  "description": "Not matched to anybody’s account"
+                }
+              },
+              "label": "For"
+            },
+            "userId": {
+              "label": "Account"
+            },
+            "email": {
+              "label": "Email"
+            },
+            "name": {
+              "label": "Name"
+            },
+            "subject": {
+              "label": "Subject"
+            },
+            "body": {
+              "label": "Text"
+            },
+            "dep": {
+              "label": "Team"
+            },
+            "pr": {
+              "label": "Priority"
+            }
+          },
+          "title": "Ticket for a customer",
+          "confirm": {
+            "label": "Create ticket"
+          },
+          "toast": "Ticket #{number} created"
+        },
+        "ban": {
+          "fields": {
+            "covers": {
+              "options": {
+                "this-visitor-only": {
+                  "label": "This visitor only",
+                  "description": "Until lifted, or until a date"
+                },
+                "and-the-address-they-came-from": {
+                  "label": "And the address they came from",
+                  "description": "An office or a mobile network shares one address: everybody behind it is banned"
+                },
+                "and-its-whole-network": {
+                  "label": "And its whole network",
+                  "description": "The same warning, wider"
+                }
+              },
+              "label": "What to ban"
+            },
+            "until": {
+              "options": {
+                "until-lifted": {
+                  "label": "Until lifted"
+                },
+                "1-hour": {
+                  "label": "1 hour"
+                },
+                "1-day": {
+                  "label": "1 day"
+                },
+                "1-week": {
+                  "label": "1 week"
+                },
+                "30-days": {
+                  "label": "30 days"
+                }
+              },
+              "label": "For how long",
+              "help": "An address is shared and soon somebody else’s, so an end is required."
+            },
+            "reason": {
+              "label": "Reason"
+            }
+          },
+          "title": "Ban the visitor",
+          "callout": {
+            "body": "The visitor is not told: their chat stops as if it had expired."
+          },
+          "confirm": {
+            "label": "Ban"
+          },
+          "toast": "Visitor banned"
+        },
+        "lift": {
+          "title": "Lift this ban?",
+          "body": "From the next request, the visitor and the address can chat again.",
+          "confirm": {
+            "label": "Lift"
+          },
+          "toast": "Ban lifted"
+        },
+        "cannedDelete": {
+          "title": "Delete “{name}”?",
+          "body": "Messages already sent with it keep their words.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Canned reply deleted"
+        }
+      },
+      "words": {
+        "tabs": "Helpdesk sections",
+        "tab-desk": "Desk",
+        "tab-canned": "Canned replies",
+        "tab-bans": "Bans",
+        "queues": "Queues",
+        "queue-mine": "Mine",
+        "queue-unassigned": "Unassigned",
+        "queue-department": "My teams",
+        "queue-all": "All",
+        "queue-waiting": "Chats waiting",
+        "open-conversations": "Open conversations",
+        "filter": "Filter",
+        "table": "Table",
+        "clear-filters": "Clear filters",
+        "none-match": "No conversation matches these filters.",
+        "queue-empty": "There is no open conversation in this queue.",
+        "newer-page": "Newer",
+        "older-page": "Older",
+        "page-of": "Page {page, number} of {pages, number}",
+        "stale-list": "The list could not be refreshed. Trying again.",
+        "visitor-unnamed": "A visitor with no name",
+        "yours": "Yours",
+        "me": "Me",
+        "a-ticket": "Ticket",
+        "a-chat": "Live chat",
+        "waiting-since": "In the queue since",
+        "unread": "{count, plural, one {# unread message} other {# unread messages}}",
+        "chat-waiting": "Chat waiting",
+        "chat-served": "Chat being served",
+        "chat-ended": "Chat ended",
+        "status-NEW": "New",
+        "status-OPEN": "Open",
+        "status-PENDING": "Waiting for the customer",
+        "status-ON_HOLD": "On hold",
+        "status-SOLVED": "Solved",
+        "status-CLOSED": "Closed",
+        "priority-LOW": "Low",
+        "priority-NORMAL": "Normal",
+        "priority-HIGH": "High",
+        "priority-URGENT": "Urgent",
+        "a-colleague": "a colleague",
+        "event-assigned": "Assigned to {name}",
+        "event-assigned-in": "Assigned to {name} in {team}",
+        "event-to-team": "Moved to the {team} queue",
+        "event-released": "Back in the queue",
+        "event-unrouted": "No longer in any team’s queue",
+        "event-status": "Set to {status}",
+        "event-status-by": "{name} set it to {status}",
+        "event-ended-by": "{name} ended the chat",
+        "event-ended-visitor": "The visitor ended the chat",
+        "event-ended-idle": "The chat ended because nobody wrote",
+        "event-ended": "The chat ended",
+        "event-converted": "Turned into ticket #{number}",
+        "event-idle": "The visitor was told the chat will end soon",
+        "event-reopened": "The visitor took the chat up again",
+        "event-transferred": "The chat was transferred",
+        "event-offline": "Nobody was there, and the message was kept",
+        "event-other": "Something happened in the conversation",
+        "note-mark": "Internal note, the customer does not see it",
+        "automatic": "Automatic",
+        "edited": "edited",
+        "redacted": "This message’s text and files were taken back for good.",
+        "edit-note": "Edit the note",
+        "take-back": "Take back",
+        "thread": "Messages",
+        "older-messages": "Earlier messages",
+        "older-failed": "The earlier messages could not be read. Try again.",
+        "no-messages": "No messages yet.",
+        "open": "Open",
+        "open-file": "Open {name}",
+        "file-checking": "being checked…",
+        "file-being-checked": "{name} · being checked",
+        "file-unopenable": "This file can’t be opened.",
+        "file-blocked": "The browser blocked the new tab. Allow it and press again.",
+        "file-not-sent": "The file was not uploaded. Attach it again.",
+        "files-most": "{count, plural, one {A message carries at most # file} other {A message carries at most # files}}",
+        "write-as": "What you write",
+        "write-reply": "Write a reply",
+        "write-note": "Write a note",
+        "to-customer": "Reply to the customer",
+        "internal-note": "Internal note",
+        "reply-placeholder": "Write your reply; / for a canned reply",
+        "note-placeholder": "Write a note for your colleagues",
+        "reply-hint": "The customer sees it; it cannot be edited later.",
+        "note-hint": "Only colleagues see it.",
+        "reply-files-hint": "The customer sees the text and can open the files.",
+        "note-files-hint": "Only colleagues see the text and the files.",
+        "attach": "Attach",
+        "attach-what": "JPEG, PNG, WebP or PDF, up to 10 MB",
+        "canned": "Canned reply",
+        "canned-search": "Search by shortcut or title",
+        "canned-none": "No canned reply was found.",
+        "send-reply": "Send reply",
+        "add-note": "Add the note",
+        "reply-sent": "Reply sent",
+        "note-added": "Note added",
+        "not-sent": "Your reply was not sent",
+        "send-anyway": "Send anyway",
+        "edit-reply": "Edit reply",
+        "read-then-decide": "Read the new message, then decide.",
+        "requester": "Requester",
+        "identity": "Identity",
+        "identity-account": "From their account",
+        "identity-site": "From the site",
+        "identity-typed": "Typed, not verified",
+        "name": "Name",
+        "email": "Email",
+        "phone": "Phone",
+        "language": "Language",
+        "other-conversations": "Other conversations",
+        "not-given": "Not given",
+        "no-address": "No address here",
+        "not-verified": "Not verified",
+        "not-verified-body": "They typed this name and email. Do not give out any account’s order on its strength.",
+        "ticket-n": "Ticket #{number}",
+        "change": "Change",
+        "change-ticket": "Change the ticket",
+        "status": "Status",
+        "priority": "Priority",
+        "team": "Team",
+        "assignee": "Assignee",
+        "tags": "Tags",
+        "no-team": "No team",
+        "nobody": "No assignee",
+        "no-tags": "No tags",
+        "more": "More",
+        "live-chat": "Live chat",
+        "owned-by": "Assignee: {name}",
+        "waiting-title": "This chat is waiting",
+        "waiting-body": "Picking it up makes it yours. At your limit, end one first.",
+        "closed-says": "This conversation is closed; nothing can be added to it.",
+        "follows": "Follows #{number}",
+        "continued-in": "Continued in #{number}",
+        "act-transfer": "Transfer",
+        "act-end": "End chat",
+        "act-assign": "Assign",
+        "act-convert": "Turn into a ticket",
+        "act-follow": "Follow",
+        "act-unfollow": "Stop following",
+        "act-tags": "Tags",
+        "act-release": "Give back to the queue",
+        "act-guest-link": "Send a new link",
+        "act-spam": "Mark as spam",
+        "act-not-spam": "Not spam",
+        "act-ban": "Ban the visitor",
+        "act-pick-up": "Pick up",
+        "act-pick-up-chat": "Pick up",
+        "picked-up": "The conversation is yours",
+        "followed": "You follow this conversation",
+        "unfollowed": "You no longer follow it",
+        "released": "Back in the queue",
+        "spam-off": "No longer marked as spam",
+        "moved-to": "Moved to {team}",
+        "moved-elsewhere": "Moved to another team",
+        "moved-body": "“{name}” is no longer in your list, as you are not on that team.",
+        "choose": "Open a conversation",
+        "choose-body": "Its messages and what can be done appear here.",
+        "not-found": "This conversation was not found",
+        "not-found-body": "It may have moved to another team, or be gone.",
+        "to-the-desk": "Back to the desk",
+        "colleague": "Colleague",
+        "agent": "Agent",
+        "nobody-there": "There is nobody who may take it.",
+        "nobody-chosen": "Clear the choice",
+        "full-use-assign": "To give it to a colleague at their limit, use Assign.",
+        "or-to-a-team": "Or to a team",
+        "team-help": "If you are not on the new team, the conversation may leave your list.",
+        "team-full": "Nobody on this team can take a chat now.",
+        "none-chosen": "None chosen",
+        "no-change": "No change",
+        "choose-somebody": "Choose a colleague or a team.",
+        "note-needed": "Write why; the next colleague reads it.",
+        "is-online": "Online",
+        "is-away": "Away",
+        "away-absent": "Does not have the panel open",
+        "away-status": "Away",
+        "away-full": "At their limit",
+        "away-now": "Cannot take one now",
+        "full-still": "At their limit; you can still assign",
+        "limit-own": "their own limit",
+        "limit-team": "the team’s limit",
+        "limit-default": "the default limit",
+        "load": "{load} of {limit}",
+        "any": "Any",
+        "any-team": "All teams",
+        "anyone": "Anyone",
+        "tickets-and-chats": "Tickets and chats",
+        "yes": "Yes",
+        "no": "No",
+        "count-total": "{count, plural, one {# conversation} other {# conversations}}",
+        "count-canned": "{count, plural, one {# reply} other {# replies}}",
+        "count-bans": "{count, plural, one {# ban} other {# bans}}",
+        "belongs-organisation": "Organisation",
+        "belongs-team": "One team",
+        "belongs-you": "Only you",
+        "every-team": "Every team",
+        "kind-shared": "Shared",
+        "kind-personal": "Personal",
+        "covers-visitor": "This visitor only",
+        "covers-address": "The visitor and their address",
+        "covers-bucket": "The visitor and their whole network",
+        "anonymous": "An anonymous visitor",
+        "site-user": "Signed in on your site · {id}",
+        "typed-no-name": "Typed no name",
+        "active": "Active",
+        "expired": "Expired",
+        "until-lifted": "Until lifted",
+        "edit-canned": "Edit the canned reply",
+        "tag-to-add": "Tag to add",
+        "state-active": "Active",
+        "state-expired": "Expired",
+        "shortcut-help": "Lower-case letters, digits, a hyphen or an underscore only.",
+        "unnamed": "Unnamed person",
+        "is-typing": "{name} is typing…",
+        "also-open": "{names} {count, plural, one {has this open} other {have this open}} too.",
+        "also-typing": "{names} {count, plural, one {has this open too and is} other {have this open too and are}} typing."
+      }
+    },
+    "helpdesk-settings": {
+      "title": "Helpdesk settings",
+      "views": {
+        "teams": {
+          "title": "Helpdesk settings",
+          "search": "Search teams",
+          "columns": {
+            "name": {
+              "label": "Team"
+            },
+            "active": {
+              "label": "State"
+            }
+          },
+          "rowActions": {
+            "queue-settings": {
+              "label": "Queue settings"
+            },
+            "agents-limits": {
+              "label": "Agents’ limits"
+            }
+          },
+          "empty": {
+            "title": "No teams yet",
+            "body": "Tickets and chats wait in a team’s queue. Make teams on the organisation’s page, in Teams."
+          }
+        },
+        "team": {
+          "title": "Team queue and hours",
+          "sections": {
+            "how-the-queue-is-shared": {
+              "title": "How the queue is shared",
+              "fields": {
+                "routingStrategy": {
+                  "options": {
+                    "by-hand": {
+                      "label": "By hand",
+                      "description": "Agents pick for themselves"
+                    },
+                    "in-turn": {
+                      "label": "In turn",
+                      "description": "To whoever was given one longest ago"
+                    },
+                    "fewest-first": {
+                      "label": "Fewest first",
+                      "description": "To whoever has the fewest open"
+                    }
+                  },
+                  "label": "Method"
+                }
+              }
+            },
+            "live-chat-hours": {
+              "title": "Live chat hours",
+              "description": "Empty is always open. A chat already waiting at closing time is still served.",
+              "fields": {
+                "tz": {
+                  "label": "Time zone"
+                },
+                "weekly": {
+                  "columns": {
+                    "day": {
+                      "label": "Day"
+                    },
+                    "hours": {
+                      "label": "Hours"
+                    }
+                  },
+                  "label": "Weekly hours",
+                  "add": "Add hours"
+                },
+                "holidays": {
+                  "columns": {
+                    "date": {
+                      "label": "Date"
+                    },
+                    "hours": {
+                      "label": "Hours"
+                    }
+                  },
+                  "label": "Dates that differ",
+                  "add": "Add a date"
+                }
+              }
+            },
+            "how-much-at-once": {
+              "title": "How much at once",
+              "fields": {
+                "maxQueueLength": {
+                  "label": "Queue limit",
+                  "help": "Empty: no limit. 0: none may wait."
+                },
+                "maxConcurrentChats": {
+                  "label": "Chats for each agent",
+                  "help": "Empty is 3. An agent’s own limit wins over this.",
+                  "placeholder": "3"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Team settings saved"
+          }
+        },
+        "agents": {
+          "title": "Team agents’ limits",
+          "columns": {
+            "name": {
+              "label": "Agent"
+            },
+            "st": {
+              "label": "Status"
+            },
+            "load": {
+              "label": "Chats now"
+            },
+            "limit": {
+              "label": "Limit"
+            },
+            "src": {
+              "label": "Where it comes from"
+            }
+          },
+          "rowActions": {
+            "change-the-limit": {
+              "label": "Change the limit"
+            }
+          },
+          "callout": {
+            "body": "An agent’s own limit holds in the whole organisation, whatever team a chat comes from, and wins over the team’s."
+          },
+          "empty": {
+            "title": "No agents in this team",
+            "body": "Whoever may work the helpdesk and is on the team appears here."
+          }
+        },
+        "widgets": {
+          "title": "Helpdesk settings",
+          "actions": {
+            "new-widget": {
+              "label": "New widget"
+            }
+          },
+          "filters": {
+            "state": {
+              "label": "State"
+            }
+          },
+          "search": "Search by name",
+          "columns": {
+            "name": {
+              "label": "Widget"
+            },
+            "sites": {
+              "label": "Sites"
+            },
+            "id": {
+              "label": "Who the visitor is"
+            },
+            "state": {
+              "label": "State"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "switch-on": {
+              "label": "Switch on",
+              "toast": "Widget is on"
+            }
+          },
+          "empty": {
+            "title": "No widgets yet",
+            "body": "A widget is the chat button you put on a site.",
+            "action": {
+              "label": "New widget"
+            }
+          }
+        },
+        "widget": {
+          "actions": {
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "switch-on": {
+              "label": "Switch on",
+              "toast": "Widget is on"
+            },
+            "revoke": {
+              "label": "Revoke"
+            }
+          },
+          "callout": {
+            "title": "Read only",
+            "body": "This widget is revoked and can no longer be changed. Its conversations stay."
+          },
+          "tabs": {
+            "install": {
+              "side": {
+                "signing-secret": {
+                  "title": "Signing secret",
+                  "actions": {
+                    "make-a-new-one": {
+                      "label": "Make a new one"
+                    }
+                  },
+                  "rows": {
+                    "state": {
+                      "label": "State"
+                    },
+                    "since": {
+                      "label": "Since"
+                    }
+                  }
+                }
+              },
+              "label": "Install",
+              "main": {
+                "what-the-site-needs": {
+                  "title": "What the site needs",
+                  "items": {
+                    "widget-key": {
+                      "label": "Widget key",
+                      "description": "hw_XXXXXXXXXXXXXXXXXXXXXXXX",
+                      "action": {
+                        "label": "Copy",
+                        "toast": "Key copied"
+                      }
+                    },
+                    "api-address": {
+                      "label": "API address",
+                      "description": "https://api.example.com",
+                      "action": {
+                        "label": "Copy",
+                        "toast": "Address copied"
+                      }
+                    },
+                    "example-of-using-the-api": {
+                      "label": "Example of using the API",
+                      "description": "docs/helpdesk/widget-example",
+                      "action": {
+                        "label": "Open",
+                        "toast": "Opened in a new tab"
+                      }
+                    }
+                  }
+                },
+                "details": {
+                  "title": "Details",
+                  "rows": {
+                    "who-the-visitor-is": {
+                      "label": "Who the visitor is"
+                    },
+                    "sites": {
+                      "label": "Sites"
+                    },
+                    "teams": {
+                      "label": "Teams"
+                    },
+                    "when-nobody-is-there": {
+                      "label": "When nobody is there"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "widgetForm": {
+          "title": "Chat widget",
+          "sections": {
+            "basics": {
+              "title": "Basics",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "dep": {
+                  "label": "Teams"
+                },
+                "allowedOrigins": {
+                  "columns": {
+                    "exact-address-https-only": {
+                      "label": "Exact address, https only"
+                    }
+                  },
+                  "label": "Sites",
+                  "help": "With and without www are two sites. 20 at most. With none, the widget appears nowhere.",
+                  "add": "Add a site"
+                }
+              }
+            },
+            "the-visitor": {
+              "title": "The visitor",
+              "fields": {
+                "identityMode": {
+                  "options": {
+                    "anonymous": {
+                      "label": "Anonymous",
+                      "description": "A browser, with whatever they type"
+                    },
+                    "this-instance-s-account": {
+                      "label": "This instance’s account",
+                      "description": "The same, and their account once they sign in"
+                    },
+                    "the-site-s-user": {
+                      "label": "The site’s user",
+                      "description": "The site’s server vouches for them"
+                    }
+                  },
+                  "label": "Who the visitor is"
+                },
+                "offlineMode": {
+                  "options": {
+                    "the-message-becomes-a-ticket": {
+                      "label": "The message becomes a ticket"
+                    },
+                    "the-chat-stays-in-the-queue": {
+                      "label": "The chat stays in the queue"
+                    }
+                  },
+                  "label": "When nobody is there"
+                },
+                "preChat": {
+                  "columns": {
+                    "question": {
+                      "label": "Question"
+                    },
+                    "kind": {
+                      "label": "Kind"
+                    },
+                    "required": {
+                      "label": "Required"
+                    },
+                    "choices-with-commas": {
+                      "label": "Choices (with commas)"
+                    }
+                  },
+                  "label": "Questions before a chat",
+                  "help": "10 at most.",
+                  "add": "Add a question"
+                }
+              }
+            },
+            "look-and-texts": {
+              "title": "Look and texts",
+              "fields": {
+                "c1": {
+                  "label": "Main colour"
+                },
+                "c2": {
+                  "label": "Text colour"
+                },
+                "pos": {
+                  "label": "Button position"
+                },
+                "ic": {
+                  "label": "Button icon"
+                },
+                "x": {
+                  "label": "Side offset"
+                },
+                "y": {
+                  "label": "Bottom offset"
+                },
+                "t": {
+                  "label": "Title"
+                },
+                "g": {
+                  "label": "Greeting"
+                },
+                "og": {
+                  "label": "When nobody is there"
+                },
+                "qt": {
+                  "label": "Queue text"
+                },
+                "ip": {
+                  "label": "Input hint"
+                },
+                "pn": {
+                  "label": "Privacy note"
+                }
+              }
+            },
+            "what-it-offers": {
+              "title": "What it offers",
+              "fields": {
+                "attachments": {
+                  "label": "Files"
+                },
+                "rating": {
+                  "label": "Rating"
+                },
+                "transcript": {
+                  "label": "Transcript by email"
+                },
+                "typing": {
+                  "label": "Typing sign"
+                },
+                "read": {
+                  "label": "Read marks"
+                },
+                "names": {
+                  "label": "Agents’ names"
+                },
+                "pos2": {
+                  "label": "Place in the queue"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Widget saved"
+          }
+        }
+      },
+      "dialogs": {
+        "limit": {
+          "fields": {
+            "n": {
+              "label": "Chats at once",
+              "help": "1 to 100. Empty is the team’s limit, else 3.",
+              "placeholder": "The team’s"
+            }
+          },
+          "title": "{name}’s chat limit",
+          "body": "It holds in the whole organisation, for chats from any team.",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Limit saved"
+        },
+        "rotate": {
+          "title": "Make a new signing secret?",
+          "body": "The old secret stops at that moment, so the site must be ready to change. The new one is shown once.",
+          "confirm": {
+            "label": "Make it"
+          },
+          "toast": "New secret made"
+        },
+        "secret": {
+          "title": "Copy the signing secret now",
+          "confirm": {
+            "label": "I have copied it"
+          }
+        },
+        "off": {
+          "title": "Switch the widget off?",
+          "body": "It leaves the sites and open chats end soon. You can switch it on again.",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Widget is off"
+        },
+        "revoke": {
+          "title": "Revoke “{name}”?",
+          "body": "This cannot be undone. The key never works again and the widget stays read only.",
+          "confirm": {
+            "label": "Revoke"
+          },
+          "toast": "Widget revoked"
+        }
+      },
+      "words": {
+        "tabs": "Helpdesk settings pages",
+        "tab-teams": "Teams",
+        "tab-widgets": "Widgets",
+        "team-tabs": "This team’s settings",
+        "tab-team": "Queue and hours",
+        "tab-agents": "Agents’ limits",
+        "active": "Active",
+        "inactive": "Off",
+        "revoked": "Revoked",
+        "ONLINE": "Online",
+        "AWAY": "Away",
+        "OFFLINE": "Offline",
+        "limit-own": "Their own",
+        "limit-team": "The team’s",
+        "limit-default": "The usual 3",
+        "no-site": "No site",
+        "shown-nowhere": "Shown nowhere",
+        "more-sites": "and {count, number} more",
+        "identity-anonymous": "Anonymous",
+        "identity-instance_session": "This instance’s account",
+        "identity-jwt": "The site’s user, signed by the site",
+        "offline-ticket": "The message becomes a ticket",
+        "offline-queued_chat": "The chat stays in the queue",
+        "any-team": "No choice is offered",
+        "secret-made": "Made",
+        "secret-none": "Not made",
+        "created": "Created {date}",
+        "edit-widget": "Edit {name}",
+        "key-copied": "Key copied",
+        "address-copied": "Address copied",
+        "no-address": "Ask whoever set this instance up for the address.",
+        "closed": "Closed",
+        "always-open": "Always open",
+        "hours-of": "Hours on {day}",
+        "hours-example": "09:00-13:00, 14:00-18:00",
+        "hours-week-help": "Write each interval as its start and end, with a comma between two. A day left empty is closed; with every day empty it is always open.",
+        "hours-unreadable": "Write the hours like this: 09:00-13:00",
+        "hours-backwards": "The end must come after the start.",
+        "hours-overlap": "Two intervals overlap.",
+        "date": "Date {position, number}",
+        "date-hours": "Hours on date {position, number}",
+        "date-remove": "Remove date {position, number}",
+        "date-missing": "Choose the date.",
+        "date-twice": "This date is there twice.",
+        "server-refused-row": "The server did not accept this.",
+        "question-text": "Text",
+        "question-email": "Email",
+        "question-phone": "Phone",
+        "question-select": "Choice",
+        "question-department": "Team",
+        "required-true": "Yes",
+        "required-false": "No",
+        "required-offline_only": "Only when nobody is there",
+        "origin-shape": "Write exactly one site: https://, the host and a port if needed; no path, wildcard or plain http.",
+        "strategy-own": "This instance’s own: {name}",
+        "bottom-right": "Bottom right",
+        "bottom-left": "Bottom left",
+        "icon-chat": "Chat",
+        "icon-help": "Help",
+        "signing": "The site’s server signs its signed-in user with this secret (HS256, aud is the widget’s key, exp at most ten minutes ahead)."
       }
     }
   }

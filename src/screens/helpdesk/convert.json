@@ -1,0 +1,564 @@
+{
+  "paths": {
+    "desk": "/engagement/helpdesk",
+    "ticket": "/engagement/helpdesk/[id]",
+    "table": "/engagement/helpdesk/all",
+    "canned": "/engagement/helpdesk/canned-replies",
+    "cannedForm": "/engagement/helpdesk/canned-replies/new",
+    "bans": "/engagement/helpdesk/bans"
+  },
+  "editPaths": {
+    "cannedForm": "/engagement/helpdesk/canned-replies/[id]"
+  },
+  "custom": [
+    {
+      "at": "views.desk",
+      "why": "Three columns that move with one conversation: its queue, its thread and who wrote it."
+    },
+    {
+      "at": "views.ticket",
+      "why": "The desk with one conversation open, and on a phone that conversation alone."
+    }
+  ],
+  "omit": [
+    {
+      "at": "views.chat",
+      "why": "The desk, with a live chat open."
+    },
+    {
+      "at": "views.waiting",
+      "why": "The desk, with a chat in the queue open."
+    },
+    {
+      "at": "views.stale",
+      "why": "The desk, after a reply the server held back."
+    },
+    {
+      "at": "views.ended",
+      "why": "The desk, with a chat that has ended open."
+    },
+    {
+      "at": "views.closed",
+      "why": "The desk, with a closed ticket open."
+    },
+    {
+      "at": "views.followUp",
+      "why": "The desk, with a ticket that follows another open."
+    },
+    {
+      "at": "views.files",
+      "why": "The desk, with files beside a reply."
+    },
+    {
+      "at": "views.filesRefused",
+      "why": "The desk, after a file the server would not send."
+    },
+    {
+      "at": "views.moved",
+      "why": "The desk, after a conversation left it."
+    },
+    {
+      "at": "views.table.columns.res",
+      "why": "How each row came out is said by the bulk bar itself, beside the row's name."
+    },
+    {
+      "at": "dialogs.bulkStatus",
+      "why": "The bulk bar asks for the status itself."
+    },
+    {
+      "at": "dialogs.assignTeam",
+      "why": "One dialog assigns to a person, to a team, or to both."
+    },
+    {
+      "at": "dialogs.assign.blocks",
+      "why": "Drawn by the dialog itself, from who may take it."
+    },
+    {
+      "at": "dialogs.transfer.blocks",
+      "why": "Drawn by the dialog itself, from who may take it."
+    },
+    {
+      "at": "dialogs.requester.blocks",
+      "why": "The same panel the desk draws beside the thread."
+    },
+    {
+      "at": "views.cannedForm.side.preview-with-the-open-conversation",
+      "why": "No conversation is open on this page."
+    }
+  ],
+  "perms": [
+    {
+      "at": "views.desk.layout.1.blocks.0.items.0.acts.0",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.desk.layout.1.blocks.0.items.2.acts.0",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.desk.layout.1.blocks.0.items.5.acts.0",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.desk.layout.2.blocks.2.items.4.action",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.ticket.layout.1.blocks.0.items.0.acts.0",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.ticket.layout.1.blocks.0.items.2.acts.0",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.ticket.layout.1.blocks.0.items.5.acts.0",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.ticket.layout.2.blocks.2.items.4.action",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.ticket.mob.more.7",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.chat.layout.1.blocks.1.items.1.acts.0",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.chat.layout.1.blocks.1.items.4.acts.0",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.chat.layout.2.blocks.2.items.4.action",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.chat.mob.more.6",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.waiting.layout.1.blocks.0.items.1.acts.0",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.waiting.layout.2.blocks.1.items.2.action",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.waiting.mob.more.3",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.stale.layout.1.blocks.1.items.0.acts.0",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.ended.layout.2.blocks.2.items.1.action",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.ended.mob.more.2",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.followUp.layout.1.blocks.1.items.0.acts.0",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.files.layout.1.blocks.0.items.2.acts.0",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.filesRefused.layout.1.blocks.1.items.1.acts.0",
+      "why": "The design names the capability; the contract names the permission it carries."
+    },
+    {
+      "at": "views.bans.rowActions.0",
+      "why": "The design names the capability; the contract names the permission it carries."
+    }
+  ],
+  "text": {
+    "views.cannedForm.side.placeholders.items.requester-name.label": [
+      "'{{requester.name}}'",
+      "'{{requester.name}}'"
+    ],
+    "views.cannedForm.side.placeholders.items.agent-name.label": [
+      "'{{agent.name}}'",
+      "'{{agent.name}}'"
+    ],
+    "views.cannedForm.side.placeholders.items.conversation-number.label": [
+      "'{{conversation.number}}'",
+      "'{{conversation.number}}'"
+    ],
+    "dialogs.convert.toast": ["تیکت ساخته شد", "The ticket was made"],
+    "dialogs.newTicket.toast": ["تیکت #{number} ساخته شد", "Ticket #{number} created"],
+    "dialogs.ticket.title": ["تیکت #{number}", "Ticket #{number}"],
+    "dialogs.end.body": [
+      "بازدیدکننده می‌بیند که گفتگو پایان یافته است. تا مدتی، اگر بنویسد همین گفتگو ادامه پیدا می‌کند.",
+      "The visitor sees that the chat ended. For a while, if they write, the same conversation goes on."
+    ],
+    "dialogs.transfer.toast": ["گفتگو منتقل شد", "The chat was transferred"],
+    "dialogs.cannedDelete.title": ["حذف «{name}»؟", "Delete “{name}”?"],
+    "dialogs.editNote.fields.body.help": [
+      "فقط نویسنده و فقط تا چند دقیقه پس از نوشتن.",
+      "Only its author, and only for a few minutes."
+    ],
+    "views.table.rowActions.pick-up.toast": ["گفتگو با شماست", "The conversation is yours"],
+    "dialogs.overCapacity.body": [
+      "پیش از برداشتن گفتگوی دیگر، یکی را به پایان برسانید.",
+      "End one before picking up another."
+    ],
+    "dialogs.requester.confirm.label": ["بستن", "Close"]
+  },
+  "add": [
+    {
+      "to": "dialogs.newTicket.fields",
+      "index": 1,
+      "entry": {
+        "k": "userId",
+        "label": ["حساب", "Account"],
+        "type": "select",
+        "req": true
+      },
+      "why": "The contract takes an account by its id, which the design's radio does not ask for."
+    },
+    {
+      "to": "dialogs.ban.fields.1.options",
+      "index": 0,
+      "entry": {
+        "t": ["تا وقتی بردارید", "Until lifted"]
+      },
+      "why": "A ban of the visitor alone needs no end, as the option above says."
+    },
+    {
+      "to": "ops",
+      "entry": "listHelpdeskTeams",
+      "why": "The teams a conversation can go to."
+    },
+    {
+      "to": "ops",
+      "entry": "listPeople",
+      "why": "The accounts a ticket can be opened for."
+    }
+  ],
+  "words": {
+    "tabs": ["بخش‌های پشتیبانی", "Helpdesk sections"],
+    "tab-desk": ["میز کار", "Desk"],
+    "tab-canned": ["پاسخ‌های آماده", "Canned replies"],
+    "tab-bans": ["مسدودسازی‌ها", "Bans"],
+    "queues": ["صف‌ها", "Queues"],
+    "queue-mine": ["مال من", "Mine"],
+    "queue-unassigned": ["بدون مسئول", "Unassigned"],
+    "queue-department": ["تیم‌های من", "My teams"],
+    "queue-all": ["همه", "All"],
+    "queue-waiting": ["گفتگوی منتظر", "Chats waiting"],
+    "open-conversations": ["گفتگوهای باز", "Open conversations"],
+    "filter": ["فیلتر", "Filter"],
+    "table": ["جدول", "Table"],
+    "clear-filters": ["پاک کردن فیلترها", "Clear filters"],
+    "none-match": [
+      "هیچ گفتگویی با این فیلترها جور نیست.",
+      "No conversation matches these filters."
+    ],
+    "queue-empty": ["در این صف گفتگوی بازی نیست.", "There is no open conversation in this queue."],
+    "newer-page": ["تازه‌ترها", "Newer"],
+    "older-page": ["قدیمی‌ترها", "Older"],
+    "page-of": [
+      "صفحهٔ {page, number} از {pages, number}",
+      "Page {page, number} of {pages, number}"
+    ],
+    "stale-list": [
+      "فهرست تازه نشد؛ دوباره تلاش می‌کنیم.",
+      "The list could not be refreshed. Trying again."
+    ],
+    "visitor-unnamed": ["بازدیدکنندهٔ بی‌نام", "A visitor with no name"],
+    "yours": ["با شما", "Yours"],
+    "me": ["خودم", "Me"],
+    "a-ticket": ["تیکت", "Ticket"],
+    "a-chat": ["گفتگوی زنده", "Live chat"],
+    "waiting-since": ["در صف از", "In the queue since"],
+    "unread": [
+      "{count, plural, other {# پیام خوانده‌نشده}}",
+      "{count, plural, one {# unread message} other {# unread messages}}"
+    ],
+    "chat-waiting": ["گفتگو در صف", "Chat waiting"],
+    "chat-served": ["گفتگوی در جریان", "Chat being served"],
+    "chat-ended": ["گفتگو پایان یافت", "Chat ended"],
+    "status-NEW": ["جدید", "New"],
+    "status-OPEN": ["باز", "Open"],
+    "status-PENDING": ["در انتظار پاسخ مشتری", "Waiting for the customer"],
+    "status-ON_HOLD": ["معلق", "On hold"],
+    "status-SOLVED": ["حل‌شده", "Solved"],
+    "status-CLOSED": ["بسته", "Closed"],
+    "priority-LOW": ["کم", "Low"],
+    "priority-NORMAL": ["معمولی", "Normal"],
+    "priority-HIGH": ["زیاد", "High"],
+    "priority-URGENT": ["فوری", "Urgent"],
+    "a-colleague": ["یک همکار", "a colleague"],
+    "event-assigned": ["به {name} واگذار شد", "Assigned to {name}"],
+    "event-assigned-in": ["به {name} در تیم {team} واگذار شد", "Assigned to {name} in {team}"],
+    "event-to-team": ["به صف تیم {team} رفت", "Moved to the {team} queue"],
+    "event-released": ["به صف بازگشت", "Back in the queue"],
+    "event-unrouted": ["دیگر در صف هیچ تیمی نیست", "No longer in any team’s queue"],
+    "event-status": ["وضعیت «{status}» شد", "Set to {status}"],
+    "event-status-by": ["{name} وضعیت را «{status}» کرد", "{name} set it to {status}"],
+    "event-ended-by": ["{name} گفتگو را پایان داد", "{name} ended the chat"],
+    "event-ended-visitor": ["بازدیدکننده گفتگو را پایان داد", "The visitor ended the chat"],
+    "event-ended-idle": [
+      "گفتگو چون کسی چیزی ننوشت پایان یافت",
+      "The chat ended because nobody wrote"
+    ],
+    "event-ended": ["گفتگو پایان یافت", "The chat ended"],
+    "event-converted": ["به تیکت #{number} تبدیل شد", "Turned into ticket #{number}"],
+    "event-idle": [
+      "به بازدیدکننده یادآوری شد که گفتگو به‌زودی پایان می‌یابد",
+      "The visitor was told the chat will end soon"
+    ],
+    "event-reopened": ["بازدیدکننده گفتگو را از سر گرفت", "The visitor took the chat up again"],
+    "event-transferred": ["گفتگو منتقل شد", "The chat was transferred"],
+    "event-offline": [
+      "کسی پاسخ‌گو نبود و پیام نگه داشته شد",
+      "Nobody was there, and the message was kept"
+    ],
+    "event-other": ["رویدادی در گفتگو", "Something happened in the conversation"],
+    "note-mark": ["یادداشت داخلی، مشتری نمی‌بیند", "Internal note, the customer does not see it"],
+    "automatic": ["خودکار", "Automatic"],
+    "edited": ["ویرایش‌شده", "edited"],
+    "redacted": [
+      "متن و فایل‌های این پیام برای همیشه برداشته شد.",
+      "This message’s text and files were taken back for good."
+    ],
+    "edit-note": ["ویرایش یادداشت", "Edit the note"],
+    "take-back": ["حذف متن و فایل‌ها", "Take back"],
+    "thread": ["پیام‌های گفتگو", "Messages"],
+    "older-messages": ["پیام‌های پیشین", "Earlier messages"],
+    "older-failed": [
+      "پیام‌های پیشین خوانده نشد. دوباره تلاش کنید.",
+      "The earlier messages could not be read. Try again."
+    ],
+    "no-messages": ["هنوز پیامی نیست.", "No messages yet."],
+    "open": ["باز کردن", "Open"],
+    "open-file": ["باز کردن {name}", "Open {name}"],
+    "file-checking": ["در حال بررسی…", "being checked…"],
+    "file-being-checked": ["{name} · در حال بررسی", "{name} · being checked"],
+    "file-unopenable": ["این فایل باز نمی‌شود.", "This file can’t be opened."],
+    "file-blocked": [
+      "مرورگر جلوی باز شدن برگه را گرفت. اجازه بدهید و دوباره بزنید.",
+      "The browser blocked the new tab. Allow it and press again."
+    ],
+    "file-not-sent": [
+      "فایل بارگذاری نشد. دوباره پیوست کنید.",
+      "The file was not uploaded. Attach it again."
+    ],
+    "files-most": [
+      "{count, plural, other {هر پیام حداکثر # فایل دارد}}",
+      "{count, plural, one {A message carries at most # file} other {A message carries at most # files}}"
+    ],
+    "write-as": ["نوع نوشته", "What you write"],
+    "write-reply": ["نوشتن پاسخ", "Write a reply"],
+    "write-note": ["نوشتن یادداشت", "Write a note"],
+    "to-customer": ["پاسخ به مشتری", "Reply to the customer"],
+    "internal-note": ["یادداشت داخلی", "Internal note"],
+    "reply-placeholder": [
+      "پاسخ خود را بنویسید؛ / برای پاسخ آماده",
+      "Write your reply; / for a canned reply"
+    ],
+    "note-placeholder": ["یادداشتی برای همکاران بنویسید", "Write a note for your colleagues"],
+    "reply-hint": [
+      "مشتری می‌بیند؛ بعداً ویرایش نمی‌شود.",
+      "The customer sees it; it cannot be edited later."
+    ],
+    "note-hint": ["فقط همکاران می‌بینند.", "Only colleagues see it."],
+    "reply-files-hint": [
+      "مشتری متن را می‌بیند و فایل‌ها را باز می‌کند.",
+      "The customer sees the text and can open the files."
+    ],
+    "note-files-hint": [
+      "متن و فایل‌ها را فقط همکاران می‌بینند.",
+      "Only colleagues see the text and the files."
+    ],
+    "attach": ["پیوست", "Attach"],
+    "attach-what": ["JPEG، PNG، WebP یا PDF، تا ۱۰ مگابایت", "JPEG, PNG, WebP or PDF, up to 10 MB"],
+    "canned": ["پاسخ آماده", "Canned reply"],
+    "canned-search": ["جستجو با میان‌بر یا عنوان", "Search by shortcut or title"],
+    "canned-none": ["پاسخ آماده‌ای پیدا نشد.", "No canned reply was found."],
+    "send-reply": ["ارسال پاسخ", "Send reply"],
+    "add-note": ["افزودن یادداشت", "Add the note"],
+    "reply-sent": ["پاسخ فرستاده شد", "Reply sent"],
+    "note-added": ["یادداشت افزوده شد", "Note added"],
+    "not-sent": ["پاسخ شما فرستاده نشد", "Your reply was not sent"],
+    "send-anyway": ["ارسال با همین متن", "Send anyway"],
+    "edit-reply": ["ویرایش پاسخ", "Edit reply"],
+    "read-then-decide": [
+      "پیام تازه را بخوانید، بعد تصمیم بگیرید.",
+      "Read the new message, then decide."
+    ],
+    "requester": ["درخواست‌کننده", "Requester"],
+    "identity": ["هویت", "Identity"],
+    "identity-account": ["از حساب کاربری‌اش", "From their account"],
+    "identity-site": ["از سایت", "From the site"],
+    "identity-typed": ["نوشتهٔ خودش، تأیید نشده", "Typed, not verified"],
+    "name": ["نام", "Name"],
+    "email": ["ایمیل", "Email"],
+    "phone": ["تلفن", "Phone"],
+    "language": ["زبان", "Language"],
+    "other-conversations": ["گفتگوهای دیگر", "Other conversations"],
+    "not-given": ["گفته نشده", "Not given"],
+    "no-address": ["نشانی‌ای اینجا نیست", "No address here"],
+    "not-verified": ["هویت تأیید نشده", "Not verified"],
+    "not-verified-body": [
+      "این نام و ایمیل را خودش نوشته است. بر پایهٔ آن، اطلاعات سفارش هیچ حسابی را ندهید.",
+      "They typed this name and email. Do not give out any account’s order on its strength."
+    ],
+    "ticket-n": ["تیکت #{number}", "Ticket #{number}"],
+    "change": ["تغییر", "Change"],
+    "change-ticket": ["تغییر تیکت", "Change the ticket"],
+    "status": ["وضعیت", "Status"],
+    "priority": ["اولویت", "Priority"],
+    "team": ["تیم", "Team"],
+    "assignee": ["مسئول", "Assignee"],
+    "tags": ["برچسب‌ها", "Tags"],
+    "no-team": ["بدون تیم", "No team"],
+    "nobody": ["بدون مسئول", "No assignee"],
+    "no-tags": ["بدون برچسب", "No tags"],
+    "more": ["کارهای دیگر", "More"],
+    "live-chat": ["گفتگوی زنده", "Live chat"],
+    "owned-by": ["مسئول: {name}", "Assignee: {name}"],
+    "waiting-title": ["این گفتگو منتظر است", "This chat is waiting"],
+    "waiting-body": [
+      "با برداشتن، پاسخ‌گوی آن شما هستید. اگر به سقف خود رسیده باشید، اول باید یکی را به پایان برسانید.",
+      "Picking it up makes it yours. At your limit, end one first."
+    ],
+    "closed-says": [
+      "این گفتگو بسته شده است و چیزی به آن افزوده نمی‌شود.",
+      "This conversation is closed; nothing can be added to it."
+    ],
+    "follows": ["ادامهٔ تیکت #{number}", "Follows #{number}"],
+    "continued-in": ["ادامه در تیکت #{number}", "Continued in #{number}"],
+    "act-transfer": ["انتقال", "Transfer"],
+    "act-end": ["پایان گفتگو", "End chat"],
+    "act-assign": ["واگذاری", "Assign"],
+    "act-convert": ["تبدیل به تیکت", "Turn into a ticket"],
+    "act-follow": ["دنبال کردن", "Follow"],
+    "act-unfollow": ["توقف دنبال کردن", "Stop following"],
+    "act-tags": ["برچسب‌ها", "Tags"],
+    "act-release": ["بازگرداندن به صف", "Give back to the queue"],
+    "act-guest-link": ["فرستادن پیوند تازه", "Send a new link"],
+    "act-spam": ["هرزنامه", "Mark as spam"],
+    "act-not-spam": ["هرزنامه نیست", "Not spam"],
+    "act-ban": ["مسدود کردن بازدیدکننده", "Ban the visitor"],
+    "act-pick-up": ["برداشتن", "Pick up"],
+    "act-pick-up-chat": ["برداشتن گفتگو", "Pick up"],
+    "picked-up": ["گفتگو با شماست", "The conversation is yours"],
+    "followed": ["این گفتگو را دنبال می‌کنید", "You follow this conversation"],
+    "unfollowed": ["دیگر دنبال نمی‌کنید", "You no longer follow it"],
+    "released": ["به صف بازگشت", "Back in the queue"],
+    "spam-off": ["نشان هرزنامه برداشته شد", "No longer marked as spam"],
+    "moved-to": ["به تیم «{team}» منتقل شد", "Moved to {team}"],
+    "moved-elsewhere": ["به تیم دیگری منتقل شد", "Moved to another team"],
+    "moved-body": [
+      "«{name}» دیگر در فهرست شما نیست، چون عضو آن تیم نیستید.",
+      "“{name}” is no longer in your list, as you are not on that team."
+    ],
+    "choose": ["یک گفتگو را باز کنید", "Open a conversation"],
+    "choose-body": [
+      "پیام‌ها و کارهای آن اینجا می‌آید.",
+      "Its messages and what can be done appear here."
+    ],
+    "not-found": ["این گفتگو پیدا نشد", "This conversation was not found"],
+    "not-found-body": [
+      "شاید به تیم دیگری رفته یا پاک شده باشد.",
+      "It may have moved to another team, or be gone."
+    ],
+    "to-the-desk": ["بازگشت به میز کار", "Back to the desk"],
+    "colleague": ["همکار", "Colleague"],
+    "agent": ["کارشناس", "Agent"],
+    "nobody-there": ["کسی نیست که بتواند آن را بگیرد.", "There is nobody who may take it."],
+    "nobody-chosen": ["برداشتن انتخاب همکار", "Clear the choice"],
+    "full-use-assign": [
+      "برای سپردن به همکاری که به سقفش رسیده، «واگذاری» را بزنید.",
+      "To give it to a colleague at their limit, use Assign."
+    ],
+    "or-to-a-team": ["یا به یک تیم", "Or to a team"],
+    "team-help": [
+      "اگر عضو تیم تازه نباشید، گفتگو ممکن است از فهرست شما برود.",
+      "If you are not on the new team, the conversation may leave your list."
+    ],
+    "team-full": [
+      "اکنون کسی در این تیم نمی‌تواند گفتگو بگیرد.",
+      "Nobody on this team can take a chat now."
+    ],
+    "none-chosen": ["انتخاب نشده", "None chosen"],
+    "no-change": ["بدون تغییر", "No change"],
+    "choose-somebody": ["یک همکار یا یک تیم انتخاب کنید.", "Choose a colleague or a team."],
+    "note-needed": ["بنویسید چرا؛ همکار بعدی می‌خواند.", "Write why; the next colleague reads it."],
+    "is-online": ["آنلاین", "Online"],
+    "is-away": ["دور است", "Away"],
+    "away-absent": ["پنل را باز ندارد", "Does not have the panel open"],
+    "away-status": ["دور است", "Away"],
+    "away-full": ["به سقف خود رسیده", "At their limit"],
+    "away-now": ["اکنون نمی‌تواند بگیرد", "Cannot take one now"],
+    "full-still": [
+      "به سقف خود رسیده؛ باز هم می‌شود واگذار کرد",
+      "At their limit; you can still assign"
+    ],
+    "limit-own": ["سقف خودش", "their own limit"],
+    "limit-team": ["سقف تیم", "the team’s limit"],
+    "limit-default": ["سقف پیش‌فرض", "the default limit"],
+    "load": ["{load} از {limit}", "{load} of {limit}"],
+    "any": ["همه", "Any"],
+    "any-team": ["همهٔ تیم‌ها", "All teams"],
+    "anyone": ["هر کس", "Anyone"],
+    "tickets-and-chats": ["تیکت و گفتگوی زنده", "Tickets and chats"],
+    "yes": ["بله", "Yes"],
+    "no": ["خیر", "No"],
+    "count-total": [
+      "{count, plural, other {# گفتگو}}",
+      "{count, plural, one {# conversation} other {# conversations}}"
+    ],
+    "count-canned": [
+      "{count, plural, other {# پاسخ}}",
+      "{count, plural, one {# reply} other {# replies}}"
+    ],
+    "count-bans": [
+      "{count, plural, other {# مسدودسازی}}",
+      "{count, plural, one {# ban} other {# bans}}"
+    ],
+    "belongs-organisation": ["سازمان", "Organisation"],
+    "belongs-team": ["یک تیم", "One team"],
+    "belongs-you": ["فقط شما", "Only you"],
+    "every-team": ["همهٔ تیم‌ها", "Every team"],
+    "kind-shared": ["مشترک", "Shared"],
+    "kind-personal": ["شخصی", "Personal"],
+    "covers-visitor": ["فقط همین بازدیدکننده", "This visitor only"],
+    "covers-address": ["خودش و نشانی‌اش", "The visitor and their address"],
+    "covers-bucket": ["خودش و کل شبکه‌اش", "The visitor and their whole network"],
+    "anonymous": ["بازدیدکنندهٔ بی‌نام", "An anonymous visitor"],
+    "site-user": ["در سایت شما وارد شده · {id}", "Signed in on your site · {id}"],
+    "typed-no-name": ["نامی ننوشته", "Typed no name"],
+    "active": ["برقرار", "Active"],
+    "expired": ["پایان‌یافته", "Expired"],
+    "until-lifted": ["تا وقتی بردارید", "Until lifted"],
+    "edit-canned": ["ویرایش پاسخ آماده", "Edit the canned reply"],
+    "tag-to-add": ["برچسبی که افزوده می‌شود", "Tag to add"],
+    "state-active": ["برقرار", "Active"],
+    "state-expired": ["پایان‌یافته", "Expired"],
+    "shortcut-help": [
+      "فقط حروف کوچک لاتین، رقم، خط تیره و زیرخط.",
+      "Lower-case letters, digits, a hyphen or an underscore only."
+    ],
+    "unnamed": ["شخص بی‌نام", "Unnamed person"],
+    "is-typing": ["{name} می‌نویسد…", "{name} is typing…"],
+    "also-open": [
+      "{names} هم این گفتگو را {count, plural, one {باز کرده است} other {باز کرده‌اند}}.",
+      "{names} {count, plural, one {has this open} other {have this open}} too."
+    ],
+    "also-typing": [
+      "{names} هم این گفتگو را باز {count, plural, one {کرده و در حال نوشتن است} other {کرده‌اند و در حال نوشتن‌اند}}.",
+      "{names} {count, plural, one {has this open too and is} other {have this open too and are}} typing."
+    ]
+  }
+}

@@ -14,8 +14,10 @@ import { refusal, renderScreen } from "../support/screen.tsx";
 
 const as = {
   permissions: ["orders.*", "order_desk.*", "shipping.*", "tax.*"],
-  capabilities: [],
+  capabilities: ["order_discounts:manage"],
 };
+/** Writes orders, and may not set a price of their own. */
+const cataloguePrices = { ...as, capabilities: [] };
 const draft = <OrdersScreen view="draft" params={{ id: "ord_draft" }} />;
 const fresh = <OrdersScreen view="newDraft" />;
 const edit = (id: string) => <OrdersScreen view="edit" params={{ id }} />;
@@ -111,6 +113,34 @@ test("a draft somebody else changed is read again, and the change is not sent ag
   assert.equal(writes(sent)[0]!.ifMatch, "5");
 });
 
+test("a change made right after one's own is not told as somebody else's", async () => {
+  let reading = true;
+  const { sent } = renderScreen(draft, {
+    ...as,
+    answer: ({ method, path }) => {
+      // The draft is slow to be read again: the page still holds the version before the change.
+      if (method === "GET" && path === "/admin/orders/drafts/ord_draft" && !reading)
+        return refusal(504, "UNAVAILABLE");
+      if (method === "GET") return null;
+      reading = false;
+      return { ok: true, status: 200, body: { order: { id: "ord_draft", version: 6 } } };
+    },
+  });
+  await onLine("Engraving", "Remove line");
+  const first = await screen.findByRole("alertdialog");
+  fireEvent.click(within(first).getByRole("button", { name: "Remove" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  await waitFor(() => assert.equal(screen.queryByRole("alertdialog"), null));
+  await onLine("Engraving", "Remove line");
+  const second = await screen.findByRole("alertdialog");
+  fireEvent.click(within(second).getByRole("button", { name: "Remove" }));
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.deepEqual(
+    writes(sent).map(({ ifMatch }) => ifMatch),
+    ["5", "6"],
+  );
+});
+
 test("an empty agreed price goes back to the catalogue's", async () => {
   const { sent } = renderScreen(draft, as);
   await onLine("Walnut side table", "Agreed price");
@@ -120,6 +150,15 @@ test("an empty agreed price goes back to the catalogue's", async () => {
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.equal(call(writes(sent)[0]!), "PUT /admin/orders/drafts/ord_draft/lines/line_10/price");
   assert.deepEqual(writes(sent)[0]!.body, { unitPriceCents: null, reason: "Called off" });
+});
+
+test("without the right to discount, a draft offers no agreed price and no discount", async () => {
+  renderScreen(draft, cataloguePrices);
+  const menu = await screen.findByRole("button", { name: /^Actions.*Walnut side table/ });
+  fireEvent.keyDown(menu, { key: "Enter" });
+  assert.ok(await screen.findByRole("menuitem", { name: "Remove line" }));
+  assert.equal(screen.queryByRole("menuitem", { name: "Agreed price" }), null);
+  assert.equal(screen.queryByRole("button", { name: "Discount", hidden: true }), null);
 });
 
 test("a line that is in no catalogue has no other price to agree on", async () => {
@@ -437,6 +476,14 @@ test("a piece fills the line it is added as, and the refusal of one that is gone
     unitPriceCents: 890_000,
     quantity: 1,
   });
+});
+
+test("without the right to discount, a line is added at the catalogue's price", async () => {
+  renderScreen(edit("ord_2"), cataloguePrices);
+  await press("Add a line");
+  const dialog = await screen.findByRole("dialog");
+  await find(/^Find a piece/, "lamp", /Brass desk lamp/);
+  assert.ok(await within(dialog).findByText(/^The catalogue’s price\./));
 });
 
 test("a line that got no answer is sent again under the same key, and added once", async () => {

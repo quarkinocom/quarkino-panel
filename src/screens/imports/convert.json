@@ -87,11 +87,17 @@
     ],
     "apply-dry-title": ["آنچه نوشته می‌شود", "What will be written"],
     "apply-created": ["{n, number} رکورد تازه", "{n, number} new records"],
-    "apply-updated": ["{n, number} رکورد تغییر می‌کند", "{n, number} records change"],
-    "apply-skipped": ["{n, number} ردیف بدون تغییر", "{n, number} rows unchanged"],
+    "apply-updated": [
+      "{n, number} رکورد تغییر می‌کند",
+      "{n, plural, one {# record changes} other {# records change}}"
+    ],
+    "apply-skipped": [
+      "{n, number} ردیف بدون تغییر",
+      "{n, plural, one {# row} other {# rows}} unchanged"
+    ],
     "apply-errors": [
       "{n, number} ردیف خطادار کنار گذاشته می‌شود",
-      "{n, number} rows with errors left out"
+      "{n, plural, one {# row} other {# rows}} with errors left out"
     ],
     "apply-nothing": [
       "با این خطاها در حالت «همه یا هیچ» هیچ‌چیز نوشته نمی‌شود.",
@@ -555,6 +561,7 @@
       "فایل همین‌جاست؛ لازم نیست دوباره بارگذاری‌اش کنید.",
       "The file is still here; you do not need to upload it again."
     ],
+    "check-refused": ["فایل بررسی نشد", "The file was not checked"],
     "check-ended": ["بررسی به پایان نرسید", "The check did not finish"],
     "check-ended-body": [
       "چیزی نوشته نشده و فایل همین‌جاست. دوباره بررسی کنید.",

@@ -274,6 +274,11 @@
       "reason": "The screens brought to core 1.0.0-rc.6: orders, claims, payments, wallets, notifications, users, roles, security, storage and the rest of the system pages. About 13.5 KB of each route's step was on main before it, since the last baseline; the release itself adds 5 to 11 KB a route: 28.5 KB in all on the orders list, the largest. No route passes the 445 KB ceiling.",
       "issue": "the panel on core 1.0.0-rc.6",
       "spent": "2026-12-30"
+    },
+    {
+      "kind": "route:/engagement/cases/documents",
+      "reason": "The address was a short note. It is now the queue of case documents, on the page engine as every other list is: 84 KB more than the note, and 407.4 KB in all, under the 445 KB ceiling.",
+      "issue": "the panel on core 1.0.0-rc.7"
     }
   ]
 }

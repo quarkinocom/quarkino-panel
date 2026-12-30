@@ -9,7 +9,6 @@ import {
   getTranslationMemorySavings,
   getTranslationReview,
   importGlossaryTerms,
-  getLocaleDefaultImpact,
   listGlossaryTerms,
   listTranslatableTypes,
   listTranslationMemory,
@@ -121,7 +120,25 @@ const RECORDS: Record<string, Record<string, Field[]>> = {
   shippingMethod: {},
   currency: {},
   walletTopUpProduct: {},
-  profileField: {},
+  profileField: {
+    pf_national_id: [text("label", "کد ملی", "National ID"), text("helpText", "")],
+    pf_company_name: [
+      text("label", "نام شرکت", "Company name"),
+      text("helpText", "نام ثبت‌شدهٔ شرکت"),
+    ],
+    pf_birth_date: [text("label", "تاریخ تولد"), text("helpText", "")],
+    pf_diet: [
+      text("label", "نیاز غذایی", "Dietary needs"),
+      text("helpText", ""),
+      {
+        field: "options",
+        kind: "json-labels",
+        source: { none: "ندارد", vegetarian: "گیاه‌خوار" },
+        values: { en: { none: "None" } },
+      },
+    ],
+    pf_customer_notes: [text("label", "یادداشت"), text("helpText", "")],
+  },
   setting: {},
 };
 const TOO_LONG = 200;
@@ -287,19 +304,6 @@ export function translationAnswers(): FixtureAnswer[] {
               translatedAs: "fields",
               fields: (Object.values(own)[0] ?? []).map(({ field, kind }) => ({ field, kind })),
             })),
-          ],
-        }),
-    ],
-    [
-      getLocaleDefaultImpact,
-      ({ query }) =>
-        ok({
-          locale: String(query.default),
-          isDefault: query.default === SOURCE,
-          enabled: true,
-          types: [
-            { entityType: "entry", groups: 342, withoutLocale: 118 },
-            { entityType: "document", groups: null, withoutLocale: null },
           ],
         }),
     ],

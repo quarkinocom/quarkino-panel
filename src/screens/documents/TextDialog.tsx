@@ -60,6 +60,12 @@ export function TextDialog({ record, onClose }: CustomDialogProps) {
               value: <Cell kind="code" value={languagesOf(version)} />,
               missingReason,
             },
+            {
+              id: "id",
+              label: words("version-id"),
+              value: <Cell kind="code" value={version.id} />,
+              missingReason,
+            },
           ]}
         />
         <Bodies bodies={version.bodies} />

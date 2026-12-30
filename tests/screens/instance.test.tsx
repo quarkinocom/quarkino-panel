@@ -76,18 +76,18 @@ test("a queue with jobs and nobody working on them stands out", async () => {
   renderScreen(<InstanceScreen view="overview" />, developer);
   await openTab("Queues");
   const row = (await screen.findByText("media-renditions")).closest("tr")!;
-  assert.ok(within(row).getByText("Worker down?"));
+  assert.ok(within(row).getByText("Worker may be down"));
   assert.ok(within(screen.getByText("exports").closest("tr")!).getByText("1 failed"));
   assert.ok(within(screen.getByText("reminders").closest("tr")!).getByText("Paused"));
 });
 
-test("a job that has only just started to wait is not a stopped worker", () => {
-  const counts = { waiting: 3, active: 0, delayed: 0, failed: 0 };
+test("a stopped worker is told by how long the first job has waited, and by nothing else", () => {
   const since = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
-  assert.equal(isStuck({ counts, oldestWaitingAt: since(1) }), false);
-  assert.equal(isStuck({ counts, oldestWaitingAt: since(30) }), true);
-  assert.equal(isStuck({ counts: { ...counts, active: 1 }, oldestWaitingAt: since(30) }), false);
-  assert.equal(isStuck({ counts, oldestWaitingAt: null }), false);
+  assert.equal(isStuck({ paused: false, oldestWaitingAt: since(1) }), false);
+  assert.equal(isStuck({ paused: false, oldestWaitingAt: since(30) }), true);
+  // Paused on purpose, and it says so itself.
+  assert.equal(isStuck({ paused: true, oldestWaitingAt: since(30) }), false);
+  assert.equal(isStuck({ paused: false, oldestWaitingAt: null }), false);
 });
 
 test("a slot says what was composed into it, and an event has nothing to say", async () => {

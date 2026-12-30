@@ -1,12 +1,13 @@
 import {
   getCase,
   listBulkActions,
+  listCaseAssignees,
   listCases,
   listContentTypes,
   listLabels,
-  listUsers,
   runBulkAction,
 } from "@/lib/api/generated/quarkino-operations";
+import type { Operation } from "@/lib/api/operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
 import { metaLine } from "@/lib/format";
 import type {
@@ -17,13 +18,16 @@ import type {
   FormDialogBinding,
   ListBinding,
   PageBinding,
-  Reading,
   RecordBinding,
   TableBlockBinding,
   TimelineBlockBinding,
 } from "@/lib/pages/binding";
 
-import { nameOf } from "../users/users";
+import { OnePerson } from "../people/OnePerson";
+import { savedViewsFor } from "../saved-views";
+import { CaseAnswers } from "./CaseAnswers";
+import { decision, documentChip, reviewFields } from "./documents";
+import { DownloadDialog } from "./DownloadDialog";
 
 type Item = Row<"listCases", "items">;
 type Case = Answer<"getCase">;
@@ -46,15 +50,6 @@ const TONES: Record<string, Chip["tone"]> = {
 };
 const statusChip = (status: string): Chip => ({ label: status, tone: TONES[status] ?? "neutral" });
 
-const documentChip = (status: string, { words }: Reading): Chip =>
-  status === "approved"
-    ? { label: words("doc-approved"), tone: "success" }
-    : status === "rejected"
-      ? { label: words("doc-rejected"), tone: "danger" }
-      : status === "pending"
-        ? { label: words("doc-pending"), tone: "warning" }
-        : { label: status, tone: "neutral" };
-
 const text = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
 
 /** A label is sent by its key, which is what core's bulk label actions take. */
@@ -63,6 +58,7 @@ const labelAsk: BulkAskBinding = {
   label: "bulk-label",
   choices: {
     operation: listLabels,
+    query: () => ({ filters: { ownerType: "cases" } }),
     choice: (label: Row<"listLabels", "labels">) =>
       label.canApply === false
         ? null
@@ -70,13 +66,34 @@ const labelAsk: BulkAskBinding = {
   },
 };
 
+/** The days the list is narrowed by are those of the applicant's sending, not of the draft. */
+const cases = {
+  ...listCases,
+  list: { ...listCases.list, range: { from: "submittedFrom", to: "submittedTo" } },
+} as const satisfies Operation;
+
 const list: ListBinding<Item> = {
   kind: "list",
-  operation: listCases,
+  operation: cases,
+  Above: OnePerson,
   rowId: idOf,
   rowName: (one) => one.trackingCode ?? "",
   rowParams: (one) => ({ id: idOf(one) }),
   counts: [{ words: "count-total" }],
+  savedViews: {
+    ...savedViewsFor("cases", cases.list),
+    presets: {
+      operation: cases,
+      items: [
+        {
+          id: "mine",
+          label: "mine",
+          filters: (me) => (me ? { assignedToId: me } : null),
+          scope: "PRIVATE",
+        },
+      ],
+    },
+  },
   figures: [
     {
       name: "waiting",
@@ -94,7 +111,18 @@ const list: ListBinding<Item> = {
           type.id ? { value: type.id, label: type.name ?? type.id } : null,
       },
     },
-    submitted: { key: "created", range: true },
+    submitted: { key: "submitted", range: true },
+    label: {
+      key: "label",
+      choices: {
+        operation: listLabels,
+        query: () => ({ filters: { ownerType: "cases" } }),
+        choice: (label: Row<"listLabels", "labels">) => ({
+          value: label.key,
+          label: label.displayName ?? label.name,
+        }),
+      },
+    },
   },
   columns: {
     code: { value: (one) => one.trackingCode },
@@ -192,6 +220,9 @@ const detail: RecordBinding<Case> = {
     },
   ],
   blocks: {
+    // Core says it of the case: the applicant may change the answers and send again.
+    callout: { kind: "callout", when: (one: Case) => one.editableByCustomer === true },
+    "answers.form-answers": { kind: "custom", Component: CaseAnswers },
     "answers.documents": documents,
     "answers.case": {
       kind: "fields",
@@ -205,21 +236,18 @@ const detail: RecordBinding<Case> = {
   },
 };
 
-/** Anyone: the server refuses a person who may not handle cases. */
+/** Exactly whom the assignment accepts for this case, as core lists them. */
 const assignee: FieldBinding = {
   name: "assigneeId",
   choices: {
-    operation: listUsers,
-    search: {
-      first: { operation: listUsers },
-      chosen: (about: Item | Case | undefined) =>
-        about?.assignee ? { value: about.assignee.id, label: about.assignee.displayName } : null,
-    },
-    choice: (user: Row<"listUsers", "users">): FieldChoice => ({
-      value: user.id,
-      label: nameOf(user),
-    }),
+    operation: listCaseAssignees,
+    params: (page, about: Item | Case | undefined) => ({ id: page.id ?? idOf(about ?? {}) }),
+    choice: (one: Row<"listCaseAssignees", "assignees">): FieldChoice | null =>
+      one && { value: one.id, label: one.displayName },
   },
+  // Who has it now and may no longer: kept until somebody else is picked.
+  keepsOwn: true,
+  errors: ["case.the_assignee_must_be_an_admin"],
 };
 
 const assign: FormDialogBinding<Item | Case> = {
@@ -233,7 +261,7 @@ const assign: FormDialogBinding<Item | Case> = {
   }),
 };
 
-const status: FormDialogBinding<Case> = {
+const status: FormDialogBinding<Item | Case> = {
   kind: "form",
   fields: {
     status: {
@@ -241,10 +269,12 @@ const status: FormDialogBinding<Case> = {
       // The ones of this case's own type, but where it already is.
       choices: {
         operation: getCase,
+        params: (page, about: Item | Case | undefined) => ({ id: page.id ?? idOf(about ?? {}) }),
         pick: (answer: Case) => answer.statuses ?? [],
-        choice: (one: string, _page, about: Case | undefined): FieldChoice | null =>
+        choice: (one: string, _page, about: Item | Case | undefined): FieldChoice | null =>
           about && one === about.status ? null : { value: one, label: one },
       },
+      errors: ["case.invalid_transition"],
     },
     note: { name: "note", rules: { maxLength: 2000 }, required: false },
   },
@@ -259,17 +289,11 @@ const status: FormDialogBinding<Case> = {
 
 const review: FormDialogBinding<Document> = {
   kind: "form",
-  fields: {
-    status: { name: "status", values: { approve: "approved", reject: "rejected" } },
-    note: { name: "note", rules: { maxLength: 2000 }, required: false },
-  },
+  fields: reviewFields,
   initial: () => ({ status: "rejected" }),
-  request: ({ status: decision, note }, page, one) => ({
+  request: ({ status: decided, note }, page, one) => ({
     params: { id: page.id ?? "", docId: one.id },
-    body: {
-      status: decision as Body<"reviewCaseDocument">["status"],
-      ...(text(note) ? { note: text(note) } : {}),
-    } satisfies Body<"reviewCaseDocument">,
+    body: decision(decided, note),
   }),
 };
 
@@ -279,8 +303,15 @@ export const binding: PageBinding = {
   actions: {
     // A case somebody filed without an account has nobody to open.
     "open-the-applicant-s-account": {
-      href: ({ ownerUserId }: Case) =>
-        ownerUserId ? `/people/users/${encodeURIComponent(ownerUserId)}` : null,
+      href: ({ ownerUserId }: Case, _page, { person }) =>
+        ownerUserId ? person(ownerUserId) : null,
+    },
+    "take-it": {
+      when: (one: Item | Case, _known, { me }) => Boolean(one.id && me && one.assignedToId !== me),
+      request: (one: Item | Case, _page, _asked, place) => ({
+        params: { id: idOf(one) },
+        body: { assigneeId: place?.me ?? null } satisfies Body<"assignCase">,
+      }),
     },
     unassign: {
       when: (one: Case) => Boolean(one.id && one.assignedToId),
@@ -291,7 +322,7 @@ export const binding: PageBinding = {
       when: (one: Document) => one.status !== "approved",
       request: (one: Document, page) => ({
         params: { id: page.id ?? "", docId: one.id },
-        body: { status: "approved" } satisfies Body<"reviewCaseDocument">,
+        body: decision("approved"),
       }),
     },
     "reject-with-a-note": { when: (one: Document) => one.status !== "rejected" },
@@ -300,9 +331,8 @@ export const binding: PageBinding = {
     assign,
     status,
     review,
-    download: {
-      kind: "confirm",
-      request: (one: Document, page) => ({ params: { id: page.id ?? "", docId: one.id } }),
-    },
+    download: { kind: "custom", Component: DownloadDialog },
+    // The same dialog once core could not record the opening: it asks for a new ticket.
+    docNotRecorded: { kind: "custom", Component: DownloadDialog },
   },
 };

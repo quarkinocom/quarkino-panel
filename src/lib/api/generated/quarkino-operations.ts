@@ -827,6 +827,7 @@ export {
 } from "./operations/profile-fields.ts";
 export {
   getRealtimeOverview,
+  subscribeRealtimeSse,
 } from "./operations/realtime.ts";
 export {
   getPublicDivision,

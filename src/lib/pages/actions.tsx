@@ -49,8 +49,8 @@ export function usePageActions() {
   const tPages = useTranslations("pages");
   const useKnown = binding.useKnown ?? nothingKnown;
   const known = useKnown();
-  const { workspaceId } = useSession();
-  const place = { workspaceId };
+  const { workspaceId, session } = useSession();
+  const place = { workspaceId, me: session?.id };
 
   const available = (action: PageAction, subject: Subject): boolean =>
     offered(operationOf(config, action)) &&
@@ -85,7 +85,7 @@ export function usePageActions() {
     try {
       answer = await perform(
         action.operation,
-        own?.request?.(subject.record, params, subject.query),
+        own?.request?.(subject.record, params, subject.query, place),
       );
     } catch (error) {
       const leads = isAppError(error) && error.key ? own?.refusedTo?.[error.key] : undefined;

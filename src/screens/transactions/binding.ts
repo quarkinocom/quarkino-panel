@@ -14,6 +14,7 @@ import type {
   Reading,
 } from "@/lib/pages/binding";
 
+import { fixedTabs } from "../saved-views";
 import { ReviewDialog } from "./ReviewDialog";
 import { AskAgainDialog } from "./AskAgainDialog";
 import {
@@ -41,6 +42,11 @@ const organisationNames: ChoiceSource = {
 const list: ListBinding<Listed> = {
   kind: "list",
   operation: listPaymentTransactions,
+  savedViews: fixedTabs("payment_transactions", listPaymentTransactions, {
+    confirmed: { status: "CONFIRMED" },
+    failed: { status: "FAILED" },
+    wallet_deposit: { kind: "wallet_deposit" },
+  }),
   rowId: ({ id }) => id,
   rowName: ({ trackingCode, id }) => trackingCode ?? id,
   counts: [{ words: "count-total" }],

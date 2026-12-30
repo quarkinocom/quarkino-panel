@@ -6,6 +6,10 @@ export type Question = NonNullable<Form["fields"]>[number];
 export type Bank = Row<"listFormFields", "fields">;
 export type BankField = NonNullable<Answer<"getFormField">["field"]>;
 
+/** The leads list, filtered to this form by the key its filter asks with. */
+export const leadsHref = (slug: string) =>
+  `/engagement/submissions?${new URLSearchParams({ "f.formSlug": slug })}`;
+
 export const TYPES = [
   "TEXT",
   "TEXTAREA",

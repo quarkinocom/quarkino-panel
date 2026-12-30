@@ -14,7 +14,7 @@
   "custom": [
     {
       "at": "views.tree",
-      "why": "listDivisions answers one level at a time, so the tree reads a place's children when it is opened. The four counts are each one listDivisions by level, of which only the total is read."
+      "why": "listDivisions answers one level at a time, so the tree reads a place's children when it is opened. The four counts are each one listDivisions by level, of which only the total is read. The packs are cards that follow a job, which no block of a page does."
     }
   ],
   "omit": [
@@ -31,12 +31,36 @@
       "why": "Translated names are written by setDivisionTranslation and answered by no operation, so there is nothing to list."
     },
     {
-      "at": "views.detail.tabs.history",
-      "why": "No operation answers the history of one place."
-    },
-    {
       "at": "dialogs.move.dry",
       "why": "No operation counts what a move takes along."
+    },
+    {
+      "at": "views.detail.tabs.overview.main.inside.rowActions.delete-2",
+      "why": "The same act: the server says which place a published promotion or a shipping zone names, and the dialog that says so opens then."
+    },
+    {
+      "at": "dialogs.deleteRefused.callout",
+      "why": "A sample of the server's own sentence, which the dialog writes."
+    },
+    {
+      "at": "dialogs.deleteRefused.blocks",
+      "why": "Samples. The dialog lists what the refusal names."
+    },
+    {
+      "at": "dialogs.pack.blocks",
+      "why": "Samples. The dialog writes the pack's own."
+    },
+    {
+      "at": "dialogs.updatePack.blocks",
+      "why": "Drawn by the dialog itself."
+    },
+    {
+      "at": "dialogs.adoptPack.blocks",
+      "why": "Samples. The dialog writes the places the server answered."
+    },
+    {
+      "at": "dialogs.uninstallPack.dry",
+      "why": "Drawn by the dialog itself, from the server's own dry run."
     }
   ],
   "text": {
@@ -63,12 +87,33 @@
     ],
     "dialogs.move.confirm.label": ["جابه‌جایی", "Move"],
     "dialogs.reorder.title": ["ترتیب مکان‌ها", "Order of the places"],
-    "dialogs.reorder.body": [
-      "همه‌ی مکان‌های هم‌سطح با هم فرستاده می‌شوند.",
-      "Every place at this level is sent together."
-    ],
     "dialogs.delete.title": ["حذف «{name}»؟", "Delete “{name}”?"],
-    "dialogs.translation.title": ["نام «{name}» به زبان دیگر", "Name “{name}” in another language"]
+    "dialogs.translation.title": ["نام «{name}» به زبان دیگر", "Name “{name}” in another language"],
+    "views.search.subtitle": [
+      "هر بخشی از نام، به هر زبان؛ شکل حرف‌ها، فاصله و نیم‌فاصله فرقی ندارد. هر نتیجه با مسیر بالادستش.",
+      "Any part of a name, in any language; accents, spaces and letter forms make no difference. Each result with its ancestors."
+    ],
+    "dialogs.reorder.body": [
+      "آن‌هایی که جابه‌جا می‌کنید اول می‌آیند و بقیه با ترتیب خود پس از آن‌ها. هر بار تا ۵۰۰ مکان.",
+      "The ones you place come first, and the rest follow in their own order. Up to 500 at a time."
+    ],
+    "dialogs.deleteRefused.title": ["«{name}» حذف نشد", "“{name}” was not deleted"],
+    "dialogs.retire.title": ["«{name}» بازنشسته شود؟", "Retire “{name}”?"],
+    "dialogs.retire.confirm.label": ["بازنشسته‌شدن", "Retire"],
+    "dialogs.installPack.title": ["«{name}» نصب شود؟", "Install “{name}”?"],
+    "dialogs.installPack.body": [
+      "{count, plural, other {# مکان}} به درخت اضافه می‌شود. کار در پس‌زمینه است و وضعیتش روی کارت دیده می‌شود. اگر نام مکان‌هایی از فایل شما تداخل داشته باشد، چیزی نوشته نمی‌شود و فهرستشان می‌آید.",
+      "{count, plural, one {# place is} other {# places are}} added to the tree. It runs in the background and the card shows its status. If places from your file have the same names, nothing is written and they are listed."
+    ],
+    "dialogs.updatePack.title": ["«{name}» به‌روز شود؟", "Update “{name}”?"],
+    "dialogs.updatePack.confirm.label": ["به‌روزرسانی", "Update"],
+    "dialogs.adoptPack.title": [
+      "{count, plural, other {# مکان}} از پیش هست",
+      "{count, plural, one {# place is} other {# places are}} already there"
+    ],
+    "dialogs.adoptPack.confirm.label": ["سپردن به بسته", "Take them over"],
+    "dialogs.uninstallPack.title": ["بسته‌ی «{name}» حذف شود؟", "Uninstall “{name}”?"],
+    "dialogs.pack.title": ["{name}", "{name}"]
   },
   "words": {
     "level.CONTINENT": ["قاره", "Continent"],
@@ -100,10 +145,6 @@
     "search-first": ["نام یک مکان را بنویسید", "Type the name of a place"],
     "nothing-inside": ["چیزی درون این مکان نیست", "Nothing is inside this place"],
     "top": ["بالاترین سطح است", "This is the top level"],
-    "too-many": [
-      "بیشتر از {max, number} مکان در این سطح هست و سرور ترتیب این تعداد را نمی‌پذیرد.",
-      "There are more than {max, number} places here, and the server cannot take the order of so many."
-    ],
     "nothing-to-order": ["کمتر از دو مکان اینجاست", "There are fewer than two places here"],
     "continent.africa": ["آفریقا", "Africa"],
     "continent.antarctica": ["جنوبگان", "Antarctica"],
@@ -119,6 +160,213 @@
     "counts": ["شمار مکان‌ها در هر سطح", "Places at each level"],
     "reload-roots": ["بازخوانی ریشه‌ها", "Reload roots"],
     "children": ["زیرمجموعه", "Children"],
-    "inside-count": ["{count, number} زیرمجموعه", "{count, number} inside"]
-  }
+    "inside-count": ["{count, number} زیرمجموعه", "{count, number} inside"],
+    "retired": ["بازنشسته", "Retired"],
+    "show-retired": ["نمایش بازنشسته‌ها", "Show retired"],
+    "only-retired": ["فقط بازنشسته‌ها", "Retired only"],
+    "only-active": ["بدون بازنشسته‌ها", "Without the retired"],
+    "first-of-many": [
+      "{max, number} مکان نخست اینجاست؛ بقیه با ترتیب خود پس از آن‌ها می‌آیند.",
+      "The first {max, number} are here; the rest follow in their own order."
+    ],
+    "tab-places": ["مکان‌ها", "Places"],
+    "tab-packs": ["بسته‌ها", "Packs"],
+    "address-title": ["نشانی مشتری تا کجا پرسیده می‌شود", "How far a customer’s address goes"],
+    "address-depth": ["عمق نشانی", "Address depth"],
+    "address-required": ["انتخاب مکان لازم است", "Place required"],
+    "address-change": ["تغییر در تنظیمات", "Change in Settings"],
+    "on": ["روشن", "On"],
+    "off": ["خاموش", "Off"],
+    "address-note": [
+      "خاموش: نشانی‌ای که فقط متن دارد هم ذخیره می‌شود. روشن: هر نشانی باید مکانش را تا همین عمق نام ببرد، و سایت یا برنامه‌ای که فقط متن می‌فرستد رد می‌شود. کشوری که درختش به این عمق نمی‌رسد، استثنا است.",
+      "Off: an address with only text is saved too. On: an address must name its place down to this depth, and a site or app that sends only text is refused. A country whose tree stops above this depth is never asked."
+    ],
+    "from-pack": ["از یک بسته", "From a pack"],
+    "from-file": ["از یک فایل", "From a spreadsheet"],
+    "from-hand": ["دستی یا از داده‌ی نصب", "By hand, or from the installation"],
+    "open-promotions": ["باز کردن آن‌ها", "Open them"],
+    "open-of": ["باز کردن {name}", "Open {name}"],
+    "packs-note": [
+      "بسته، فهرست آماده‌ی مکان‌های یک کشور است. نصب در پس‌زمینه انجام می‌شود و آنچه شما تغییر داده‌اید دست نمی‌خورد.",
+      "A pack is a ready list of a country’s places. It installs in the background, and what you changed is left alone."
+    ],
+    "no-packs": ["این نسخه بسته‌ای همراه ندارد", "This version carries no pack"],
+    "status": ["وضعیت", "Status"],
+    "status-NONE": ["نصب نشده", "Not installed"],
+    "status-INSTALLING": ["در حال نصب…", "Installing…"],
+    "status-INSTALLED": ["نصب‌شده", "Installed"],
+    "status-FAILED": ["نصب نشد", "Failed"],
+    "status-UNINSTALLING": ["در حال حذف…", "Uninstalling…"],
+    "why": ["چرا", "Why"],
+    "version": ["نسخه", "Version"],
+    "version-ready": ["{installed}؛ نسخه‌ی {ready} آماده است", "{installed}; {ready} is ready"],
+    "levels": ["سطح‌ها", "Levels"],
+    "pack-places": ["مکان‌ها", "Places"],
+    "place-count": [
+      "{count, plural, other {# مکان}}",
+      "{count, plural, one {# place} other {# places}}"
+    ],
+    "requires": ["نیاز دارد به", "Requires"],
+    "requires-met": ["{name} (نصب‌شده)", "{name} (installed)"],
+    "requires-unmet": ["{name} (اول این را نصب کنید)", "{name} (install it first)"],
+    "sources": ["منبع", "Source"],
+    "read-on": ["خوانده‌شده در {date}", "read on {date}"],
+    "licence": ["مجوز", "Licence"],
+    "attribution": ["نام‌بردن از منبع", "Attribution"],
+    "details": ["جزئیات", "Details"],
+    "install": ["نصب", "Install"],
+    "install-again": ["نصب دوباره", "Install again"],
+    "update": ["به‌روزرسانی", "Update"],
+    "uninstall": ["حذف بسته", "Uninstall"],
+    "see-conflicts": ["بررسی تداخل‌ها", "See the conflicts"],
+    "act-on": ["{act}: {name}", "{act}: {name}"],
+    "job-note": [
+      "وضعیت خودش تازه می‌شود. تا پایان این کار، نصب یا حذف دیگری برای همین بسته شروع نمی‌شود.",
+      "The status refreshes by itself. Until this ends, no other install or uninstall starts for this pack."
+    ],
+    "check-again": ["پرسیدن دوباره", "Check again"],
+    "job-lost": ["وضعیت خوانده نشد", "The status could not be read"],
+    "pack-key": ["کلید", "Key"],
+    "country": ["کشور", "Country"],
+    "in-tree": ["اکنون در درخت", "In the tree now"],
+    "in-tree-retired": ["بازنشسته", "Retired"],
+    "installed-version": ["نسخه‌ی نصب‌شده", "Installed version"],
+    "ready-version": ["نسخه‌ی آماده", "Version ready"],
+    "update-new": ["مکان‌های تازه اضافه می‌شوند.", "New places are added."],
+    "update-untouched": [
+      "مکانی که دست نخورده، با داده‌ی تازه به‌روز می‌شود.",
+      "A place nobody touched follows the new data."
+    ],
+    "update-kept": [
+      "آنچه تغییر داده، جابه‌جا یا حذف کرده‌اید همان می‌ماند.",
+      "What you renamed, moved or deleted stays as you left it."
+    ],
+    "update-gone": [
+      "مکانی که در نسخه‌ی تازه نیست، می‌ماند.",
+      "A place missing from the new version stays."
+    ],
+    "conflict-place": ["مکان", "Place"],
+    "conflict-row": ["ردیف بسته", "Row of the pack"],
+    "held-by": ["از کجا", "Held by"],
+    "held-by-pack": ["بسته‌ی دیگر: {key}", "Another pack: {key}"],
+    "adopt-not": [
+      "بعضی از این مکان‌ها از فایل شما نیامده‌اند و بسته آن‌ها را نمی‌گیرد. نامشان را عوض یا حذفشان کنید و دوباره نصب کنید.",
+      "Some of these did not come from your file, and the pack does not take those over. Rename or delete them, and install again."
+    ],
+    "what-happens": ["چه می‌شود", "What happens"],
+    "gone": [
+      "{count, plural, other {# مکان}} حذف می‌شود",
+      "{count, plural, one {# place is} other {# places are}} deleted"
+    ],
+    "kept-retired": [
+      "{count, plural, other {# مکان}} بازنشسته می‌شود، چون هنوز لازم است",
+      "{count, plural, one {# place is} other {# places are}} retired, because something still needs them"
+    ],
+    "because-address": ["{count, number} تا در نشانی‌ها", "{count, number} named by an address"],
+    "because-shippingZone": [
+      "{count, number} تا در منطقه‌های ارسال",
+      "{count, number} listed by a shipping zone"
+    ],
+    "because-promotion": [
+      "{count, number} تا در طرح‌های تخفیف",
+      "{count, number} named by a promotion"
+    ],
+    "because-placeBelow": [
+      "{count, number} مکان خودتان درون آن‌هاست",
+      "{count, number} of your own places are inside them"
+    ],
+    "names-kept": [
+      "{count, plural, other {# استان}} با نام‌هایی که این بسته به آن‌ها داده می‌مانند",
+      "{count, plural, one {# province stays} other {# provinces stay}}, with the names this pack gave"
+    ],
+    "own-places": ["مکان‌های خودتان", "Your own places"],
+    "own-import": ["ورود از فایل", "Import from a spreadsheet"],
+    "own-import-body": [
+      "برای کشوری که بسته ندارد، یا فهرستی که خودتان دارید.",
+      "For a country with no pack, or a list of your own."
+    ],
+    "own-export": ["خروجی مکان‌ها", "Export places"],
+    "own-export-body": [
+      "مکان‌هایی که از فایل شما آمده‌اند، برای ویرایش و ورود دوباره.",
+      "The places that came from your file, to edit and import again."
+    ],
+    "import": ["ورود", "Import"],
+    "export": ["خروجی", "Export"],
+    "export-none": ["ساخت این خروجی برای شما باز نیست.", "This export is not open to you."],
+    "history-by": ["{name}: {what}", "{name}: {what}"],
+    "history-system": ["سیستم", "The system"],
+    "history-none": ["هنوز چیزی ثبت نشده است", "Nothing recorded yet"],
+    "history-hidden": ["دیدن گزارش کارها در نقش شما نیست", "Your role may not read the audit log"]
+  },
+  "add": [
+    {
+      "to": "views.detail.more",
+      "entry": {
+        "label": ["بازگرداندن", "Restore"],
+        "icon": "undo",
+        "op": "updateDivision",
+        "perm": "divisions.edit",
+        "toast": ["مکان دوباره قابل انتخاب است", "The place can be chosen again"]
+      },
+      "why": "The search's own Restore, on the place's page too: it is where Retire is."
+    },
+    {
+      "to": "ops",
+      "entry": "listAuditLogs",
+      "why": "The history of a place is the audit log's."
+    },
+    {
+      "to": "ops",
+      "entry": "getSetting",
+      "why": "The two address settings over the tree are read one at a time."
+    },
+    {
+      "to": "ops",
+      "entry": "listExporters",
+      "why": "The export's columns are the server's."
+    },
+    {
+      "to": "ops",
+      "entry": "listImporters",
+      "why": "The link to the import page is offered to whoever may open it."
+    },
+    {
+      "to": "dialogs",
+      "key": "export",
+      "entry": {
+        "icon": "download",
+        "size": "m",
+        "title": ["خروجی مکان‌ها", "Export places"],
+        "body": [
+          "فقط مکان‌هایی که از فایل شما آمده‌اند، هر کدام یک ردیف. همین فایل را می‌شود ویرایش و دوباره وارد کرد.",
+          "Only the places that came from your own file, one row each. The file can be edited and imported again."
+        ],
+        "fields": [
+          {
+            "k": "fmt",
+            "label": ["قالب", "Format"],
+            "type": "radio",
+            "value": 0,
+            "options": ["CSV", "XLSX"]
+          },
+          {
+            "k": "cols",
+            "label": ["ستون‌ها", "Columns"],
+            "type": "checks",
+            "value": [0],
+            "options": [["همه", "All"]]
+          }
+        ],
+        "confirm": {
+          "label": ["ساخت فایل", "Build the file"],
+          "op": "requestExport"
+        },
+        "toast": [
+          "در صف ساخت؛ در «خروجی‌ها» آماده می‌شود",
+          "Queued; it will be ready under Exports"
+        ]
+      },
+      "why": "What the design's Export places opens."
+    }
+  ]
 }

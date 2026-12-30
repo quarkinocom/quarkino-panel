@@ -88,7 +88,9 @@ test("the plans can be filtered by category", async () => {
 test("the created filter asks for the days between", async () => {
   const { sent } = renderScreen(list, { ...as, search: "from=2026-09-01&to=2026-09-30" });
   await screen.findByRole("link", { name: /^Gold, monthly/ });
-  const asked = sent.find(({ path }) => path === "/admin/membership-plans/");
+  const asked = sent.find(
+    ({ path, query }) => query?.pageSize !== "1" && path === "/admin/membership-plans/",
+  );
   assert.equal(asked?.query?.createdFrom, "2026-09-01");
   assert.equal(asked?.query?.createdTo, "2026-09-30");
 });

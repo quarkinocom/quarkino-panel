@@ -18,11 +18,14 @@ const detail = (id: string) => <OrganizationsScreen view="detail" params={{ id }
 const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
 const call = ({ method, path }: RequestSpec) => `${method} ${path}`;
 
-const empty = () => ({
-  ok: true,
-  status: 200,
-  body: { organizations: [], total: 0, page: 1, pageSize: 25 },
-});
+const empty = ({ path }: RequestSpec) =>
+  path === "/admin/organizations"
+    ? {
+        ok: true as const,
+        status: 200,
+        body: { organizations: [], total: 0, page: 1, pageSize: 25 },
+      }
+    : null;
 
 const tab = async (name: string) => {
   const target = await screen.findByRole("tab", { name });
@@ -103,7 +106,7 @@ test("an organisation is made from the form and its page opens", async () => {
 
 test("the edit page sends the name and not the key it did not change", async () => {
   const { sent, pushed } = renderScreen(
-    <OrganizationsScreen view="edit" editing params={{ id: "org_north" }} />,
+    <OrganizationsScreen view="edit" params={{ id: "org_north" }} />,
     as,
   );
   const name = (await screen.findByLabelText(/^Name/)) as HTMLInputElement;
@@ -176,9 +179,11 @@ test("an invitation is sent to an address, and one already waiting is refused in
   fireEvent.click(screen.getByRole("button", { name: "Invite" }));
   let dialog = await screen.findByRole("dialog");
   assert.ok(within(dialog).getByText("Invite to “North branch”"));
-  fireEvent.change(within(dialog).getByLabelText(/^Email/), {
+  // The roles are read first: with none to give, the dialog is another one.
+  fireEvent.change(await screen.findByLabelText(/^Email/), {
     target: { value: "maryam@example.test" },
   });
+  dialog = screen.getByRole("dialog");
   fireEvent.submit(dialog.querySelector("form")!);
   assert.ok(await screen.findByText("There is already an invitation to this address."));
   assert.equal(call(writes(sent)[0]!), "POST /admin/organizations/org_north/invitations");
@@ -236,24 +241,23 @@ test("a new storefront key is asked for by its label", async () => {
   assert.deepEqual(writes(sent)[0]!.body, { label: "Shop v2" });
 });
 
-test("an active organisation is asked to be suspended first, and only a suspended one is deleted", async () => {
-  const { sent, pushed } = renderScreen(detail("org_north"), as);
+test("an active organisation is suspended from its page, and has no deletion to offer", async () => {
+  const { sent } = renderScreen(detail("org_north"), as);
   await screen.findByRole("heading", { level: 1, name: "North branch" });
   openPageMenu();
-  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete organisation" }));
+  const suspend = await screen.findByRole("menuitem", { name: "Suspend" });
+  assert.equal(screen.queryByRole("menuitem", { name: "Delete" }), null);
+  fireEvent.click(suspend);
   const dialog = await screen.findByRole("alertdialog");
-  assert.ok(within(dialog).getByText("Suspend it first"));
-  fireEvent.click(within(dialog).getByRole("button", { name: "Suspend now" }));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Suspend" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
-  assert.equal(call(writes(sent)[0]!), "PATCH /admin/organizations/org_north");
   assert.deepEqual(writes(sent)[0]!.body, { status: "SUSPENDED" });
-  assert.deepEqual(pushed, []);
 });
 
 test("deleting a suspended organisation asks first, sends one call, and goes back to the list", async () => {
   const { sent, pushed } = renderScreen(list, as);
   await openRowMenu("South branch");
-  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete (suspended only)" }));
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
   const dialog = await screen.findByRole("alertdialog");
   assert.ok(within(dialog).getByText("Delete “South branch” for good?"));
   const erase = within(dialog).getByRole("button", {
@@ -271,15 +275,158 @@ test("neither the root nor an organisation that is not suspended is offered a de
   renderScreen(list, as);
   await openRowMenu("North branch");
   assert.ok(await screen.findByRole("menuitem", { name: "Suspend" }));
-  assert.ok(screen.queryByRole("menuitem", { name: "Delete (suspended only)" }) === null);
+  assert.ok(screen.queryByRole("menuitem", { name: "Delete" }) === null);
   fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
   await openRowMenu("Sample Store");
   await screen.findByRole("menuitem", { name: "Edit" });
   assert.ok(screen.queryByRole("menuitem", { name: "Suspend" }) === null);
-  assert.ok(screen.queryByRole("menuitem", { name: "Delete (suspended only)" }) === null);
+  assert.ok(screen.queryByRole("menuitem", { name: "Delete" }) === null);
 });
 
 test("the screen is Persian for a Persian reader", async () => {
   renderScreen(list, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "سازمان‌ها" }));
+});
+
+/** Where the operator acts, for whoever is not the instance's own. */
+const acting =
+  (organization: object, level = 60) =>
+  ({ path }: RequestSpec) =>
+    path === "/admin/me"
+      ? { ok: true as const, status: 200, body: { id: "usr_1", level, organization } }
+      : null;
+const teams = { permissions: [...as.permissions, "departments.*"] };
+
+test("an organisation's own administrator reads its key and its status, and changes neither", async () => {
+  const { sent } = renderScreen(<OrganizationsScreen view="edit" params={{ id: "org_north" }} />, {
+    ...as,
+    answer: acting({ id: "org_north", isRoot: false }),
+  });
+  assert.ok(await screen.findByText("Key and status belong to the platform administrator"));
+  const name = await screen.findByLabelText(/^Name/);
+  assert.equal(screen.queryByLabelText(/^Key/), null);
+  fireEvent.change(name, { target: { value: "North" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.equal(body.name, "North");
+  assert.ok(!("key" in body) && !("status" in body));
+});
+
+test("a member of the operator's own rank or above is only read", async () => {
+  renderScreen(detail("org_north"), {
+    ...as,
+    answer: (spec) =>
+      spec.path === "/admin/roles"
+        ? {
+            ok: true,
+            status: 200,
+            body: {
+              roles: [
+                { id: "role_support", key: "support", level: 40, capabilities: ["orders:view"] },
+                { id: "role_content_editor", key: "content_editor", level: 60, capabilities: [] },
+              ],
+              total: 2,
+              page: 1,
+              pageSize: 100,
+            },
+          }
+        : acting({ id: "org_north", isRoot: false })(spec),
+  });
+  await tab("Members");
+  await openRowMenu("Amir Kazemi");
+  assert.ok(await screen.findByRole("menuitem", { name: "Change role" }));
+  fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+  await openRowMenu("Sara Mohammadi");
+  assert.ok(await screen.findByRole("menuitem", { name: /person’s page/ }));
+  assert.equal(screen.queryByRole("menuitem", { name: "Change role" }), null);
+});
+
+test("with no role to give, an invitation goes without one and says so", async () => {
+  const { sent } = renderScreen(detail("org_north"), {
+    ...as,
+    answer: ({ path }) =>
+      path.endsWith("/assignable-roles")
+        ? { ok: true, status: 200, body: { roles: [], total: 0, page: 1, pageSize: 100 } }
+        : null,
+  });
+  await screen.findByRole("heading", { level: 1, name: "North branch" });
+  fireEvent.click(screen.getByRole("button", { name: "Invite" }));
+  fireEvent.change(await screen.findByLabelText(/^Email/), {
+    target: { value: "new@example.test" },
+  });
+  const dialog = screen.getByRole("dialog");
+  assert.ok(within(dialog).getByText(/^There is no role you may give/));
+  assert.equal(within(dialog).queryByRole("combobox"), null);
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { email: "new@example.test" });
+});
+
+test("another organisation's teams are not listed, and are never taken for its own", async () => {
+  const { sent } = renderScreen(detail("org_south"), {
+    ...teams,
+    answer: acting({ id: "org_north", isRoot: true }),
+  });
+  await tab("Teams");
+  assert.ok(await screen.findByText(/^Teams are listed only for the organisation/));
+  assert.ok(!sent.some(({ path }) => path.startsWith("/admin/departments")));
+});
+
+test("a team with open conversations asks who takes them, in the same write", async () => {
+  const { sent } = renderScreen(
+    <OrganizationsScreen view="team" params={{ id: "org_north", teamId: "dep_support" }} />,
+    teams,
+  );
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "Support" }));
+  assert.ok(await screen.findByText("Not in force"));
+  openPageMenu();
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Deactivate" }));
+  const first = await screen.findByRole("alertdialog");
+  fireEvent.click(within(first).getByRole("button", { name: "Deactivate" }));
+  assert.ok(await screen.findByText(/^This department still holds 12 open/));
+  const dialog = screen.getByRole("dialog");
+  const other = within(dialog).getByRole<HTMLSelectElement>("combobox");
+  // Neither the team itself nor one that is switched off.
+  await waitFor(() =>
+    assert.deepEqual(
+      [...other.options].flatMap(({ value, text }) => (value ? [text] : [])),
+      ["Accounts"],
+    ),
+  );
+  fireEvent.change(other, { target: { value: "dep_accounts" } });
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.deepEqual(writes(sent)[1]!.body, { isActive: false, reassignTo: "dep_accounts" });
+});
+
+test("a team that is still used is not deleted, and can be switched off instead", async () => {
+  renderScreen(detail("org_north"), teams);
+  await tab("Teams");
+  await openRowMenu("Support");
+  fireEvent.click(await screen.findByRole("menuitem", { name: /^Delete/ }));
+  const first = await screen.findByRole("alertdialog");
+  fireEvent.click(within(first).getByRole("button", { name: /^Delete/ }));
+  assert.ok(await screen.findByText(/still used by 42 record/));
+  fireEvent.click(screen.getByRole("button", { name: "Deactivate instead" }));
+  assert.ok(await screen.findByText("Deactivate “Support”?"));
+});
+
+test("a team is made with the languages somebody wrote, and its page opens", async () => {
+  const { sent, pushed } = renderScreen(
+    <OrganizationsScreen view="teamForm" params={{ id: "org_north" }} />,
+    teams,
+  );
+  await screen.findByLabelText(/^Key/);
+  const names = screen.getAllByRole("textbox");
+  fireEvent.change(names[0]!, { target: { value: "Returns" } });
+  fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "returns" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const { name, ...rest } = writes(sent)[0]!.body as { name: Record<string, string> };
+  assert.deepEqual(Object.values(name), ["Returns"]);
+  assert.deepEqual(rest, { key: "returns", isActive: true });
+  await waitFor(() =>
+    assert.deepEqual(pushed, ["/people/organizations/org_north/teams/dep_returns"]),
+  );
 });

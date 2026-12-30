@@ -13,7 +13,7 @@
   "omit": [
     {
       "at": "views.list.views",
-      "why": "The saved views (All, Active, Inactive) are the Active filter beside the search."
+      "why": "The tabs are the binding's, each counted by the server."
     },
     {
       "at": "views.form.side.what-a-plan-can-unlock",
