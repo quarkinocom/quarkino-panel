@@ -232,8 +232,8 @@ export interface FieldBinding {
     equals?: string;
   };
   autocomplete?: string;
-  /** The design asks for it always, and the request only sometimes. */
-  required?: false;
+  /** Instead of the design's word on it: asked for always and needed only sometimes, or the other way. */
+  required?: boolean;
   /**
    * What else its control reads: a range's unit, the languages of a translation.
    * `values` are the form's own as they stand, by request property; a config

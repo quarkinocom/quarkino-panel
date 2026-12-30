@@ -345,7 +345,12 @@ function Watch({ id, onAgain }: { id: string; onAgain: () => void }) {
     ["f-started", migration.startedAt ? formatDateTime(migration.startedAt, { locale }) : null],
     ["f-finished", migration.finishedAt ? formatDateTime(migration.finishedAt, { locale }) : null],
     ["f-last-error", migration.lastError],
-    ...(now ? [["f-active-now", <bdi key="now">{now.activeLocation}</bdi>] as const] : []),
+    ...(now
+      ? ([["f-active-now", <bdi key="now">{now.activeLocation}</bdi>]] as [
+          string,
+          React.ReactNode,
+        ][])
+      : []),
   ];
 
   return (

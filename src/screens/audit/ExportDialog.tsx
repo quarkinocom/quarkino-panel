@@ -66,7 +66,7 @@ export function ExportDialog({ onClose }: CustomDialogProps) {
         const made = (await perform(requestExport, {
           body: {
             definitionKey: AUDIT_EXPORTER,
-            format: String(values.format),
+            format: values.format as Body<"requestExport">["format"],
             columns: columnsFor(exporter!, personal),
             filters: asked,
             ...(personal.length > 0 && { reason: String(values.reason).trim() }),

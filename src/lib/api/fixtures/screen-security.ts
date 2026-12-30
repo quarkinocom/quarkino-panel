@@ -160,7 +160,7 @@ export function securityAnswers(): FixtureAnswer[] {
     [
       createIpBlock,
       ({ body }) => {
-        const { address, ...rest } = body;
+        const { address, confirm, ...rest } = body;
         if (Boolean(address) === Boolean(rest.cidr)) {
           return refuse(
             400,
@@ -176,7 +176,7 @@ export function securityAnswers(): FixtureAnswer[] {
             ? ["very_wide"]
             : []),
         ];
-        if (reasons.length > 0 && body.confirm !== true) {
+        if (reasons.length > 0 && confirm !== true) {
           return refuse(
             409,
             "CONFLICT",
@@ -185,7 +185,6 @@ export function securityAnswers(): FixtureAnswer[] {
             { reasons },
           );
         }
-        delete rest.confirm;
         const made = block(`blk_${blocks.length + 1}`, {
           ...(rest as Partial<Block>),
           addressHash: address ? "a1b2c3d4" : null,

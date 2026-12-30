@@ -409,7 +409,7 @@ export const binding: PageBinding = {
     pushRemove: {
       kind: "confirm",
       request: ({ id }: Device) => ({ params: { id } }),
-      after: (_answer, _tools, one) => forgetDevice(one),
+      after: (_answer, _tools, one: Device) => forgetDevice(one),
     },
     stepUp: { kind: "custom", Component: StepUpNow },
     totpSetup: { kind: "custom", Component: SetUpAppDialog },

@@ -10,21 +10,23 @@ export const chosen = (values: FormValues): string[] =>
 /** What the file is asked with. Its personal columns are the exporter's own, and need a reason. */
 export const exportFields = ({ columns = [], mayIncludePersonal }: Exporter): FieldBindings => ({
   fmt: { name: "format", values: { csv: "csv", xlsx: "xlsx" } },
-  ...(mayIncludePersonal && {
-    personal: {
-      name: "personal",
-      options: () =>
-        columns.flatMap(({ key, label, personal }) =>
-          personal && key ? [{ value: key, label: label ?? key }] : [],
-        ),
-    },
-    reason: {
-      name: "reason",
-      required: true,
-      rules: { minLength: 3, maxLength: 500 },
-      when: (values: FormValues) => chosen(values).length > 0,
-    },
-  }),
+  ...(mayIncludePersonal
+    ? ({
+        personal: {
+          name: "personal",
+          options: () =>
+            columns.flatMap(({ key, label, personal }) =>
+              personal && key ? [{ value: key, label: label ?? key }] : [],
+            ),
+        },
+        reason: {
+          name: "reason",
+          required: true,
+          rules: { minLength: 3, maxLength: 500 },
+          when: (values) => chosen(values).length > 0,
+        },
+      } satisfies FieldBindings)
+    : {}),
 });
 
 /** Every plain column, and the personal ones that were chosen. */

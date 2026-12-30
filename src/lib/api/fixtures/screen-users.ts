@@ -394,7 +394,7 @@ export function userAnswers(): FixtureAnswer[] {
           absorbed: !dryRun,
           dryRun,
           fromUserId: from.id,
-          intoUserId: params.id,
+          intoUserId: params.id!,
           moved: { Order: 2, UserNotification: 3, SomethingNewer: 4 },
           steps: { "kernel.contact_details": { addressesMoved: 1 } },
         } satisfies Answer<"absorbUser">);
