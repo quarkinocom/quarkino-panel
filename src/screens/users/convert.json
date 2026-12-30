@@ -288,7 +288,6 @@
       "Its orders, addresses and wallet balance moved there."
     ],
     "merged-open": ["باز کردن حساب باقی‌مانده", "Open the surviving account"],
-    "refused": ["این کار پذیرفته نشد", "This was refused"],
     "refused-ways": ["دو راه دارید", "Two ways on"],
     "refused-ways-body": [
       "در هر سازمان کس دیگری را مدیر بی‌تاریخ کنید. اگر کس دیگری نیست، سازمان را بایگانی کنید. بعد دوباره امتحان کنید؛ تا الان چیزی عوض نشده است.",
@@ -401,7 +400,8 @@
       "سایر: {count, plural, other {# مورد}}",
       "Other: {count, plural, one {# record} other {# records}}"
     ],
-    "other-account": ["حساب دیگر", "the other account"]
+    "other-account": ["حساب دیگر", "the other account"],
+    "refused-title": ["این کار پذیرفته نشد", "This was refused"]
   },
   "kinds": [
     {

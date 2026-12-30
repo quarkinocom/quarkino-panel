@@ -112,6 +112,13 @@ export const config: PageConfig = {
           to: "view:detail",
         },
         {
+          id: "make-a-new-role-from-this-one",
+          label: "views.list.rowActions.make-a-new-role-from-this-one.label",
+          icon: "copy",
+          operation: createRole,
+          to: "view:form",
+        },
+        {
           id: "change-capabilities",
           label: "views.list.rowActions.change-capabilities.label",
           icon: "shieldCheck",
@@ -133,6 +140,13 @@ export const config: PageConfig = {
           operation: deleteRole,
           to: "dialog:delete",
         },
+        {
+          id: "name-and-description-2",
+          label: "views.list.rowActions.name-and-description-2.label",
+          icon: "edit",
+          operation: updateRole,
+          to: "view:edit",
+        },
       ],
       open: "view:detail",
       empty: {
@@ -153,6 +167,13 @@ export const config: PageConfig = {
       path: "/people/roles/[id]",
       back: "list",
       actions: [
+        {
+          id: "name-and-description",
+          label: "views.detail.actions.name-and-description.label",
+          icon: "edit",
+          operation: updateRole,
+          to: "view:edit",
+        },
         {
           id: "name-and-level",
           label: "views.detail.actions.name-and-level.label",
@@ -176,6 +197,13 @@ export const config: PageConfig = {
           icon: "search",
           operation: explainPermission,
           to: "dialog:explain",
+        },
+        {
+          id: "make-a-new-role-from-this-one",
+          label: "views.detail.more.make-a-new-role-from-this-one.label",
+          icon: "copy",
+          operation: createRole,
+          to: "view:form",
         },
         {
           id: "delete-role",
@@ -292,6 +320,18 @@ export const config: PageConfig = {
                   kind: "bool",
                 },
               ],
+            },
+          ],
+        },
+        {
+          id: "history",
+          label: "views.detail.tabs.history.label",
+          main: [
+            {
+              id: "capability-changes",
+              type: "timeline",
+              title: "views.detail.tabs.history.main.capability-changes.title",
+              note: "views.detail.tabs.history.main.capability-changes.note",
             },
           ],
         },

@@ -29,26 +29,34 @@
       "why": "A system role has the same address as any other. The role's own page says what is different about it."
     },
     {
-      "at": "views.list.views",
-      "why": "listRoles takes no parameter for custom or system; filtering one page here would hide rows on the others."
-    },
-    {
-      "at": "views.detail.tabs.history",
-      "why": "listAuditLogs filters by the type of a target and not by which one, so a role's own changes cannot be asked for."
-    },
-    {
       "at": "views.form.sections.capabilities",
       "why": "The list is the server's and has an editor of its own. A new role leads there once it is made."
     },
     {
       "at": "dialogs.reassign.typed",
       "why": "The dialog is the screen's own and asks for the role's real key."
+    },
+    {
+      "at": "views.systemEdit",
+      "why": "The same form: the level and the order are left out of it for a system role, which the instance ranks itself."
+    },
+    {
+      "at": "views.list.rowActions.open-2",
+      "why": "One page draws a role, a system one too."
+    },
+    {
+      "at": "dialogs.noAdmin",
+      "why": "Drawn by the change that was refused, from the organisations the refusal names."
+    },
+    {
+      "at": "views.list.rowActions.name-and-description",
+      "why": "It led to the system role's own form; the one added in its place opens the same form as any other role."
     }
   ],
   "text": {
     "views.list.subtitle": [
-      "فقط روی نقش‌های پایین‌تر از سطح خودتان کار می‌کنید و فقط چیزی را می‌دهید که خودتان دارید.",
-      "You act only on roles below your own level, and give only what you hold yourself."
+      "فقط روی نقش‌های پایین‌تر از سطح خودتان کار می‌کنید و فقط نقشی را می‌دهید که هر توانایی‌اش را خودتان هم دارید.",
+      "You act only on roles below your own level, and give only a role whose every capability you hold yourself."
     ],
     "views.grants.title": ["تغییر توانایی‌ها", "Change capabilities"],
     "views.edit.title": ["نام و سطح {name}", "Name and level of {name}"],
@@ -57,10 +65,14 @@
       "0 to 1000; below your own level."
     ],
     "dialogs.delete.title": ["حذف «{name}»؟", "Delete “{name}”?"],
-    "dialogs.reassign.title": ["کسانی «{name}» را دارند", "People hold “{name}”"],
+    "dialogs.reassign.title": ["«{name}» هنوز در کار است", "“{name}” is still in use"],
     "dialogs.explain.fields.who.help": [
       "خالی یعنی خودتان. برای پرسیدن دربارهٔ دیگران، دسترسی دیدن کاربران هم لازم است.",
       "Empty means you. Asking about someone else also needs the permission to see users."
+    ],
+    "dialogs.reassign.body": [
+      "بعضی‌ها آن را دارند یا دعوت‌نامه‌ی بازی برای آن دارند. بگویید به کدام نقش بروند.",
+      "Some people hold it or have an open invitation to it. Choose the role they move to."
     ]
   },
   "words": {
@@ -80,10 +92,13 @@
     "scope.org": ["این سازمان", "This organisation"],
     "scope.all": ["همهٔ سازمان‌ها", "All organisations"],
     "no-capabilities": ["این نقش هنوز هیچ توانایی‌ای ندارد", "This role has no capability yet"],
-    "system-title": ["تغییرها تا استقرار بعدی می‌ماند", "Changes last until the next deploy"],
+    "system-title": [
+      "فقط نام و شرح این نقش عوض می‌شود",
+      "Only this role’s name and description change"
+    ],
     "system-body": [
-      "توانایی‌ها، سطح و ترتیب نقش‌های سیستمی در هر استقرار به حالت اصلی برمی‌گردد؛ فقط نام و شرح می‌ماند. این نقش حذف نمی‌شود.",
-      "The capabilities, level and order of a system role are put back at every deploy; only its name and description stay. It cannot be deleted."
+      "توانایی‌ها، سطح و ترتیب نقش‌های سیستمی را خود سامانه تعیین می‌کند و تغییرشان پذیرفته نمی‌شود. این نقش حذف هم نمی‌شود. برای کار متفاوت، نقش تازه بسازید.",
+      "The instance sets the grants, level and order of a system role, and a change of them is refused. It cannot be deleted either. For different work, make a new role."
     ],
     "find": ["جست‌وجوی توانایی", "Find a capability"],
     "nothing-found": ["توانایی‌ای با این نام نیست", "No capability by that name"],
@@ -93,17 +108,12 @@
     "unlisted": ["بیرون از فهرست این سامانه", "Not on this instance’s list"],
     "install-only": ["فقط سطح نصب", "Install tier only"],
     "not-held": [
-      "این را خودتان ندارید؛ نه می‌توانید بدهید و نه با علامت ماندن ذخیره می‌شود.",
-      "You do not hold this: you cannot grant it, and leaving it chosen is refused."
+      "این را خودتان ندارید، پس نمی‌توانید بدهید یا بیشترش کنید؛ اگر نقش از قبل دارد، می‌ماند.",
+      "You do not hold this, so you cannot grant or widen it. A role that has it already keeps it."
     ],
     "gives-roles": [
       "این توانایی تمام کارهای «نقش‌ها» را هم می‌دهد، از جمله دادن دسترسی.",
       "This also gives every Roles action, including granting rights."
-    ],
-    "last-save-title": ["آخرین ذخیره برنده است", "The last save wins"],
-    "last-save-body": [
-      "این مجموعه نسخه ندارد. اگر همکاری هم‌زمان ذخیره کند، تغییر او بی‌صدا از بین می‌رود. پیش از ذخیره، صفحه را تازه کنید.",
-      "Capabilities have no version. If a colleague saves meanwhile, their change is lost without a word. Reload before saving."
     ],
     "for-role": ["توانایی‌های «{name}»", "Capabilities of “{name}”"],
     "whom": [
@@ -233,6 +243,59 @@
       "{count, plural, one {# role} other {# roles}}"
     ],
     "figure-system": ["سیستمی", "System"],
-    "figure-custom": ["سفارشی", "Custom"]
-  }
+    "figure-custom": ["سفارشی", "Custom"],
+    "refused-list": [
+      "سازمان‌هایی که بی‌مدیر می‌مانند",
+      "Organisations that would have no administrator"
+    ],
+    "refused-more": ["و {count, number} سازمان دیگر", "and {count, number} more"],
+    "members-of": ["اعضای {name}", "Members of {name}"],
+    "members": ["اعضا", "Members"],
+    "close": ["بستن", "Close"],
+    "refused-title": ["این تغییر پذیرفته نشد", "This change was refused"],
+    "refused-ways": ["دو راه دارید", "Two ways on"],
+    "refused-ways-body": [
+      "برای هر کدام با نقشی دیگر مدیری بی‌تاریخ بگذارید. اگر کس دیگری نیست، سازمان را بایگانی کنید. بعد دوباره امتحان کنید. چیزی عوض نشده است.",
+      "Give each of them an administrator through another role, with no end date. If there is nobody else, archive the organisation. Then try again. Nothing has changed."
+    ],
+    "reassign-count": [
+      "{count, plural, other {# نفر}} آن را دارند یا دعوت‌نامه‌ی بازی برای آن دارند. بگویید به کدام نقش بروند.",
+      "{count, plural, one {# person holds} other {# people hold}} it or {count, plural, one {has} other {have}} an open invitation to it. Choose the role they move to."
+    ],
+    "history-by": ["{name}: {what}", "{name}: {what}"],
+    "history-system": ["سامانه", "The system"],
+    "history-none": ["هنوز چیزی ثبت نشده است", "Nothing recorded yet"],
+    "history-hidden": [
+      "نقش شما گزارش رویدادها را نمی‌خواند.",
+      "Your role does not read the audit log."
+    ],
+    "granted": ["داده شد: {list}", "Granted: {list}"],
+    "revoked": ["گرفته شد: {list}", "Taken away: {list}"],
+    "copy-of": ["از روی {name}", "From {name}"]
+  },
+  "add": [
+    {
+      "to": "views.list.rowActions",
+      "entry": {
+        "label": ["نام و شرح", "Name and description"],
+        "icon": "edit",
+        "to": "view:edit",
+        "op": "updateRole",
+        "perm": "roles.edit"
+      },
+      "why": "A system role keeps its name and description, and nothing else, for the operator to change."
+    },
+    {
+      "to": "views.detail.actions",
+      "index": 0,
+      "entry": {
+        "label": ["نام و شرح", "Name and description"],
+        "icon": "edit",
+        "to": "view:edit",
+        "op": "updateRole",
+        "perm": "roles.edit"
+      },
+      "why": "The design has it on the system role's own page, which is this page."
+    }
+  ]
 }

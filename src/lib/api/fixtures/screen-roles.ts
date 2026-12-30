@@ -85,6 +85,7 @@ const seed = (): Role[] => [
     description: "Stock counts, no cost prices",
     isSystem: false,
   }),
+  role("night_shift", "Night shift", 10, 0, [], { isSystem: false }),
 ];
 
 const permissions: Answer<"listPermissions"> = {
@@ -124,6 +125,9 @@ const permissions: Answer<"listPermissions"> = {
     },
   ],
 };
+
+/** Open invitations, which hold a role and are in no count but the refusal's. */
+const invited: Readonly<Record<string, number>> = { night_shift: 2 };
 
 export function roleAnswers(): FixtureAnswer[] {
   let roles = seed();
@@ -220,8 +224,11 @@ export function roleAnswers(): FixtureAnswer[] {
       ({ params, query }) => {
         const found = find(params.id);
         if (!found) return missing();
-        if (found.userCount > 0 && !query.reassignTo) {
-          return refuse(409, "CONFLICT", "role.still_assigned", "People still hold this role.");
+        const holders = found.userCount + (invited[found.key] ?? 0);
+        if (holders > 0 && !query.reassignTo) {
+          return refuse(409, "CONFLICT", "role.still_assigned", "People still hold this role.", {
+            count: holders,
+          });
         }
         roles = roles
           .filter((one) => one.id !== found.id)

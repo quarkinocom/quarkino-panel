@@ -4968,7 +4968,6 @@
         "merged-title": "Another account took this one’s place",
         "merged-body": "Its orders, addresses and wallet balance moved there.",
         "merged-open": "Open the surviving account",
-        "refused": "This was refused",
         "refused-ways": "Two ways on",
         "refused-ways-body": "Make somebody else an administrator there, with no end date. If there is nobody else, archive the organisation. Then try again; nothing has changed so far.",
         "refused-list": "Organisations that would have no administrator",
@@ -5011,7 +5010,8 @@
           "sessionsRevoked": "{count, plural, one {# session that ends} other {# sessions that end}}",
           "other": "Other: {count, plural, one {# record} other {# records}}"
         },
-        "other-account": "the other account"
+        "other-account": "the other account",
+        "refused-title": "This was refused"
       }
     },
     "profile-fields": {
@@ -6324,7 +6324,7 @@
       "title": "Roles and permissions",
       "views": {
         "list": {
-          "subtitle": "You act only on roles below your own level, and give only what you hold yourself.",
+          "subtitle": "You act only on roles below your own level, and give only a role whose every capability you hold yourself.",
           "actions": {
             "why-can-t-they": {
               "label": "Why can’t they?"
@@ -6364,6 +6364,9 @@
             "open": {
               "label": "Open"
             },
+            "make-a-new-role-from-this-one": {
+              "label": "Make a new role from this one"
+            },
             "change-capabilities": {
               "label": "Change capabilities"
             },
@@ -6372,11 +6375,14 @@
             },
             "delete": {
               "label": "Delete"
+            },
+            "name-and-description-2": {
+              "label": "Name and description"
             }
           },
           "empty": {
             "title": "No custom role yet",
-            "body": "The five system roles are always here. For a new kind of work, make a role with just what it needs.",
+            "body": "The seven system roles are always here. For a new kind of work, make a role with just what it needs.",
             "action": {
               "label": "New role"
             }
@@ -6384,6 +6390,9 @@
         },
         "detail": {
           "actions": {
+            "name-and-description": {
+              "label": "Name and description"
+            },
             "name-and-level": {
               "label": "Name and level"
             },
@@ -6394,6 +6403,9 @@
           "more": {
             "why-can-t-they": {
               "label": "Why can’t they?"
+            },
+            "make-a-new-role-from-this-one": {
+              "label": "Make a new role from this one"
             },
             "delete-role": {
               "label": "Delete role"
@@ -6414,7 +6426,7 @@
                 },
                 "this-number-is-not-everyone": {
                   "title": "This number is not everyone",
-                  "body": "It counts direct assignments only, expired ones too; organisation memberships and open invitations are not counted. Check the organisations’ member lists before deleting or changing it."
+                  "body": "It counts direct assignments only, expired ones too; organisation memberships and open invitations are not counted. When you delete the role, all of them are."
                 }
               },
               "label": "Capabilities",
@@ -6464,6 +6476,15 @@
                       "label": "System role"
                     }
                   }
+                }
+              }
+            },
+            "history": {
+              "label": "History",
+              "main": {
+                "capability-changes": {
+                  "title": "Capability changes",
+                  "note": "Grants cannot be restored from history; save them again."
                 }
               }
             }
@@ -6592,7 +6613,7 @@
         },
         "delete": {
           "title": "Delete “{name}”?",
-          "body": "Nobody holds this role directly. Organisation members or open invitations with this role lose it without warning. Deleting cannot be undone.",
+          "body": "Nobody holds this role directly. If a member of an organisation has it, or an invitation to it is still open, we ask first which role they move to. Deleting cannot be undone.",
           "confirm": {
             "label": "Delete role"
           },
@@ -6616,15 +6637,15 @@
               "help": "Only roles below your level whose capabilities you hold."
             }
           },
-          "title": "People hold “{name}”",
-          "body": "A role is not deleted while anybody holds it. Choose where its holders go.",
+          "title": "“{name}” is still in use",
+          "body": "Some people hold it or have an open invitation to it. Choose the role they move to.",
           "callout": {
-            "body": "End dates are kept and lapsed grants are not moved. Entries restricted to this role become restricted to the new one. If the delete is then refused, holders may end up with both roles."
+            "body": "End dates are kept and lapsed grants are not moved. Organisation members move to the new role too. So do open invitations. Entries restricted to this role become restricted to the new one. The move and the delete happen together or not at all."
           },
           "confirm": {
             "label": "Move and delete"
           },
-          "toast": "Holders moved and role deleted"
+          "toast": "Everybody was moved and the role deleted"
         }
       },
       "words": {
@@ -6640,8 +6661,8 @@
           "all": "All organisations"
         },
         "no-capabilities": "This role has no capability yet",
-        "system-title": "Changes last until the next deploy",
-        "system-body": "The capabilities, level and order of a system role are put back at every deploy; only its name and description stay. It cannot be deleted.",
+        "system-title": "Only this role’s name and description change",
+        "system-body": "The instance sets the grants, level and order of a system role, and a change of them is refused. It cannot be deleted either. For different work, make a new role.",
         "find": "Find a capability",
         "nothing-found": "No capability by that name",
         "clear": "Clear the search",
@@ -6649,10 +6670,8 @@
         "from-module": "{owner} module",
         "unlisted": "Not on this instance’s list",
         "install-only": "Install tier only",
-        "not-held": "You do not hold this: you cannot grant it, and leaving it chosen is refused.",
+        "not-held": "You do not hold this, so you cannot grant or widen it. A role that has it already keeps it.",
         "gives-roles": "This also gives every Roles action, including granting rights.",
-        "last-save-title": "The last save wins",
-        "last-save-body": "Capabilities have no version. If a colleague saves meanwhile, their change is lost without a word. Reload before saving.",
         "for-role": "Capabilities of “{name}”",
         "whom": "{count, plural, =0 {Nobody holds this role directly} one {# direct holder} other {# direct holders}}, plus organisation members with this role",
         "changed": "{count, plural, one {# change} other {# changes}}",
@@ -6756,7 +6775,23 @@
         },
         "count-total": "{count, plural, one {# role} other {# roles}}",
         "figure-system": "System",
-        "figure-custom": "Custom"
+        "figure-custom": "Custom",
+        "refused-list": "Organisations that would have no administrator",
+        "refused-more": "and {count, number} more",
+        "members-of": "Members of {name}",
+        "members": "Members",
+        "close": "Close",
+        "refused-title": "This change was refused",
+        "refused-ways": "Two ways on",
+        "refused-ways-body": "Give each of them an administrator through another role, with no end date. If there is nobody else, archive the organisation. Then try again. Nothing has changed.",
+        "reassign-count": "{count, plural, one {# person holds} other {# people hold}} it or {count, plural, one {has} other {have}} an open invitation to it. Choose the role they move to.",
+        "history-by": "{name}: {what}",
+        "history-system": "The system",
+        "history-none": "Nothing recorded yet",
+        "history-hidden": "Your role does not read the audit log.",
+        "granted": "Granted: {list}",
+        "revoked": "Taken away: {list}",
+        "copy-of": "From {name}"
       }
     },
     "taxonomies": {
@@ -16007,6 +16042,9 @@
             },
             "delete": {
               "label": "Delete"
+            },
+            "deactivate": {
+              "label": "Deactivate"
             }
           },
           "empty": {
@@ -16153,7 +16191,7 @@
                     }
                   }
                 },
-                "no-pattern-yet-19": {
+                "no-pattern": {
                   "title": "No pattern yet",
                   "columns": {
                     "ev": {
@@ -16171,9 +16209,6 @@
                       "label": "Bind a pattern"
                     }
                   }
-                },
-                "callout-2": {
-                  "body": "Event “auth.otp_code_sms” has no pattern in en. With the form “pattern only”, an English sign-in code cannot be sent."
                 }
               }
             },
@@ -16250,14 +16285,6 @@
                 },
                 "routes": {
                   "title": "SMS · user",
-                  "actions": {
-                    "order": {
-                      "label": "Order"
-                    },
-                    "add-a-fallback": {
-                      "label": "Add a fallback"
-                    }
-                  },
                   "columns": {
                     "pos": {
                       "label": "Step"
@@ -16775,6 +16802,14 @@
           },
           "toast": "Bot webhook registered"
         },
+        "botUnanswered": {
+          "title": "We don’t know whether it was registered",
+          "body": "The messenger did not answer, so we don’t know whether it took the change. Messages still come in. Try again to finish it.",
+          "confirm": {
+            "label": "Try again"
+          },
+          "toast": "Bot webhook registered"
+        },
         "botUpdate": {
           "title": "Update {name}",
           "confirm": {
@@ -17127,7 +17162,6 @@
         "sms-route-on": "On, not arriving",
         "once-a-day": "At most one text a day for each account",
         "variables-of": "This event’s variables: {list}",
-        "pattern-values": "Amounts and dates go in the pattern’s own language, and a variable with no value goes as “-”.",
         "limit": {
           "provider": "Provider",
           "body": "Text limit",
@@ -24354,8 +24388,8 @@
             }
           },
           "rowActions": {
-            "rename": {
-              "label": "Rename"
+            "rename-and-translate": {
+              "label": "Rename and translate"
             },
             "who-may-use-it": {
               "label": "Who may use it"
@@ -24375,6 +24409,100 @@
         "history": {
           "title": "Search change history",
           "subtitle": "Find who set a field to a value, and when"
+        },
+        "vendors": {
+          "title": "Assistant’s model vendors",
+          "subtitle": "The services behind translation, text suggestions and image description. Your text is sent to them, and each request costs money.",
+          "actions": {
+            "add-vendor": {
+              "label": "Add vendor"
+            }
+          },
+          "tabs": {
+            "vendors": {
+              "label": "Vendors",
+              "main": {
+                "what-the-assistant-needs": {
+                  "title": "What the assistant needs"
+                },
+                "vendors": {
+                  "title": "Vendors",
+                  "actions": {
+                    "reload": {
+                      "label": "Reload"
+                    }
+                  },
+                  "columns": {
+                    "n": {
+                      "label": "Vendor"
+                    },
+                    "p": {
+                      "label": "Purpose"
+                    },
+                    "c": {
+                      "label": "Credentials"
+                    },
+                    "on": {
+                      "label": "On"
+                    }
+                  },
+                  "rowActions": {
+                    "edit": {
+                      "label": "Edit"
+                    },
+                    "remove": {
+                      "label": "Remove"
+                    },
+                    "switch-on": {
+                      "label": "Switch on",
+                      "toast": "Vendor switched on"
+                    },
+                    "switch-off": {
+                      "label": "Switch off",
+                      "toast": "Vendor switched off"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "A vendor can be switched on only once every credential is there. Credentials are never shown again after saving."
+                }
+              }
+            },
+            "suggestion-quality": {
+              "label": "Suggestion quality",
+              "main": {
+                "how-much-of-each-action-was-kept": {
+                  "title": "How much of each action was kept",
+                  "columns": {
+                    "a": {
+                      "label": "Action"
+                    },
+                    "c": {
+                      "label": "Calls"
+                    },
+                    "k": {
+                      "label": "Kept"
+                    },
+                    "e": {
+                      "label": "Edited"
+                    },
+                    "d": {
+                      "label": "Discarded"
+                    },
+                    "i": {
+                      "label": "Ignored"
+                    },
+                    "m": {
+                      "label": "Cost per kept"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "“Ignored” means the box was closed and nobody said whether the suggestion was any good."
+                }
+              }
+            }
+          }
         }
       },
       "dialogs": {
@@ -24404,7 +24532,7 @@
             }
           },
           "title": "Edit remark",
-          "body": "You can edit or delete only your own remarks.",
+          "body": "You can edit or delete only your own remarks, but you can pin anyone’s.",
           "confirm": {
             "label": "Save"
           },
@@ -24412,7 +24540,7 @@
         },
         "deleteRemark": {
           "title": "Delete this remark?",
-          "body": "It cannot be brought back. Its replies stay.",
+          "body": "Every answer under it is deleted too. This cannot be undone.",
           "confirm": {
             "label": "Delete"
           },
@@ -24423,6 +24551,164 @@
           "confirm": {
             "label": "Close"
           }
+        },
+        "recordNode": {
+          "fields": {
+            "kind": {
+              "options": {
+                "packed": {
+                  "label": "Packed"
+                },
+                "handed-to-the-courier": {
+                  "label": "Handed to the courier"
+                },
+                "note-recorded": {
+                  "label": "Note recorded"
+                }
+              },
+              "label": "Step",
+              "help": "Only the steps this kind of record declares."
+            },
+            "note": {
+              "label": "Note for colleagues (optional)",
+              "help": "Up to 1,000 characters. The customer never sees it."
+            }
+          },
+          "title": "Record a step",
+          "body": "The step goes on this record’s timeline. The customer is told nothing until somebody confirms it.",
+          "confirm": {
+            "label": "Record step"
+          },
+          "toast": "Step recorded"
+        },
+        "renameLabel": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            },
+            "translations": {
+              "label": "Name in other languages",
+              "help": "Only languages that are switched on."
+            },
+            "key": {
+              "label": "Key",
+              "help": "Never changes"
+            }
+          },
+          "title": "Rename “{name}”",
+          "body": "Every record that carries it shows the new name.",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Label renamed"
+        },
+        "vendorNew": {
+          "fields": {
+            "purpose": {
+              "options": {
+                "translation": {
+                  "label": "Translation"
+                },
+                "assist": {
+                  "label": "Assist"
+                },
+                "vision": {
+                  "label": "Vision"
+                }
+              },
+              "label": "Purpose"
+            },
+            "name": {
+              "label": "Name"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "providerKey": {
+              "options": {
+                "http-json": {
+                  "label": "http_json"
+                }
+              },
+              "label": "Connection"
+            },
+            "endpoint": {
+              "label": "Endpoint",
+              "help": "An address that speaks the core’s own JSON. An ordinary AI service does not, and needs a small bridge in front of it."
+            },
+            "apiKey": {
+              "label": "API key",
+              "help": "Stored encrypted and never shown again."
+            },
+            "model": {
+              "label": "Model"
+            },
+            "timeoutMs": {
+              "label": "Timeout (ms)"
+            },
+            "pricePerMillionMinor": {
+              "label": "Price per million units",
+              "help": "In minor units of the currency"
+            },
+            "position": {
+              "label": "Position",
+              "help": "0 is the primary; the rest are fallbacks"
+            },
+            "enabled": {
+              "label": "On"
+            }
+          },
+          "title": "Add a model vendor",
+          "confirm": {
+            "label": "Add"
+          },
+          "toast": "Vendor added"
+        },
+        "vendorEdit": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            },
+            "endpoint": {
+              "label": "Endpoint",
+              "help": "An address that speaks the core’s own JSON. An ordinary AI service does not, and needs a small bridge in front of it."
+            },
+            "model": {
+              "label": "Model"
+            },
+            "apiKey": {
+              "label": "API key",
+              "placeholder": "Empty keeps the old one"
+            },
+            "enabled": {
+              "label": "On",
+              "help": "Cannot go on until the key is there."
+            },
+            "timeoutMs": {
+              "label": "Timeout (ms)"
+            },
+            "pricePerMillionMinor": {
+              "label": "Price per million units",
+              "help": "In minor units of the currency"
+            },
+            "position": {
+              "label": "Position",
+              "help": "0 is the primary; the rest are fallbacks"
+            }
+          },
+          "title": "Edit “{name}”",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Saved"
+        },
+        "vendorDelete": {
+          "title": "Remove “{name}”?",
+          "body": "Its key goes too. With no other vendor for “{purpose}”, that part of the assistant stops. The record of past costs stays.",
+          "confirm": {
+            "label": "Remove"
+          },
+          "toast": "Vendor removed"
         },
         "confirmNode": {
           "title": "Confirm “{name}”?",
@@ -24509,23 +24795,6 @@
             "label": "Restore"
           },
           "toast": "Value restored"
-        },
-        "renameLabel": {
-          "fields": {
-            "name": {
-              "label": "Name"
-            },
-            "translations": {
-              "label": "Name in each language",
-              "help": "A language left empty shows the name above."
-            }
-          },
-          "title": "Rename the “{name}” label",
-          "body": "The key stays the same, so saved filters keep working.",
-          "confirm": {
-            "label": "Save name"
-          },
-          "toast": "Label renamed"
         }
       },
       "words": {
@@ -24602,7 +24871,63 @@
         "label-kept": "Kept for other operators",
         "remove-label": "Remove the “{name}” label",
         "remove": "Remove",
-        "count-labels": "{count, plural, one {# label} other {# labels}}"
+        "count-labels": "{count, plural, one {# label} other {# labels}}",
+        "type-address": "Address",
+        "type-message_override": "Reworded text",
+        "record-step": "Record a step",
+        "step": {
+          "fulfilment": {
+            "packed": "Packed",
+            "handed_to_courier": "Handed to the courier"
+          },
+          "note": {
+            "recorded": "Note recorded"
+          },
+          "review": {
+            "documents_received": "Documents received",
+            "requested": "Review requested",
+            "approved": "Review approved"
+          }
+        },
+        "pin": "Pin",
+        "unpin": "Unpin",
+        "remark-pinned": "Remark pinned",
+        "remark-unpinned": "Unpinned",
+        "purpose": {
+          "translation": "Translation",
+          "assist": "Assist",
+          "vision": "Vision"
+        },
+        "for": {
+          "translation": "Translating content into other languages",
+          "assist": "Drafts, summaries, titles and terms for entries",
+          "vision": "Alternative text for images"
+        },
+        "ready": {
+          "on": "Ready",
+          "none": "No vendor",
+          "off": "Its vendor is off",
+          "key": "Its key is missing",
+          "feature": "Its feature is off",
+          "unknown": "On; you may not see its feature"
+        },
+        "add-for": "Add",
+        "to-features": "Go to Features",
+        "switch-on": "Switch on",
+        "enter-key": "Enter the key",
+        "no-test": "There is no test request. Once ready, ask for one suggestion on a draft entry: each request costs money.",
+        "stored": "Stored · {fields}",
+        "missing": "Missing · {fields}",
+        "no-credentials": "None needed",
+        "no-vendors": "No vendor yet",
+        "position": "{provider} · fallback {place, number}",
+        "quality": {
+          "none": "Nothing has been asked yet",
+          "minor": "{amount}, in the smallest unit of the reporting currency",
+          "nothing-kept": "Nothing kept"
+        },
+        "endpoint-shape": "A whole address that starts with https://.",
+        "search-history": "Search change history"
       }
     },
     "wallet-deposits": {

@@ -34,7 +34,7 @@ const isOrganisation = (one: unknown): one is Organisation => {
 
 /**
  * Why somebody cannot be taken away: the organisations the refusal names, each
- * leading to its members, and the two ways on. Its page needs the `refused…`
+ * leading to its members, and the two ways on. Its page needs the `refused-…`
  * words, `members`, `members-of` and `close`.
  */
 export function NoAdministrator({ error, onClose }: { error: AppError; onClose: () => void }) {
@@ -46,7 +46,7 @@ export function NoAdministrator({ error, onClose }: { error: AppError; onClose: 
   return (
     <Modal isOpen onClose={onClose} layout="sections">
       <ModalHeader>
-        <ModalTitle>{words("refused")}</ModalTitle>
+        <ModalTitle>{words("refused-title")}</ModalTitle>
       </ModalHeader>
       <ModalBody scroll className="flex flex-col gap-5">
         <p className="text-theme-sm text-foreground">{error.message}</p>

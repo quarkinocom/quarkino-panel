@@ -497,8 +497,8 @@ export interface FormBinding<T> {
   initial?: FormValues;
   /** Instead of `initial`, where it depends on that record. */
   initialFrom?(from: T | undefined): FormValues;
-  /** Left out only where the form never creates. */
-  request?(values: FormValues, page: PageParams): RequestParts;
+  /** Left out only where the form never creates. `from` is the record it started from, if any. */
+  request?(values: FormValues, page: PageParams, from?: T): RequestParts;
   /** Left out, the operator goes back to the view above. */
   after?(answer: never, tools: PageTools): void;
   /** The same form on an existing record. The words are keys under `words`. */

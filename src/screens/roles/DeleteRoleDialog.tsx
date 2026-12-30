@@ -6,16 +6,21 @@ import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useToast } from "@/components/ui/toast";
+import { isAppError, type AppError } from "@/lib/api/app-error";
 import { deleteRole, listRoles } from "@/lib/api/generated/quarkino-operations";
 import { emptyListQuery } from "@/lib/api/list-query";
 import { useApi, useApiMutation } from "@/lib/api/react/hooks";
+import { useSession } from "@/lib/api/react/SessionProvider";
 import type { CustomDialogProps, RowSource } from "@/lib/pages/binding";
 import { Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 import { useRows } from "@/lib/pages/PageTable";
 import { fillPath } from "@/lib/pages/schema";
 
-import type { Role } from "./capabilities";
+import { takenOver } from "../orders/DialogForm";
+import { leavesNoAdministrator, NoAdministrator } from "../users/no-administrator";
+import { holdsAll, type Role } from "./capabilities";
+import { roleName } from "./system-roles";
 
 const ROLES: RowSource<Role> = {
   operation: listRoles,
@@ -24,7 +29,7 @@ const ROLES: RowSource<Role> = {
 };
 const EVERY = emptyListQuery(100);
 
-/** Where the people who hold it go. The server judges whether this operator may give it. */
+/** Where the people who hold it go: a role this operator holds all of, since no other may be given. */
 function NextRole({
   role,
   value,
@@ -36,6 +41,7 @@ function NextRole({
 }) {
   const { reading, t } = usePage();
   const tPages = useTranslations("pages");
+  const mine = useSession().session?.capabilities;
   const { result, error } = useRows(ROLES as RowSource<unknown>, EVERY);
   return (
     <FormField
@@ -47,10 +53,10 @@ function NextRole({
       <NativeSelect value={value} onChange={(event) => onChange(event.target.value)}>
         <option value="">{reading.words("choose-role")}</option>
         {((result?.items ?? []) as Role[])
-          .filter(({ id }) => id !== role.id)
-          .map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
+          .filter((one) => one.id !== role.id && holdsAll(mine, one.capabilities))
+          .map((one) => (
+            <option key={one.id} value={one.id}>
+              {roleName(one, reading.words)}
             </option>
           ))}
       </NativeSelect>
@@ -64,12 +70,16 @@ function NextRole({
  */
 export function DeleteRoleDialog({ record, onClose }: CustomDialogProps) {
   const role = record as Role;
-  const { config, params, t, tools } = usePage();
+  const { config, params, reading, t, tools } = usePage();
   const tPages = useTranslations("pages");
   const toast = useToast();
   const api = useApi();
   const [next, setNext] = React.useState("");
-  const held = role.userCount > 0;
+  const [refused, setRefused] = React.useState<AppError>();
+  // Members of organisations and open invitations hold it too, and only the
+  // server counts them: it says so when the delete is refused.
+  const [inUse, setInUse] = React.useState<{ count: number | null }>();
+  const held = role.userCount > 0 || inUse !== undefined;
   const where = held ? "dialogs.reassign" : "dialogs.delete";
 
   // Not the page's own `perform`: where the holders go is in the address.
@@ -83,21 +93,37 @@ export function DeleteRoleDialog({ record, onClose }: CustomDialogProps) {
       }),
   );
 
+  if (refused) return <NoAdministrator error={refused} onClose={onClose} />;
   return (
     <ConfirmDialog
+      // Refused as in use, it is another question, with its own button.
+      key={where}
       open
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
       tone="danger"
-      title={t(`${where}.title`, { name: role.name })}
-      description={t(`${where}.body`)}
+      title={t(`${where}.title`, { name: roleName(role, reading.words) })}
+      description={
+        inUse?.count ? reading.words("reassign-count", { count: inUse.count }) : t(`${where}.body`)
+      }
       confirmLabel={t(`${where}.confirm.label`)}
       cancelLabel={tPages("cancel")}
       typed={held ? role.key : undefined}
       disabled={held && next === ""}
       onConfirm={async () => {
-        await mutateAsync();
+        try {
+          await mutateAsync();
+        } catch (error) {
+          if (leavesNoAdministrator(error)) {
+            setRefused(error);
+            return takenOver();
+          }
+          if (!isAppError(error) || error.key !== "role.still_assigned" || held) throw error;
+          const count = error.details?.count;
+          setInUse({ count: typeof count === "number" ? count : null });
+          return takenOver();
+        }
         toast({ title: t(`${where}.toast`), variant: "success" });
         // On its own page there is nothing left to read.
         if (params.id === role.id) tools.go("list");

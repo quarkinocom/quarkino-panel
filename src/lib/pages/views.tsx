@@ -770,7 +770,9 @@ export function FormView({
   const opened = editing ? recordViewOf(config.views, view.editPath) : undefined;
 
   const send = async (values: FormValues) => {
-    const parts = edit ? edit.request(values, params, record) : binding.request?.(values, params);
+    const parts = edit
+      ? edit.request(values, params, record)
+      : binding.request?.(values, params, record ?? undefined);
     let answer: unknown;
     try {
       answer = await perform(operation!, parts);
