@@ -245,7 +245,7 @@ const chat = ({ method, path }: RequestSpec) =>
         status: 200,
         body: {
           channels: [
-            { id: "ntc_chat", name: "Bot", kind: "chat", isActive: true },
+            { id: "ntc_bot", name: "Bot", kind: "chat", isActive: true },
             { id: "ntc_mail", name: "Mail", kind: "email", isActive: true },
           ],
         },
@@ -266,7 +266,7 @@ test("a chat draft asks for buttons and no subject, and each language keeps its 
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
   const body = writes(sent)[0]!.body as Record<string, unknown>;
-  assert.equal(body.channelId, "ntc_chat");
+  assert.equal(body.channelId, "ntc_bot");
   assert.deepEqual(body.audience, { key: "with_identity", params: { provider: "google" } });
   assert.deepEqual(body.content, {
     en: { text: "Join us.", buttons: [{ text: "Join", url: "https://example.com/join" }] },
@@ -331,4 +331,10 @@ test("reasons core has purged are not drawn", async () => {
   await screen.findByRole("progressbar");
   assert.equal(screen.queryByText("Why these people were passed over"), null);
   assert.equal(screen.queryByText("Counts are live"), null);
+});
+
+test("a draft keeps its channel in the form after the channel is switched off", async () => {
+  renderScreen(<BroadcastsScreen view="form" editing params={{ id: "bc_join" }} />, as);
+  const channel = (await screen.findByLabelText(/^Channel/)) as HTMLSelectElement;
+  await waitFor(() => assert.equal(channel.value, "chat:ntc_bot"));
 });

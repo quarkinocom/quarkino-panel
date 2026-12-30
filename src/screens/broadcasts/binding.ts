@@ -229,8 +229,9 @@ const fields: FieldBindings = {
     choices: {
       operation: listNotificationChannels,
       pick: (answer: Answer<"listNotificationChannels">) => answer.channels,
-      choice: (channel: Channel, _page: PageParams, _about: unknown, { words }: Reading) =>
-        channel.isActive
+      // One switched off since is still what its own draft was written for.
+      choice: (channel: Channel, _page: PageParams, about: unknown, { words }: Reading) =>
+        channel.isActive || (about as Broadcast | undefined)?.channelId === channel.id
           ? {
               value: channelValue(channel.kind, channel.id),
               label: words("channel-choice", {

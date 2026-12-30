@@ -88,7 +88,7 @@ const seed = (): Broadcast[] => [
   }),
   broadcast("bc_join", "Join our channel", {
     class: "marketing",
-    channelId: "ntc_chat",
+    channelId: "ntc_bot",
     channelKind: "chat",
     audience: {
       key: "with_identity",

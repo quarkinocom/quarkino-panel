@@ -212,3 +212,58 @@ test("a ban names what it covers, and only one in force can be lifted", async ()
   );
   assert.equal(menus.length, 2);
 });
+
+const attach = (...names: string[]) =>
+  fireEvent.change(document.querySelector('input[type="file"]')!, {
+    target: { files: names.map((name) => new File(["%PDF-1.7"], name)) },
+  });
+
+test("a file goes up on its own, and the reply names it", async () => {
+  const { sent } = renderScreen(open("cnv_ticket"), as);
+  await reply("The receipt is here.");
+  attach("receipt.pdf");
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.ok(writes(sent)[0]!.body instanceof FormData);
+  const button = screen.getByRole("button", { name: "Send reply" }) as HTMLButtonElement;
+  await waitFor(() => assert.equal(button.disabled, false));
+  fireEvent.click(button);
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.equal((writes(sent)[1]!.body as { attachmentIds: string[] }).attachmentIds.length, 1);
+});
+
+test("a file the server refuses says why beside its name, and is not sent with the reply", async () => {
+  const { sent } = renderScreen(open("cnv_ticket"), {
+    ...as,
+    answer: ({ method, path }) =>
+      method === "POST" && path.endsWith("/attachments")
+        ? refused(422, "media.type_not_allowed", "Files of this type are not accepted.")
+        : null,
+  });
+  await reply("The receipt is here.");
+  attach("receipt.exe");
+  assert.ok(await screen.findByText(/Files of this type are not accepted/));
+  assert.ok(screen.getByText("receipt.exe"));
+  fireEvent.click(screen.getByRole("button", { name: "Send reply" }));
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.equal("attachmentIds" in (writes(sent)[1]!.body as object), false);
+});
+
+test("a reply whose file can no longer be used keeps its words and lets the file go", async () => {
+  renderScreen(open("cnv_ticket"), {
+    ...as,
+    answer: ({ method, path }) =>
+      method === "POST" && path.endsWith("/messages")
+        ? refused(409, "helpdesk.attachment_not_usable", "Attach the file again.")
+        : null,
+  });
+  await reply("The receipt is here.");
+  attach("receipt.pdf");
+  const button = screen.getByRole("button", { name: "Send reply" }) as HTMLButtonElement;
+  await screen.findByRole("button", { name: /Remove/ });
+  await waitFor(() => assert.equal(button.disabled, false));
+  fireEvent.click(button);
+  assert.ok(await screen.findByText("Attach the file again."));
+  const box = screen.getByRole("textbox", { name: "Reply to the customer" });
+  assert.equal((box as HTMLTextAreaElement).value, "The receipt is here.");
+  assert.equal(screen.queryByRole("button", { name: /Remove/ }), null);
+});
