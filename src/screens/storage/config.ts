@@ -43,15 +43,6 @@ export const config: PageConfig = {
       title: "views.overview.title",
       subtitle: "views.overview.subtitle",
       path: "/system/storage",
-      actions: [
-        {
-          id: "migrations",
-          label: "views.overview.actions.migrations.label",
-          icon: "history",
-          operation: listStorageMigrations,
-          to: "view:migrations",
-        },
-      ],
     },
     migrations: {
       kind: "list",

@@ -32045,12 +32045,7 @@
       "views": {
         "overview": {
           "title": "Storage",
-          "subtitle": "Where files are kept, whether each location answers, and moving files from one location to another.",
-          "actions": {
-            "migrations": {
-              "label": "Migrations"
-            }
-          }
+          "subtitle": "Where files are kept, whether each location answers, and moving files from one location to another."
         },
         "migrations": {
           "title": "Migrations",
@@ -32145,7 +32140,10 @@
           "kind-of-file": "Kind of file",
           "rows": "Rows",
           "private-rows": "Private",
-          "used-by": "Upload policies"
+          "used-by": "Upload policies",
+          "route": "From and to",
+          "status": "Status",
+          "started": "Started"
         },
         "all-locations": "Every location",
         "fact-new": "New files go to",
@@ -32237,7 +32235,6 @@
         "credentials-set": "Keys are set (key fingerprint: {fingerprint}). Left empty, they stay. To change them, fill in both.",
         "unrecorded-title": "{count, plural, one {# row records} other {# rows record}} no location yet",
         "unrecorded-body": "Until the server’s upgrade (quarkino upgrade) has run once, no migration starts and no source is cleared.",
-        "latest": "Latest migration",
         "route": "{source} to {target}",
         "rows-moved": "{moved, number} of {total, number} rows moved",
         "rows-moved-short": "{moved, number} of {total, number}",
@@ -32342,7 +32339,8 @@
         "switched-nothing": "This move did not switch the active location.",
         "switched-anyway": "The active location was switched before it ended this way: new files go to {to}.",
         "f-active-now": "Active location now",
-        "why-failed": "Why each file failed is not in the panel; only the last error is."
+        "why-failed": "Why each file failed is not in the panel; only the last error is.",
+        "moves": "Moves, newest first"
       }
     },
     "people": {

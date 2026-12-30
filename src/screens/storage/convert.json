@@ -8,7 +8,7 @@
   "custom": [
     {
       "at": "views.overview",
-      "why": "Two reads drawn together: the pointers with the controls that move them, every location with its test, form and removal, and the latest migration."
+      "why": "Three reads drawn together: the pointers with the controls that move them, every location with its test, form and removal, and the newest moves."
     },
     {
       "at": "views.start",
@@ -249,7 +249,6 @@
       "تا به‌روزرسانی سرور (quarkino upgrade) یک بار اجرا نشود، هیچ انتقالی شروع نمی‌شود و نسخه‌های مبدأ پاک نمی‌شوند.",
       "Until the server’s upgrade (quarkino upgrade) has run once, no migration starts and no source is cleared."
     ],
-    "latest": ["آخرین انتقال", "Latest migration"],
     "route": ["{source} به {target}", "{source} to {target}"],
     "rows-moved": [
       "{moved, number} از {total, number} ردیف منتقل شد",
@@ -451,6 +450,10 @@
     "why-failed": [
       "دلیل ناموفق ماندن هر فایل در پنل نیست؛ فقط آخرین خطا می‌آید.",
       "Why each file failed is not in the panel; only the last error is."
-    ]
+    ],
+    "moves": ["جابه‌جایی‌ها، جدیدترین اول", "Moves, newest first"],
+    "column.route": ["از و به", "From and to"],
+    "column.status": ["وضعیت", "Status"],
+    "column.started": ["شروع", "Started"]
   }
 }

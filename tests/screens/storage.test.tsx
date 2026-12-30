@@ -95,9 +95,10 @@ test("the overview draws the pointers, every location and the latest migration",
   fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
   assert.ok(screen.getByText("The settings of “cdn_2025” must come back"));
   await openTab("Moving files");
-  assert.ok(await screen.findByText("Latest migration"));
-  assert.ok(screen.getByText("s3 to archive"));
-  assert.ok(screen.getByText("Count only"));
+  const moves = await screen.findByRole("table", { name: "Moves, newest first" });
+  const count = within(moves).getByRole("link", { name: "s3 to archive" });
+  assert.match(count.getAttribute("href") ?? "", /\/system\/storage\/migrations\/smg_count(\?|$)/);
+  assert.ok(within(count.closest("tr")!).getByText("Count only"));
   await openTab("Roles");
   // The active location has no control: it moves with a migration.
   assert.ok(await screen.findByText(/It changes only when a migration/));
