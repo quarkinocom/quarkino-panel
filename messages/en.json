@@ -24215,6 +24215,12 @@
             "status": {
               "label": "Status"
             },
+            "product": {
+              "label": "Product"
+            },
+            "paid-by": {
+              "label": "Paid by"
+            },
             "from-to": {
               "label": "From / to"
             }
@@ -24254,10 +24260,18 @@
         },
         "detail": {
           "actions": {
+            "payment": {
+              "label": "Payment",
+              "toast": "Opening this deposit’s payment in Payments"
+            },
             "wallet": {
               "label": "Wallet",
               "toast": "Opening the wallet in Wallets"
             }
+          },
+          "callout": {
+            "title": "This deposit was refunded in full",
+            "body": "Its credit was taken out of the wallet by a reversal entry. A refund at an app store does the same. When only a part goes back, the deposit stays Paid."
           },
           "tabs": {
             "details": {
@@ -24267,7 +24281,7 @@
                   "items": {
                     "pending": {
                       "label": "Pending",
-                      "description": "Opened, not paid yet"
+                      "description": "Opened, not paid yet; it may stay open"
                     },
                     "paid": {
                       "label": "Paid",
@@ -24283,7 +24297,7 @@
                     },
                     "reversed": {
                       "label": "Reversed",
-                      "description": "The store refunded and the credit was taken back"
+                      "description": "All the money went back and all the credit was taken out"
                     }
                   }
                 }
@@ -24321,6 +24335,15 @@
                     },
                     "reject-reason": {
                       "label": "Reject reason"
+                    },
+                    "credit-taken-back": {
+                      "label": "Credit taken back"
+                    },
+                    "refund-reported": {
+                      "label": "Refund reported"
+                    },
+                    "still-owed": {
+                      "label": "Still owed"
                     }
                   }
                 }
@@ -24337,7 +24360,26 @@
         "superseded": "Superseded",
         "reversed": "Reversed",
         "title": "Deposit of {amount} · {name}",
-        "detail-sub": "{product} · {by} · {date}"
+        "detail-sub": "{product} · {by} · {date}",
+        "owner": "Customer",
+        "owner-help": "Left empty, everybody’s deposits are shown.",
+        "count": "{count, plural, one {# deposit} other {# deposits}}",
+        "still-owed": "Refunded, still owed",
+        "nothing-owed": "Nothing owed",
+        "owed-title": "{owed} is still owed",
+        "owed-body": "The money went back to the customer after the credit had been spent. The system froze the wallet. Settle this before you unfreeze it.",
+        "open-wallet": "Open the wallet",
+        "back-title": "This deposit was refunded in full",
+        "back-body": "Its credit was taken out of the wallet by a reversal entry. A refund at an app store does the same.",
+        "part-title": "Part of this deposit was refunded",
+        "part-body": "{amount} of its credit was taken out of the wallet. The deposit stays Paid.",
+        "pay": {
+          "PENDING": "Waiting",
+          "CLAIMED": "Receipt to review",
+          "CONFIRMED": "Confirmed",
+          "FAILED": "Failed",
+          "CANCELLED": "Cancelled"
+        }
       }
     },
     "wallet-top-ups": {
@@ -24407,6 +24449,10 @@
               "label": "Edit"
             }
           },
+          "callout": {
+            "title": "On, but no way to sell it",
+            "body": "No payment method in its currency is active, and it has no connected app store. It dropped off the public list by itself and nobody can buy it by key. Restore a method or switch it off."
+          },
           "tabs": {
             "overview": {
               "side": {
@@ -24446,6 +24492,14 @@
                       "label": "Order"
                     }
                   }
+                }
+              }
+            },
+            "history": {
+              "label": "History",
+              "main": {
+                "the-amounts-after-each-change": {
+                  "title": "The amounts after each change"
                 }
               }
             }
@@ -24496,12 +24550,17 @@
                   "label": "Sold by payment"
                 },
                 "prov": {
-                  "label": "App store key",
-                  "help": "The key the server knows the store by; for Cafe Bazaar: cafebazaar. Together with the product’s id there, or neither."
+                  "options": {
+                    "none": {
+                      "label": "None"
+                    }
+                  },
+                  "label": "App store",
+                  "help": "Until it is connected, the product cannot be switched on with this store."
                 },
                 "pid": {
-                  "label": "Product id at the store",
-                  "help": "Together with the store’s key, or neither."
+                  "label": "Store product id",
+                  "help": "Needed with a store, even while the product is off."
                 },
                 "vis": {
                   "options": {
@@ -24553,7 +24612,8 @@
                   "label": "Sold by payment"
                 },
                 "on": {
-                  "label": "Switched on"
+                  "label": "Switched on",
+                  "help": "While there is no way to sell it, no change is saved unless you switch it off."
                 }
               }
             }
@@ -24594,7 +24654,14 @@
         "no-store": "No store",
         "count-total": "{count, plural, one {# product} other {# products}}",
         "figure-on": "On",
-        "figure-off": "Off"
+        "figure-off": "Off",
+        "not-connected": "{store} · not connected",
+        "amounts": "Credit {credit} · price {price}",
+        "made": "{name} created the product",
+        "changed": "{name} updated the product",
+        "somebody": "The system",
+        "no-history": "Nothing recorded yet",
+        "history-hidden": "Your role does not read the audit log."
       }
     },
     "wallets": {

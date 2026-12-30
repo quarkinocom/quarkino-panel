@@ -1,12 +1,16 @@
 /** Written by scripts/convert-screen.mjs. Change convert.json and run it again. */
-import { getWalletDeposit, listWalletDeposits } from "@/lib/api/generated/quarkino-operations";
+import {
+  countWalletDeposits,
+  getWalletDeposit,
+  listWalletDeposits,
+} from "@/lib/api/generated/quarkino-operations";
 import type { PageConfig } from "@/lib/pages/schema";
 
 export const config: PageConfig = {
   id: "wallet-deposits",
   nav: "commerce.wallet_deposits",
   title: "title",
-  operations: [getWalletDeposit, listWalletDeposits],
+  operations: [countWalletDeposits, getWalletDeposit, listWalletDeposits],
   views: {
     list: {
       kind: "list",
@@ -17,6 +21,14 @@ export const config: PageConfig = {
         {
           id: "status",
           label: "views.list.filters.status.label",
+        },
+        {
+          id: "product",
+          label: "views.list.filters.product.label",
+        },
+        {
+          id: "paid-by",
+          label: "views.list.filters.paid-by.label",
         },
         {
           id: "from-to",
@@ -52,7 +64,7 @@ export const config: PageConfig = {
         {
           id: "st",
           label: "views.list.columns.st.label",
-          kind: "chip",
+          kind: "chips",
         },
         {
           id: "when",
@@ -90,6 +102,12 @@ export const config: PageConfig = {
       back: "list",
       actions: [
         {
+          id: "payment",
+          label: "views.detail.actions.payment.label",
+          icon: "card",
+          toast: "views.detail.actions.payment.toast",
+        },
+        {
           id: "wallet",
           label: "views.detail.actions.wallet.label",
           icon: "wallet",
@@ -97,6 +115,13 @@ export const config: PageConfig = {
           toast: "views.detail.actions.wallet.toast",
         },
       ],
+      callout: {
+        id: "callout",
+        type: "callout",
+        title: "views.detail.callout.title",
+        tone: "warning",
+        body: "views.detail.callout.body",
+      },
       tabs: [
         {
           id: "details",
@@ -139,7 +164,7 @@ export const config: PageConfig = {
                 {
                   id: "payment-status",
                   label: "views.detail.tabs.details.main.fields.rows.payment-status.label",
-                  kind: "text",
+                  kind: "chip",
                 },
                 {
                   id: "paid-at",
@@ -155,6 +180,21 @@ export const config: PageConfig = {
                   id: "reject-reason",
                   label: "views.detail.tabs.details.main.fields.rows.reject-reason.label",
                   kind: "text",
+                },
+                {
+                  id: "credit-taken-back",
+                  label: "views.detail.tabs.details.main.fields.rows.credit-taken-back.label",
+                  kind: "money",
+                },
+                {
+                  id: "refund-reported",
+                  label: "views.detail.tabs.details.main.fields.rows.refund-reported.label",
+                  kind: "text",
+                },
+                {
+                  id: "still-owed",
+                  label: "views.detail.tabs.details.main.fields.rows.still-owed.label",
+                  kind: "money",
                 },
               ],
             },
