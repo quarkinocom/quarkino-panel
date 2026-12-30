@@ -58,7 +58,14 @@ export function ReadFailure({ error, onRetry }: { error: AppError; onRetry: () =
   if (kind === "switched-off" || kind === "run-elsewhere") return <ErrorState kind={kind} />;
   if (kind === "forbidden") return <ErrorState kind="forbidden" message={error.message} />;
   if (kind === "not-found") return <ErrorState kind="not-found" message={error.message} />;
-  return <ErrorState message={error.message} requestId={error.requestId} onRetry={onRetry} />;
+  return (
+    <ErrorState
+      message={error.message}
+      requestId={error.requestId}
+      retryAt={error.retryAt}
+      onRetry={onRetry}
+    />
+  );
 }
 
 /**

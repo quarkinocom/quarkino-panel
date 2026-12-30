@@ -51,6 +51,9 @@ const CHANGED_KEY = "common.changed_since_read";
  */
 const RUN_ELSEWHERE = /(?:instance_only|_are_the_instances)$/;
 
+/** What had to be recorded before it was shown, and was not (503). */
+const NOT_RECORDED = /_not_recorded$/;
+
 /**
  * The 401s that are about the session, by `error.key`. The backend's guide
  * names these two as the only ones to refresh on; any other key (a wrong
@@ -175,6 +178,7 @@ export const quarkinoAdapter: ListAdapter = {
     if (error.key === FEATURE_OFF_KEY) error.switchedOff = true;
     if (error.key === CHANGED_KEY) error.changedSinceRead = true;
     if (status === 403 && error.key && RUN_ELSEWHERE.test(error.key)) error.runElsewhere = true;
+    if (status === 503 && error.key && NOT_RECORDED.test(error.key)) error.notRecorded = true;
 
     // `details` is `additionalProperties: true`, so it can carry more than
     // fields. Only the declared members are read; the rest is left where it

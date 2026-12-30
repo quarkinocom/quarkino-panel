@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { PasswordChangeGate } from "@/components/session/PasswordChangeGate";
+import { useNotRecorded } from "@/components/session/NotRecordedDialog";
 import { SessionEndedDialog } from "@/components/session/SessionEndedDialog";
 import { StepUpProvider } from "@/components/common/StepUpProvider";
 import { ApiProvider } from "@/lib/api/react/ApiProvider";
@@ -70,6 +71,9 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
     [fixtures, queryClient],
   );
 
+  const notRecorded = useNotRecorded();
+  const { ask: askAgain } = notRecorded;
+
   const client = React.useMemo(() => {
     if (fixtures) {
       // With the scenario and the latency the environment asks for.
@@ -82,6 +86,7 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
         // production, which is the thing `API_FIXTURES` exists to keep separate.
         transport: extendFixtures ? extendFixtures(base) : base,
         fallbackMessage: t("backend-unavailable"),
+        askAgain,
       });
     }
 
@@ -99,11 +104,12 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
       offlineMessage: t("offline"),
       refresh,
       workspace,
+      askAgain,
       // A grant can end while the page is open. Ask again what is allowed, so
       // the next door that is locked is not drawn.
       onForbidden: () => void queryClient.invalidateQueries({ queryKey: ACCESS_QUERY_KEY }),
     });
-  }, [fixtures, t, refresh, workspace, queryClient]);
+  }, [fixtures, t, refresh, workspace, queryClient, askAgain]);
 
   /**
    * The panel's own `/api/auth`, for a signed-in operator. Through an
@@ -160,6 +166,7 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
           <SessionStepUp auth={auth}>{children}</SessionStepUp>
         </PasswordChangeGate>
       </SessionProvider>
+      {notRecorded.dialog}
       {refresh && (
         <SessionEndedDialog
           open={held}
