@@ -138,6 +138,8 @@ export interface RowSource<Row> {
   rowName(row: Row, reading: Reading): string;
   /** The parameters of the row's own page. */
   rowParams?(row: Row): PageParams;
+  /** For a list whose rows open a dialog: whether this one has anything to open it on. */
+  opens?(row: Row): boolean;
   /** The operation refuses an order beside a search, so a search goes without one. */
   searchUnsorted?: true;
 }
@@ -442,6 +444,11 @@ export interface SavedViewsBinding {
     query?(page: PageParams): Pick<ListQuery, "filters">;
     items: readonly SavedViewPreset[];
   };
+  /**
+   * What the tab of no view at all is called, under `words`, where the server
+   * answers a part of the rows until it is asked for the rest. Left out: "all".
+   */
+  everything?: string;
 }
 
 /** A view the screen ships: a name and what it asks the list. */

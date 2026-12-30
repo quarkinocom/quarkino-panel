@@ -79,6 +79,8 @@ export interface SavedViewsProps extends Omit<React.ComponentPropsWithoutRef<"di
    * Unknown is no number, as for a view.
    */
   total?: number | null;
+  /** The "all" tab by another name, already translated: a list that opens on a part of its rows. */
+  allLabel?: string;
 }
 
 const SCOPES: SavedViewScope[] = ["PRIVATE", "ROLE", "ALL"];
@@ -109,6 +111,7 @@ export function SavedViews({
   onRetry,
   counts,
   total,
+  allLabel,
   className,
   ...props
 }: SavedViewsProps) {
@@ -299,7 +302,7 @@ export function SavedViews({
                   : "text-foreground-muted hover:text-foreground max-md:bg-surface max-md:border-border-strong md:border-transparent",
               )}
             >
-              <span className="max-w-48 truncate">{view ? view.name : t("all")}</span>
+              <span className="max-w-48 truncate">{view ? view.name : (allLabel ?? t("all"))}</span>
               {view?.scope === "PRIVATE" && (
                 <>
                   <Lock aria-hidden className="size-3.5 shrink-0" />{" "}

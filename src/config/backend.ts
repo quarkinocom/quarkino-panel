@@ -146,6 +146,8 @@ export const experimentalOperations: readonly string[] = [
   "updateServiceClient",
   "issueServiceClientKey",
   "revokeServiceClientKey",
+  // The queue of case documents: the only read of them across cases.
+  "listPendingCaseDocuments",
   // Broadcasts: a page that sends nothing and reads nothing is not one.
   "listBroadcasts",
   "getBroadcast",

@@ -155,6 +155,7 @@ export function usePageSavedViews(
         }
         store={binding.store?.(perform)}
         counts={counts}
+        allLabel={binding.everything && reading.words(binding.everything)}
         total={total}
         onChanged={() => {
           void read.refetch();

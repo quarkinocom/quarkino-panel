@@ -4,6 +4,7 @@ import {
   getCase,
   listCaseAssignees,
   listCases,
+  listPendingCaseDocuments,
   mintCaseDocumentDownloadToken,
   reviewCaseDocument,
   updateCaseStatus,
@@ -161,6 +162,28 @@ export function caseAnswers(): FixtureAnswer[] {
             .filter((one) => !type || one.contentTypeId === type)
             .filter((one) => !whose || one.assignedToId === whose)
             .map(row),
+          request,
+        );
+      },
+    ],
+    [
+      listPendingCaseDocuments,
+      (request) => {
+        const { status = "pending" } = request.query;
+        const all = cases.flatMap((one) =>
+          one.documents.map(({ id, type, status: at, createdAt }) => ({
+            id,
+            type,
+            status: at,
+            createdAt,
+            caseId: one.id ?? null,
+            trackingCode: one.trackingCode ?? null,
+            ownerEmail: one.ownerEmail ?? null,
+          })),
+        );
+        return paged(
+          "items",
+          all.filter((one) => status === "any" || one.status === status),
           request,
         );
       },

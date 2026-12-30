@@ -23428,11 +23428,6 @@
         "private-blocked": "The browser did not open a new tab. Allow this panel to open windows, then try again."
       }
     },
-    "caseDocuments": {
-      "title": "Documents are reviewed inside each case",
-      "body": "The server lists documents only within one case, so there is no queue across cases. Open a case to approve or reject its documents.",
-      "action": "Open the cases"
-    },
     "payment-methods": {
       "title": "Payment methods",
       "views": {
@@ -32782,6 +32777,131 @@
         "history-hidden": "Your role may not read the audit log",
         "restore-note": "Any earlier text can be restored, if it still fits the base.",
         "open-history": "Earlier texts"
+      }
+    },
+    "case-documents": {
+      "title": "Document reviews",
+      "views": {
+        "list": {
+          "subtitle": "Documents of every case of this organisation. Waiting ones come oldest first, the others newest first.",
+          "actions": {
+            "upload-policies": {
+              "label": "Upload policies"
+            }
+          },
+          "filters": {
+            "document-label": {
+              "label": "Document label"
+            }
+          },
+          "columns": {
+            "doc": {
+              "label": "Document"
+            },
+            "case": {
+              "label": "Case"
+            },
+            "owner": {
+              "label": "Applicant"
+            },
+            "st": {
+              "label": "Status"
+            },
+            "at": {
+              "label": "Uploaded"
+            }
+          },
+          "rowActions": {
+            "open-the-file": {
+              "label": "Open the file"
+            },
+            "approve": {
+              "label": "Approve",
+              "toast": "Approved; the applicant was told"
+            },
+            "reject-with-a-note": {
+              "label": "Reject with a note"
+            },
+            "open-the-case": {
+              "label": "Open the case"
+            }
+          },
+          "bulk": {
+            "approve": {
+              "label": "Approve"
+            },
+            "reject": {
+              "label": "Reject"
+            }
+          },
+          "callout": {
+            "body": "Applicants can send only what the upload policy for attachments allows: out of the box documents (PDF, Word, Excel and the like), not photographs."
+          },
+          "empty": {
+            "title": "No document is waiting",
+            "body": "When an applicant uploads a paper, it appears here."
+          }
+        }
+      },
+      "dialogs": {
+        "review": {
+          "fields": {
+            "status": {
+              "options": {
+                "approve": {
+                  "label": "Approve"
+                },
+                "reject": {
+                  "label": "Reject"
+                }
+              },
+              "label": "Decision"
+            },
+            "note": {
+              "label": "Note for the applicant",
+              "help": "Needed to reject; the applicant sees it by email and on the case page."
+            }
+          },
+          "title": "{name} · {code}",
+          "callout": {
+            "body": "A decision can be changed later, but not back to pending. Saving the same decision again for this document sends no new notice."
+          },
+          "confirm": {
+            "label": "Save decision"
+          },
+          "toast": "Decision saved"
+        },
+        "download": {
+          "title": "Download “{name}”",
+          "confirm": {
+            "label": "Download"
+          },
+          "toast": "File downloaded"
+        },
+        "docNotRecorded": {
+          "title": "“{name}” was not downloaded",
+          "callout": {
+            "body": "This document belongs to a person, and opening it could not be recorded, so it was not opened. Open it again in a moment."
+          },
+          "confirm": {
+            "label": "Try again"
+          },
+          "toast": "A new ticket is ready"
+        }
+      },
+      "words": {
+        "count-pending": "{count, plural, one {# document waiting} other {# documents waiting}}",
+        "tab-pending": "Pending",
+        "tab-approved": "Approved",
+        "tab-rejected": "Rejected",
+        "tab-any": "All",
+        "doc-pending": "Pending",
+        "doc-approved": "Approved",
+        "doc-rejected": "Rejected",
+        "bulk-note": "Note (for all)",
+        "documents": "{count, plural, one {one document} other {# documents}}",
+        "no-case": "No case",
+        "ticket-note": "Each download mints a one-time ticket that works for you alone. The file is always downloaded, never shown here. One that is not checked yet, or is infected, does not open."
       }
     }
   }

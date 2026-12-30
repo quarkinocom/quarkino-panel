@@ -815,6 +815,15 @@ test("a case is opened from the list", async ({ page, consoleErrors }) => {
   expect(consoleErrors).toEqual([]);
 });
 
+test("a case's document is reviewed from the queue", async ({ page, consoleErrors }) => {
+  await page.goto("/engagement/cases/documents");
+  await passesAxe(page);
+  await page.getByRole("button", { name: "Identity", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText("Identity · CASE-9HB4ZQ2N");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
 test("a webhook is opened from the list", async ({ page, consoleErrors }) => {
   await page.goto("/system/webhooks");
   await passesAxe(page);

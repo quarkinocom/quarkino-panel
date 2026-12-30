@@ -18,7 +18,6 @@ import type {
   FormDialogBinding,
   ListBinding,
   PageBinding,
-  Reading,
   RecordBinding,
   TableBlockBinding,
   TimelineBlockBinding,
@@ -27,6 +26,7 @@ import type {
 import { OnePerson } from "../people/OnePerson";
 import { savedViewsFor } from "../saved-views";
 import { CaseAnswers } from "./CaseAnswers";
+import { decision, documentChip, reviewFields } from "./documents";
 import { DownloadDialog } from "./DownloadDialog";
 
 type Item = Row<"listCases", "items">;
@@ -49,15 +49,6 @@ const TONES: Record<string, Chip["tone"]> = {
   closed: "neutral",
 };
 const statusChip = (status: string): Chip => ({ label: status, tone: TONES[status] ?? "neutral" });
-
-const documentChip = (status: string, { words }: Reading): Chip =>
-  status === "approved"
-    ? { label: words("doc-approved"), tone: "success" }
-    : status === "rejected"
-      ? { label: words("doc-rejected"), tone: "danger" }
-      : status === "pending"
-        ? { label: words("doc-pending"), tone: "warning" }
-        : { label: status, tone: "neutral" };
 
 const text = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
 
@@ -297,17 +288,11 @@ const status: FormDialogBinding<Item | Case> = {
 
 const review: FormDialogBinding<Document> = {
   kind: "form",
-  fields: {
-    status: { name: "status", values: { approve: "approved", reject: "rejected" } },
-    note: { name: "note", rules: { maxLength: 2000 }, required: false },
-  },
+  fields: reviewFields,
   initial: () => ({ status: "rejected" }),
-  request: ({ status: decision, note }, page, one) => ({
+  request: ({ status: decided, note }, page, one) => ({
     params: { id: page.id ?? "", docId: one.id },
-    body: {
-      status: decision as Body<"reviewCaseDocument">["status"],
-      ...(text(note) ? { note: text(note) } : {}),
-    } satisfies Body<"reviewCaseDocument">,
+    body: decision(decided, note),
   }),
 };
 
@@ -336,7 +321,7 @@ export const binding: PageBinding = {
       when: (one: Document) => one.status !== "approved",
       request: (one: Document, page) => ({
         params: { id: page.id ?? "", docId: one.id },
-        body: { status: "approved" } satisfies Body<"reviewCaseDocument">,
+        body: decision("approved"),
       }),
     },
     "reject-with-a-note": { when: (one: Document) => one.status !== "rejected" },
