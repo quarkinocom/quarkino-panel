@@ -41,16 +41,8 @@ export const classChip = ({ class: kind }: Pick<Listed, "class">, { words }: Rea
     ? { label: words("marketing"), tone: "warning" }
     : { label: words("service"), tone: "neutral" };
 
-/** The audiences core ships. The choices name them in the operator's language; a broadcast does not. */
-const AUDIENCES = new Set(["all_users", "with_identity"]);
 /** The channel kinds core has, which the panel names in the operator's language. */
 const KINDS = new Set(["email", "sms", "inbox", "push", "chat"]);
-
-/** An audience by its key: one the panel knows in its words, any other in core's. */
-export const audienceName = (
-  { key, label }: { key: string; label?: string | null },
-  words: Reading["words"],
-) => (AUDIENCES.has(key) ? words(`audience.${key}`) : label || key);
 
 /** A channel's kind as a person names it. */
 export const kindName = (kind: string, words: Reading["words"]) =>
@@ -58,7 +50,7 @@ export const kindName = (kind: string, words: Reading["words"]) =>
 
 /** The audience as a person names it, and that it can no longer be sent where it is gone. */
 export function audienceText({ audience }: Pick<Listed, "audience">, { words }: Reading): string {
-  const name = audienceName(audience, words);
+  const name = audience.label || audience.key;
   return audience.available ? name : words("unavailable", { label: name });
 }
 

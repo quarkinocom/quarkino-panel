@@ -176,7 +176,15 @@ const BUSY = "dep_support";
 const ROLES: Role[] = [
   { key: "content_editor", name: "Editor", level: 40 },
   { key: "support", name: "Support", level: 40 },
-].map((role) => ({ id: `role_${role.key}`, description: null, isSystem: true, ...role }));
+].map((role) => ({
+  id: `role_${role.key}`,
+  description: null,
+  isSystem: true,
+  label: role.name,
+  labelKey: `role.seed.${role.key}.name`,
+  localizedDescription: null,
+  ...role,
+}));
 
 export function organizationAnswers(): FixtureAnswer[] {
   let orgs = seedOrgs();

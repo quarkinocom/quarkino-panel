@@ -258,7 +258,13 @@ const EXPORTERS: Exporter[] = [
     description: "What was done, and by whom.",
     formats: ["csv", "xlsx", "jsonl"],
     mayIncludePersonal: false,
-    filterSchema: { type: "object", properties: {} },
+    filterSchema: {
+      type: "object",
+      properties: {
+        targetType: { type: "string", label: "Target type", labelKey: null },
+        targetId: { type: "string", label: "Target id", labelKey: null },
+      },
+    },
     columns: [
       { key: "action", label: "Action", type: "text" },
       { key: "createdAt", label: "When", type: "date" },

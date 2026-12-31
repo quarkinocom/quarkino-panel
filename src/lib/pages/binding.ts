@@ -213,6 +213,8 @@ export interface RowCellBinding {
   unique?: true;
   /** The `name` of a cell this one is left empty beside, on a row where that one holds a value. */
   apartFrom?: string;
+  /** Not offered on a row like this one, and what it held is not looked at. */
+  absentOn?(row: Readonly<Record<string, unknown>>): boolean;
 }
 
 export interface FieldBinding {

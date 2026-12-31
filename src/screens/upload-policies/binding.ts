@@ -23,6 +23,7 @@ import { isBlankRow, type RowValue } from "@/lib/pages/rows-field";
 import type { Policy, PolicyDetail } from "./policies";
 import { PolicyFigures } from "./PolicyFigures";
 import { PolicyHistory } from "./PolicyHistory";
+import { forgetSizes, rememberSizes } from "./resized";
 import { SimulateDialog } from "./SimulateDialog";
 
 type Limits = Omit<Body<"createUploadPolicy">, "key">;
@@ -82,6 +83,10 @@ const list: ListBinding<Policy> = {
   },
 };
 
+/** A frame of a video is not encoded again, and PNG keeps every pixel: neither has a quality. */
+const withoutQuality = ({ format, fromVideoAtSec }: Readonly<Record<string, unknown>>) =>
+  format === "png" || typeof fromVideoAtSec === "number";
+
 const renditions: TableBlockBinding<Rendition> = {
   kind: "table",
   operation: getUploadPolicy,
@@ -119,6 +124,14 @@ const renditions: TableBlockBinding<Rendition> = {
     f: {
       value: ({ fromVideoAtSec, format = "webp" }, { words }) =>
         fromVideoAtSec === undefined ? words(`format.${format}`) : null,
+    },
+    q: {
+      value: ({ quality, ...one }, { locale, words }) =>
+        withoutQuality(one)
+          ? null
+          : quality === undefined
+            ? words("quality-default")
+            : formatNumber(quality, { locale }),
     },
   },
 };
@@ -286,35 +299,37 @@ const fields: FieldBindings = {
         options: ({ words }) =>
           FORMATS.map((one) => ({ value: one, label: words(`format.${one}`) })),
       },
+      quality: { name: "quality", kind: "number", min: 1, max: 100, absentOn: withoutQuality },
     },
     rules: { max: 12 },
   },
 };
 
-const SIZES = ["width", "height", "fromVideoAtSec"] as const;
 /** How a width and a height are filled; the server's default is the first. */
 const FITS = ["cover", "contain"] as const;
 /** The encodings a rendition may have; the server's default is the first. */
 const FORMATS = ["webp", "avif", "jpeg", "png"] as const;
-const CHOICES = ["fit", "format"] as const;
 
 /**
- * The rows as the contract keeps them: by name, with only the sizes that were
- * given, and a fit or a format only where one was chosen. One left empty is not
- * sent, so the server's default stands and an old policy reads as it did.
+ * The rows as the contract keeps them, by name. The server replaces the set whole,
+ * so a row goes back with everything it came with, a property this form does not
+ * draw too. A cell left empty is not sent, so the server's default stands.
  */
 function renditionSetOf(rows: unknown): Limits["renditionSet"] {
   return Object.fromEntries(
     (Array.isArray(rows) ? (rows as RowValue[]) : [])
       .filter((row) => !isBlankRow(row))
-      .map((row) => [
-        String(row.name ?? "").trim(),
-        Object.fromEntries([
-          ...SIZES.flatMap((size) => (typeof row[size] === "number" ? [[size, row[size]]] : [])),
-          ...CHOICES.flatMap((choice) =>
-            typeof row[choice] === "string" && row[choice] ? [[choice, row[choice]]] : [],
+      .map(({ name, ...row }) => [
+        String(name ?? "").trim(),
+        Object.fromEntries(
+          Object.entries(row).filter(
+            ([key, value]) =>
+              value !== null &&
+              value !== undefined &&
+              value !== "" &&
+              !(key === "quality" && withoutQuality(row)),
           ),
-        ]),
+        ),
       ]),
   );
 }
@@ -402,7 +417,11 @@ const edit: FormBinding<Policy> = {
       files: { from: minFiles ?? null, to: maxFiles ?? null },
       renditionSet: renditionRows(renditionSet),
     }),
-    request: (values) => ({ body: limits(values) satisfies Body<"updateUploadPolicy"> }),
+    request: (values, _page, policy) => {
+      const body = limits(values) satisfies Body<"updateUploadPolicy">;
+      rememberSizes(policy, body.renditionSet);
+      return { body };
+    },
   },
 };
 
@@ -424,6 +443,7 @@ export const binding: PageBinding = {
         running: regeneration?.status === "running" ? "yes" : "no",
       }),
       request: ({ id }: Policy) => ({ params: { id: id! } }),
+      after: (_answer, _tools, { id }: Policy) => forgetSizes(id!),
     },
     delete: {
       kind: "confirm",

@@ -38,6 +38,8 @@ export interface RowsColumn {
   unique?: boolean;
   /** Left empty on a row whose cell of this name holds a value. */
   apartFrom?: string;
+  /** Not offered on a row like this one, and what it held is not looked at. */
+  absentOn?(row: RowValue): boolean;
   options?: readonly FieldChoice[];
 }
 
@@ -96,10 +98,11 @@ export function validateRows(value: RowValue[], field: Pick<FieldMetadata, "conf
       !isBlankRow(row) &&
       columns.some(
         (column) =>
-          !cellIsValid(column, row[column.name]) ||
-          (column.apartFrom !== undefined &&
-            !blank(row[column.name]) &&
-            !blank(row[column.apartFrom])),
+          !column.absentOn?.(row) &&
+          (!cellIsValid(column, row[column.name]) ||
+            (column.apartFrom !== undefined &&
+              !blank(row[column.name]) &&
+              !blank(row[column.apartFrom]))),
       ),
   );
   const own = field.config?.patternMessage;

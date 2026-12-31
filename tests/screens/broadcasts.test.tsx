@@ -36,7 +36,7 @@ test("the list says where each broadcast stands and what it is", async () => {
   const draft = await screen.findByRole("row", { name: /Holiday notice/ });
   assert.ok(within(draft).getByText("Draft"));
   assert.ok(within(draft).getByText("Marketing"));
-  assert.ok(within(draft).getByText("Every customer"));
+  assert.ok(within(draft).getByText("All users"));
   const sending = await screen.findByRole("row", { name: /New opening hours/ });
   assert.ok(within(sending).getByText("Sending"));
 });

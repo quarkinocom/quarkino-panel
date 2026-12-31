@@ -29,7 +29,6 @@ export function ListExportDialog({
   dialog,
   filters,
   onClose,
-  children,
 }: {
   /** The exporter's key on the server. */
   exporter: string;
@@ -38,7 +37,6 @@ export function ListExportDialog({
   /** What the list shows now, as the exporter takes it. */
   filters: Record<string, unknown>;
   onClose: () => void;
-  children?: React.ReactNode;
 }) {
   const { perform, t, reading } = usePage();
   const toast = useToast();
@@ -82,8 +80,6 @@ export function ListExportDialog({
         if (made.job?.id) router.push(`/data/exports/jobs/${encodeURIComponent(made.job.id)}`);
         else onClose();
       }}
-    >
-      {children}
-    </DialogForm>
+    ></DialogForm>
   );
 }

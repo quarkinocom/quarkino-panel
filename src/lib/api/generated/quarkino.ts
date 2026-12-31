@@ -19248,7 +19248,7 @@ export interface components {
             };
             /** @description Proxied media URL (never a raw bucket URL). Null when `isPrivate`. */
             url: string | null;
-            /** @description Named image renditions (webp/thumb/card/full); empty for videos. */
+            /** @description The sizes the upload policy names, by name; empty for videos. As shipped: `webp` (full width), `thumb` 200, `small` 400, `card` 600, `medium` 800, `large` 1200, `full` 1600. */
             variants: {
                 [key: string]: {
                     /**
@@ -19350,6 +19350,7 @@ export interface components {
                 /** @description False once no composed module declares the key: it cannot be sent. */
                 available: boolean;
                 key: string;
+                /** @description In the request's language. Null once nothing here declares the audience. */
                 label: string | null;
                 /** @description Open by design — an audience's parameters follow the audience a module declares, which checks them on write */
                 params: {
@@ -22545,6 +22546,8 @@ export interface components {
             format?: "webp" | "avif" | "jpeg" | "png";
             fromVideoAtSec?: number;
             height?: number;
+            /** @description How hard it is compressed; lower is lighter. Absent, the encoding's own: 75 for `webp`, 55 for `avif`, 82 for `jpeg`. Not allowed with `png`, which keeps every pixel, nor with `fromVideoAtSec`. */
+            quality?: number;
             width?: number;
         };
         ReportAnnotation: {
@@ -68422,7 +68425,13 @@ export interface operations {
                             id: string;
                             isSystem: boolean;
                             key: string;
+                            /** @description `name` in the request's language while it is the one a system role was made with; a name an operator wrote, as it is. Show this, and edit `name`. */
+                            label: string;
+                            /** @description The message of `label`; null for a name an operator wrote. */
+                            labelKey: string | null;
                             level: number;
+                            /** @description `description`, by the same rule. */
+                            localizedDescription: string | null;
                             name: string;
                         }[];
                         /** @description Total rows matching the query, across all pages — not the length of this page. */
