@@ -22,6 +22,7 @@ import {
 } from "./records";
 import { RecordTools } from "./RecordTools";
 import { ThreadDialog } from "./ThreadDialog";
+import { TryVendorDialog } from "./TryVendorDialog";
 import { VendorNeeds } from "./VendorNeeds";
 import {
   deleteVendor,
@@ -30,6 +31,7 @@ import {
   quality,
   switching,
   vendors,
+  type AdaptersRead,
   type Vendor,
 } from "./vendors";
 
@@ -238,7 +240,8 @@ const vendorsPage: RecordBinding<readonly Vendor[]> = {
   },
 };
 
-export const binding: PageBinding = {
+/** The vendors' forms are drawn from what the server says a vendor may be connected with. */
+export const bindingFor = (adapters: AdaptersRead): PageBinding => ({
   views: {
     record: { kind: "custom", Component: RecordTools },
     labels,
@@ -253,8 +256,9 @@ export const binding: PageBinding = {
     thread: { kind: "custom", Component: ThreadDialog },
     recordNode,
     confirmNode,
-    vendorNew: newVendor,
-    vendorEdit: editVendor,
+    vendorNew: newVendor(adapters),
+    vendorEdit: editVendor(adapters),
+    vendorTry: { kind: "custom", Component: TryVendorDialog },
     vendorDelete: deleteVendor,
     newLabel,
     applyLabel,
@@ -263,4 +267,4 @@ export const binding: PageBinding = {
     deleteLabel,
     restore,
   },
-};
+});

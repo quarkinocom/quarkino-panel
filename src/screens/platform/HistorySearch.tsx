@@ -21,14 +21,14 @@ import {
   TableScroll,
 } from "@/components/ui/table";
 import { isAppError, type AppError } from "@/lib/api/app-error";
-import { restoreHistoryValue, searchChangeHistory } from "@/lib/api/generated/quarkino-operations";
+import { searchChangeHistory } from "@/lib/api/generated/quarkino-operations";
 import { pageCount } from "@/lib/api/list-query";
 import { useApi } from "@/lib/api/react/hooks";
 import type { Answer, Body } from "@/lib/api/shapes";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { usePage } from "@/lib/pages/PageProvider";
 
-import { restorable, TRACKED, typeName } from "./records";
+import { restorable, restoreValue, TRACKED, typeName } from "./records";
 import { Value } from "./Value";
 
 type Asked = Pick<Body<"searchChangeHistory">, "targetType" | "field" | "value">;
@@ -141,7 +141,7 @@ export function HistorySearch() {
                       <RelativeTime value={hit.occurredAt} />
                     </TableCell>
                     <TableCell>
-                      {back && offered(restoreHistoryValue) && (
+                      {back && offered(restoreValue) && (
                         <Button
                           type="button"
                           size="sm"
