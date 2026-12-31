@@ -5,8 +5,7 @@ name: Image
 # Built from `main` after every merge, and by hand from any branch. Pushed to
 # GHCR as `ghcr.io/quarkinocom/quarkino-panel` with two tags: the commit's sha,
 # which never moves, and `main`, which follows the branch. This is not a
-# release: no version, no tag in git, no signature. A release, when the panel
-# has one, belongs in its own workflow, as core's does.
+# release: no version, no tag in git. A release is cut by release.yml.
 #
 # The image is configured at run time, not at build time: `API_BASE_URL`
 # points it at a core instance, and `API_FIXTURES=1` runs it with no backend.
@@ -59,6 +58,8 @@ jobs:
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.licenses=Apache-2.0
+          build-args: |
+            BUILD_VERSION=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: The image serves /signin
