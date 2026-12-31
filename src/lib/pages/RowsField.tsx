@@ -13,6 +13,13 @@ import { configOf, isRows, type RowsColumn, type RowValue } from "./rows-field";
 
 function RowCell({ column, cell }: { column: RowsColumn; cell: RepeaterCell<RowValue> }) {
   const { name, kind } = column;
+  if (column.absentOn?.(cell.row)) {
+    return (
+      <span aria-hidden="true" className="text-foreground-subtle">
+        —
+      </span>
+    );
+  }
   const value = cell.row[name];
   const set = (next: unknown) => cell.update({ ...cell.row, [name]: next });
   const shared = {

@@ -235,6 +235,11 @@ export const config: PageConfig = {
                   label: "views.detail.tabs.rules.main.renditions.columns.f.label",
                   kind: "code",
                 },
+                {
+                  id: "q",
+                  label: "views.detail.tabs.rules.main.renditions.columns.q.label",
+                  kind: "text",
+                },
               ],
             },
           ],
@@ -438,6 +443,11 @@ export const config: PageConfig = {
                   label:
                     "views.form.sections.storage-and-renditions.fields.renditions.columns.format.label",
                 },
+                {
+                  id: "quality",
+                  label:
+                    "views.form.sections.storage-and-renditions.fields.renditions.columns.quality.label",
+                },
               ],
               add: "views.form.sections.storage-and-renditions.fields.renditions.add",
             },
@@ -623,6 +633,11 @@ export const config: PageConfig = {
                   id: "format",
                   label:
                     "views.edit.sections.storage-and-renditions.fields.renditions.columns.format.label",
+                },
+                {
+                  id: "quality",
+                  label:
+                    "views.edit.sections.storage-and-renditions.fields.renditions.columns.quality.label",
                 },
               ],
               add: "views.edit.sections.storage-and-renditions.fields.renditions.add",

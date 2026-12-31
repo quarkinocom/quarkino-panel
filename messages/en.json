@@ -3980,6 +3980,9 @@
                     },
                     "f": {
                       "label": "Format"
+                    },
+                    "q": {
+                      "label": "Quality"
                     }
                   }
                 }
@@ -4096,10 +4099,13 @@
                     },
                     "format": {
                       "label": "Format"
+                    },
+                    "quality": {
+                      "label": "Quality"
                     }
                   },
                   "label": "Renditions",
-                  "help": "Each row is a smaller copy made of every picture. Name it in small English letters, digits and _, such as card_small. Give a width alone to keep the picture’s shape. Give a height too, and the fit says whether the picture is cropped to fill that size or shrunk to fit inside it. The format is WebP unless you choose another. For a video, give the second the poster frame is taken from, and leave the fit and the format empty.",
+                  "help": "Each row is a smaller copy made of every picture. Name it in small English letters, digits and _, such as card_small. Give a width alone to keep the picture’s shape. Give a height too, and the fit says whether the picture is cropped to fill that size or shrunk to fit inside it. The format is WebP unless you choose another. The quality is from 1 to 100, and lower makes a lighter file. Left empty, it is 75 for WebP, 55 for AVIF and 82 for JPEG. PNG has none. For a video, give the second the poster frame is taken from, and leave the fit and the format empty.",
                   "add": "Add a rendition"
                 }
               }
@@ -4211,10 +4217,13 @@
                     },
                     "format": {
                       "label": "Format"
+                    },
+                    "quality": {
+                      "label": "Quality"
                     }
                   },
                   "label": "Renditions",
-                  "help": "Each row is a smaller copy made of every picture. Name it in small English letters, digits and _, such as card_small. Give a width alone to keep the picture’s shape. Give a height too, and the fit says whether the picture is cropped to fill that size or shrunk to fit inside it. The format is WebP unless you choose another. For a video, give the second the poster frame is taken from, and leave the fit and the format empty.",
+                  "help": "Each row is a smaller copy made of every picture. Name it in small English letters, digits and _, such as card_small. Give a width alone to keep the picture’s shape. Give a height too, and the fit says whether the picture is cropped to fill that size or shrunk to fit inside it. The format is WebP unless you choose another. The quality is from 1 to 100, and lower makes a lighter file. Left empty, it is 75 for WebP, 55 for AVIF and 82 for JPEG. PNG has none. For a video, give the second the poster frame is taken from, and leave the fit and the format empty.",
                   "add": "Add a rendition"
                 }
               }
@@ -4329,7 +4338,11 @@
         "state-running": "Running",
         "state-done": "Done",
         "state-failed": "Failed",
-        "accepted": "Assets accepted, in every organisation"
+        "accepted": "Assets accepted, in every organisation",
+        "quality-default": "The format’s own",
+        "resized-title": "The sizes were changed",
+        "resized": "New pictures are cut to them. Pictures already here stay as they were until they are rebuilt.",
+        "resized-rebuild": "Rebuild"
       }
     },
     "documents": {
@@ -15220,10 +15233,6 @@
           "inbox": "Inbox",
           "push": "Push",
           "chat": "Chat"
-        },
-        "audience": {
-          "all_users": "Every customer",
-          "with_identity": "Accounts known at an identity provider"
         },
         "channel-choice": "{name} ({kind})",
         "count-total": "{count, plural, one {# broadcast} other {# broadcasts}}",
@@ -31555,8 +31564,7 @@
         "gone-held": "What the blocks held",
         "gone-note": "The row does not come back. You can build it again from what is written here.",
         "same-day-visits": "{name}’s visits to this account on that day",
-        "export-none": "Your role or this instance has no file of the audit log.",
-        "export-every-record": "The file cannot be narrowed to one target id: it also holds the entries of other records."
+        "export-none": "Your role or this instance has no file of the audit log."
       }
     },
     "imports": {

@@ -41,11 +41,13 @@ const policy = (id: string, key: string, name: string, more: Partial<Policy>): P
   ...more,
 });
 
-/** A frame taken from a video is neither fitted nor re-encoded, so it may name neither. */
+/** A frame taken from a video is neither fitted nor re-encoded, and PNG has no quality. */
 const framed = (set: Policy["renditionSet"] | undefined) => {
   const wrong = Object.entries(set ?? {}).find(
     ([, one]) =>
-      one.fromVideoAtSec !== undefined && (one.fit !== undefined || one.format !== undefined),
+      (one.fromVideoAtSec !== undefined &&
+        [one.fit, one.format, one.quality].some((given) => given !== undefined)) ||
+      (one.format === "png" && one.quality !== undefined),
   );
   return wrong
     ? refuse(
@@ -69,7 +71,7 @@ const POLICIES: Policy[] = [
     isSystem: true,
     renditionSet: {
       card: { width: 640, height: 640 },
-      zoom: { width: 1600, height: 1600, fit: "contain", format: "avif" },
+      zoom: { width: 1600, height: 1600, fit: "contain", format: "avif", quality: 60 },
       poster: { width: 1280, fromVideoAtSec: 2 },
     },
     assetCount: 2480,

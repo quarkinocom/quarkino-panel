@@ -127,7 +127,7 @@ test("an edit opens on megabytes, keeps the key and sends the rest back as it wa
   assert.deepEqual(body.renditionSet, {
     card: { width: 640, height: 640 },
     // What was chosen is kept as it is, and what was not is not added.
-    zoom: { width: 1600, height: 1600, fit: "contain", format: "avif" },
+    zoom: { width: 1600, height: 1600, fit: "contain", format: "avif", quality: 60 },
     poster: { width: 1280, fromVideoAtSec: 2 },
   });
 });
@@ -148,7 +148,7 @@ test("a rendition is a row of its name and sizes, and is sent by its name", asyn
   assert.deepEqual(body.renditionSet, {
     card: { width: 640, height: 640 },
     // What was chosen is kept as it is, and what was not is not added.
-    zoom: { width: 1600, height: 1600, fit: "contain", format: "avif" },
+    zoom: { width: 1600, height: 1600, fit: "contain", format: "avif", quality: 60 },
     poster: { width: 1280, fromVideoAtSec: 2 },
     thumb: { width: 320 },
   });
@@ -381,4 +381,67 @@ test("the policies can be narrowed by when they were made", async () => {
   });
   assert.ok((await screen.findAllByText(/Created/)).length > 0);
   await waitFor(() => assert.ok(sent.some(({ query }) => query?.createdFrom && query.createdTo)));
+});
+
+test("a size's quality is kept, chosen, and gone where its format has none", async () => {
+  const { sent } = renderScreen(
+    <UploadPoliciesScreen view="edit" editing params={{ id: "upl_1" }} />,
+    all,
+  );
+  await screen.findByDisplayValue("Product gallery");
+  const quality = (row: number) =>
+    screen.queryByRole("textbox", { name: `Quality, row ${row}` }) as HTMLInputElement | null;
+  type(quality(1)!, "70");
+  assert.equal(quality(2)!.value, "60");
+  // A frame of a video has none.
+  assert.equal(quality(3), null);
+  fireEvent.change(screen.getByRole("combobox", { name: "Format, row 2" }), {
+    target: { value: "png" },
+  });
+  assert.equal(quality(2), null);
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  // Every size goes, for the server puts this set in place of the one it has.
+  assert.deepEqual((writes(sent)[0]!.body as Record<string, unknown>).renditionSet, {
+    card: { width: 640, height: 640, quality: 70 },
+    zoom: { width: 1600, height: 1600, fit: "contain", format: "png" },
+    poster: { width: 1280, fromVideoAtSec: 2 },
+  });
+});
+
+test("what a size holds that the form does not draw goes back with it", async () => {
+  const { sent } = renderScreen(
+    <UploadPoliciesScreen view="edit" editing params={{ id: "upl_1" }} />,
+    {
+      ...all,
+      answer: ({ method, path }) =>
+        method === "GET" && path.endsWith("/upl_1")
+          ? {
+              ok: true,
+              status: 200,
+              body: {
+                policy: {
+                  id: "upl_1",
+                  key: "product_gallery",
+                  name: "Product gallery",
+                  allowedKinds: ["IMAGE"],
+                  allowedExtensions: [],
+                  allowedMimeTypes: [],
+                  maxBytes: MEGABYTE,
+                  minFiles: 0,
+                  maxFiles: 1,
+                  renditionSet: { webp: {}, card: { width: 600, sharpen: 2 } },
+                },
+              },
+            }
+          : null,
+    },
+  );
+  await screen.findByDisplayValue("Product gallery");
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual((writes(sent)[0]!.body as Record<string, unknown>).renditionSet, {
+    webp: {},
+    card: { width: 600, sharpen: 2 },
+  });
 });
