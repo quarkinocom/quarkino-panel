@@ -20,7 +20,7 @@ import { ReadFailure } from "@/lib/pages/blocks";
 import { usePageHeading } from "@/lib/pages/own-heading";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
-import { rememberPass, SMALL_FILE, type Importer } from "./imports";
+import { matchedBy, rememberPass, SMALL_FILE, type Importer } from "./imports";
 
 /** The import of places, whose template has a column for each language. */
 export const PLACES = "geo.divisions";
@@ -136,7 +136,7 @@ export function UploadPage() {
               {
                 id: "f-match",
                 label: words("f-match"),
-                value: importer.matchColumns?.join(", ") || words("none"),
+                value: matchedBy(importer, reading) || words("none"),
                 missingReason: tPages("not-set"),
               },
             ]}
@@ -234,6 +234,7 @@ export function UploadPage() {
                 </code>{" "}
                 <span className="text-foreground-muted">
                   {column.label} · {column.readOnly ? words("read-only") : words("writable")}
+                  {column.required && ` · ${words("must-have")}`}
                 </span>
               </li>
             ))}

@@ -760,42 +760,6 @@
     "try-place": ["استان یا شهر مقصد", "Destination province or city"],
     "try-no-group": ["گروه پیش‌فرض", "The default group"],
     "try-why": ["چرا نه؟", "Why not?"],
-    "why.min_subtotal": ["جمع سبد از حداقل کمتر است.", "The cart is under the minimum total."],
-    "why.min_items": [
-      "تعداد کالاهای سبد از حداقل کمتر است.",
-      "The cart holds fewer pieces than the minimum."
-    ],
-    "why.no_eligible_items": ["هیچ قلمی در دامنهٔ کد نیست.", "No line is within the code’s scope."],
-    "why.not_active_yet": ["بازهٔ کد هنوز شروع نشده است.", "The code’s window has not opened."],
-    "why.expired": ["بازهٔ کد تمام شده است.", "The code’s window is over."],
-    "why.usage_limit_reached": ["سقف کل استفاده پر شده است.", "The limit in all is reached."],
-    "why.usage_limit_reached_customer": [
-      "سقف استفادهٔ این مشتری پر شده است.",
-      "This customer’s limit is reached."
-    ],
-    "why.first_orders_only": ["فقط برای سفارش اول است.", "It is for a first order only."],
-    "why.not_on_account": [
-      "این مشتری در فهرست مجاز نیست.",
-      "This customer is not on the list allowed."
-    ],
-    "why.members_only": ["فقط برای مشتریان ویژه است.", "It is for VIP customers only."],
-    "why.already_used": [
-      "این مشتری آن را پیش‌تر استفاده کرده است.",
-      "This customer has used it already."
-    ],
-    "why.wrong_currency": ["ارز سبد پذیرفته نیست.", "The cart’s currency is not accepted."],
-    "why.wrong_customer_group": [
-      "گروه مشتری پذیرفته نیست.",
-      "The customer’s group is not accepted."
-    ],
-    "why.wrong_destination": ["مقصد پذیرفته نیست.", "The destination is not accepted."],
-    "why.destination_unknown": [
-      "قانون مقصد می‌خواهد و مقصدی داده نشده است.",
-      "A rule asks for a destination and none was given."
-    ],
-    "why.not_in_audience": ["مشتری در مخاطبان نیست.", "The customer is not in the audience."],
-    "why.signin_to_use": ["فقط برای مشتری واردشده است.", "It is only for a signed-in customer."],
-    "why.other": ["طرح این سبد را نپذیرفت ({key}).", "The promotion refused this cart ({key})."],
     "mint-generate": ["ساخت دوبارهٔ کدها", "Generate again"],
     "mint-count": ["بین ۱ تا ۲۰۰ کد لازم است.", "Between 1 and 200 codes are needed."],
     "mint-twice": [

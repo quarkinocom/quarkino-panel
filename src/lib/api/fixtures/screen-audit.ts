@@ -30,15 +30,21 @@ const ACTION_LABELS: Record<string, string> = {
   "setting.update": "Changed a setting",
   "export.request": "Asked for an export",
   "user.address_delete": "User address delete",
+  "user.update": "Changed an account",
+  "address.delete": "Deleted an address",
   "media.deleted": "Media deleted",
   "entry_row.write": "Page row write",
 };
 
-const entry = (id: string, action: string, targetType: string, who: Actor | null, at: string) => ({
-  id,
+const labelled = (action: string) => ({
   action,
   actionLabel: ACTION_LABELS[action] ?? action,
   actionLabelKey: ACTION_LABELS[action] ? `audit.action.${action}` : null,
+});
+
+const entry = (id: string, action: string, targetType: string, who: Actor | null, at: string) => ({
+  id,
+  ...labelled(action),
   targetType,
   targetId: `${targetType}_1`,
   actor: who,
@@ -129,7 +135,7 @@ const VISITS: Visit[] = [
 const ACTS: Act[] = [
   {
     id: "act_1",
-    action: "user.update",
+    ...labelled("user.update"),
     targetType: "user",
     targetId: "usr_sara",
     at: "2026-12-20T08:46:00.000Z",
@@ -137,7 +143,7 @@ const ACTS: Act[] = [
   },
   {
     id: "act_2",
-    action: "address.delete",
+    ...labelled("address.delete"),
     targetType: "address",
     targetId: "adr_2",
     at: "2026-12-20T08:48:00.000Z",
@@ -145,7 +151,7 @@ const ACTS: Act[] = [
   },
   {
     id: "act_3",
-    action: "user.update",
+    ...labelled("user.update"),
     targetType: "user",
     targetId: null,
     at: "2026-12-20T08:50:00.000Z",
@@ -161,6 +167,7 @@ export function auditAnswers(): FixtureAnswer[] {
       () =>
         ok({
           actions: Object.keys(ACTION_LABELS).toSorted(),
+          actionLabels: Object.keys(ACTION_LABELS).toSorted().map(labelled),
           targetTypes: ["address", "asset", "entry", "ip_block", "role", "setting"],
         }),
     ],

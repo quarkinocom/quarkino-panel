@@ -253,11 +253,6 @@
     "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
     "edit-submit": ["ذخیره", "Save"],
     "edit-toast": ["تغییرات ذخیره شد", "Changes saved"],
-    "system-roles.developer.name": ["توسعه‌دهنده", "Developer"],
-    "system-roles.super_admin.name": ["مدیر ارشد", "Super admin"],
-    "system-roles.editor.name": ["ویراستار", "Editor"],
-    "system-roles.fulfillment.name": ["پردازش سفارش", "Fulfillment"],
-    "system-roles.support.name": ["پشتیبانی", "Support"],
     "count-total": [
       "{count, plural, other {# سازمان}}",
       "{count, plural, one {# organisation} other {# organisations}}"
@@ -286,7 +281,12 @@
     "erased": [
       "{count, plural, =0 {عضویتی ندارد} other {# عضویت}} پاک می‌شود، همراه همهٔ سفارش‌ها، نوشته‌ها، سبدها، پرونده‌ها، کدهای تخفیف، دعوت‌ها و کلیدهای فروشگاه. پیش از آن خروجی داده‌ها را بگیرید و خودتان به اعضا خبر دهید؛ سامانه هیچ‌کدام را انجام نمی‌دهد.",
       "{count, plural, =0 {No memberships} one {# membership} other {# memberships}} will be erased, with every order, entry, cart, case, coupon, invitation and storefront key. Take your exports and tell the members first; the system does neither."
-    ]
+    ],
+    "system-roles.developer": ["توسعه‌دهنده", "Developer"],
+    "system-roles.super_admin": ["مدیر ارشد", "Super admin"],
+    "system-roles.editor": ["ویراستار", "Editor"],
+    "system-roles.fulfillment": ["پردازش سفارش", "Fulfillment"],
+    "system-roles.support": ["پشتیبانی", "Support"]
   },
   "kinds": [
     {

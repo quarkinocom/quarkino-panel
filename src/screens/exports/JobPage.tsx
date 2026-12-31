@@ -34,6 +34,8 @@ import { collectable, directionChip, nameOf, running, stateChip, stateOf } from 
 
 type Reply = Answer<"getExportJob">;
 
+type Fact = [id: string, kind: ColumnKind, value: CellValue];
+
 /** The right was gone, in the organisation it was asked from, when the job ran. */
 const FORBIDDEN: ReadonlySet<string> = new Set([
   "transfer.export_forbidden",
@@ -68,7 +70,7 @@ export function JobPage() {
   const state = stateOf(job);
   const name = nameOf(job);
   const exporter = exporters.find(({ key }) => key === job.definitionKey);
-  const facts: [id: string, kind: ColumnKind, value: CellValue][] = [
+  const facts: Fact[] = [
     ["f-list", "code", job.definitionKey],
     ["f-format", "code", job.format],
     ["f-columns", "text", namedColumns(job.columnKeys, exporter?.columns ?? [])],
@@ -83,6 +85,8 @@ export function JobPage() {
       typeof job.sizeBytes === "number" ? formatBytes(job.sizeBytes, { locale }) : null,
     ],
     ["f-refused", "num", job.failedCount],
+    // Null until an apply has ended, and on every export.
+    ...(job.applyMode ? [["f-mode", "text", words(`mode-${job.applyMode}`)] satisfies Fact] : []),
     ["f-asked", "date", job.createdAt],
     ["f-started", "date", job.startedAt],
     ["f-finished", "date", job.finishedAt],

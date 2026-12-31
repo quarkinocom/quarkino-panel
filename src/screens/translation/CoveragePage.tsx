@@ -17,7 +17,6 @@ import {
   TableRow,
   TableScroll,
 } from "@/components/ui/table";
-import { locales } from "@/i18n/config";
 import type { AppError } from "@/lib/api/app-error";
 import {
   getLocaleDefaultImpact,
@@ -38,13 +37,14 @@ import { Figure, ReadFigure } from "./figures";
 import { LastRun } from "./LastRun";
 import {
   allowedKinds,
+  type Coverage,
   fieldName,
   kindName,
   languageName,
-  savedWords,
+  languagesOn,
   number,
+  savedWords,
   savings,
-  type Coverage,
   type Translatables,
 } from "./translation";
 
@@ -123,9 +123,13 @@ function CoverageOf({ kinds, types }: { kinds: readonly string[]; types: Transla
   const { words, locale } = reading;
   const search = useSearchParams();
   const asked = search.get("language");
-  // The panel's own languages: no request says which the instance has enabled.
-  const language =
-    locales.find((one) => one === asked) ?? locales.find((one) => one !== locale) ?? locales[0];
+  const on = useRecord(languagesOn).record ?? [];
+  // The one records are written in is where words come from, so another opens first.
+  const language = (
+    on.find(({ code }) => code === asked) ??
+    on.find((one) => !one.default) ??
+    on[0] ?? { code: locale }
+  ).code;
   const states = useCoverage(kinds, language);
 
   // A kind this instance does not have is not a kind of it.
@@ -170,7 +174,7 @@ function CoverageOf({ kinds, types }: { kinds: readonly string[]; types: Transla
 
       <div className="flex flex-col gap-2">
         <nav aria-label={words("language")} className="flex flex-wrap gap-2">
-          {locales.map((one) => (
+          {on.map(({ code: one }) => (
             <Button key={one} asChild size="sm" variant={one === language ? "primary" : "outline"}>
               <Link
                 href={addressOf({ language: one })}

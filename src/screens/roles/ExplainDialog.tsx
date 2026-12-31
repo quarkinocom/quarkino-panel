@@ -104,7 +104,7 @@ function Answered({ answer }: { answer: Explanation }) {
               {answer.roles.map((role) => (
                 <TableRow key={role.key}>
                   <TableHead scope="row">
-                    <Cell kind="title" value={{ title: roleName(role, words) }} />
+                    <Cell kind="title" value={{ title: roleName(role) }} />
                   </TableHead>
                   <TableCell numeric>
                     <Cell kind="num" value={role.level} />

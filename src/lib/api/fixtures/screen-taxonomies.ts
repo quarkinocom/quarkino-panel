@@ -111,6 +111,12 @@ const listed = (
     ...listed(of, one.children, one.id, depth + 1),
   ]);
 
+/** Terms by their ids, as an entry's own are answered: whichever vocabulary each is in. */
+export const termsById = (ids: readonly string[]): Row<"listTerms", "terms">[] => {
+  const every = seed().flatMap((one) => listed(one));
+  return ids.flatMap((id) => every.find((one) => one.id === id) ?? []);
+};
+
 const rebuild = (terms: Term[], change: (one: Term) => Term | null): Term[] =>
   terms.flatMap((one) => {
     const next = change(one);

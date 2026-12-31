@@ -407,15 +407,6 @@ const BANNER: Record<StatusTone, string> = {
 const toneOfState = (state: unknown): StatusTone =>
   isState(state) ? STATE_TONE[state] : "neutral";
 
-/** A check's name, by the panel's word for it where it has one. */
-function useCheckName() {
-  const t = useTranslations("screens.dashboard.check");
-  return (name: string) => {
-    const key = name.toLowerCase();
-    return /^[\w-]+$/.test(key) && t.has(key) ? t(key) : name;
-  };
-}
-
 /**
  * Readiness: one line that says whether all is well, and if not, which checks
  * are not; then each check with its state. Only what the server sends is
@@ -424,10 +415,13 @@ function useCheckName() {
 function StatusWidget({ widget }: WidgetProps) {
   const t = useTranslations("screens.dashboard");
   const tState = useTranslations("screens.dashboard.state");
-  const checkName = useCheckName();
   const checks = list(widget.data?.checks).map((one) => {
-    const check = (one ?? {}) as { name?: unknown; state?: unknown; detail?: unknown };
-    return { name: text(check.name), state: check.state, detail: text(check.detail) };
+    const check = (one ?? {}) as Data;
+    return {
+      name: text(check.label) || text(check.name),
+      state: check.state,
+      detail: text(check.detail),
+    };
   });
   const failing = checks.filter(({ state }) => state !== "ok");
   const overall = widget.data?.state;
@@ -453,7 +447,7 @@ function StatusWidget({ widget }: WidgetProps) {
             ? t("all-well")
             : failing.length > 0
               ? t("trouble", {
-                  names: failing.map(({ name }) => checkName(name)).join(t("separator")),
+                  names: failing.map(({ name }) => name).join(t("separator")),
                 })
               : tState(isState(overall) ? overall : "warn")}
         </span>
@@ -469,7 +463,7 @@ function StatusWidget({ widget }: WidgetProps) {
                   className={cn("mt-1.5 size-2 shrink-0 rounded-full", FILL[checkTone])}
                 />
                 <span dir="auto" className="min-w-0 wrap-anywhere">
-                  {checkName(check.name)}
+                  {check.name}
                   {check.detail && (
                     <span className="text-theme-xs text-foreground-muted block">
                       {check.detail}
@@ -503,6 +497,7 @@ function FeedWidget({ widget }: WidgetProps) {
               <ActivityLine
                 actor={text(event.actor)}
                 action={text(event.action)}
+                label={text(event.actionLabel)}
                 target={text(event.target)}
               />
             </span>

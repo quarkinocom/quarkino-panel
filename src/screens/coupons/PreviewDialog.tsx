@@ -22,7 +22,6 @@ import { usePage } from "@/lib/pages/PageProvider";
 import type { Rulebook } from "./promotions";
 import { DayAndTime, PickList } from "./rules-field";
 import { usePickSources, useShopCurrency, type RefersTo } from "./sources";
-import { whyNot } from "./why-not";
 
 type Preview = Answer<"previewCouponRulebook">["preview"];
 interface Line {
@@ -257,7 +256,7 @@ export function PreviewDialog({ record, onClose }: CustomDialogProps) {
             <Note tone={answer.preview.eligible ? "success" : "warning"}>
               <strong className="mb-2 block">{words("try-result")}</strong>
               {answer.preview.eligible ? null : (
-                <span className="block">{whyNot(answer.preview, reading)}</span>
+                <span className="block">{answer.preview.reason ?? answer.preview.reasonKey}</span>
               )}
             </Note>
           )}

@@ -67,7 +67,7 @@ export function DeleteRefusedDialog({ record, onClose }: CustomDialogProps) {
   return (
     <RefusalDialog
       dialog={dialog}
-      values={{ name: placeName(place, words) }}
+      values={{ name: placeName(place) }}
       error={error}
       onClose={onClose}
       action={

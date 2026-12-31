@@ -165,31 +165,6 @@
     ],
     "person-choice": ["{name} · {email}", "{name} · {email}"],
     "choose-role": ["یک نقش انتخاب کنید", "Choose a role"],
-    "system-roles.developer.name": ["توسعه‌دهنده", "Developer"],
-    "system-roles.developer.description": [
-      "سطح نصب و مالک: همه‌چیز، حتی تنظیمات ریشه که مدیر ارشد به آن‌ها دسترسی ندارد.",
-      "The install/owner tier: everything, including the root settings a super-admin cannot reach."
-    ],
-    "system-roles.super_admin.name": ["مدیر ارشد", "Super admin"],
-    "system-roles.super_admin.description": [
-      "همهٔ توانایی‌های مدیریتی، جز آنچه فقط برای توسعه‌دهنده است.",
-      "Every administrative capability except the developer-only tier."
-    ],
-    "system-roles.editor.name": ["ویراستار", "Editor"],
-    "system-roles.editor.description": [
-      "محتوا، رسانه، فرم‌ها، منوها، دسته‌بندی و مشخصات.",
-      "Content, media, forms, menus, taxonomy and specs."
-    ],
-    "system-roles.fulfillment.name": ["پردازش سفارش", "Fulfillment"],
-    "system-roles.fulfillment.description": [
-      "سفارش‌ها، میز سفارش، ارسال و کدهای تخفیف.",
-      "Orders, the order desk, shipping and coupons."
-    ],
-    "system-roles.support.name": ["پشتیبانی", "Support"],
-    "system-roles.support.description": [
-      "سرنخ‌ها، خبرنامه، پرونده‌های کاربران و بررسی دیدگاه‌ها.",
-      "Leads, newsletter, user cases and community moderation."
-    ],
     "resource.layout_templates": ["قالب‌های چیدمان", "Layout templates"],
     "resource.links": ["پیوندها و تغییر مسیرها", "Links and redirects"],
     "resource.translation_review": ["بازبینی ترجمه", "Translation review"],

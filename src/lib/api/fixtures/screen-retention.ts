@@ -29,6 +29,7 @@ const report: Report = {
       owner: "kernel",
       job: "security-retention",
       windowDays: 180,
+      settingKey: "security_log_retention_days",
       lastRun: { at: "2026-12-20T03:00:00.000Z", deleted: 412 },
     },
     {
@@ -36,9 +37,17 @@ const report: Report = {
       owner: "kernel",
       job: "entry_visits",
       windowDays: 90,
+      settingKey: "visit_retention_days",
       lastRun: { at: "2026-12-20T03:00:00.000Z", deleted: null },
     },
-    { model: "OtpToken", owner: "kernel", job: null, windowDays: 7, lastRun: null },
+    {
+      model: "OtpToken",
+      owner: "kernel",
+      job: null,
+      windowDays: 7,
+      settingKey: null,
+      lastRun: null,
+    },
   ],
   notCovered,
 };

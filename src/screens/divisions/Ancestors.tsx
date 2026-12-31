@@ -24,7 +24,7 @@ export function Ancestors({ record }: { record: Division }) {
                 dir="auto"
                 className="hover:underline"
               >
-                {placeName(place, reading.words)}
+                {placeName(place)}
               </Link>
             </ItemTitle>
             <ItemDescription>{levelName(place.level, reading)}</ItemDescription>

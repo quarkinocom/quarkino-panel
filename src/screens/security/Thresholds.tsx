@@ -22,7 +22,7 @@ import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import { SectionCard } from "@/lib/pages/block-card";
 
 import { CountersDegraded } from "./CountersDegraded";
-import { lengthOf, sensitiveLabel, type Policies } from "./security";
+import { lengthOf, type Policies } from "./security";
 
 /** What is counted per address, and after how many it is refused. Set in code. */
 export function Thresholds() {
@@ -72,7 +72,7 @@ export function Thresholds() {
                     <Cell
                       kind="title"
                       value={{
-                        title: sensitiveLabel(action.key, action.label, words),
+                        title: action.label,
                         subtitle: action.key,
                       }}
                     />

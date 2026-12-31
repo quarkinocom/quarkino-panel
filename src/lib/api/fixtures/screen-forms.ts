@@ -146,10 +146,10 @@ export function formAnswers(): FixtureAnswer[] {
     [
       listForms,
       (request) => {
-        const { status } = request.query;
+        const { status, slug } = request.query;
         return paged(
           "forms",
-          forms.filter((one) => !status || one.status === status),
+          forms.filter((one) => (!status || one.status === status) && (!slug || one.slug === slug)),
           request,
         );
       },

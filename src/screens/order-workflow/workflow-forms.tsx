@@ -261,7 +261,7 @@ function MoveFields({
   const { words } = reading;
   const states = statesIn(workflow).map((state) => ({
     value: state.key,
-    label: stateName(state, reading),
+    label: stateName(state),
   }));
   const notes = [
     ["meaning-title", "meaning-note"],

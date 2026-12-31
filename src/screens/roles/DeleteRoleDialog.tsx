@@ -56,7 +56,7 @@ function NextRole({
           .filter((one) => one.id !== role.id && mayGive(one))
           .map((one) => (
             <option key={one.id} value={one.id}>
-              {roleName(one, reading.words)}
+              {roleName(one)}
             </option>
           ))}
       </NativeSelect>
@@ -103,7 +103,7 @@ export function DeleteRoleDialog({ record, onClose }: CustomDialogProps) {
         if (!open) onClose();
       }}
       tone="danger"
-      title={t(`${where}.title`, { name: roleName(role, reading.words) })}
+      title={t(`${where}.title`, { name: roleName(role) })}
       description={
         inUse?.count ? reading.words("reassign-count", { count: inUse.count }) : t(`${where}.body`)
       }

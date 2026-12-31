@@ -159,6 +159,7 @@ function planted(): Place[] {
         longitude: code === "IR-23" ? 51.39 : null,
         packKey: level === "CITY" ? "ir" : null,
         sourceKey: level === "CITY" ? `ir:${id}` : null,
+        translations: { en: name },
       };
       places.push(place);
       plant(inside, place);

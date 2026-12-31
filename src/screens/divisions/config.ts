@@ -358,6 +358,48 @@ export const config: PageConfig = {
           ],
         },
         {
+          id: "names",
+          label: "views.detail.tabs.names.label",
+          main: [
+            {
+              id: "name-per-language",
+              type: "table",
+              title: "views.detail.tabs.names.main.name-per-language.title",
+              note: "views.detail.tabs.names.main.name-per-language.note",
+              actions: [
+                {
+                  id: "add-a-name",
+                  label: "views.detail.tabs.names.main.name-per-language.actions.add-a-name.label",
+                  icon: "plus",
+                  operation: setDivisionTranslation,
+                  to: "dialog:translation",
+                },
+              ],
+              columns: [
+                {
+                  id: "l",
+                  label: "views.detail.tabs.names.main.name-per-language.columns.l.label",
+                  kind: "code",
+                },
+                {
+                  id: "n",
+                  label: "views.detail.tabs.names.main.name-per-language.columns.n.label",
+                  kind: "text",
+                },
+              ],
+              rowActions: [
+                {
+                  id: "edit",
+                  label: "views.detail.tabs.names.main.name-per-language.rowActions.edit.label",
+                  icon: "edit",
+                  operation: setDivisionTranslation,
+                  to: "dialog:translation",
+                },
+              ],
+            },
+          ],
+        },
+        {
           id: "history",
           label: "views.detail.tabs.history.label",
           main: [

@@ -173,6 +173,7 @@ function held(
       assignee: null,
       isOpen: true,
       isSpam: false,
+      following: false,
       tags: [],
       unread: 0,
       readSeq: last?.seq ?? 0,

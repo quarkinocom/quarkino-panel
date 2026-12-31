@@ -21,14 +21,18 @@ const AUDIENCES: Audience[] = [
   {
     key: "all_users",
     label: "All users",
+    labelKey: "broadcast.audience.all_users",
     description: "Every active account.",
+    descriptionKey: "broadcast.audience.all_users.description",
     takesParams: false,
     paramOptions: {},
   },
   {
     key: "with_identity",
     label: "People with a sign-in provider",
+    labelKey: "broadcast.audience.with_identity",
     description: "Accounts linked to one provider.",
+    descriptionKey: "broadcast.audience.with_identity.description",
     takesParams: true,
     paramOptions: { provider: [{ value: "google", label: "Google" }] },
   },

@@ -460,7 +460,8 @@ export function deskAnswers({ find, keep, listed, add, missing }: OrderBook): Fi
       status: "cancelled",
       cancelledAt: "2026-12-20T08:00:00.000Z",
     })),
-    onDraft(finaliseOrderDraft, (draft) => {
+    onDraft(finaliseOrderDraft, (draft, { body }) => {
+      const { channel, docVersion } = body.consent as { channel: string; docVersion: string };
       if (!draft.shippingMethodTitle)
         return invalid("order_desk.shipping_required", "Choose how it is sent first.");
       placed += 1;
@@ -468,6 +469,10 @@ export function deskAnswers({ find, keep, listed, add, missing }: OrderBook): Fi
         status: "pending_payment",
         orderNumber: `QK-${placed}`,
         consentMethod: "operator_recorded",
+        consentAcceptedAt: "2026-12-20T08:00:00.000Z",
+        consentChannel: channel,
+        consentDocVersion: docVersion,
+        consentRecordedByUserId: "usr_sara",
         expiresAt: null,
       };
     }),

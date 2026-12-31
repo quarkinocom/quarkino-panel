@@ -54,7 +54,7 @@ export function PathGraph({ record: workflow }: { record: Workflow }) {
     if (!about) return null;
     const isState = "state" in about;
     const { key } = isState ? about.state : about.move;
-    const name = isState ? stateName(about.state, reading) : moveName(about.move, reading);
+    const name = isState ? stateName(about.state) : moveName(about.move);
     return (
       <Link
         href={`${viewHref(isState ? "state" : "transition")}?${new URLSearchParams({ key })}`}
@@ -89,7 +89,7 @@ export function PathGraph({ record: workflow }: { record: Workflow }) {
           {states.map((state) => (
             <li key={state.key}>
               <StatusChip tone={categoryChip(state, reading)?.tone ?? "neutral"} size="md">
-                {stateName(state, reading)}
+                {stateName(state)}
               </StatusChip>
             </li>
           ))}
@@ -105,12 +105,10 @@ export function PathGraph({ record: workflow }: { record: Workflow }) {
         >
           {moves.map((move) => {
             const path = words("path", {
-              from: nameIn(states, move.fromKey, reading),
-              to: nameIn(states, move.toKey, reading),
+              from: nameIn(states, move.fromKey),
+              to: nameIn(states, move.toKey),
             });
-            const about = [moveName(move, reading), timerWords(move, reading)]
-              .filter(Boolean)
-              .join(" · ");
+            const about = [moveName(move), timerWords(move, reading)].filter(Boolean).join(" · ");
             const inside = (
               <>
                 <span className="text-foreground font-medium">{path}</span>

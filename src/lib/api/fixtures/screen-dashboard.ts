@@ -81,6 +81,13 @@ const daysBack = (count: number) =>
       .slice(0, 10),
   );
 
+/** What a figure is measured against: as many days, just before these. */
+const against = (range: number) => ({
+  deltaLabel: `vs the previous ${range} days`,
+  deltaLabelKey: "dashboard_widget.delta.previous_period",
+  deltaLabelParams: { days: String(range) },
+});
+
 const dataOf = (key: string, range: number, config: Record<string, unknown>) => {
   const scale = range / 30;
   switch (key) {
@@ -91,7 +98,7 @@ const dataOf = (key: string, range: number, config: Record<string, unknown>) => 
         unit: "minor_units",
         currency: "EUR",
         delta: Math.round(142_300 * scale),
-        deltaLabel: `vs previous ${range}d`,
+        ...against(range),
       };
     case "sales.timeseries":
       return {
@@ -140,13 +147,19 @@ const dataOf = (key: string, range: number, config: Record<string, unknown>) => 
         kind: "stat",
         value: Math.round(342 * scale),
         delta: 26,
-        deltaLabel: `vs previous ${range}d`,
+        ...against(range),
         spark: daysBack(range).map((_, index) => 8 + ((index * 5) % 9)),
       };
     case "users.count":
       return { kind: "stat", value: config.role === "ADMIN" ? 6 : 4_812 };
     case "leads.unread":
-      return { kind: "stat", value: 5, delta: 2, deltaLabel: "new" };
+      return {
+        kind: "stat",
+        value: 5,
+        delta: 2,
+        deltaLabel: "new",
+        deltaLabelKey: "engagement_widget.leads_unread.delta",
+      };
     case "i18n.coverage":
       return {
         kind: "list",
@@ -160,8 +173,13 @@ const dataOf = (key: string, range: number, config: Record<string, unknown>) => 
         kind: "status",
         state: "ok",
         checks: [
-          { name: "Database", state: "ok" },
-          { name: "Redis", state: "ok" },
+          {
+            name: "Database",
+            label: "Database",
+            labelKey: "dashboard_widget.check.database",
+            state: "ok",
+          },
+          { name: "Redis", label: "Cache", labelKey: "dashboard_widget.check.redis", state: "ok" },
         ],
       };
     default:

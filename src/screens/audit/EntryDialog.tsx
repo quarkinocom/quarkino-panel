@@ -21,7 +21,6 @@ import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import type { ColumnKind } from "@/lib/pages/schema";
 
 import {
-  actOf,
   detailsOf,
   kindOf,
   recordedOf,
@@ -120,7 +119,7 @@ export function EntryDialog({ record, onClose }: CustomDialogProps) {
   const organisation = useOrganisation(full?.organizationId);
   const entry: Entry | FullEntry | undefined = full ?? (isListed(row) ? row : undefined);
 
-  const name = entry?.actionLabel ?? actOf(row.action, reading);
+  const name = row.actionLabel;
   const at = isListed(row) ? row.createdAt : row.at;
   const recorded = recordedOf(row.metadata);
   const details = detailsOf(row.metadata);

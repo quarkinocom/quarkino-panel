@@ -14,6 +14,7 @@ import {
   createExportPreset,
   getExportQuota,
   listExporters,
+  listSavedViews,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Row } from "@/lib/api/shapes";
 import { formatNumber } from "@/lib/format";
@@ -31,6 +32,8 @@ type Column = NonNullable<Exporter["columns"]>[number];
 export const EXPORT_COLUMNS = "EXPORT_COLUMNS";
 /** The filters the list chosen in the form declares, one control each. */
 export const EXPORT_FILTERS = "EXPORT_FILTERS";
+/** One of the saved views of the chosen list, whose filters the file is made with. */
+export const EXPORT_VIEW = "EXPORT_VIEW";
 
 const chosenList = (values: FormValues) =>
   typeof values.definitionKey === "string" ? values.definitionKey : "";
@@ -194,6 +197,57 @@ function ColumnsField({ field, value, onChange, disabled }: FieldControlProps<st
   );
 }
 
+type View = Row<"listSavedViews", "views">;
+
+/** The operator's saved views of the chosen list; a list that takes none says so. */
+function ViewField({ field, value, onChange, disabled }: FieldControlProps<string>) {
+  const { offered, reading } = usePage();
+  const { words } = reading;
+  const exporters = useRecord<Exporter[]>(allExporters);
+  const resource = exporters.record?.find(
+    ({ key }) => key === field.config?.list,
+  )?.savedViewResource;
+  const views = useRecord<View[]>(
+    resource && offered(listSavedViews)
+      ? {
+          operation: listSavedViews,
+          query: () => ({ resource, pageSize: "100" }),
+          pick: (answer: Answer<"listSavedViews">) => answer.views,
+        }
+      : undefined,
+  );
+  const known = views.record;
+  useKeptTo(
+    known?.map(({ id }) => id) ?? [],
+    (keep) => {
+      // A view of the list chosen before is not one of this list's.
+      if (value && (!resource || known) && !keep.has(value)) onChange("");
+    },
+    resource ?? field.config?.list,
+  );
+  if (!resource) {
+    return (
+      <p className="text-theme-sm text-foreground-muted">
+        {field.config?.list ? words("view-not-taken") : prompt(field)}
+      </p>
+    );
+  }
+  return (
+    <NativeSelect
+      value={value ?? ""}
+      disabled={disabled || !known}
+      onChange={(event) => onChange(event.target.value)}
+    >
+      <option value="">{words("no-view")}</option>
+      {known?.map(({ id, name }) => (
+        <option key={id} value={id}>
+          {name}
+        </option>
+      ))}
+    </NativeSelect>
+  );
+}
+
 type Filters = Record<string, string>;
 
 function FiltersField({ field, value, onChange, disabled }: FieldControlProps<Filters>) {
@@ -302,6 +356,16 @@ registerField<Filters>(
           )
         : {},
     isEmpty: (value) => filtersToSend(value) === undefined,
+  },
+  { replace: true },
+);
+
+registerField<string>(
+  EXPORT_VIEW,
+  {
+    control: ViewField,
+    empty: () => "",
+    parse: (raw) => (typeof raw === "string" ? raw : ""),
   },
   { replace: true },
 );

@@ -648,7 +648,9 @@
       "کار در پس‌زمینه ادامه دارد. تا پایان کار، ویرایش مکان‌ها منتظر می‌ماند.",
       "It goes on in the background. Until it ends, edits to places wait."
     ],
-    "read-again": ["خواندن دوباره", "Read again"]
+    "read-again": ["خواندن دوباره", "Read again"],
+    "any-of": ["یکی از {columns} کافی است", "Any one of {columns}"],
+    "must-have": ["فایل باید این ستون را داشته باشد", "The file must have it"]
   },
   "ids": {},
   "kinds": [],

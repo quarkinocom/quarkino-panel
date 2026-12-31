@@ -28,7 +28,6 @@ import { RecordHistory } from "../audit/RecordHistory";
 import {
   EVERY_ACTION,
   makerChip,
-  sensitiveLabel,
   stateChip,
   stateOf,
   targetOf,
@@ -56,7 +55,7 @@ const actionOf = (
 ) =>
   action === EVERY_ACTION
     ? words("every-action")
-    : sensitiveLabel(action, actions?.find(({ key }) => key === action)?.label ?? action, words);
+    : (actions?.find(({ key }) => key === action)?.label ?? action);
 
 function BlockFacts({
   block,

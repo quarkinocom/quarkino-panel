@@ -19,7 +19,6 @@ import type {
 
 import { nameOf } from "../users/users";
 import {
-  actOf,
   detailsOf,
   hasActor,
   kindOf,
@@ -33,6 +32,8 @@ import { LogAbove, VisitsAbove } from "./above-the-log";
 import { knownType } from "./activity";
 import { EntryDialog } from "./EntryDialog";
 import { ExportDialog } from "./ExportDialog";
+
+type Labelled = Answer<"listAuditActions">["actionLabels"][number];
 
 const person = (actor: Visit["operator"]) =>
   actor ? { title: actor.displayName, subtitle: null } : null;
@@ -93,9 +94,12 @@ const list: ListBinding<Entry> = {
       key: "action",
       choices: {
         operation: listAuditActions,
-        pick: (answer: Answer<"listAuditActions">) => answer.actions,
-        // Codes, as the server lists them: it names an action only on its entries.
-        choice: (code: string) => ({ value: code, label: code }),
+        pick: (answer: Answer<"listAuditActions">) => answer.actionLabels,
+        // Two actions may be called the same, so the code is beside the name.
+        choice: ({ action, actionLabel }: Labelled) => ({
+          value: action,
+          label: actionLabel === action ? action : `${actionLabel} · ${action}`,
+        }),
       },
     },
     "target-type": {
@@ -156,12 +160,11 @@ const acts: TableBlockBinding<Act> = {
   kind: "table",
   operation: getSupportVisit,
   rowId: (act) => act.id,
-  rowName: (act, reading) => actOf(act.action, reading),
+  rowName: (act) => act.actionLabel,
   empty: "no-acts",
   columns: {
     at: { value: (act) => act.at },
-    // The visit's own answer has no label for an act: the panel's word, over the code.
-    a: { value: (act, reading) => ({ title: actOf(act.action, reading), subtitle: act.action }) },
+    a: { value: (act) => ({ title: act.actionLabel, subtitle: act.action }) },
     ty: { value: (act, reading) => kindOf(act.targetType, act.action, reading) },
     id: { value: (act) => act.targetId },
     m: { value: (act) => detailsOf(act.metadata) },

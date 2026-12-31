@@ -58,36 +58,6 @@
     ],
     "close": ["بستن", "Close"],
     "no-acts": ["کاری ثبت نشده", "No act was recorded"],
-    "activity.act.apply": ["اعمال", "Applied"],
-    "activity.act.approve": ["تأیید", "Approved"],
-    "activity.act.assign": ["واگذاری", "Assigned"],
-    "activity.act.cancel": ["لغو", "Cancelled"],
-    "activity.act.complete": ["تکمیل", "Completed"],
-    "activity.act.confirm": ["تأیید", "Confirmed"],
-    "activity.act.create": ["ساخت", "Created"],
-    "activity.act.delete": ["حذف", "Deleted"],
-    "activity.act.disable": ["خاموش کردن", "Switched off"],
-    "activity.act.download": ["بارگیری", "Downloaded"],
-    "activity.act.enable": ["روشن کردن", "Switched on"],
-    "activity.act.import": ["ورود داده", "Imported"],
-    "activity.act.moderate": ["بررسی", "Moderated"],
-    "activity.act.open": ["باز کردن", "Opened"],
-    "activity.act.publish": ["انتشار", "Published"],
-    "activity.act.reject": ["رد", "Rejected"],
-    "activity.act.remove": ["برداشتن", "Removed"],
-    "activity.act.reorder": ["تغییر ترتیب", "Reordered"],
-    "activity.act.report": ["گزارش تخلف", "Reported"],
-    "activity.act.restore": ["بازگردانی", "Restored"],
-    "activity.act.revoke": ["ابطال", "Revoked"],
-    "activity.act.send": ["ارسال", "Sent"],
-    "activity.act.start": ["آغاز", "Started"],
-    "activity.act.status_change": ["تغییر وضعیت", "Status changed"],
-    "activity.act.test": ["آزمایش", "Tested"],
-    "activity.act.trash": ["انتقال به سطل زباله", "Moved to the trash"],
-    "activity.act.update": ["ویرایش", "Changed"],
-    "activity.act.upload": ["بارگذاری", "Uploaded"],
-    "activity.act.write": ["ذخیره", "Saved"],
-    "activity.change": ["تغییر", "Change"],
     "activity.fallback": [
       "<actor>{who}</actor> تغییری در <target>{what}</target> ثبت کرد",
       "<actor>{who}</actor> recorded a change to <target>{what}</target>"
@@ -375,6 +345,10 @@
     "export-every-record": [
       "فایل با شناسه‌ی هدف محدود نمی‌شود؛ رویدادهای رکوردهای دیگر هم در آن می‌آید.",
       "The file cannot be narrowed to one target id: it also holds the entries of other records."
+    ],
+    "activity.labelled": [
+      "<actor>{who}</actor>: {act} (<target>{what}</target>)",
+      "<actor>{who}</actor>: {act} (<target>{what}</target>)"
     ]
   },
   "ids": {},

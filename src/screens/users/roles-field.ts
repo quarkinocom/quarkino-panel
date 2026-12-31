@@ -12,9 +12,9 @@ export const rolesField = (held: HeldRoles, mayGive: MayGive): FieldBindings => 
     name: "roleIds",
     choices: {
       operation: listRoles,
-      choice: (role: Row<"listRoles", "roles">, _page, _about, { words }) =>
+      choice: (role: Row<"listRoles", "roles">) =>
         held.roles.some(({ id }) => id === role.id) || mayGive(role)
-          ? { value: role.id, label: roleName(role, words) }
+          ? { value: role.id, label: roleName(role) }
           : null,
     },
   },

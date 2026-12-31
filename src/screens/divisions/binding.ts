@@ -1,4 +1,5 @@
 import {
+  getDivision,
   listDivisions,
   searchDivisions,
   updateDivision,
@@ -59,7 +60,7 @@ const search: ListBinding<Found> = {
   operation: searchDivisions,
   needsSearch: "search-first",
   rowId: (place) => place.id,
-  rowName: (place, { words }) => placeName(place, words),
+  rowName: placeName,
   rowParams: ({ id }) => ({ id }),
   filters: {
     level: {
@@ -77,9 +78,9 @@ const search: ListBinding<Found> = {
   },
   columns: {
     name: {
-      value: (place, { words }) => ({
-        title: placeName(place, words),
-        subtitle: pathOf(place.ancestors, words),
+      value: (place) => ({
+        title: placeName(place),
+        subtitle: pathOf(place.ancestors),
       }),
     },
     lv: { value: levelAndState },
@@ -93,7 +94,7 @@ const inside: TableBlockBinding<Place> = {
   operation: listDivisions,
   query: ({ id }) => ({ filters: { parentId: id }, sort: [{ field: "sortOrder", dir: "asc" }] }),
   rowId: (place) => place.id,
-  rowName: (place, { words }) => placeName(place, words),
+  rowName: placeName,
   rowParams: ({ id }) => ({ id }),
   empty: "nothing-inside",
   columns: {
@@ -101,7 +102,7 @@ const inside: TableBlockBinding<Place> = {
     o: { value: (place) => place.sortOrder + 1, sort: "sortOrder" },
     n: {
       value: (place, { words }) => ({
-        title: placeName(place, words),
+        title: placeName(place),
         subtitle: isRetired(place) ? words("retired") : null,
       }),
       sort: "name",
@@ -110,6 +111,24 @@ const inside: TableBlockBinding<Place> = {
       value: (place, reading) => ({ label: levelName(place.level, reading), tone: "neutral" }),
     },
   },
+};
+
+/** What a place is called in one language. */
+interface PlaceNamed {
+  id: string;
+  locale: string;
+  name: string;
+}
+
+const names: TableBlockBinding<PlaceNamed> = {
+  kind: "table",
+  operation: getDivision,
+  pick: ({ division: { id, translations } }: Answer<"getDivision">) =>
+    Object.entries(translations).map(([locale, name]) => ({ id, locale, name })),
+  rowId: ({ locale }) => locale,
+  rowName: ({ name }) => name,
+  empty: "no-names",
+  columns: { l: { value: ({ locale }) => locale }, n: { value: ({ name }) => name } },
 };
 
 /** Six places after the point: about the width of a hand, and all a map needs. */
@@ -121,8 +140,8 @@ const coordinate = (value: number | null | undefined, { locale }: Reading) =>
 const detail: RecordBinding<Division> = {
   kind: "record",
   source: thisDivision,
-  title: (division, { words }) => placeName(division, words),
-  subtitle: (division, { words }) => pathOf(division.ancestors, words),
+  title: placeName,
+  subtitle: (division) => pathOf(division.ancestors),
   chips: (division, reading) => [
     ...levelAndState(division, reading),
     ...(division.childCount
@@ -138,7 +157,7 @@ const detail: RecordBinding<Division> = {
     "overview.details": {
       kind: "fields",
       rows: {
-        name: { value: (division: Division, { words }) => placeName(division, words) },
+        name: { value: (division: Division) => placeName(division) },
         "base-name": { value: (division: Division) => division.name },
         level: { value: (division: Division, reading) => levelName(division.level, reading) },
         "country-code": { value: (division: Division) => division.countryCode },
@@ -159,16 +178,17 @@ const detail: RecordBinding<Division> = {
     },
     "overview.inside": inside,
     "overview.ancestors": { kind: "custom", Component: Ancestors, framed: true },
+    "names.name-per-language": names,
     "history.timeline": { kind: "custom", Component: PlaceHistory },
   },
 };
 
 const optionOf = (place: Place & { ancestors?: Division["ancestors"] }, reading: Reading) => {
   const own = reading.words("node", {
-    name: placeName(place, reading.words),
+    name: placeName(place),
     level: levelName(place.level, reading),
   });
-  const above = pathOf(place.ancestors ?? [], reading.words);
+  const above = pathOf(place.ancestors ?? []);
   return { value: place.id, label: above ? `${own} · ${above}` : own };
 };
 
@@ -314,7 +334,7 @@ const move: FormDialogBinding<Place> = {
   }),
 };
 
-const translation: FormDialogBinding<Division> = {
+const translation: FormDialogBinding<Division | PlaceNamed> = {
   kind: "form",
   fields: {
     loc: {
@@ -322,6 +342,11 @@ const translation: FormDialogBinding<Division> = {
       options: () => locales.map((locale) => ({ value: locale, label: localeNames[locale] })),
     },
     name: { name: "name", rules: { maxLength: 200 } },
+  },
+  initial: (about) => ("locale" in about ? { locale: about.locale, name: about.name } : {}),
+  says: ({ locale }, about, { words }) => {
+    const now = "locale" in about ? undefined : about.translations[String(locale)];
+    return now ? words("name-now", { name: now }) : null;
   },
   request: ({ locale, name }, _page, { id }) => ({
     params: { id, locale: locale as string },

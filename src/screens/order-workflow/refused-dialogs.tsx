@@ -28,7 +28,7 @@ export function RetireRefusedDialog({ record, onClose }: CustomDialogProps) {
   return (
     <RefusalDialog
       dialog={config.dialogs.retireRefused!}
-      values={{ name: stateName(state, reading) }}
+      values={{ name: stateName(state) }}
       error={error}
       onClose={onClose}
     >
@@ -39,7 +39,7 @@ export function RetireRefusedDialog({ record, onClose }: CustomDialogProps) {
             <li key={move.key}>
               <Button asChild size="sm" variant="outline">
                 <Link href={`${viewHref("transition")}?${new URLSearchParams({ key: move.key })}`}>
-                  {words("point", { name: moveName(move, reading) })}
+                  {words("point", { name: moveName(move) })}
                 </Link>
               </Button>
             </li>

@@ -25,6 +25,7 @@ import {
   updateAutomationProvider,
   updateLabel,
   updateRemark,
+  verifyAutomationProvider,
 } from "../generated/quarkino-operations.ts";
 import type { Answer, Row } from "../shapes.ts";
 import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
@@ -47,6 +48,67 @@ const OPERATOR: Actor = {
   deleted: false,
 };
 const AMIR: Actor = { ...OPERATOR, id: "usr_amir", displayName: "Amir Kazemi" };
+
+type Adapter = Answer<"listAutomationProviders">["adapters"][number];
+type Setting = NonNullable<Adapter["settingFields"]>[number];
+
+const setting = (name: string, words: string, more: Partial<Setting> = {}): Setting => ({
+  name,
+  label: words,
+  labelKey: `automation.field.${name}`,
+  hint: null,
+  hintKey: null,
+  type: "string",
+  kind: "text",
+  required: false,
+  ...more,
+});
+const NUMBERS = [
+  setting("timeoutMs", "Timeout (ms)", {
+    type: "number",
+    kind: "number",
+    min: 1_000,
+    max: 300_000,
+    default: 60_000,
+  }),
+  setting("pricePerMillionMinor", "Price per million units", {
+    type: "number",
+    kind: "number",
+    min: 0,
+    hint: "In minor units.",
+  }),
+];
+
+/** What a vendor may be connected with, the same two for each purpose. */
+const ADAPTERS: Adapter[] = (["translation", "assist", "vision"] as const).flatMap((purpose) => {
+  const adapter = (providerKey: string, words: string, settingFields: Setting[]): Adapter => ({
+    providerKey,
+    purpose,
+    label: words,
+    labelKey: `automation.adapter.${providerKey}`,
+    metered: true,
+    credentialFields: [
+      { name: "apiKey", label: "API key", labelKey: "automation.credential.apiKey" },
+    ],
+    settingFields,
+  });
+  return [
+    adapter("openai_compatible", "OpenAI-compatible service (OpenAI, OpenRouter and others)", [
+      setting("baseUrl", "Service address", {
+        required: true,
+        pattern: "^\\s*https?:\\/\\/[^\\s?#@]+\\s*$",
+        hint: "The address up to /v1, such as https://openrouter.ai/api/v1.",
+      }),
+      setting("model", "Model", { required: true, hint: "As the service names it." }),
+      ...NUMBERS,
+    ]),
+    adapter("http_json", "The core's own JSON over HTTP", [
+      setting("endpoint", "JSON endpoint", { required: true }),
+      setting("model", "Model"),
+      ...NUMBERS,
+    ]),
+  ];
+});
 
 const label = (id: string, key: string, name: string, more: Partial<Label> = {}): Label => ({
   id,
@@ -358,7 +420,10 @@ export function platformAnswers(): FixtureAnswer[] {
         return ok({ userIds: body.userIds });
       },
     ],
-    [listAutomationProviders, () => ok({ providers: vendors })],
+    [
+      listAutomationProviders,
+      () => ok({ providers: vendors, adapters: ADAPTERS, usageCurrency: "EUR" }),
+    ],
     [
       createAutomationProvider,
       ({ body }) => {
@@ -386,6 +451,22 @@ export function platformAnswers(): FixtureAnswer[] {
       },
     ],
     [
+      verifyAutomationProvider,
+      ({ params }) => {
+        const found = vendors.find(({ id }) => id === params.id);
+        if (!found) return missing("automation.provider_not_found");
+        const keyless = found.credentialFields.length === 0;
+        return ok({
+          ok: !keyless,
+          billed: !keyless,
+          blockedBy: keyless ? "credentials_missing" : null,
+          reason: null,
+          error: keyless ? "Its API key is not there." : null,
+          correlationId: null,
+        } satisfies Answer<"verifyAutomationProvider">);
+      },
+    ],
+    [
       deleteAutomationProvider,
       ({ params }) => {
         vendors = vendors.filter(({ id }) => id !== params.id);
@@ -404,8 +485,15 @@ export function platformAnswers(): FixtureAnswer[] {
               edited: 9,
               discarded: 6,
               unknown: 8,
+              currencyCode: "EUR",
               costMinorTotal: 82,
               costMinorPerKept: 4,
+              costs: [
+                { currencyCode: "EUR", costMinorTotal: 82, costMinorPerKept: 4 },
+                { currencyCode: "IRT", costMinorTotal: 90_000, costMinorPerKept: 6_000 },
+              ],
+              // No rate into the reporting currency.
+              leftOutCurrencies: ["IRT"],
               meanEditedSimilarity: 71,
             },
           ],

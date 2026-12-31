@@ -57,6 +57,7 @@ const PLACES: Partial<DetailedJob> = {
   format: "XLSX",
   fileName: "places.xlsx",
   rowCount: 18400,
+  applyMode: null,
   expiresAt: null,
   createdAt: "2026-11-28T09:00:00.000Z",
 };
@@ -120,6 +121,7 @@ const JOBS: DetailedJob[] = [
     failedCount: 3,
     expiresAt: null,
     createdAt: "2026-11-29T09:00:00.000Z",
+    applyMode: "best_effort",
     importResult: {
       mode: "best_effort",
       counts: { created: 184, updated: 19, skipped: 4, failed: 3 },
@@ -220,6 +222,7 @@ const EXPORTERS: Exporter[] = [
   },
   {
     key: "people.customers",
+    savedViewResource: "users",
     label: "Customers",
     description: "Everyone with an account.",
     formats: ["csv", "xlsx", "jsonl", "json"],

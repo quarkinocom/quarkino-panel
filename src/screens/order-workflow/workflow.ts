@@ -22,35 +22,7 @@ export const movesIn = ({ transitions }: Workflow): Move[] =>
     .filter((one): one is Move => Boolean(one.key && one.fromKey && one.toKey))
     .toSorted(byOrder);
 
-/** The states, moves and handlers the server ships, which the panel has words for. */
-const SHIPPED_STATES = [
-  "draft",
-  "pending_payment",
-  "paid",
-  "handed_to_courier",
-  "shipped",
-  "out_for_delivery",
-  "delivered",
-  "cancelled",
-  "refunded",
-] as const;
-/**
- * The moves the server ships, by key, with the label it ships them under. The
- * server sends no key for a label, so a label still the shipped one is the only
- * sign nobody renamed the move; any other is the operator's and is shown as is.
- */
-export const SHIPPED_MOVES: Readonly<Record<string, string>> = {
-  finalise_draft: "Order finalised",
-  abandon_draft: "Draft abandoned",
-  settle_payment: "Payment received",
-  hand_to_courier: "Handed to the courier",
-  ship: "Shipped",
-  out_for_delivery: "Out for delivery",
-  deliver: "Delivered",
-  cancel_unpaid: "Order cancelled",
-  cancel_paid: "Order cancelled",
-  refund: "Order refunded",
-};
+/** The handlers the server ships, which the panel has words for. */
 const SHIPPED_HANDLERS = [
   "effect.activate_subscription",
   "effect.cancel_subscription",
@@ -99,20 +71,16 @@ const known = (list: readonly string[], key: string) => list.includes(key);
 /** A message key from a server key: its dots would nest. */
 const slug = (key: string) => key.replaceAll(".", "-");
 
-/**
- * What a state is called. A state the server ships keeps its `nameKey` until
- * someone renames it, and then the panel's word for it would hide the new name.
- */
-export const stateName = (state: Pick<State, "key" | "name" | "nameKey">, { words }: Reading) =>
-  known(SHIPPED_STATES, state.key) && state.nameKey === `order_state.${state.key}`
-    ? words(`state.${state.key}`)
-    : state.name || state.key;
+/** What a state is called, in the reader's language unless an operator named it. */
+export const stateName = ({ key, name, label }: Pick<State, "key" | "name" | "label">) =>
+  label || name || key;
 
-/** What a move is called: the panel's word for a shipped move nobody renamed. */
-export const moveName = (move: Pick<Move, "key" | "label">, { words }: Reading) =>
-  Object.hasOwn(SHIPPED_MOVES, move.key) && SHIPPED_MOVES[move.key] === move.label
-    ? words(`move.${move.key}`)
-    : move.label || move.key;
+/** What a move is called, on the same terms. */
+export const moveName = ({
+  key,
+  label,
+  localizedLabel,
+}: Pick<Move, "key" | "label" | "localizedLabel">) => localizedLabel || label || key;
 
 /** A handler a move names, with the argument after its colon (`post.notify:order.shipped`). */
 export const handlerName = (named: string, { words }: Reading) => {
@@ -130,9 +98,9 @@ export const handlerName = (named: string, { words }: Reading) => {
 export const handlerHelp = (key: string, description: string | undefined, { words }: Reading) =>
   known(SHIPPED_HANDLERS, key) ? words(`handler-help.${slug(key)}`) : description;
 
-export const nameIn = (states: readonly State[], key: string, reading: Reading) => {
+export const nameIn = (states: readonly State[], key: string) => {
   const state = states.find((one) => one.key === key);
-  return state ? stateName(state, reading) : key;
+  return state ? stateName(state) : key;
 };
 
 export const CATEGORIES = [

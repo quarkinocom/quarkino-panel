@@ -39,6 +39,7 @@ import {
   EachPress,
   EXPORT_COLUMNS,
   EXPORT_FILTERS,
+  EXPORT_VIEW,
   filtersOfChosen,
   filtersToSend,
   type TickedColumns,
@@ -153,6 +154,16 @@ const create: FormBinding<Preset> = {
         list: values.definitionKey,
       }),
     },
+    savedViewId: {
+      name: "savedViewId",
+      control: EXPORT_VIEW,
+      follows: true,
+      required: false,
+      config: ({ words }, _about, values) => ({
+        prompt: words("pick-list-first-rows"),
+        list: values.definitionKey,
+      }),
+    },
     filters: {
       name: "filters",
       control: EXPORT_FILTERS,
@@ -175,6 +186,7 @@ const create: FormBinding<Preset> = {
         ...(values.format ? { format: values.format as Requested["format"] } : {}),
         ...(text(values.presetId) ? { presetId: text(values.presetId) } : {}),
         ...(columns.length > 0 ? { columns } : {}),
+        ...(text(values.savedViewId) ? { savedViewId: text(values.savedViewId) } : {}),
         ...(filters ? { filters } : {}),
         ...(text(values.reason) ? { reason: text(values.reason) } : {}),
       } satisfies Requested,

@@ -1,7 +1,7 @@
 import type { Answer, Row } from "@/lib/api/shapes";
 import type { Chip, Reading } from "@/lib/pages/binding";
 
-import { knownType, subjectOf, verbOf } from "./activity";
+import { knownType, subjectOf } from "./activity";
 
 export type Entry = Row<"listAuditLogs", "logs">;
 /** One entry read by its id, which adds the organisation it was recorded in. */
@@ -22,12 +22,6 @@ export const whoIs = (actor: Who, id: string | null | undefined, { words }: Read
     : id
       ? id
       : words("system");
-
-/** What was done, as a word: the verb's name, or "change" for one the panel has none for. */
-export const actOf = (action: string, { words }: Reading) => {
-  const verb = verbOf(action);
-  return verb ? words(`activity.act.${verb}`) : words("activity.change");
-};
 
 /** What it was done to: the record type's word, or its code where the panel has none. */
 export const kindOf = (type: string | null | undefined, action: string, { words }: Reading) => {

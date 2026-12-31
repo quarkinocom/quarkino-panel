@@ -17,6 +17,7 @@ import {
   getEntry,
   getEntryInheritance,
   getEntrySpecs,
+  getEntryTerms,
   getEntryTranslationCoverage,
   getEntryTranslationGroup,
   getEntryTranslationJob,
@@ -42,6 +43,7 @@ import {
   listPriceLists,
   listRoles,
   listTaxonomies,
+  listTerms,
   mintEntryPreviewToken,
   pinEntry,
   publishEntry,
@@ -57,6 +59,7 @@ import {
   setEntryParent,
   setEntryPrice,
   setEntrySpecs,
+  setEntryTerms,
   translateEntry,
   unlinkEntryTranslation,
   unpinEntry,
@@ -90,6 +93,7 @@ export const config: PageConfig = {
     getEntry,
     getEntryInheritance,
     getEntrySpecs,
+    getEntryTerms,
     getEntryTranslationCoverage,
     getEntryTranslationGroup,
     getEntryTranslationJob,
@@ -115,6 +119,7 @@ export const config: PageConfig = {
     listPriceLists,
     listRoles,
     listTaxonomies,
+    listTerms,
     mintEntryPreviewToken,
     pinEntry,
     publishEntry,
@@ -130,6 +135,7 @@ export const config: PageConfig = {
     setEntryParent,
     setEntryPrice,
     setEntrySpecs,
+    setEntryTerms,
     translateEntry,
     unlinkEntryTranslation,
     unpinEntry,
@@ -598,6 +604,20 @@ export const config: PageConfig = {
               ],
             },
             {
+              id: "place-in-the-tree",
+              type: "list",
+              title: "views.detail.tabs.content.side.place-in-the-tree.title",
+              actions: [
+                {
+                  id: "move",
+                  label: "views.detail.tabs.content.side.place-in-the-tree.actions.move.label",
+                  icon: "workflow",
+                  to: "dialog:parent",
+                },
+              ],
+              items: [],
+            },
+            {
               id: "seo",
               type: "fields",
               title: "views.detail.tabs.content.side.seo.title",
@@ -647,6 +667,21 @@ export const config: PageConfig = {
           id: "terms-and-specs",
           label: "views.detail.tabs.terms-and-specs.label",
           main: [
+            {
+              id: "terms",
+              type: "list",
+              title: "views.detail.tabs.terms-and-specs.main.terms.title",
+              actions: [
+                {
+                  id: "change",
+                  label: "views.detail.tabs.terms-and-specs.main.terms.actions.change.label",
+                  icon: "edit",
+                  operation: setEntryTerms,
+                  to: "dialog:terms",
+                },
+              ],
+              items: [],
+            },
             {
               id: "spec-sheet",
               type: "fields",
@@ -1413,6 +1448,28 @@ export const config: PageConfig = {
         id: "confirm",
         label: "dialogs.effective.confirm.label",
       },
+    },
+    terms: {
+      kind: "form",
+      icon: "tags",
+      title: "dialogs.terms.title",
+      callout: {
+        tone: "info",
+        body: "dialogs.terms.callout.body",
+      },
+      fields: [
+        {
+          id: "topics",
+          label: "dialogs.terms.fields.topics.label",
+          kind: "multiselect",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.terms.confirm.label",
+        operation: setEntryTerms,
+      },
+      toast: "dialogs.terms.toast",
     },
     specs: {
       kind: "confirm",

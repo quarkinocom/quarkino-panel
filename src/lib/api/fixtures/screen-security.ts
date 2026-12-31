@@ -99,6 +99,7 @@ const policies: Answer<"listSensitiveActions"> = {
     {
       key: "auth.sign_in",
       label: "Sign in",
+      labelKey: "security.sensitive.auth_sign_in",
       threshold: 25,
       windowMinutes: 60,
       escalationMinutes: [15, 60, 360, 1440, 10080],
@@ -107,6 +108,7 @@ const policies: Answer<"listSensitiveActions"> = {
     {
       key: "engagement.reaction",
       label: "React to content",
+      labelKey: "security.sensitive.engagement_reaction",
       threshold: 50,
       windowMinutes: 60,
       escalationMinutes: [15, 60, 360, 1440, 10080],

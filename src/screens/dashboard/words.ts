@@ -1,5 +1,4 @@
 "use client";
-import { useTranslations } from "next-intl";
 import * as React from "react";
 
 import type { Answer } from "@/lib/api/shapes";
@@ -9,30 +8,17 @@ import type { Entry } from "./widgets";
 type Data = Record<string, unknown>;
 type Categories = Answer<"listDashboardWidgets">["categories"];
 
-/** The server's comparison, as it writes it for every range: `vs previous 30d`. */
-const PREVIOUS = /^vs previous (\d+)d$/;
+/** The one comparison that counts new things, where every other is a change of the same figure. */
+const NEW = "engagement_widget.leads_unread.delta";
 
-/**
- * What the server still says in English inside a tile's figures: the comparison beside
- * one. Everything else about a widget comes in the reader's language, and is drawn as
- * it came.
- */
+/** What the server sends of a widget, as the dashboard draws it. */
 export function useWidgetWords(categories: Categories | undefined) {
-  const t = useTranslations("screens.dashboard");
   return React.useMemo(() => {
     const heading = new Map(categories?.map(({ key, label }) => [key, label]));
 
-    /** A stat's comparison in the operator's language, and whether it counts new things. */
-    const delta = (data: Data | null | undefined): Data | null | undefined => {
-      const label = data?.deltaLabel;
-      if (!data || typeof label !== "string") return data;
-      const previous = PREVIOUS.exec(label);
-      if (previous) {
-        return { ...data, deltaLabel: t("delta.previous", { days: Number(previous[1]) }) };
-      }
-      if (label === "new") return { ...data, deltaLabel: t("delta.new"), deltaIsCount: true };
-      return data;
-    };
+    /** A stat's comparison comes in the reader's language; its key says what it counts. */
+    const delta = (data: Data | null | undefined): Data | null | undefined =>
+      data?.deltaLabelKey === NEW ? { ...data, deltaIsCount: true } : data;
 
     return {
       /** A tile as it is drawn. */
@@ -43,7 +29,7 @@ export function useWidgetWords(categories: Categories | undefined) {
         category: heading.get(entry.category) ?? entry.category,
       }),
     };
-  }, [t, categories]);
+  }, [categories]);
 }
 
 export type WidgetWords = ReturnType<typeof useWidgetWords>;

@@ -10,12 +10,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { listLocales } from "@/lib/api/generated/quarkino-operations";
+import { listTranslatableTypes } from "@/lib/api/generated/quarkino-operations";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import { locales } from "@/i18n/config";
 
 import { languageName } from "../entries/entries";
-import { languages } from "../languages/languages";
+import { languagesOn } from "../translation/translation";
 
 /** The address's name for the language of the list. */
 export const LANGUAGE_PARAM = "lang";
@@ -26,10 +26,9 @@ export function LanguagePicker() {
   const { words } = reading;
   const router = useRouter();
   const pathname = usePathname();
-  // Not everybody who words the messages may read the languages: the panel's own do then.
-  const { record } = useRecord(offered(listLocales) ? languages : undefined);
+  const { record } = useRecord(offered(listTranslatableTypes) ? languagesOn : undefined);
   const chosen = params.locale!;
-  const known: readonly string[] = record?.locales.map(({ code }) => code) ?? [...locales];
+  const known: readonly string[] = record?.length ? record.map(({ code }) => code) : locales;
   const codes = known.includes(chosen) ? known : [chosen, ...known];
   return (
     <FormField label={words("language")} description={words("language-help")} className="max-w-md">

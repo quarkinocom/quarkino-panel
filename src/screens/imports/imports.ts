@@ -6,6 +6,19 @@ import type { Reading } from "@/lib/pages/binding";
 
 export type Importer = Row<"listImporters", "importers">;
 export type Job = NonNullable<Answer<"getExportJob">["job"]>;
+/** The columns a row is found by; where any one of them will do, that is said. */
+export const matchedBy = (
+  { matchColumns = [], matchAnyOf }: Importer,
+  { words, locale }: Reading,
+): string => {
+  const names = matchColumns.join(", ");
+  return matchAnyOf && matchColumns.length > 1
+    ? words("any-of", {
+        columns: new Intl.ListFormat(locale, { type: "disjunction" }).format(matchColumns),
+      })
+    : names;
+};
+
 /** What a preview says a file would do. */
 export type Summary = NonNullable<Job["importPreview"]>;
 /** What an apply did. */

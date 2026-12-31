@@ -61,6 +61,8 @@ import {
 } from "./entries";
 import { EditEntry, NewEntry } from "./entry-pages";
 import { EntryLabels } from "./EntryLabels";
+import { EntryTerms, TermsDialog } from "./EntryTerms";
+import { PlaceInTree } from "./PlaceInTree";
 import { EntryPreviewDialog } from "./EntryPreviewDialog";
 import { EntryValues, InheritedValues } from "./EntryValues";
 import {
@@ -161,8 +163,7 @@ const list: ListBinding<EntryRow> = {
     const locale = filters?.locale;
     return typeof locale === "string" && locale
       ? reading.words("search-in", { language: languageName(locale, reading) })
-      : // The server searches one language at a time, and its own where none is chosen.
-        reading.words("search-in-default");
+      : reading.words("search-in-every");
   },
   columns: {
     title: { value: named, sort: "title" },
@@ -426,6 +427,8 @@ const detail: RecordBinding<Entry> = {
       },
     } satisfies ListBlockBinding<Entry>,
     "content.labels": { kind: "custom", Component: EntryLabels },
+    "content.place-in-the-tree": { kind: "custom", Component: PlaceInTree },
+    "terms-and-specs.terms": { kind: "custom", Component: EntryTerms },
     "terms-and-specs.spec-sheet": { kind: "custom", Component: SpecSheet },
     "prices.base-price": { kind: "custom", Component: BasePrice },
     "prices.authored-prices": prices,
@@ -760,6 +763,7 @@ export const binding: PageBinding = {
     preview: { kind: "custom", Component: EntryPreviewDialog },
     revoke: ofRow,
     effective: { kind: "custom", Component: EffectiveDialog },
+    terms: { kind: "custom", Component: TermsDialog },
     specs: { kind: "custom", Component: SpecsDialog },
     price: { kind: "custom", Component: PriceDialog },
     deletePrice: {

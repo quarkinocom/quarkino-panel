@@ -103,6 +103,14 @@ const GROUPS: [key: string, icon: string, en: string, fa: string, items: Row[]][
         "بازپرداخت‌های ناتمام",
       ],
       ["commerce.inventory", "boxes", "/commerce/inventory", "Inventory", "انبار"],
+      [
+        "commerce.stocktakes",
+        "clipboard-check",
+        "/commerce/stocktakes",
+        "Stocktakes",
+        "انبارگردانی",
+        { creatable: true },
+      ],
       ["commerce.shipping", "truck", "/commerce/shipping", "Shipping", "ارسال"],
       [
         "commerce.coupons",
