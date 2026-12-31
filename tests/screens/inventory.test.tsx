@@ -377,7 +377,7 @@ test("counting one product names its live units, and opens the stocktake", async
   assert.equal(where.value, "loc_main");
   fireEvent.change(where, { target: { value: "loc_shop" } });
   fireEvent.click(dialog.getByRole("button", { name: "Open the stocktake" }));
-  await waitFor(() => assert.deepEqual(pushed, ["/commerce/inventory/stocktakes/stk_new_3"]));
+  await waitFor(() => assert.deepEqual(pushed, ["/commerce/stocktakes/stk_new_3"]));
   assert.deepEqual(writes(sent)[0]!.body, {
     stockLocationId: "loc_shop",
     productUnitIds: ["unit_s", "unit_m"],
@@ -728,7 +728,7 @@ test("units on another open count lead to that very count", async () => {
   assert.ok(refused.getByText("Every location"));
   assert.equal(
     refused.getByRole("link", { name: "Open that count" }).getAttribute("href"),
-    "/commerce/inventory/stocktakes/stk_back",
+    "/commerce/stocktakes/stk_back",
   );
 });
 

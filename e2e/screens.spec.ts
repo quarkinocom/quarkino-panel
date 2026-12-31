@@ -537,12 +537,12 @@ test("stock is recorded, and a stocktake opened and counted", async ({ page, con
   await expect(page.getByLabel("Code", { exact: true })).toHaveValue("TS-BLK-M");
   await passesAxe(page);
 
-  await page.goto("/commerce/inventory/stocktakes/stk_back");
+  await page.goto("/commerce/stocktakes/stk_back");
   await expect(page.getByRole("heading", { level: 1, name: "Back room" })).toBeVisible();
   await expect(page.getByText("MUG-01")).toBeVisible();
   await passesAxe(page);
 
-  await page.goto("/commerce/inventory/stocktakes/stk_back/count");
+  await page.goto("/commerce/stocktakes/stk_back/count");
   await page.getByLabel("Code or scan").fill("HP-WHT");
   await page.getByLabel("On the shelf").fill("5");
   await page.getByRole("button", { name: "Add to the queue" }).click();

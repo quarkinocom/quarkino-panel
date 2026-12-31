@@ -50,7 +50,7 @@
     "/commerce/customer-groups/price-lists/new": 442222,
     "/commerce/inventory": 429741,
     "/commerce/inventory/reasons": 429741,
-    "/commerce/inventory/stocktakes": 429741,
+    "/commerce/stocktakes": 429741,
     "/commerce/membership-plans": 414722,
     "/commerce/membership-plans/categories": 414722,
     "/commerce/membership-plans/new": 439981,
