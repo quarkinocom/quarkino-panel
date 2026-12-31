@@ -45,6 +45,7 @@ import {
   Shield,
   ShieldCheck,
   ShoppingBag,
+  Sparkles,
   Star,
   Table,
   Tags,
@@ -129,6 +130,7 @@ const ICONS: Record<string, LucideIcon> = {
   activity: Activity,
   server: Server,
   star: Star,
+  sparkles: Sparkles,
 
   // Where core names the glyph and the design names the thing.
   "layout-dashboard": Gauge,
