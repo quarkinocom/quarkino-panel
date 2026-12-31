@@ -1090,10 +1090,7 @@
     "entry-above": ["نوشتهٔ بالاتر", "Entry above"],
     "at-the-top": ["در بالاترین سطح است", "It is at the top"],
     "above-unnamed": ["باز کردن نوشتهٔ بالاتر", "Open the entry above"],
-    "search-in-every": [
-      "در همهٔ زبان‌ها جستجو می‌شود؛ بهترین نتیجه اول می‌آید",
-      "Searches every language; the best match comes first"
-    ]
+    "search-in-every": ["جستجو در نوشته‌ها، به همهٔ زبان‌ها", "Search entries in every language"]
   },
   "ops": []
 }
