@@ -84,6 +84,7 @@ for (const key of [
   "SVGElement",
   "Element",
   "Node",
+  "EventTarget",
   "Event",
   "CustomEvent",
   "KeyboardEvent",
@@ -119,7 +120,10 @@ for (const key of [
   "localStorage",
 ] as const) {
   const value = (dom.window as unknown as Record<string, unknown>)[key];
-  globals[key] = typeof value === "function" ? (value as () => unknown).bind(dom.window) : value;
+  // A class keeps its own `prototype`, which a bound copy has not: Radix reads the
+  // DOM's native members off `Node.prototype` and `Element.prototype`.
+  const bound = typeof value === "function" && !/^[A-Z]/.test(key);
+  globals[key] = bound ? (value as () => unknown).bind(dom.window) : value;
 }
 
 /**
