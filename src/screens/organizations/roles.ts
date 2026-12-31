@@ -1,7 +1,7 @@
 import { listAssignableRoles } from "@/lib/api/generated/quarkino-operations";
 import type { Row } from "@/lib/api/shapes";
 import type { ChoiceSource, FieldBindings } from "@/lib/pages/binding";
-import { storedRoleName } from "@/screens/roles/system-roles";
+import { roleName } from "@/screens/roles/system-roles";
 
 type Role = Row<"listAssignableRoles", "roles">;
 
@@ -16,7 +16,7 @@ export const assignable = (organisation?: string): ChoiceSource => ({
   ...(organisation && { params: () => ({ id: organisation }) }),
   choice: (role: Role, _page, _about, { words }) => ({
     value: role.id,
-    label: storedRoleName(role, words),
+    label: roleName(role),
     description: words("level", { level: role.level }),
   }),
 });

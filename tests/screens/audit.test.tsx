@@ -245,7 +245,6 @@ test("a personal column needs a reason, and the file keeps the list's filters", 
   });
   fireEvent.click(await screen.findByRole("button", { name: "Export file" }));
   const dialog = await screen.findByRole("dialog");
-  assert.ok(await within(dialog).findByText(/cannot be narrowed to one target id/));
   fireEvent.click(await within(dialog).findByRole("checkbox", { name: "Actor id" }));
   fireEvent.change(await within(dialog).findByLabelText(/^Reason/), {
     target: { value: "Yearly review" },
@@ -256,7 +255,7 @@ test("a personal column needs a reason, and the file keeps the list's filters", 
     definitionKey: "system.audit_logs",
     format: "csv",
     columns: ["action", "actorId"],
-    filters: { action: "ip_block.lift" },
+    filters: { action: "ip_block.lift", targetId: "ip_block_1" },
     reason: "Yearly review",
   });
 });

@@ -342,10 +342,6 @@
       "نقش شما یا این سامانه فایل گزارش رویدادها را ندارد.",
       "Your role or this instance has no file of the audit log."
     ],
-    "export-every-record": [
-      "فایل با شناسه‌ی هدف محدود نمی‌شود؛ رویدادهای رکوردهای دیگر هم در آن می‌آید.",
-      "The file cannot be narrowed to one target id: it also holds the entries of other records."
-    ],
     "activity.labelled": [
       "<actor>{who}</actor>: {act} (<target>{what}</target>)",
       "<actor>{who}</actor>: {act} (<target>{what}</target>)"

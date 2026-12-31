@@ -3,22 +3,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { resourceName } from "../../src/screens/roles/resources.ts";
-import { roleKeyName, roleName, storedRoleName } from "../../src/screens/roles/system-roles.ts";
+import { roleKeyName, roleName } from "../../src/screens/roles/system-roles.ts";
 
 const words = (key: string) => `«${key}»`;
 
 test("a role goes by the server's label, and by its name where it has none", () => {
   assert.equal(roleName({ label: "پشتیبانی", name: "Support" }), "پشتیبانی");
   assert.equal(roleName({ name: "Help desk" }), "Help desk");
-});
-
-test("a stored name is said in the panel's words while nobody has renamed the role", () => {
-  assert.equal(
-    storedRoleName({ key: "support", name: "Support" }, words),
-    "«system-roles.support»",
-  );
-  assert.equal(storedRoleName({ key: "support", name: "Help desk" }, words), "Help desk");
-  assert.equal(storedRoleName({ key: "qa_role", name: "Support" }, words), "Support");
 });
 
 test("a role known only by its key is named when it is seeded, and keyed when it is not", () => {
