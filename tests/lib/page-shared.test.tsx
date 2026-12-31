@@ -34,6 +34,7 @@ const seen = (items: { key: string; readOnly: boolean }[], ui: React.ReactNode) 
 test("a shared screen is read, says so, and offers no change", async () => {
   renderScreen(
     seen([{ key: "system.currencies", readOnly: true }], <CurrenciesScreen view="list" />),
+    { atRoot: false },
   );
   assert.ok(await screen.findByRole("link", { name: /^Euro\b/ }));
   assert.ok(screen.getByText(LINE));
@@ -46,6 +47,7 @@ test("a shared screen is read, says so, and offers no change", async () => {
 test("its form, opened by address, says where it is done from instead of a refusal", async () => {
   renderScreen(
     seen([{ key: "system.currencies", readOnly: true }], <CurrenciesScreen view="form" />),
+    { atRoot: false },
   );
   assert.ok(await screen.findByText("This is run from the instance’s own organisation"));
   assert.equal(document.querySelector("form"), null);
