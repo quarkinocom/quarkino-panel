@@ -22,10 +22,10 @@ export interface NativeSelectProps extends React.ComponentPropsWithoutRef<"selec
  * free, and on a phone it opens the platform picker, which no recreation
  * matches.
  *
- * Its one real cost is that the option list is drawn by the operating system,
- * so the design system cannot reach it and it does not follow the theme. That
- * is a genuine gap for a themeable base — but it is a gap in one popup, against
- * a recreation that has to earn back semantics, typeahead and mobile behaviour.
+ * Its one real cost is that the option list is drawn by the operating system:
+ * the theme reaches its colours, through the `option` rule in `globals.css`,
+ * and nothing else of it. That is a gap in one popup, against a recreation that
+ * has to earn back semantics, typeahead and mobile behaviour.
  *
  * So: this is the default. `Combobox` exists for the cases the native
  * control genuinely cannot serve — search, async loading, multi-select, or an

@@ -1292,6 +1292,17 @@
   ::file-selector-button {
     border-color: var(--color-border, currentColor);
   }
+  /* A native select's list. It inherits the select's light ink, and Chrome on
+     Linux draws that on white whatever `color-scheme` says, unless each option
+     has a ground of its own. */
+  option,
+  optgroup {
+    background-color: var(--color-surface-raised);
+    color: var(--color-foreground);
+  }
+  option:disabled {
+    color: var(--color-foreground-subtle);
+  }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
