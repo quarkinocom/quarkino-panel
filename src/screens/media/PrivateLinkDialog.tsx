@@ -20,6 +20,7 @@ import {
 } from "@/lib/api/generated/quarkino-operations";
 import { useBackendAddress } from "@/lib/api/react/backend-address";
 import { useApi } from "@/lib/api/react/hooks";
+import { useStepUpRun } from "@/lib/api/react/step-up";
 import type { Answer, Body } from "@/lib/api/shapes";
 import { formatCountdown, metaLine } from "@/lib/format";
 import { isServed } from "@/lib/media/policy";
@@ -29,6 +30,7 @@ import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import { fillPath } from "@/lib/pages/schema";
 
 import {
+  blankTab,
   checkFailed,
   privateLinkHref,
   scanOf,
@@ -59,6 +61,7 @@ export function PrivateLinkDialog({ record, onClose }: CustomDialogProps) {
   const tPages = useTranslations("pages");
   const toast = useToast();
   const api = useApi();
+  const withStepUp = useStepUpRun();
   const backend = useBackendAddress();
   const [variant, setVariant] = React.useState(ORIGINAL);
   const [link, setLink] = React.useState<{ href: string; until: number } | null>(null);
@@ -94,16 +97,24 @@ export function PrivateLinkDialog({ record, onClose }: CustomDialogProps) {
     setLink(null);
     // One the scanner holds back has no link: no tab is opened to be closed again.
     const wants = isServed(asset);
-    const tab = wants ? window.open("", "_blank") : null;
-    // `noopener` would leave nothing to point at the file, so the tab is cut off here.
-    if (tab) tab.opener = null;
+    let tab = wants ? blankTab() : null;
+    let asked = false;
     setBusy(true);
     try {
-      const made = await api.request<Answer<"mintMediaPrivateLink">>({
-        method: mintMediaPrivateLink.method,
-        path: fillPath(mintMediaPrivateLink.path, { id: asset.id }),
-        body: (variant === ORIGINAL ? {} : { variant }) satisfies Body<"mintMediaPrivateLink">,
-      });
+      const made = await withStepUp(
+        () =>
+          api.request<Answer<"mintMediaPrivateLink">>({
+            method: mintMediaPrivateLink.method,
+            path: fillPath(mintMediaPrivateLink.path, { id: asset.id }),
+            body: (variant === ORIGINAL ? {} : { variant }) satisfies Body<"mintMediaPrivateLink">,
+          }),
+        () => {
+          // An empty tab in front of the panel would hide the question.
+          tab?.close();
+          asked = true;
+        },
+      );
+      if (asked && wants) tab = blankTab();
       const href = privateLinkHref(made.url, backend, window.location.origin);
       if (!href) {
         tab?.close();

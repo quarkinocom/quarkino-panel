@@ -6,7 +6,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { CaseDocumentsScreen } from "../../src/screens/case-documents/CaseDocumentsScreen.tsx";
-import { refusal, renderScreen } from "../support/screen.tsx";
+import { refusal, renderScreen, steppingUp } from "../support/screen.tsx";
 
 const as = { permissions: ["cases.*"] };
 const queue = <CaseDocumentsScreen view="list" />;
@@ -106,4 +106,15 @@ test("a document whose case is gone can be neither opened nor decided", async ()
 test("a refused queue says so", async () => {
   renderScreen(queue, { ...as, answer: () => refusal(403, "FORBIDDEN", "Not yours.") });
   assert.ok(await screen.findByText("Not yours."));
+});
+
+test("a ticket that asks for a fresh factor is asked for again once it is given", async () => {
+  const { ui, answer } = steppingUp(queue);
+  const { sent } = renderScreen(ui, { ...as, answer });
+  await openRowMenu(/Identity/);
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Open the file" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Download" }));
+  await waitFor(() => assert.equal(screen.queryByRole("dialog"), null));
+  assert.equal(writes(sent).length, 2);
+  assert.ok(sent.some(({ path }) => path.endsWith("/download")));
 });

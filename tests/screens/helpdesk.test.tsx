@@ -9,7 +9,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RawResponse, RequestSpec } from "../../src/lib/api/transport.ts";
 import { HelpdeskScreen } from "../../src/screens/helpdesk/HelpdeskScreen.tsx";
-import { renderScreen } from "../support/screen.tsx";
+import { renderScreen, steppingUp } from "../support/screen.tsx";
 
 const as = {
   permissions: ["helpdesk_conversations.*", "helpdesk_moderation.*", "people.*"],
@@ -271,4 +271,19 @@ test("a reply whose file can no longer be used keeps its words and lets the file
 test("on a phone the page is named by who is asking", async () => {
   renderScreen(open("cnv_ticket"), as);
   assert.ok(await screen.findByRole("heading", { level: 1, name: /Parcel not arrived/ }));
+});
+
+test("files whose upload asks for a fresh factor go up once it is given", async () => {
+  const { ui, answer } = steppingUp(open("cnv_ticket"));
+  const { sent } = renderScreen(ui, {
+    ...as,
+    // Only the upload is held back: a receipt nobody pressed for would be refused too.
+    answer: (spec) => (spec.path.endsWith("/attachments") ? answer(spec) : null),
+  });
+  await reply("The receipt is here.");
+  attach("receipt.pdf");
+  await screen.findByRole("button", { name: /Remove/ });
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  const button = screen.getByRole("button", { name: "Send reply" }) as HTMLButtonElement;
+  await waitFor(() => assert.equal(button.disabled, false));
 });

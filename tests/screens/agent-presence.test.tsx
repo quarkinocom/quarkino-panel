@@ -9,7 +9,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 
 import { NavigationProvider } from "../../src/lib/navigation/NavigationProvider.tsx";
 import { useAgentPresence } from "../../src/screens/helpdesk/useAgentPresence.tsx";
-import { renderScreen } from "../support/screen.tsx";
+import { renderScreen, steppingUp } from "../support/screen.tsx";
 
 const Control = () => <>{useAgentPresence()?.control ?? <p>none</p>}</>;
 const as = { permissions: ["helpdesk_conversations.*"] };
@@ -44,4 +44,30 @@ test("the status is shown with the chats of the limit, and a change is sent", as
     assert.deepEqual(sent.find(({ method }) => method === "PUT")?.body, { status: "AWAY" }),
   );
   assert.ok(await screen.findByRole("button", { name: /Helpdesk status: Away/ }));
+});
+
+test("a change that asks for a fresh factor is sent again once given, and a heartbeat asks nothing", async () => {
+  let asked = 0;
+  const { ui, answer } = steppingUp(
+    <NavigationProvider
+      sections={[
+        {
+          key: "engagement",
+          items: [{ key: "engagement.helpdesk", path: "/engagement/helpdesk" }],
+        },
+      ]}
+    >
+      <Control />
+    </NavigationProvider>,
+    () => (asked += 1),
+  );
+  const { sent } = renderScreen(ui, { ...as, answer });
+  const trigger = await screen.findByRole("button", { name: /^Helpdesk status: Online/ });
+  await waitFor(() => assert.ok(sent.some(({ path }) => path.endsWith("/heartbeat"))));
+  assert.equal(asked, 0);
+  fireEvent.keyDown(trigger, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitemradio", { name: "Away" }));
+  assert.ok(await screen.findByRole("button", { name: /Helpdesk status: Away/ }));
+  assert.equal(asked, 1);
+  assert.equal(sent.filter(({ method }) => method === "PUT").length, 2);
 });

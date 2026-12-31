@@ -11,7 +11,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { privateLinkHref, sizeOf } from "../../src/screens/media/media.ts";
 import { MediaScreen } from "../../src/screens/media/MediaScreen.tsx";
-import { refusal, renderScreen } from "../support/screen.tsx";
+import { refusal, renderScreen, steppingUp } from "../support/screen.tsx";
 
 const all = { permissions: ["media.*"] };
 const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
@@ -222,6 +222,27 @@ test("a private file opens in a tab made in the click, pointed at its link, whic
   ]);
   assert.ok(!kept.includes("fixture.med_5"));
   assert.ok(!document.body.textContent!.includes("fixture.med_5"));
+});
+
+test("the empty tab goes before a fresh factor is asked for, and another opens once it is given", async () => {
+  const tabs = [fakeTab(), fakeTab()];
+  let closedFirst = false;
+  const { ui, answer } = steppingUp(file("med_5"), () => (closedFirst = tabs[0]!.closed));
+  const { sent } = renderScreen(ui, { ...linking, answer });
+  const dialog = await linkDialog();
+  const original = window.open;
+  let opened = 0;
+  window.open = (() => tabs[opened++] as unknown as Window) as typeof window.open;
+  try {
+    fireEvent.click(dialog.getByRole("button", { name: "Open in a new tab" }));
+    await waitFor(() => assert.match(tabs[1]!.href, /fixture\.med_5\.original$/));
+  } finally {
+    window.open = original;
+  }
+  assert.equal(closedFirst, true);
+  assert.equal(tabs[1]!.closed, false);
+  assert.equal(opened, 2);
+  assert.equal(writes(sent).length, 2);
 });
 
 test("a public file has its own address, and is offered no link of that kind", async () => {

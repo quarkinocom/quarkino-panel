@@ -10,6 +10,7 @@ import {
   mintCaseDocumentDownloadToken,
 } from "@/lib/api/generated/quarkino-operations";
 import { useApi } from "@/lib/api/react/hooks";
+import { useStepUpRun } from "@/lib/api/react/step-up";
 import type { Answer } from "@/lib/api/shapes";
 import type { CustomDialogProps } from "@/lib/pages/binding";
 import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
@@ -30,6 +31,7 @@ export function DownloadDialog({ record, onClose }: CustomDialogProps) {
   const { config, params, perform, reading, t } = usePage();
   const tPages = useTranslations("pages");
   const api = useApi();
+  const withStepUp = useStepUpRun();
   const [busy, setBusy] = React.useState(false);
   const [failure, setFailure] = React.useState<AppError | null>(null);
   const values = { name: type };
@@ -38,10 +40,12 @@ export function DownloadDialog({ record, onClose }: CustomDialogProps) {
     setBusy(true);
     const own = { id: caseId ?? params.id ?? "", docId };
     try {
-      const { token } = await api.request<Answer<"mintCaseDocumentDownloadToken">>({
-        method: mintCaseDocumentDownloadToken.method,
-        path: fillPath(mintCaseDocumentDownloadToken.path, own),
-      });
+      const { token } = await withStepUp(() =>
+        api.request<Answer<"mintCaseDocumentDownloadToken">>({
+          method: mintCaseDocumentDownloadToken.method,
+          path: fillPath(mintCaseDocumentDownloadToken.path, own),
+        }),
+      );
       await perform(downloadCaseDocument, { params: own, query: { token }, once: true });
       onClose();
     } catch (error) {
