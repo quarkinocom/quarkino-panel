@@ -449,6 +449,10 @@
     {
       "at": "views.deliveries.open",
       "why": "The row's menu does what the drawer offered."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.customer.rows.agreed-terms",
+      "why": "The block of the agreement says it, with how and when."
     }
   ],
   "text": {
@@ -954,16 +958,6 @@
     "class-name.zero": ["نرخ صفر", "Zero-rated"],
     "class-name.exempt": ["معاف", "Exempt"],
     "event-created": ["سفارش ثبت شد", "Order placed"],
-    "move.finalise_draft": ["نهایی کردن پیش‌نویس", "Order finalised"],
-    "move.abandon_draft": ["رها کردن پیش‌نویس", "Draft abandoned"],
-    "move.settle_payment": ["تسویهٔ پرداخت", "Payment received"],
-    "move.hand_to_courier": ["تحویل به پیک", "Handed to the courier"],
-    "move.ship": ["ارسال", "Shipped"],
-    "move.out_for_delivery": ["در راه تحویل", "Out for delivery"],
-    "move.deliver": ["تحویل", "Delivered"],
-    "move.cancel_unpaid": ["لغو سفارش پرداخت‌نشده", "Order cancelled"],
-    "move.cancel_paid": ["لغو سفارش پرداخت‌شده", "Order cancelled"],
-    "move.refund": ["بازپرداخت", "Order refunded"],
     "not-shipped": ["هنوز ارسال نشده", "Not shipped yet"],
     "count-total": [
       "{count, plural, other {# سفارش}}",
@@ -1130,7 +1124,17 @@
     "catalogue-price-only": [
       "قیمت کاتالوگ. قیمت دیگر را کسی می‌گذارد که اجازهٔ تخفیف سفارش دارد.",
       "The catalogue’s price. Another one is set by somebody who may discount orders."
-    ]
+    ],
+    "agreed-version": ["نسخهٔ شرایط", "Version of the terms"],
+    "agreed-how": ["چطور پذیرفت", "How they agreed"],
+    "agreed-self": ["خودش هنگام خرید", "Themselves, at the checkout"],
+    "agreed-at": ["زمان ثبت", "Recorded at"],
+    "agreed-by": ["ثبت‌کننده", "Recorded by"],
+    "agreed-operator": ["یک اپراتور", "An operator"],
+    "agreed-none": ["هنوز ثبت نشده", "Not recorded yet"],
+    "agreed-channel.phone": ["تلفن", "By phone"],
+    "agreed-channel.in_person": ["حضوری", "In person"],
+    "agreed-channel.email": ["ایمیل", "By email"]
   },
   "ids": {
     "views.detail.actions.hand-to-courier": "move-to",
@@ -1274,6 +1278,16 @@
         "to": "dialog:mintLink"
       },
       "why": "The design has it in the heading of an order that owes again, which is this page."
+    },
+    {
+      "to": "views.detail.tabs.0.side",
+      "index": 1,
+      "entry": {
+        "type": "list",
+        "title": ["توافق مشتری", "The customer’s agreement"],
+        "items": []
+      },
+      "why": "An order the desk made names the version its operator wrote, how the customer agreed, when, and who recorded it."
     }
   ],
   "kinds": [
