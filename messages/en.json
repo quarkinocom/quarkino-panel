@@ -31055,7 +31055,8 @@
         "view-not-taken": "This list takes no saved view.",
         "f-mode": "How it was applied",
         "mode-all_or_nothing": "All or nothing",
-        "mode-best_effort": "Each row that was right"
+        "mode-best_effort": "Each row that was right",
+        "pick-list-first-view": "Choose a list first; its saved views appear here."
       }
     },
     "audit": {
