@@ -58,7 +58,7 @@
     "@radix-ui/react-toggle": "^1.2.5",
     "@radix-ui/react-toggle-group": "^1.1.19",
     "@radix-ui/react-tooltip": "^1.2.16",
-    "@tailwindcss/postcss": "^4.1.17",
+    "@tailwindcss/postcss": "^4.3.5",
     "@tanstack/react-query": "^5.102.8",
     "@tiptap/core": "^3.35.3",
     "@tiptap/extension-image": "^3.35.3",
@@ -102,7 +102,7 @@
     "postcss": "^8.5.6",
     "prettier": "^3.9.6",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "tailwindcss": "^4.1.17",
+    "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3"
   }
