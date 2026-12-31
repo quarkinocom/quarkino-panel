@@ -47,7 +47,7 @@ const states: TableBlockBinding<DrawnState> = {
   empty: "no-states",
   columns: {
     name: {
-      value: (state, reading) => ({ title: stateName(state, reading), subtitle: state.key }),
+      value: (state) => ({ title: stateName(state), subtitle: state.key }),
     },
     cat: { value: categoryChip },
     flags: { value: flagChips },
@@ -67,12 +67,12 @@ const moves: TableBlockBinding<DrawnMove> = {
   rowName: ({ key, label }) => label || key,
   empty: "no-moves",
   columns: {
-    label: { value: (move, reading) => ({ title: moveName(move, reading), subtitle: move.key }) },
+    label: { value: (move) => ({ title: moveName(move), subtitle: move.key }) },
     path: {
       value: ({ states, fromKey, toKey }, reading) =>
         reading.words("path", {
-          from: nameIn(states, fromKey, reading),
-          to: nameIn(states, toKey, reading),
+          from: nameIn(states, fromKey),
+          to: nameIn(states, toKey),
         }),
     },
     who: { value: whoChips },

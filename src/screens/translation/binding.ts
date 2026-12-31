@@ -4,10 +4,11 @@ import {
   getTranslationReview,
   listEntries,
   listGlossaryTerms,
+  listTranslatableTypes,
   listTranslationMemory,
   listTranslationReviews,
 } from "@/lib/api/generated/quarkino-operations";
-import type { Body, Row } from "@/lib/api/shapes";
+import type { Answer, Body, Row } from "@/lib/api/shapes";
 import { formatDateTime, formatList } from "@/lib/format";
 import { toTranslations } from "@/lib/forms/translations";
 import type { FormValues } from "@/lib/forms/types";
@@ -35,6 +36,7 @@ import {
   fieldState,
   knownLanguage,
   languageName,
+  type Language,
   providerChip,
   savedWords,
   savings,
@@ -414,8 +416,14 @@ const bulk: FormDialogBinding<Run | Partial<Quote> | undefined> = {
     },
     targetLocales: {
       name: "targetLocales",
-      options: (reading) =>
-        locales.map((code) => ({ value: code, label: languageName(code, reading) })),
+      choices: {
+        operation: listTranslatableTypes,
+        pick: ({ locales: on }: Answer<"listTranslatableTypes">) => on,
+        choice: ({ code }: Language, _page, _about, reading) => ({
+          value: code,
+          label: languageName(code, reading),
+        }),
+      },
     },
     force: { name: "force" },
   },

@@ -41,7 +41,7 @@ export const classChip = ({ class: kind }: Pick<Listed, "class">, { words }: Rea
     ? { label: words("marketing"), tone: "warning" }
     : { label: words("service"), tone: "neutral" };
 
-/** The audiences core ships, which the panel names in the operator's language. */
+/** The audiences core ships. The choices name them in the operator's language; a broadcast does not. */
 const AUDIENCES = new Set(["all_users", "with_identity"]);
 /** The channel kinds core has, which the panel names in the operator's language. */
 const KINDS = new Set(["email", "sms", "inbox", "push", "chat"]);

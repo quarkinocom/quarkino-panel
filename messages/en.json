@@ -2964,6 +2964,33 @@
                 }
               }
             },
+            "names": {
+              "label": "Names",
+              "main": {
+                "name-per-language": {
+                  "title": "Name per language",
+                  "note": "The list and the site show the name in the reader’s language. “Edit” changes the base name.",
+                  "actions": {
+                    "add-a-name": {
+                      "label": "Add a name"
+                    }
+                  },
+                  "columns": {
+                    "l": {
+                      "label": "Language"
+                    },
+                    "n": {
+                      "label": "Name"
+                    }
+                  },
+                  "rowActions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  }
+                }
+              }
+            },
             "history": {
               "label": "History"
             }
@@ -3230,15 +3257,6 @@
         "nothing-inside": "Nothing is inside this place",
         "top": "This is the top level",
         "nothing-to-order": "There are fewer than two places here",
-        "continent": {
-          "africa": "Africa",
-          "antarctica": "Antarctica",
-          "asia": "Asia",
-          "europe": "Europe",
-          "north-america": "North America",
-          "oceania": "Oceania",
-          "south-america": "South America"
-        },
         "count": {
           "COUNTRY": "Countries",
           "PROVINCE": "Provinces",
@@ -3333,7 +3351,9 @@
         "history-by": "{name}: {what}",
         "history-system": "The system",
         "history-none": "Nothing recorded yet",
-        "history-hidden": "Your role may not read the audit log"
+        "history-hidden": "Your role may not read the audit log",
+        "no-names": "It has no name in any language.",
+        "name-now": "Its name in this language now: {name}"
       }
     },
     "settings": {
@@ -5642,23 +5662,6 @@
           "EXPIRED": "Expired",
           "DISCHARGED": "Carried out"
         },
-        "system-roles": {
-          "developer": {
-            "name": "Developer"
-          },
-          "super_admin": {
-            "name": "Super admin"
-          },
-          "editor": {
-            "name": "Editor"
-          },
-          "fulfillment": {
-            "name": "Fulfillment"
-          },
-          "support": {
-            "name": "Support"
-          }
-        },
         "delete-word": "DELETE",
         "order-state": {
           "draft": "Draft",
@@ -6223,23 +6226,6 @@
         "edit-submit": "Save",
         "edit-toast": "Changes saved",
         "back-on": "The field is asked again",
-        "system-roles": {
-          "developer": {
-            "name": "Developer"
-          },
-          "super_admin": {
-            "name": "Super admin"
-          },
-          "editor": {
-            "name": "Editor"
-          },
-          "fulfillment": {
-            "name": "Fulfillment"
-          },
-          "support": {
-            "name": "Support"
-          }
-        },
         "count-total": "{count, plural, one {# field} other {# fields}}",
         "figure-active": "Active",
         "figure-inactive": "Switched off",
@@ -6570,24 +6556,6 @@
           "recovery": "Recovery code",
           "webauthn": "Passkey",
           "email_code": "Code by email"
-        },
-        "sensitive": {
-          "auth": {
-            "otp_request": "Request a one-time code",
-            "otp_verify": "Verify a one-time code",
-            "password_reset": "Reset a password",
-            "sign_in": "Sign in"
-          },
-          "commerce": {
-            "payment_attempt": "Attempt a payment"
-          },
-          "engagement": {
-            "form_submission": "Submit a form",
-            "reaction": "React to content"
-          },
-          "media": {
-            "public_upload": "Upload a file publicly"
-          }
         },
         "count-total": "{count, plural, one {# active block} other {# active blocks}}",
         "count-attempts": "{count, plural, one {# sign-in attempt} other {# sign-in attempts}}",
@@ -7489,23 +7457,6 @@
         "edit-title": "Edit “{name}”",
         "edit-submit": "Save",
         "edit-toast": "Changes saved",
-        "system-roles": {
-          "developer": {
-            "name": "Developer"
-          },
-          "super_admin": {
-            "name": "Super admin"
-          },
-          "editor": {
-            "name": "Editor"
-          },
-          "fulfillment": {
-            "name": "Fulfillment"
-          },
-          "support": {
-            "name": "Support"
-          }
-        },
         "count-total": "{count, plural, one {# organisation} other {# organisations}}",
         "opens-panel": "Opens the panel",
         "level": "Level {level, number}",
@@ -7522,7 +7473,16 @@
         "team-saved": "Team saved",
         "key-help": "Lower-case letters, digits and _, starting with a letter.",
         "one-name": "Write the name in at least one language.",
-        "erased": "{count, plural, =0 {No memberships} one {# membership} other {# memberships}} will be erased, with every order, entry, cart, case, coupon, invitation and storefront key. Take your exports and tell the members first; the system does neither."
+        "erased": "{count, plural, =0 {No memberships} one {# membership} other {# memberships}} will be erased, with every order, entry, cart, case, coupon, invitation and storefront key. Take your exports and tell the members first; the system does neither.",
+        "system-roles": {
+          "developer": "Developer",
+          "super_admin": "Super admin",
+          "editor": "Editor",
+          "fulfillment": "Fulfillment",
+          "support": "Support",
+          "support_agent": "Support agent",
+          "support_lead": "Support lead"
+        }
       }
     },
     "roles": {
@@ -7912,28 +7872,6 @@
         "momentary": "Asking is not logged, and answers only for right now.",
         "person-choice": "{name} · {email}",
         "choose-role": "Choose a role",
-        "system-roles": {
-          "developer": {
-            "name": "Developer",
-            "description": "The install/owner tier: everything, including the root settings a super-admin cannot reach."
-          },
-          "super_admin": {
-            "name": "Super admin",
-            "description": "Every administrative capability except the developer-only tier."
-          },
-          "editor": {
-            "name": "Editor",
-            "description": "Content, media, forms, menus, taxonomy and specs."
-          },
-          "fulfillment": {
-            "name": "Fulfillment",
-            "description": "Orders, the order desk, shipping and coupons."
-          },
-          "support": {
-            "name": "Support",
-            "description": "Leads, newsletter, user cases and community moderation."
-          }
-        },
         "resource": {
           "layout_templates": "Layout templates",
           "links": "Links and redirects",
@@ -10101,7 +10039,7 @@
                 },
                 "a-new-crop-shows-at-once": {
                   "title": "A new crop shows at once",
-                  "body": "Browsers ask again before showing a size. Only the original file is kept for a year."
+                  "body": "Each cut has an address of its own, so nobody is shown the one before. An address you copied changes with a new cut."
                 }
               },
               "label": "Overview",
@@ -10243,7 +10181,7 @@
                 },
                 "title": {
                   "label": "Title",
-                  "help": "Up to 200 characters."
+                  "help": "Up to 200 characters. The title is in the picture’s address too; left empty, the file’s name is."
                 },
                 "caption": {
                   "label": "Caption",
@@ -13351,6 +13289,14 @@
                     }
                   }
                 },
+                "place-in-the-tree": {
+                  "title": "Place in the tree",
+                  "actions": {
+                    "move": {
+                      "label": "Move"
+                    }
+                  }
+                },
                 "seo": {
                   "title": "SEO",
                   "rows": {
@@ -13400,8 +13346,16 @@
               }
             },
             "terms-and-specs": {
-              "label": "Specs",
+              "label": "Terms and specs",
               "main": {
+                "terms": {
+                  "title": "Terms",
+                  "actions": {
+                    "change": {
+                      "label": "Change"
+                    }
+                  }
+                },
                 "spec-sheet": {
                   "title": "Spec sheet",
                   "note": "The form comes from the first term that has one. Changing the terms can swap the form.",
@@ -13862,6 +13816,21 @@
           "confirm": {
             "label": "Close"
           }
+        },
+        "terms": {
+          "fields": {
+            "topics": {
+              "label": "Terms"
+            }
+          },
+          "title": "Entry terms",
+          "callout": {
+            "body": "The picker searches term names and slugs and shows each term’s taxonomy. The new set replaces the old one. If the first term carries another spec form, the spec sheet changes too."
+          },
+          "confirm": {
+            "label": "Save terms"
+          },
+          "toast": "Terms saved"
         },
         "specs": {
           "title": "Spec sheet",
@@ -14342,7 +14311,6 @@
         "order-help": "0 comes first.",
         "until": "Until (optional)",
         "until-help": "Up to 5 years. Without it, it stays until removed.",
-        "search-in-default": "Search in the site’s default language",
         "search-in": "Search {language} entries",
         "no-labels": "This entry has no labels",
         "changed": "{field} changed",
@@ -14374,7 +14342,19 @@
         "rollback-refused": "Not rolled back to this version",
         "rollback-refused-body": "Nothing changed. You can look at this version’s values and type them in the editor.",
         "view-compare": "View and compare",
-        "page-holds": "This page has {rows, plural, one {one row} other {# rows}} and {blocks, plural, one {one block} other {# blocks}}. With this template it would have {next, number} of 50 rows; inner rows count too."
+        "page-holds": "This page has {rows, plural, one {one row} other {# rows}} and {blocks, plural, one {one block} other {# blocks}}. With this template it would have {next, number} of 50 rows; inner rows count too.",
+        "no-terms": "This entry has no terms.",
+        "retired-term": "Retired",
+        "terms-withheld-title": "Some terms are hidden from you",
+        "terms-withheld": "This entry has terms you may not see. Saving takes them off the entry.",
+        "terms-withheld-list": "It has other terms that you may not see.",
+        "address-on-site": "Address on the site",
+        "address-later": "Address once it is published",
+        "no-address": "It has no page of its own",
+        "entry-above": "Entry above",
+        "at-the-top": "It is at the top",
+        "above-unnamed": "Open the entry above",
+        "search-in-every": "Searches every language; the best match comes first"
       }
     },
     "newsletter": {
@@ -20493,11 +20473,11 @@
                     },
                     "order-language": {
                       "label": "Order language"
-                    },
-                    "agreed-terms": {
-                      "label": "Agreed terms"
                     }
                   }
+                },
+                "the-customer-s-agreement": {
+                  "title": "The customer’s agreement"
                 },
                 "delivery": {
                   "title": "Delivery",
@@ -21889,18 +21869,6 @@
           "exempt": "Exempt"
         },
         "event-created": "Order placed",
-        "move": {
-          "finalise_draft": "Order finalised",
-          "abandon_draft": "Draft abandoned",
-          "settle_payment": "Payment received",
-          "hand_to_courier": "Handed to the courier",
-          "ship": "Shipped",
-          "out_for_delivery": "Out for delivery",
-          "deliver": "Delivered",
-          "cancel_unpaid": "Order cancelled",
-          "cancel_paid": "Order cancelled",
-          "refund": "Order refunded"
-        },
         "not-shipped": "Not shipped yet",
         "count-total": "{count, plural, one {# order} other {# orders}}",
         "count-documents": "{count, plural, one {# document} other {# documents}}",
@@ -21976,7 +21944,19 @@
         "dropped-title": "Changed since you last looked",
         "dropped-total": "The total has changed; tell the customer.",
         "return-action": "Record money given back",
-        "catalogue-price-only": "The catalogue’s price. Another one is set by somebody who may discount orders."
+        "catalogue-price-only": "The catalogue’s price. Another one is set by somebody who may discount orders.",
+        "agreed-version": "Version of the terms",
+        "agreed-how": "How they agreed",
+        "agreed-self": "Themselves, at the checkout",
+        "agreed-at": "Recorded at",
+        "agreed-by": "Recorded by",
+        "agreed-operator": "An operator",
+        "agreed-none": "Not recorded yet",
+        "agreed-channel": {
+          "phone": "By phone",
+          "in_person": "In person",
+          "email": "By email"
+        }
       }
     },
     "order-workflow": {
@@ -22256,29 +22236,6 @@
         "used-title": "Where it is used",
         "moves-in": "Moves in",
         "moves-out": "Moves out",
-        "state": {
-          "draft": "Draft",
-          "pending_payment": "Awaiting payment",
-          "paid": "Paid",
-          "handed_to_courier": "Handed to the courier",
-          "shipped": "Shipped",
-          "out_for_delivery": "Out for delivery",
-          "delivered": "Delivered",
-          "cancelled": "Cancelled",
-          "refunded": "Refunded"
-        },
-        "move": {
-          "finalise_draft": "Order finalised",
-          "abandon_draft": "Draft abandoned",
-          "settle_payment": "Payment received",
-          "hand_to_courier": "Handed to the courier",
-          "ship": "Shipped",
-          "out_for_delivery": "Out for delivery",
-          "deliver": "Delivered",
-          "cancel_unpaid": "Order cancelled",
-          "cancel_paid": "Order cancelled",
-          "refund": "Order refunded"
-        },
         "handler": {
           "effect-activate_subscription": "Activate the membership",
           "effect-cancel_subscription": "End the membership",
@@ -26639,26 +26596,6 @@
         "try-place": "Destination province or city",
         "try-no-group": "The default group",
         "try-why": "Why not?",
-        "why": {
-          "min_subtotal": "The cart is under the minimum total.",
-          "min_items": "The cart holds fewer pieces than the minimum.",
-          "no_eligible_items": "No line is within the code’s scope.",
-          "not_active_yet": "The code’s window has not opened.",
-          "expired": "The code’s window is over.",
-          "usage_limit_reached": "The limit in all is reached.",
-          "usage_limit_reached_customer": "This customer’s limit is reached.",
-          "first_orders_only": "It is for a first order only.",
-          "not_on_account": "This customer is not on the list allowed.",
-          "members_only": "It is for VIP customers only.",
-          "already_used": "This customer has used it already.",
-          "wrong_currency": "The cart’s currency is not accepted.",
-          "wrong_customer_group": "The customer’s group is not accepted.",
-          "wrong_destination": "The destination is not accepted.",
-          "destination_unknown": "A rule asks for a destination and none was given.",
-          "not_in_audience": "The customer is not in the audience.",
-          "signin_to_use": "It is only for a signed-in customer.",
-          "other": "The promotion refused this cart ({key})."
-        },
         "mint-generate": "Generate again",
         "mint-count": "Between 1 and 200 codes are needed.",
         "mint-twice": "Code {code} appears twice: at number {first, number} and number {second, number}.",
@@ -27646,14 +27583,6 @@
         "percent": "Share",
         "totalCents": "Total"
       },
-      "check": {
-        "database": "Database",
-        "redis": "Cache"
-      },
-      "delta": {
-        "previous": "vs the previous {days, number} days",
-        "new": "new"
-      },
       "browser-on": "{browser} on {system}",
       "nothing": "—"
     },
@@ -28385,6 +28314,9 @@
                     "remove": {
                       "label": "Remove"
                     },
+                    "try-the-account": {
+                      "label": "Try the account"
+                    },
                     "switch-on": {
                       "label": "Switch on",
                       "toast": "Vendor switched on"
@@ -28557,30 +28489,10 @@
               "label": "Key"
             },
             "providerKey": {
-              "options": {
-                "http-json": {
-                  "label": "http_json"
-                }
-              },
               "label": "Connection"
             },
-            "endpoint": {
-              "label": "Endpoint",
-              "help": "An address that speaks the core’s own JSON. An ordinary AI service does not, and needs a small bridge in front of it."
-            },
-            "apiKey": {
-              "label": "API key",
-              "help": "Stored encrypted and never shown again."
-            },
-            "model": {
-              "label": "Model"
-            },
-            "timeoutMs": {
-              "label": "Timeout (ms)"
-            },
-            "pricePerMillionMinor": {
-              "label": "Price per million units",
-              "help": "In minor units of the currency"
+            "account": {
+              "label": "Account"
             },
             "position": {
               "label": "Position",
@@ -28601,27 +28513,12 @@
             "name": {
               "label": "Name"
             },
-            "endpoint": {
-              "label": "Endpoint",
-              "help": "An address that speaks the core’s own JSON. An ordinary AI service does not, and needs a small bridge in front of it."
-            },
-            "model": {
-              "label": "Model"
-            },
-            "apiKey": {
-              "label": "API key",
-              "placeholder": "Empty keeps the old one"
+            "account": {
+              "label": "Account"
             },
             "enabled": {
               "label": "On",
               "help": "Cannot go on until the key is there."
-            },
-            "timeoutMs": {
-              "label": "Timeout (ms)"
-            },
-            "pricePerMillionMinor": {
-              "label": "Price per million units",
-              "help": "In minor units of the currency"
             },
             "position": {
               "label": "Position",
@@ -28727,6 +28624,13 @@
             "label": "Restore"
           },
           "toast": "Value restored"
+        },
+        "vendorTry": {
+          "title": "Try “{name}”",
+          "body": "One very small request is sent to this service and its answer is thrown away. It may cost a trifle.",
+          "confirm": {
+            "label": "Try it"
+          }
         }
       },
       "words": {
@@ -28847,7 +28751,6 @@
         "to-features": "Go to Features",
         "switch-on": "Switch on",
         "enter-key": "Enter the key",
-        "no-test": "There is no test request. Once ready, ask for one suggestion on a draft entry: each request costs money.",
         "stored": "Stored · {fields}",
         "missing": "Missing · {fields}",
         "no-credentials": "None needed",
@@ -28855,11 +28758,30 @@
         "position": "{provider} · fallback {place, number}",
         "quality": {
           "none": "Nothing has been asked yet",
-          "minor": "{amount}, in the smallest unit of the reporting currency",
           "nothing-kept": "Nothing kept"
         },
-        "endpoint-shape": "A whole address that starts with https://.",
-        "search-history": "Search change history"
+        "search-history": "Search change history",
+        "try-each": "To be sure of one, press “Try the account” in the list below. It may cost a trifle.",
+        "try-now": "Try it",
+        "try-again": "Try again",
+        "try-worked": "The account works",
+        "try-blocked": "Nothing was sent",
+        "try-failed": "The try did not work",
+        "try-billed": "The service charged for this try.",
+        "try-not-billed": "Nothing was charged.",
+        "try-trace": "To find it in the server’s log",
+        "key-kept": "Empty keeps the old one",
+        "key-help": "Stored encrypted and never shown again.",
+        "price-in": "In {currency}, one price for what is sent and what comes back.",
+        "usual": "Left empty: {value}.",
+        "account-key": "Credentials",
+        "account-settings": "The service’s settings",
+        "adapters-unread": "The kinds of connection could not be read",
+        "adapters-help": "Open the page again. Until then only the name, the position and the switch are saved.",
+        "adapter-unknown": "This kind of connection is no longer on this instance.",
+        "adapter-silent": "This kind of connection does not declare its settings. What is stored stays.",
+        "copy": "Copy",
+        "copied": "Copied"
       }
     },
     "wallet-deposits": {
@@ -30589,6 +30511,9 @@
               "fields": {
                 "filters": {
                   "label": "Filters"
+                },
+                "savedViewId": {
+                  "label": "Saved view"
                 }
               }
             },
@@ -31125,7 +31050,13 @@
         "preset-of": "Columns from “{name}”",
         "save-columns": "Save these columns",
         "open-twin": "Open “{name}”",
-        "open-import": "Open the import"
+        "open-import": "Open the import",
+        "no-view": "No view",
+        "view-not-taken": "This list takes no saved view.",
+        "f-mode": "How it was applied",
+        "mode-all_or_nothing": "All or nothing",
+        "mode-best_effort": "Each row that was right",
+        "pick-list-first-view": "Choose a list first; its saved views appear here."
       }
     },
     "audit": {
@@ -31459,38 +31390,6 @@
         "close": "Close",
         "no-acts": "No act was recorded",
         "activity": {
-          "act": {
-            "apply": "Applied",
-            "approve": "Approved",
-            "assign": "Assigned",
-            "cancel": "Cancelled",
-            "complete": "Completed",
-            "confirm": "Confirmed",
-            "create": "Created",
-            "delete": "Deleted",
-            "disable": "Switched off",
-            "download": "Downloaded",
-            "enable": "Switched on",
-            "import": "Imported",
-            "moderate": "Moderated",
-            "open": "Opened",
-            "publish": "Published",
-            "reject": "Rejected",
-            "remove": "Removed",
-            "reorder": "Reordered",
-            "report": "Reported",
-            "restore": "Restored",
-            "revoke": "Revoked",
-            "send": "Sent",
-            "start": "Started",
-            "status_change": "Status changed",
-            "test": "Tested",
-            "trash": "Moved to the trash",
-            "update": "Changed",
-            "upload": "Uploaded",
-            "write": "Saved"
-          },
-          "change": "Change",
           "fallback": "<actor>{who}</actor> recorded a change to <target>{what}</target>",
           "someone": "An admin",
           "system": "The system",
@@ -31618,7 +31517,8 @@
             "update": "<actor>{who}</actor> changed <target>{what}</target>",
             "upload": "<actor>{who}</actor> uploaded <target>{what}</target>",
             "write": "<actor>{who}</actor> saved <target>{what}</target>"
-          }
+          },
+          "labelled": "<actor>{who}</actor>: {act} (<target>{what}</target>)"
         },
         "count-total": "{count, plural, one {# entry} other {# entries}}",
         "count-visits": "{count, plural, one {# visit} other {# visits}}",
@@ -32040,7 +31940,9 @@
         "tax-class_inactive": "The tax class “{value}” is retired.",
         "failed-body": "The system does not say the exact cause. Part of the file may have been written; check it again to see what is left.",
         "leave-apply-all": "It goes on in the background. Until it ends, edits to places wait.",
-        "read-again": "Read again"
+        "read-again": "Read again",
+        "any-of": "Any one of {columns}",
+        "must-have": "The file must have it"
       }
     },
     "storage": {

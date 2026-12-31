@@ -10,7 +10,7 @@ import test from "node:test";
 
 import * as table from "../../src/lib/api/generated/quarkino-operations.ts";
 import * as shell from "../../src/lib/api/generated/quarkino-shell-operations.ts";
-import { covers, offerOf, type Operation } from "../../src/lib/api/operations.ts";
+import { covers, offerOf, runElsewhere, type Operation } from "../../src/lib/api/operations.ts";
 
 const operations: Operation[] = Object.values(table);
 
@@ -106,4 +106,23 @@ test("an experimental operation is offered only once somebody has accepted it", 
   assert.equal(offerOf(operation, null), "no");
   assert.equal(offerOf(operation, null, ["other"]), "no");
   assert.equal(offerOf(operation, null, ["tryIt"]), "yes");
+});
+
+test("what is the whole instance's is refused to whoever acts for one organisation", () => {
+  const access = { kind: "permission", permission: "currencies.create" } as const;
+  const everywhere = op({ access, instanceOnly: "all_orgs" });
+  const rootOnly = op({ access, instanceOnly: "root" });
+  const at = (atRoot: boolean | undefined, ...permissions: string[]) => ({
+    capabilities: [],
+    permissions,
+    atRoot,
+  });
+  assert.equal(runElsewhere(everywhere, at(true, "currencies.*")), false);
+  assert.equal(runElsewhere(everywhere, at(false, "currencies.*")), true);
+  assert.equal(runElsewhere(everywhere, at(false, "currencies.*:all_orgs")), false);
+  assert.equal(runElsewhere(rootOnly, at(false, "currencies.*:all_orgs")), true);
+  assert.equal(runElsewhere(op({ access }), at(false, "currencies.*")), false);
+  // Where the backend does not say where they act, it is left to answer.
+  assert.equal(runElsewhere(rootOnly, at(undefined, "currencies.*")), false);
+  assert.equal(offerOf(everywhere, at(false, "currencies.*")), "no");
 });

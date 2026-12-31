@@ -112,6 +112,11 @@
         ]
       },
       "why": "The state of an orphaned sentence, which the core's guide asks for."
+    },
+    {
+      "to": "ops",
+      "entry": "listTranslatableTypes",
+      "why": "Its languages are for whoever words the messages; the languages' own list is for whoever manages them."
     }
   ],
   "text": {

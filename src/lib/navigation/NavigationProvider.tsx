@@ -29,22 +29,7 @@ interface NavigationValue {
   retry?: () => void;
   /** Pinning, where the source can keep it. Absent: no row offers it. */
   pin?: NavPin;
-  /** What the menu's `readOnly` does not say of single operations. */
-  shared: SharedOperations;
 }
-
-/**
- * Operations whose screen and they are not alike, by id, for an operator of one
- * organisation of several. The menu says it of whole screens only.
- */
-export interface SharedOperations {
-  /** The instance's own, on a screen that is otherwise the organisation's. */
-  instance: readonly string[];
-  /** The organisation's own, or a read in all but its method, on a shared screen. */
-  own: readonly string[];
-}
-
-const NOTHING_SHARED: SharedOperations = { instance: [], own: [] };
 
 /**
  * The operator's own short list at the top of the tree.
@@ -92,7 +77,6 @@ export function NavigationProvider({
   status = "ready",
   retry,
   pin,
-  shared = NOTHING_SHARED,
   children,
 }: {
   sections: NavSection[];
@@ -103,7 +87,6 @@ export function NavigationProvider({
   status?: NavigationStatus;
   retry?: () => void;
   pin?: NavPin;
-  shared?: SharedOperations;
   children: React.ReactNode;
 }) {
   const value = React.useMemo<NavigationValue>(
@@ -117,9 +100,8 @@ export function NavigationProvider({
       status,
       retry,
       pin,
-      shared,
     }),
-    [sections, can, preferences, icons, quickCreate, status, retry, pin, shared],
+    [sections, can, preferences, icons, quickCreate, status, retry, pin],
   );
 
   // Said out loud, once, in development only — the same shape and the same
@@ -170,31 +152,16 @@ export function useMenuKeys(): ReadonlySet<string> | null {
 /** What the shell draws beside the tree: what can be created, and how the tree is doing. */
 export function useNavigationState(): Omit<NavigationValue, "sections"> {
   const context = React.useContext(NavigationContext);
-  return context ?? { quickCreate: NOTHING_TO_CREATE, status: "ready", shared: NOTHING_SHARED };
+  return context ?? { quickCreate: NOTHING_TO_CREATE, status: "ready" };
 }
 
-/**
- * What an entry's screen may change where the operator acts: whether the whole
- * screen is only read there, and whether one operation is refused there.
- */
-export function useSharedScreen(key: string | undefined): {
-  readOnly: boolean;
-  refuses: (operation: { id: string; method: string }) => boolean;
-} {
-  const context = React.useContext(NavigationContext);
-  return React.useMemo(() => {
-    const entries = navLeaves(context?.sections ?? []);
-    const readOnly = entries.some((entry) => entry.key === key && entry.readOnly === true);
-    // Never true of anything for whoever acts in the instance's own organisation.
-    const inOneOfSeveral = entries.some((entry) => entry.readOnly === true);
-    const { instance, own } = context?.shared ?? NOTHING_SHARED;
-    return {
-      readOnly,
-      refuses: ({ id, method }) =>
-        (inOneOfSeveral && instance.includes(id)) ||
-        (readOnly && method !== "GET" && !own.includes(id)),
-    };
-  }, [context?.sections, context?.shared, key]);
+/** Whether an entry's whole screen is only read where the operator acts. */
+export function useReadOnlyScreen(key: string | undefined): boolean {
+  const sections = React.useContext(NavigationContext)?.sections;
+  return React.useMemo(
+    () => navLeaves(sections ?? []).some((entry) => entry.key === key && entry.readOnly === true),
+    [sections, key],
+  );
 }
 
 /** The entry this page belongs to, or nothing for a page the tree does not cover. */

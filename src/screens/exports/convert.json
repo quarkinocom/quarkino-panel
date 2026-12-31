@@ -267,7 +267,16 @@
     "preset-of": ["ستون‌ها از «{name}»", "Columns from “{name}”"],
     "save-columns": ["ذخیرهٔ این ستون‌ها", "Save these columns"],
     "open-twin": ["بازکردن «{name}»", "Open “{name}”"],
-    "open-import": ["باز کردن ورودی", "Open the import"]
+    "open-import": ["باز کردن ورودی", "Open the import"],
+    "no-view": ["بدون نما", "No view"],
+    "view-not-taken": ["این فهرست نمای ذخیره‌شده نمی‌گیرد.", "This list takes no saved view."],
+    "f-mode": ["شیوهٔ اعمال", "How it was applied"],
+    "mode-all_or_nothing": ["همه یا هیچ", "All or nothing"],
+    "mode-best_effort": ["هر ردیفی که درست بود", "Each row that was right"],
+    "pick-list-first-view": [
+      "اول یک فهرست انتخاب کنید؛ نماهای ذخیره‌شده‌اش اینجا می‌آید.",
+      "Choose a list first; its saved views appear here."
+    ]
   },
   "ids": {},
   "kinds": [],
@@ -339,10 +348,6 @@
     {
       "at": "dialogs.presetEdit.fields.columns.options.customer-name-personal",
       "why": "A sample. The columns are read from the list's own definition."
-    },
-    {
-      "at": "views.new.sections.which-rows.fields.savedViewId",
-      "why": "A list's definition does not say which saved views are its own, so none can be offered."
     },
     {
       "at": "views.new.sections.which-rows.fields.status",
@@ -548,6 +553,11 @@
         "op": "updateExportSchedule"
       },
       "why": "One page draws the schedule on and off."
+    },
+    {
+      "to": "ops",
+      "entry": "listSavedViews",
+      "why": "A list says which saved views are its own, and an export takes the filters of one."
     }
   ]
 }

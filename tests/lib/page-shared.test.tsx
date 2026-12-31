@@ -9,10 +9,7 @@ import { test } from "node:test";
 import { fireEvent, screen } from "@testing-library/react";
 import * as React from "react";
 
-import {
-  NavigationProvider,
-  type SharedOperations,
-} from "../../src/lib/navigation/NavigationProvider.tsx";
+import { NavigationProvider } from "../../src/lib/navigation/NavigationProvider.tsx";
 import { fromServerNavigation } from "../../src/lib/navigation/registry.ts";
 import { CurrenciesScreen } from "../../src/screens/currencies/CurrenciesScreen.tsx";
 import { renderScreen } from "../support/screen.tsx";
@@ -30,19 +27,14 @@ const menu = (items: { key: string; readOnly: boolean }[]) =>
     ],
   });
 
-const seen = (
-  items: { key: string; readOnly: boolean }[],
-  ui: React.ReactNode,
-  shared?: SharedOperations,
-) => (
-  <NavigationProvider sections={menu(items)} shared={shared}>
-    {ui}
-  </NavigationProvider>
+const seen = (items: { key: string; readOnly: boolean }[], ui: React.ReactNode) => (
+  <NavigationProvider sections={menu(items)}>{ui}</NavigationProvider>
 );
 
 test("a shared screen is read, says so, and offers no change", async () => {
   renderScreen(
     seen([{ key: "system.currencies", readOnly: true }], <CurrenciesScreen view="list" />),
+    { atRoot: false },
   );
   assert.ok(await screen.findByRole("link", { name: /^Euro\b/ }));
   assert.ok(screen.getByText(LINE));
@@ -55,6 +47,7 @@ test("a shared screen is read, says so, and offers no change", async () => {
 test("its form, opened by address, says where it is done from instead of a refusal", async () => {
   renderScreen(
     seen([{ key: "system.currencies", readOnly: true }], <CurrenciesScreen view="form" />),
+    { atRoot: false },
   );
   assert.ok(await screen.findByText("This is run from the instance’s own organisation"));
   assert.equal(document.querySelector("form"), null);
@@ -69,18 +62,14 @@ test("the instance's own organisation sees the screen as it always was", async (
 });
 
 test("one operation of the instance's is left out of a screen that is otherwise theirs", async () => {
-  const shared = { instance: ["createCurrency"], own: [] };
-  const items = [
-    { key: "system.currencies", readOnly: false },
-    { key: "content.menus", readOnly: true },
-  ];
-  const view = renderScreen(seen(items, <CurrenciesScreen view="list" />, shared));
+  const items = [{ key: "system.currencies", readOnly: false }];
+  const view = renderScreen(seen(items, <CurrenciesScreen view="list" />), { atRoot: false });
   assert.ok(await screen.findByRole("link", { name: /^Euro\b/ }));
   assert.equal(screen.queryByRole("link", { name: "New currency" }), null);
   assert.equal(screen.queryByText(LINE), null);
   view.unmount();
-  // Where nothing is shared the operator speaks for the instance.
-  renderScreen(seen(items.slice(0, 1), <CurrenciesScreen view="list" />, shared));
+  // Whoever acts in the instance's own organisation speaks for it.
+  renderScreen(seen(items, <CurrenciesScreen view="list" />), { atRoot: true });
   assert.ok(await screen.findByRole("link", { name: "New currency" }));
 });
 

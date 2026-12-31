@@ -297,6 +297,10 @@ export function translationAnswers(): FixtureAnswer[] {
       listTranslatableTypes,
       () =>
         ok({
+          locales: [
+            { code: "en", name: "English", nativeName: "English", direction: "ltr", default: true },
+            { code: "fa", name: "Persian", nativeName: "فارسی", direction: "rtl", default: false },
+          ],
           types: [
             { entityType: "entry", translatedAs: "rows", fields: [] },
             ...Object.entries(records).map(([entityType, own]) => ({

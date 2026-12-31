@@ -26,6 +26,7 @@ import {
   updateAutomationProvider,
   updateLabel,
   updateRemark,
+  verifyAutomationProvider,
 } from "@/lib/api/generated/quarkino-operations";
 import type { PageConfig } from "@/lib/pages/schema";
 
@@ -59,6 +60,7 @@ export const config: PageConfig = {
     updateAutomationProvider,
     updateLabel,
     updateRemark,
+    verifyAutomationProvider,
   ],
   views: {
     record: {
@@ -229,6 +231,13 @@ export const config: PageConfig = {
                   tone: "danger",
                   operation: deleteAutomationProvider,
                   to: "dialog:vendorDelete",
+                },
+                {
+                  id: "try-the-account",
+                  label: "views.vendors.tabs.vendors.main.vendors.rowActions.try-the-account.label",
+                  icon: "play",
+                  operation: verifyAutomationProvider,
+                  to: "dialog:vendorTry",
                 },
                 {
                   id: "switch-on",
@@ -511,46 +520,11 @@ export const config: PageConfig = {
           label: "dialogs.vendorNew.fields.providerKey.label",
           kind: "select",
           required: true,
-          options: [
-            {
-              id: "http-json",
-              label: "dialogs.vendorNew.fields.providerKey.options.http-json.label",
-            },
-          ],
         },
         {
-          id: "endpoint",
-          label: "dialogs.vendorNew.fields.endpoint.label",
+          id: "account",
+          label: "dialogs.vendorNew.fields.account.label",
           kind: "text",
-          required: true,
-          ltr: true,
-          help: "dialogs.vendorNew.fields.endpoint.help",
-        },
-        {
-          id: "apiKey",
-          label: "dialogs.vendorNew.fields.apiKey.label",
-          kind: "password",
-          help: "dialogs.vendorNew.fields.apiKey.help",
-        },
-        {
-          id: "model",
-          label: "dialogs.vendorNew.fields.model.label",
-          kind: "text",
-          ltr: true,
-          width: "half",
-        },
-        {
-          id: "timeoutMs",
-          label: "dialogs.vendorNew.fields.timeoutMs.label",
-          kind: "number",
-          width: "half",
-        },
-        {
-          id: "pricePerMillionMinor",
-          label: "dialogs.vendorNew.fields.pricePerMillionMinor.label",
-          kind: "number",
-          width: "half",
-          help: "dialogs.vendorNew.fields.pricePerMillionMinor.help",
         },
         {
           id: "position",
@@ -584,41 +558,15 @@ export const config: PageConfig = {
           required: true,
         },
         {
-          id: "endpoint",
-          label: "dialogs.vendorEdit.fields.endpoint.label",
+          id: "account",
+          label: "dialogs.vendorEdit.fields.account.label",
           kind: "text",
-          required: true,
-          ltr: true,
-          help: "dialogs.vendorEdit.fields.endpoint.help",
-        },
-        {
-          id: "model",
-          label: "dialogs.vendorEdit.fields.model.label",
-          kind: "text",
-          ltr: true,
-        },
-        {
-          id: "apiKey",
-          label: "dialogs.vendorEdit.fields.apiKey.label",
-          kind: "password",
-          placeholder: "dialogs.vendorEdit.fields.apiKey.placeholder",
         },
         {
           id: "enabled",
           label: "dialogs.vendorEdit.fields.enabled.label",
           kind: "toggle",
           help: "dialogs.vendorEdit.fields.enabled.help",
-        },
-        {
-          id: "timeoutMs",
-          label: "dialogs.vendorEdit.fields.timeoutMs.label",
-          kind: "number",
-        },
-        {
-          id: "pricePerMillionMinor",
-          label: "dialogs.vendorEdit.fields.pricePerMillionMinor.label",
-          kind: "number",
-          help: "dialogs.vendorEdit.fields.pricePerMillionMinor.help",
         },
         {
           id: "position",
@@ -774,6 +722,17 @@ export const config: PageConfig = {
         operation: restoreHistoryValue,
       },
       toast: "dialogs.restore.toast",
+    },
+    vendorTry: {
+      kind: "confirm",
+      icon: "play",
+      title: "dialogs.vendorTry.title",
+      body: "dialogs.vendorTry.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.vendorTry.confirm.label",
+        operation: verifyAutomationProvider,
+      },
     },
   },
 };

@@ -235,13 +235,18 @@ test("the moves are the ones the server offers this operator, not every move the
   assert.equal(within(dialog).getAllByRole("radio").length, 1);
 });
 
-test("a move the server shipped is named in Persian, and a renamed one as it was named", async () => {
+test("a move is named as the server says it in the reader's language, and by its own name without that", async () => {
   renderScreen(detail("ord_1"), {
     ...as,
     locale: "fa",
     answer: orderSaying("ord_1", (body) => {
       body.availableMoves = [
-        { key: "cancel_paid", label: "Order cancelled", status: "cancelled" },
+        {
+          key: "cancel_paid",
+          label: "Order cancelled",
+          localizedLabel: "لغو سفارش پرداخت‌شده",
+          status: "cancelled",
+        },
         { key: "ship", label: "Off to the depot", status: "shipped" },
       ];
     }),
@@ -844,4 +849,40 @@ test("the state filter keeps the states every instance has when the workflow can
     sent.filter(({ path }) => path.startsWith("/admin/order-workflow")),
     [],
   );
+});
+
+test("what the customer agreed to is said for the desk and for the checkout", async () => {
+  const view = renderScreen(detail("ord_1"), {
+    ...as,
+    answer: orderSaying("ord_1", (body) => {
+      Object.assign(body.order as object, {
+        agreedTerms: null,
+        consentMethod: "operator_recorded",
+        consentAcceptedAt: "2026-12-20T08:00:00.000Z",
+        consentChannel: "phone",
+        consentDocVersion: "desk-3",
+        consentRecordedByUserId: null,
+      });
+    }),
+  });
+  // The desk's version is the operator's own text; no published document is named.
+  assert.ok(await screen.findByText("desk-3"));
+  assert.ok(screen.getByText("By phone"));
+  view.unmount();
+
+  renderScreen(detail("ord_1"), {
+    ...as,
+    answer: orderSaying("ord_1", (body) => {
+      Object.assign(body.order as object, {
+        agreedTerms: { key: "terms", version: 4 },
+        consentMethod: null,
+        consentAcceptedAt: "2026-12-20T08:00:00.000Z",
+        consentChannel: null,
+        consentDocVersion: null,
+        consentRecordedByUserId: null,
+      });
+    }),
+  });
+  assert.ok(await screen.findByText("terms · version 4"));
+  assert.ok(screen.getByText("Themselves, at the checkout"));
 });

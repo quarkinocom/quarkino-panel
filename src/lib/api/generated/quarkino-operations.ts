@@ -25,6 +25,7 @@ export {
   getSuggestionQuality,
   listAutomationProviders,
   updateAutomationProvider,
+  verifyAutomationProvider,
 } from "./operations/automation.ts";
 export {
   cancelBroadcast,
@@ -213,6 +214,7 @@ export {
   getEntry,
   getEntryInheritance,
   getEntrySpecs,
+  getEntryTerms,
   getEntryTranslationCoverage,
   getEntryTranslationGroup,
   getEntryTranslationJob,

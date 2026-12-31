@@ -58,8 +58,6 @@ export function useConversationActs(opened: Opened) {
   const toast = useToast();
   const settled = useSettled(opened);
   const [busy, setBusy] = React.useState(false);
-  /** Nothing the server answers says whether they follow it, until they have said so here. */
-  const [follows, setFollows] = React.useState<boolean | null>(null);
   const { conversation, ticket } = opened;
   const params = { id: conversation.id };
   const offers = offersOn(opened, me, can(LEADS));
@@ -123,18 +121,18 @@ export function useConversationActs(opened: Opened) {
       opens("assign"),
     ),
     ...act(
-      follows !== true,
+      !conversation.following,
       followHelpdeskConversation,
       "follow",
       "bell",
-      () => void call(followHelpdeskConversation, "followed", {}, () => setFollows(true)),
+      () => void call(followHelpdeskConversation, "followed"),
     ),
     ...act(
-      follows !== false,
+      conversation.following,
       unfollowHelpdeskConversation,
       "unfollow",
       "bell",
-      () => void call(unfollowHelpdeskConversation, "unfollowed", {}, () => setFollows(false)),
+      () => void call(unfollowHelpdeskConversation, "unfollowed"),
     ),
     ...act(true, updateHelpdeskConversation, "tags", "tags", opens("tags")),
     ...act(

@@ -23,7 +23,6 @@ import {
   gatewayRequest,
   providerName,
   providerOf,
-  redirects,
   type Method,
   type Provider,
 } from "./gateway";
@@ -141,7 +140,7 @@ const detailFor = ({ providers }: ProvidersRead): RecordBinding<Method> => ({
     "overview.list": { kind: "custom", Component: GatewaySetup },
     "overview.no-refund-through-the-gateway": {
       kind: "callout",
-      when: (method: Method) => redirects(providerOf(providers, method.providerKey)),
+      when: (method: Method) => providerOf(providers, method.providerKey)?.supportsRefund === false,
     },
     "credentials.callout": { kind: "callout" },
     "overview.method": {

@@ -3,8 +3,8 @@ import type { Operation } from "../../operations.ts";
 
 export const getUgcPost = {"id":"getUgcPost","method":"GET","path":"/admin/ugc/{id}","access":{"kind":"permission","permission":"ugc.view"}} as const satisfies Operation;
 export const listUgcPosts = {"id":"listUgcPosts","method":"GET","path":"/admin/ugc/","access":{"kind":"permission","permission":"ugc.list"},"list":{"pagination":"page-size","itemsKey":"items","maxPageSize":100}} as const satisfies Operation;
-export const listUgcProfiles = {"id":"listUgcProfiles","method":"GET","path":"/admin/ugc/profiles","access":{"kind":"permission","permission":"ugc.list"},"list":{"pagination":"page-size","itemsKey":"items","maxPageSize":100}} as const satisfies Operation;
+export const listUgcProfiles = {"id":"listUgcProfiles","method":"GET","path":"/admin/ugc/profiles","access":{"kind":"permission","permission":"ugc.list"},"instanceOnly":"all_orgs","list":{"pagination":"page-size","itemsKey":"items","maxPageSize":100}} as const satisfies Operation;
 export const moderateUgcPost = {"id":"moderateUgcPost","method":"PATCH","path":"/admin/ugc/{id}/moderate","access":{"kind":"permission","permission":"ugc.process"}} as const satisfies Operation;
-export const moderateUgcProfile = {"id":"moderateUgcProfile","method":"PATCH","path":"/admin/ugc/profiles/{userId}/moderate","access":{"kind":"permission","permission":"ugc.edit"}} as const satisfies Operation;
+export const moderateUgcProfile = {"id":"moderateUgcProfile","method":"PATCH","path":"/admin/ugc/profiles/{userId}/moderate","access":{"kind":"permission","permission":"ugc.edit"},"instanceOnly":"all_orgs"} as const satisfies Operation;
 export const replyToUgcPost = {"id":"replyToUgcPost","method":"POST","path":"/admin/ugc/{id}/reply","access":{"kind":"permission","permission":"ugc.process"}} as const satisfies Operation;
 export const setUgcPostPrivate = {"id":"setUgcPostPrivate","method":"PATCH","path":"/admin/ugc/{id}/private","access":{"kind":"permission","permission":"ugc.edit"}} as const satisfies Operation;

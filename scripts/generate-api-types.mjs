@@ -164,6 +164,7 @@ function operationsOf(specPath) {
         path,
         ...(access ? { access } : {}),
         ...(operation["x-stability"] === "experimental" ? { experimental: true } : {}),
+        ...instanceOnlyOf(operation, `${verb} ${path}`),
         ...(list ? { list } : {}),
         ...(file ? { file: true } : {}),
         ...(takesHeader(operation, "idempotency-key") ? { idempotent: true } : {}),
@@ -171,6 +172,16 @@ function operationsOf(specPath) {
     }
   }
   return found.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+/** Whom it refuses for where they act, whatever they hold there. */
+function instanceOnlyOf(operation, where) {
+  const reach = operation["x-instance-only"];
+  if (reach === undefined) return {};
+  if (reach !== "all_orgs" && reach !== "root") {
+    throw new Error(`${where}: unknown x-instance-only "${reach}"`);
+  }
+  return { instanceOnly: reach };
 }
 
 function accessOf(operation, where) {

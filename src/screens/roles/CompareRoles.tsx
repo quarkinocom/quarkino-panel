@@ -76,7 +76,7 @@ export function CompareRoles() {
                         href={viewHref("detail", { id: role.id })}
                         className="text-foreground hover:text-primary underline-offset-4 hover:underline"
                       >
-                        <bdi>{roleName(role, words)}</bdi>
+                        <bdi>{roleName(role)}</bdi>
                       </Link>
                       {role.isSystem && (
                         <Chips chips={[{ label: words("system"), tone: "neutral" }]} />

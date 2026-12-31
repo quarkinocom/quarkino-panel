@@ -119,9 +119,9 @@ const SURFACES = {
 /** Roles are read from the roles list: a role is its id to the server. */
 const roles = {
   operation: listRoles,
-  choice: (role: Role, _page: PageParams, _about: unknown, { words }: Reading) => ({
+  choice: (role: Role) => ({
     value: role.id,
-    label: roleName(role, words),
+    label: roleName(role),
   }),
 };
 

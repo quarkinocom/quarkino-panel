@@ -16,6 +16,7 @@ import {
   isServed,
   uploadPolicyOf,
   type MediaAsset,
+  sizeAddress,
 } from "@/lib/media/policy";
 
 import { useFieldServices } from "./services";
@@ -294,7 +295,7 @@ function assetItem(asset: MediaAsset): UploadListItem {
     size: asset.sizeBytes,
     preview:
       isServed(asset) && (asset.kind === "IMAGE" || asset.kind === "SVG")
-        ? (asset.variants?.thumb?.url ?? asset.url ?? undefined)
+        ? (sizeAddress(asset, "thumb") ?? undefined)
         : undefined,
     kind: asset.kind,
   };

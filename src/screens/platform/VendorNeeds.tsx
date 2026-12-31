@@ -116,7 +116,7 @@ export function VendorNeeds({ record: vendors }: { record: readonly Vendor[] }) 
             );
           })}
         </ItemGroup>
-        <p className="text-theme-sm text-foreground-muted leading-prose">{words("no-test")}</p>
+        <p className="text-theme-sm text-foreground-muted leading-prose">{words("try-each")}</p>
       </CardContent>
     </BlockCard>
   );

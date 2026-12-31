@@ -45,10 +45,13 @@ function useActorName(id: string | null): string | null {
 export function ActivityLine({
   actor,
   action,
+  label,
   target,
 }: {
   actor: string;
   action: string;
+  /** What the server calls the action, for one the panel has no sentence for. */
+  label?: string;
   target: string;
 }) {
   const t = useTranslations("screens.audit.words.activity");
@@ -62,13 +65,14 @@ export function ActivityLine({
   const known = knownType(type);
   const what = known ? t(`target.${known}`) : t("thing");
   const verb = verbOf(action);
-  const key = verb ? `verb.${verb}` : "fallback";
+  const key = verb ? `verb.${verb}` : label ? "labelled" : "fallback";
 
   return (
     <>
       {t.rich(key, {
         who,
         what,
+        act: label ?? "",
         actor: (chunks) =>
           personPage ? (
             <Link

@@ -21,9 +21,10 @@ const IMPORTERS: Importer[] = [
     label: "Prices",
     description: "The price of each product in each price context.",
     matchColumns: ["sku", "context"],
+    matchAnyOf: false,
     columns: [
-      { key: "sku", label: "SKU", type: "text" },
-      { key: "context", label: "Context", type: "text" },
+      { key: "sku", label: "SKU", type: "text", required: true },
+      { key: "context", label: "Context", type: "text", required: true },
       { key: "price", label: "Price", type: "money" },
     ],
     columnParams: [],
@@ -33,8 +34,9 @@ const IMPORTERS: Importer[] = [
     label: "Redirects",
     description: "Old addresses and where they lead.",
     matchColumns: ["from"],
+    matchAnyOf: false,
     columns: [
-      { key: "from", label: "From", type: "text" },
+      { key: "from", label: "From", type: "text", required: true },
       { key: "to", label: "To", type: "text" },
     ],
     columnParams: [],
@@ -44,8 +46,9 @@ const IMPORTERS: Importer[] = [
     label: "Entries",
     description: "The entries of one content type.",
     matchColumns: ["slug"],
+    matchAnyOf: false,
     columns: [
-      { key: "slug", label: "Slug", type: "text" },
+      { key: "slug", label: "Slug", type: "text", required: true },
       { key: "title", label: "Title", type: "text" },
     ],
     columnParams: [

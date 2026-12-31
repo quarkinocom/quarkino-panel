@@ -2,6 +2,6 @@
 import type { Operation } from "../../operations.ts";
 
 export const getDivisionPack = {"id":"getDivisionPack","method":"GET","path":"/admin/division-packs/{key}","access":{"kind":"permission","permission":"division_packs.view"}} as const satisfies Operation;
-export const installDivisionPack = {"id":"installDivisionPack","method":"POST","path":"/admin/division-packs/{key}/install","access":{"kind":"permission","permission":"division_packs.create"}} as const satisfies Operation;
+export const installDivisionPack = {"id":"installDivisionPack","method":"POST","path":"/admin/division-packs/{key}/install","access":{"kind":"permission","permission":"division_packs.create"},"instanceOnly":"all_orgs"} as const satisfies Operation;
 export const listDivisionPacks = {"id":"listDivisionPacks","method":"GET","path":"/admin/division-packs/","access":{"kind":"permission","permission":"division_packs.list"}} as const satisfies Operation;
-export const uninstallDivisionPack = {"id":"uninstallDivisionPack","method":"POST","path":"/admin/division-packs/{key}/uninstall","access":{"kind":"permission","permission":"division_packs.destroy"}} as const satisfies Operation;
+export const uninstallDivisionPack = {"id":"uninstallDivisionPack","method":"POST","path":"/admin/division-packs/{key}/uninstall","access":{"kind":"permission","permission":"division_packs.destroy"},"instanceOnly":"all_orgs"} as const satisfies Operation;

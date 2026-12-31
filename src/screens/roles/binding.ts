@@ -20,7 +20,7 @@ import { ExplainDialog } from "./ExplainDialog";
 import { PermissionCatalogue } from "./PermissionCatalogue";
 import { RoleCapabilities } from "./RoleCapabilities";
 import { RoleHistory } from "./RoleHistory";
-import { roleDescription, roleName } from "./system-roles";
+import { roleName } from "./system-roles";
 
 const source: RecordSource<Role> = {
   operation: getRole,
@@ -39,7 +39,7 @@ const list: ListBinding<Role> = {
   kind: "list",
   operation: listRoles,
   rowId: ({ id }) => id,
-  rowName: (role, { words }) => roleName(role, words),
+  rowName: roleName,
   rowParams: ({ id }) => ({ id }),
   counts: [{ words: "count-total" }],
   figures: [
@@ -58,21 +58,21 @@ const list: ListBinding<Role> = {
   ],
   columns: {
     name: {
-      value: (role, { words }) => ({ title: roleName(role, words), subtitle: role.key }),
+      value: (role) => ({ title: roleName(role), subtitle: role.key }),
       sort: "key",
     },
     level: { value: ({ level }) => level },
     kind: { value: (role, reading) => [kind(role, reading)] },
     caps: { value: ({ capabilities }) => capabilities.length },
     holders: { value: ({ userCount }) => userCount },
-    desc: { value: (role, { words }) => roleDescription(role, words) },
+    desc: { value: ({ localizedDescription }) => localizedDescription },
   },
 };
 
 const detail: RecordBinding<Role> = {
   kind: "record",
   source,
-  title: (role, { words }) => roleName(role, words),
+  title: roleName,
   subtitle: ({ key, level, sortOrder }, { words }) =>
     words("about", { key, level, order: sortOrder }),
   chips: (role, reading) => [
@@ -93,8 +93,8 @@ const detail: RecordBinding<Role> = {
       kind: "fields",
       rows: {
         key: { value: ({ key }: Role) => key },
-        name: { value: (role: Role, { words }) => roleName(role, words) },
-        description: { value: (role: Role, { words }) => roleDescription(role, words) },
+        name: { value: roleName },
+        description: { value: ({ localizedDescription }: Role) => localizedDescription },
         level: { value: ({ level }: Role) => level },
         "display-order": { value: ({ sortOrder }: Role) => sortOrder },
         "system-role": { value: ({ isSystem }: Role) => isSystem },

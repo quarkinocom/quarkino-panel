@@ -118,6 +118,10 @@ const order = (id: string, orderNumber: string, status: string, more: Partial<Or
   shippingCourier: null,
   invoiceNumber: null,
   consentMethod: null,
+  consentAcceptedAt: null,
+  consentDocVersion: null,
+  consentChannel: null,
+  consentRecordedByUserId: null,
   notificationsSuppressed: false,
   suppressionReason: null,
   priceLocked: false,
@@ -544,6 +548,10 @@ export function orderAnswers(): FixtureAnswer[] {
     delete row.handedOverByUserId;
     delete row.refundSupported;
     delete row.customerUserId;
+    delete row.consentAcceptedAt;
+    delete row.consentDocVersion;
+    delete row.consentChannel;
+    delete row.consentRecordedByUserId;
     // What an operator wrote on a step is on the order's own page alone.
     return { ...row, events: events?.map(({ note: _note, ...event }) => event) };
   };
@@ -611,7 +619,13 @@ export function orderAnswers(): FixtureAnswer[] {
           .filter(
             ({ fromKey, toKey, allowAdmin }) => fromKey === found.status && toKey && allowAdmin,
           )
-          .map(({ key, label, toKey }) => ({ key, label: label ?? toKey!, status: toKey! }));
+          .map(({ key, label, localizedLabel, labelKey, toKey }) => ({
+            key,
+            label: label ?? toKey!,
+            localizedLabel: localizedLabel ?? label ?? toKey!,
+            labelKey: labelKey ?? null,
+            status: toKey!,
+          }));
         const payment =
           found.paymentStatus === "PAID"
             ? {

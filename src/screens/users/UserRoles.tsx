@@ -70,7 +70,7 @@ export function UserRoles({ record: user }: { record: User }) {
               </ItemMedia>
               <ItemContent>
                 <ItemTitle>
-                  <bdi>{roleName(role, words)}</bdi>
+                  <bdi>{roleName(role)}</bdi>
                 </ItemTitle>
                 {!role.expired && <ItemDescription>{until(role)}</ItemDescription>}
               </ItemContent>
@@ -81,8 +81,8 @@ export function UserRoles({ record: user }: { record: User }) {
                     type="button"
                     size="sm"
                     variant="ghost"
-                    aria-label={words("set-end", { name: roleName(role, words) })}
-                    onClick={() => tools.open("grant", role, roleName(role, words))}
+                    aria-label={words("set-end", { name: roleName(role) })}
+                    onClick={() => tools.open("grant", role, roleName(role))}
                   >
                     {words("end-short")}
                   </Button>

@@ -157,7 +157,7 @@ export function DivisionTree() {
     const reason = failed.get(place.id);
     return {
       id: place.id,
-      label: placeName(place, words),
+      label: placeName(place),
       ...(children && { children: shown(children).map(nodeOf) }),
       ...(reason !== undefined && { failed: reason }),
       ...(holdsMore(place) && { lazy: true as const }),
@@ -268,7 +268,7 @@ function Chosen({ place, above }: { place: Place; above: readonly Place[] }) {
     <Card>
       <CardHeader>
         <CardTitle>
-          <span dir="auto">{placeName(place, words)}</span>
+          <span dir="auto">{placeName(place)}</span>
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -283,7 +283,7 @@ function Chosen({ place, above }: { place: Place; above: readonly Place[] }) {
             {
               id: "path",
               label: words("path"),
-              value: pathOf(above, words) || words("root"),
+              value: pathOf(above) || words("root"),
               missingReason: tPages("not-set"),
             },
             {
@@ -319,7 +319,7 @@ function Chosen({ place, above }: { place: Place; above: readonly Place[] }) {
               size="sm"
               variant="outline"
               startIcon={<PageIcon name="sort" />}
-              onClick={() => tools.open("reorder", place, placeName(place, words))}
+              onClick={() => tools.open("reorder", place, placeName(place))}
             >
               {words("order-inside")}
             </Button>

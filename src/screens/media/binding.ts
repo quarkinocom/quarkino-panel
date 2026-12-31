@@ -45,7 +45,7 @@ import {
   signOf,
   sizeOf,
   thisAsset,
-  thumbOf,
+  pictureOf,
   writtenIn,
   type Asset,
   type Folder,
@@ -79,7 +79,7 @@ const list: ListBinding<Asset> = {
     file: {
       value: (asset) => ({
         title: asset.originalName,
-        image: thumbOf(asset),
+        image: pictureOf(asset, "thumb"),
         icon: signOf(asset.kind),
       }),
       sort: "name",

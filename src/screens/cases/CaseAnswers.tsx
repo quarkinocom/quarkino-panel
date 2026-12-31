@@ -2,7 +2,7 @@
 import { CardContent } from "@/components/ui/card";
 import { FactList } from "@/components/ui/fact-list";
 import { SkeletonText } from "@/components/ui/skeleton";
-import { getContentType, listForms } from "@/lib/api/generated/quarkino-operations";
+import { listForms } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Row } from "@/lib/api/shapes";
 import { formatList } from "@/lib/format";
 import { BlockCard } from "@/lib/pages/block-card";
@@ -13,21 +13,12 @@ import { usePage, useRecord } from "@/lib/pages/PageProvider";
 type Case = Answer<"getCase">;
 type Form = Row<"listForms", "forms">;
 
-/** The form a case's type asks, by its slug: nothing else on the case names it. */
-const slugOf = (contentTypeId: string): RecordSource<string> => ({
-  operation: getContentType,
-  params: () => ({ id: contentTypeId }),
-  pick: ({ contentType }: Answer<"getContentType">) => {
-    const own = (contentType?.config as { case?: { formSlug?: unknown } } | undefined)?.case;
-    return typeof own?.formSlug === "string" ? own.formSlug : "";
-  },
-});
-
-const forms: RecordSource<readonly Form[]> = {
+/** The form the case's type has today, with its questions. */
+const formOf = (slug: string): RecordSource<Form | null> => ({
   operation: listForms,
-  query: () => ({ pageSize: "100" }),
-  pick: (answer: Answer<"listForms">) => answer.forms,
-};
+  query: () => ({ slug, pageSize: "1" }),
+  pick: (answer: Answer<"listForms">) => answer.forms[0] ?? null,
+});
 
 /** An answer as text, whatever the form's field keeps: a list's parts, an address's lines. */
 function said(value: unknown, reading: Reading): string {
@@ -47,22 +38,10 @@ export function CaseAnswers({ record }: { record: Case }) {
   const { offered, reading } = usePage();
   const { words } = reading;
   const answers = Object.entries((record.data ?? {}) as Record<string, unknown>);
-  const readable =
-    answers.length > 0 &&
-    Boolean(record.contentTypeId) &&
-    offered(getContentType) &&
-    offered(listForms);
-  const type = useRecord(readable ? slugOf(record.contentTypeId!) : undefined);
-  const all = useRecord(readable && type.record ? forms : undefined);
-  const waiting =
-    readable &&
-    !type.error &&
-    (type.record === undefined || (type.record && !all.record && !all.error));
-  const names = new Map(
-    all.record
-      ?.find(({ slug }) => slug === type.record)
-      ?.fields?.map(({ key, label }) => [key, label] as const),
-  );
+  const slug = offered(listForms) && answers.length > 0 ? record.form?.slug : undefined;
+  const form = useRecord(slug ? formOf(slug) : undefined);
+  const waiting = slug !== undefined && form.record === undefined && !form.error;
+  const names = new Map(form.record?.fields?.map(({ key, label }) => [key, label] as const));
 
   return (
     <BlockCard>

@@ -1,3 +1,5 @@
+import { restoreHistoryValue } from "@/lib/api/generated/quarkino-operations";
+import type { Operation } from "@/lib/api/operations";
 import type { Answer, Row } from "@/lib/api/shapes";
 import type { PageParams, Reading } from "@/lib/pages/binding";
 
@@ -53,6 +55,12 @@ export const STEPS: Readonly<Record<string, readonly string[]>> = {
 
 /** The kinds the server puts an earlier value back on. */
 const RESTORED = ["setting", "message_override"];
+
+/**
+ * Putting a value back is refused away from the instance's own organisation, for
+ * these kinds are the instance's. The contract does not say it of the operation.
+ */
+export const restoreValue: Operation = { ...restoreHistoryValue, instanceOnly: "root" };
 
 /** The kinds of record a label can be on that the panel has a word for. */
 const OWNERS = [

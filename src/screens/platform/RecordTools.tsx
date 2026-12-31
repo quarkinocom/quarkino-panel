@@ -32,7 +32,6 @@ import {
   getTimeline,
   listRemarks,
   recordTimelineNode,
-  restoreHistoryValue,
   searchChangeHistory,
 } from "@/lib/api/generated/quarkino-operations";
 import type { RowSource } from "@/lib/pages/binding";
@@ -43,6 +42,7 @@ import { RecordLabels } from "./RecordLabels";
 import {
   ownerOf,
   restorable,
+  restoreValue,
   toolsOf,
   typeName,
   type Change,
@@ -207,7 +207,7 @@ function FieldHistory() {
                         <RelativeTime value={batch.occurredAt} />
                       </TableCell>
                       <TableCell>
-                        {back && offered(restoreHistoryValue) && (
+                        {back && offered(restoreValue) && (
                           <Button
                             type="button"
                             size="sm"

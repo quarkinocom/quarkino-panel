@@ -6,6 +6,7 @@ import {
   listAuditLogs,
   listLocales,
   listMessages,
+  listTranslatableTypes,
   replaceMessageOverride,
 } from "@/lib/api/generated/quarkino-operations";
 import type { PageConfig } from "@/lib/pages/schema";
@@ -21,6 +22,7 @@ export const config: PageConfig = {
     listAuditLogs,
     listLocales,
     listMessages,
+    listTranslatableTypes,
     replaceMessageOverride,
   ],
   views: {

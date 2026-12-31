@@ -77,7 +77,8 @@ const MINUTE = 60_000;
 const ago = (minutes: number) => new Date(Date.now() - minutes * MINUTE).toISOString();
 
 interface Held {
-  conversation: Opened["conversation"];
+  /** Whether this operator follows it is said on the opened one alone. */
+  conversation: Omit<Opened["conversation"], "following">;
   requester: Opened["requester"];
   ticket: Opened["ticket"];
   session: Opened["session"];
@@ -514,7 +515,7 @@ export function helpdeskAnswers(): FixtureAnswer[] {
     followUps: ticket?.number === 7 ? [{ conversationId: "cnv_invoice", number: 14 }] : [],
   });
   const opened = (one: Held): Opened => ({
-    conversation: one.conversation,
+    conversation: { ...one.conversation, following: false },
     requester: one.requester,
     ticket: one.ticket,
     session: one.session,

@@ -321,23 +321,27 @@ test("the vendors page leads from no vendor to one that is on", async () => {
     fireEvent.change(dialog.getByRole("textbox", { name }), { target: { value } });
   type(/^Name/, "Text model");
   type(/^Key/, "assist-main");
-  type(/^Endpoint/, "https://models.example.com/v1");
+  type(/^Service address/, "https://models.example.com/v1");
+  type(/^Model/, "sample-model");
   fireEvent.click(dialog.getByRole("button", { name: "Add" }));
-  // On, without its key: the server's sentence stands at the key.
-  await dialog.findByText("This vendor cannot be switched on without: apiKey.");
+  // On, it needs its key, so nothing is sent before there is one.
+  await waitFor(() =>
+    assert.equal(dialog.getByLabelText(/^API key/).getAttribute("aria-invalid"), "true"),
+  );
+  assert.equal(writes(sent).length, 0);
   fireEvent.change(dialog.getByLabelText(/^API key/), { target: { value: "sample" } });
   fireEvent.click(dialog.getByRole("button", { name: "Add" }));
-  await waitFor(() => assert.equal(writes(sent).length, 2));
-  assert.deepEqual(writes(sent)[1], {
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0], {
     call: "POST /admin/automation/providers",
     body: {
       key: "assist-main",
       name: "Text model",
       purpose: "assist",
-      providerKey: "http_json",
+      providerKey: "openai_compatible",
       position: 0,
       enabled: true,
-      settings: { endpoint: "https://models.example.com/v1" },
+      settings: { baseUrl: "https://models.example.com/v1", model: "sample-model" },
       credentials: { apiKey: "sample" },
     },
   });
@@ -382,5 +386,21 @@ test("how many suggestions were kept is read under each action's own name", asyn
   const tab = await screen.findByRole("tab", { name: "Suggestion quality" });
   fireEvent.mouseDown(tab, { button: 0 });
   await screen.findByText("Summarise this entry");
-  assert.ok(screen.getByText("4, in the smallest unit of the reporting currency"));
+  // What has no rate into the reporting currency is said beside it, never added to it.
+  assert.ok(screen.getByText(/€0\.04 \+ .*6,000/));
+});
+
+test("an account is tried on a press, and what came of it stays on the screen", async () => {
+  const { sent } = show(<PlatformScreen view="vendors" />, OWNER);
+  const row = await screen.findByRole("row", { name: /Vision model/ });
+  fireEvent.keyDown(within(row).getByRole("button", { name: /Vision model/ }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Try the account" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  // It says first that it may cost something, and sends nothing until it is pressed.
+  assert.ok(dialog.getByText(/It may cost a trifle/));
+  assert.equal(writes(sent).length, 0);
+  fireEvent.click(dialog.getByRole("button", { name: "Try it" }));
+  assert.ok(await dialog.findByText("Nothing was sent"));
+  assert.ok(dialog.getByText(/Nothing was charged/));
+  assert.equal(writes(sent)[0]!.call, "POST /admin/automation/providers/apr_2/verify");
 });

@@ -393,6 +393,7 @@ export function rulebookAnswers(): FixtureAnswer[] {
             giftProductIds: [],
             ...(!enough && {
               reasonKey: "coupon.min_subtotal",
+              reason: "The cart is under the minimum total.",
               reasonParams: { minCents: 500_000 },
             }),
           },

@@ -33,7 +33,7 @@ import { Cell, Chips } from "@/lib/pages/cells";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import { config as settings } from "../settings/config";
-import { WINDOW_SETTING, type Report } from "./retention";
+import type { Report } from "./retention";
 import { Uncovered } from "./Uncovered";
 
 type Row = Report["rows"][number];
@@ -65,7 +65,7 @@ function Job({ row }: { row: Row }) {
 function KeptFor({ row }: { row: Row }) {
   const { offered, reading } = usePage();
   const { words } = reading;
-  const setting = WINDOW_SETTING[row.model];
+  const setting = row.settingKey;
   return (
     <span className="flex flex-wrap items-baseline gap-x-2">
       <span>

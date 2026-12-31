@@ -73,8 +73,8 @@ export function ReorderDialog({ record, onClose }: CustomDialogProps) {
             ? [
                 {
                   id,
-                  name: placeName(place, words),
-                  content: <span dir="auto">{placeName(place, words)}</span>,
+                  name: placeName(place),
+                  content: <span dir="auto">{placeName(place)}</span>,
                 },
               ]
             : [];

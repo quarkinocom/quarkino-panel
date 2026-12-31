@@ -223,7 +223,7 @@ export function CapabilityEditor() {
           <>
             <Card>
               <CardHeader>
-                <CardTitle>{words("for-role", { name: roleName(role, words) })}</CardTitle>
+                <CardTitle>{words("for-role", { name: roleName(role) })}</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-theme-sm text-foreground-muted">

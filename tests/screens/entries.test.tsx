@@ -686,7 +686,7 @@ const openTab = async (name: string) => {
 
 test("the spec sheet is filled in and sent whole", async () => {
   const { sent } = renderScreen(<EntriesScreen view="detail" params={spring} />, all);
-  await openTab("Specs");
+  await openTab("Terms and specs");
   assert.ok(await screen.findByText("180 g/m²"));
   fireEvent.click(screen.getByRole("button", { name: "Fill values" }));
   const dialog = within(await screen.findByRole("dialog"));
@@ -1123,7 +1123,7 @@ test("a sheet somebody else saved is read again before it is written over", asyn
       message: "Somebody saved it after you opened it.",
     }),
   });
-  await openTab("Specs");
+  await openTab("Terms and specs");
   fireEvent.click(await screen.findByRole("button", { name: "Fill values" }));
   const dialog = within(await screen.findByRole("dialog"));
   type(await dialog.findByDisplayValue("180"), "200");

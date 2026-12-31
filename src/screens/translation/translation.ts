@@ -33,6 +33,13 @@ export const allowedKinds: RecordSource<Translatables> = {
   pick: ({ types }: Answer<"listTranslatableTypes">) => types,
 };
 
+export type Language = Answer<"listTranslatableTypes">["locales"][number];
+/** The languages that are on, for whoever may translate something. */
+export const languagesOn: RecordSource<readonly Language[]> = {
+  operation: listTranslatableTypes,
+  pick: ({ locales }: Answer<"listTranslatableTypes">) => locales,
+};
+
 /** The kinds there are words for, by the backend's own names. */
 export const KINDS = [
   "contentType",

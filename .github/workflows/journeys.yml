@@ -8,7 +8,7 @@ on:
     inputs:
       core:
         description: The core's tag
-        default: v1.0.0-rc.7
+        default: v1.0.0-rc.8
   push:
     branches: ["journeys/**"]
 
@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: quarkinocom/quarkino-core
-          ref: ${{ inputs.core || 'v1.0.0-rc.7' }}
+          ref: ${{ inputs.core || 'v1.0.0-rc.8' }}
           path: .core
           persist-credentials: false
       # The core asks for a newer Node than the panel, which runs on it as well.

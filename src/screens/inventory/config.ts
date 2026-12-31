@@ -960,7 +960,7 @@ export const config: PageConfig = {
     stocktakes: {
       kind: "list",
       title: "views.stocktakes.title",
-      path: "/commerce/inventory/stocktakes",
+      path: "/commerce/stocktakes",
       back: "stock",
       actions: [
         {
@@ -1080,7 +1080,7 @@ export const config: PageConfig = {
     stocktake: {
       kind: "detail",
       title: "views.stocktake.title",
-      path: "/commerce/inventory/stocktakes/[id]",
+      path: "/commerce/stocktakes/[id]",
       back: "stocktakes",
       actions: [
         {
@@ -1283,7 +1283,7 @@ export const config: PageConfig = {
       kind: "custom",
       title: "views.count.title",
       subtitle: "views.count.subtitle",
-      path: "/commerce/inventory/stocktakes/[id]/count",
+      path: "/commerce/stocktakes/[id]/count",
       back: "stocktake",
     },
     reasons: {

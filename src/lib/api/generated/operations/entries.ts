@@ -14,6 +14,7 @@ export const duplicateEntry = {"id":"duplicateEntry","method":"POST","path":"/ad
 export const getEntry = {"id":"getEntry","method":"GET","path":"/admin/entries/{id}","access":{"kind":"permission","permission":"content.*.view"}} as const satisfies Operation;
 export const getEntryInheritance = {"id":"getEntryInheritance","method":"GET","path":"/admin/entries/{id}/effective","access":{"kind":"permission","permission":"content.*.view"}} as const satisfies Operation;
 export const getEntrySpecs = {"id":"getEntrySpecs","method":"GET","path":"/admin/entries/{id}/specs","access":{"kind":"permission","permission":"content.*.view"}} as const satisfies Operation;
+export const getEntryTerms = {"id":"getEntryTerms","method":"GET","path":"/admin/entries/{id}/terms","access":{"kind":"permission","permission":"content.*.view"},"experimental":true} as const satisfies Operation;
 export const getEntryTranslationCoverage = {"id":"getEntryTranslationCoverage","method":"GET","path":"/admin/entries/{id}/translation-coverage","access":{"kind":"permission","permission":"content.*.view"}} as const satisfies Operation;
 export const getEntryTranslationGroup = {"id":"getEntryTranslationGroup","method":"GET","path":"/admin/entries/{id}/translations","access":{"kind":"permission","permission":"content.*.view"}} as const satisfies Operation;
 export const getEntryTranslationJob = {"id":"getEntryTranslationJob","method":"GET","path":"/admin/entries/{id}/translate/{jobId}","access":{"kind":"permission","permission":"content.*.view"}} as const satisfies Operation;

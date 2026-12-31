@@ -45,6 +45,7 @@ import {
   type Refund,
 } from "./money-back";
 import { NewDraft } from "./NewDraft";
+import { OrderAgreement } from "./OrderAgreement";
 import { OrderMoney } from "./OrderMoney";
 import { AddressDialog, CustomerDialog, LineDialog } from "./order-dialogs";
 import {
@@ -410,12 +411,9 @@ const detail: RecordBinding<Shown> = {
         email: { value: ({ email }: Order) => email },
         phone: { value: ({ phone, shipTo }: Order) => phone ?? shipTo?.phone },
         "order-language": { value: ({ locale }: Order, reading) => languageWord(locale, reading) },
-        "agreed-terms": {
-          value: ({ agreedTerms }: Order, { words }) =>
-            agreedTerms && words("terms", { key: agreedTerms.key, version: agreedTerms.version }),
-        },
       },
     },
+    "overview.the-customer-s-agreement": { kind: "custom", Component: OrderAgreement },
     "overview.delivery": {
       kind: "fields",
       rows: {

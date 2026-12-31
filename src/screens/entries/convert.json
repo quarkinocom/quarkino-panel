@@ -258,6 +258,16 @@
       "to": "ops",
       "entry": "listLabels",
       "why": "The list is narrowed by one of these."
+    },
+    {
+      "to": "ops",
+      "entry": "getEntryTerms",
+      "why": "What the save replaces is read first."
+    },
+    {
+      "to": "ops",
+      "entry": "listTerms",
+      "why": "A term is found by a search of every vocabulary."
     }
   ],
   "omit": [
@@ -320,22 +330,6 @@
     {
       "at": "views.detail.tabs.content.main.inherited.items.header-image",
       "why": "Which fields are inherited is in the answer."
-    },
-    {
-      "at": "views.detail.tabs.content.side.place-in-the-tree",
-      "why": "No answer says an entry's parent. Moving it stays in the menu."
-    },
-    {
-      "at": "views.detail.tabs.terms-and-specs.main.terms",
-      "why": "No answer says which terms an entry has, and this replaces them all. They are chosen in the entry's own fields of terms."
-    },
-    {
-      "at": "dialogs.terms",
-      "why": "No answer says which terms an entry has, and this replaces them all. They are chosen in the entry's own fields of terms."
-    },
-    {
-      "at": "ops.setEntryTerms",
-      "why": "No answer says which terms an entry has, and this replaces them all. They are chosen in the entry's own fields of terms."
     },
     {
       "at": "views.detail.tabs.terms-and-specs.main.spec-sheet.rows.group-1-number-key",
@@ -536,6 +530,22 @@
     {
       "at": "views.versions.tabs.all.main.table.rowActions.roll-back-to-this-2",
       "why": "Whether a version comes back is the server's to say, when it is asked."
+    },
+    {
+      "at": "views.detail.tabs.content.side.place-in-the-tree.items.buying-guides",
+      "why": "A sample; the block reads the entry above this one."
+    },
+    {
+      "at": "views.detail.tabs.terms-and-specs.main.terms.items.gifts",
+      "why": "A sample; the block reads the entry's own terms."
+    },
+    {
+      "at": "views.detail.tabs.terms-and-specs.main.terms.items.occasions-yalda",
+      "why": "A sample; the block reads the entry's own terms."
+    },
+    {
+      "at": "dialogs.terms.fields.occ",
+      "why": "One picker finds the terms of every vocabulary, each with the name of its own."
     }
   ],
   "kinds": [
@@ -571,7 +581,6 @@
     ],
     "dialogs.applyTemplate.fields.mode.options.replace-it.label": ["جایگزین شدن", "Replace it"],
     "views.detail.tabs.content.main.fields.title": ["فیلدها", "Fields"],
-    "views.detail.tabs.terms-and-specs.label": ["مشخصات", "Specs"],
     "views.detail.tabs.terms-and-specs.main.spec-sheet.title": ["برگهٔ مشخصات", "Spec sheet"],
     "views.detail.tabs.terms-and-specs.main.spec-sheet.note": [
       "فرم از اولین دستهٔ نوشته که فرم دارد می‌آید. تغییر دسته‌ها ممکن است فرم را عوض کند.",
@@ -710,7 +719,8 @@
     "dialogs.applyTemplate.fields.mode.options.add-below-the-current-layout.description": [
       "چیزی حذف نمی‌شود",
       "Nothing is removed"
-    ]
+    ],
+    "dialogs.terms.fields.topics.label": ["دسته‌ها", "Terms"]
   },
   "ids": {
     "views.detail.tabs.content.main.article-fields": "fields",
@@ -1004,7 +1014,6 @@
       "حداکثر ۵ سال. بدون آن، تا وقتی بردارید می‌ماند.",
       "Up to 5 years. Without it, it stays until removed."
     ],
-    "search-in-default": ["جستجو در زبان پیش‌فرض سایت", "Search in the site’s default language"],
     "search-in": ["جستجو در نوشته‌های {language}", "Search {language} entries"],
     "no-labels": ["این نوشته برچسبی ندارد", "This entry has no labels"],
     "changed": ["تغییر «{field}»", "{field} changed"],
@@ -1063,6 +1072,27 @@
     "page-holds": [
       "این صفحه {rows, plural, one {یک ردیف} other {# ردیف}} و {blocks, plural, one {یک بلوک} other {# بلوک}} دارد. با این قالب {next, plural, one {یک ردیف} other {# ردیف}} از ۵۰ خواهد داشت؛ ردیف‌های داخلی هم حساب می‌شوند.",
       "This page has {rows, plural, one {one row} other {# rows}} and {blocks, plural, one {one block} other {# blocks}}. With this template it would have {next, number} of 50 rows; inner rows count too."
+    ],
+    "no-terms": ["این نوشته دسته‌ای ندارد.", "This entry has no terms."],
+    "retired-term": ["بازنشسته", "Retired"],
+    "terms-withheld-title": ["بعضی دسته‌ها را نمی‌بینید", "Some terms are hidden from you"],
+    "terms-withheld": [
+      "این نوشته دسته‌هایی دارد که اجازهٔ دیدنشان را ندارید. با ذخیره، آن‌ها از نوشته برداشته می‌شوند.",
+      "This entry has terms you may not see. Saving takes them off the entry."
+    ],
+    "terms-withheld-list": [
+      "دسته‌هایی هم هست که اجازهٔ دیدنشان را ندارید.",
+      "It has other terms that you may not see."
+    ],
+    "address-on-site": ["نشانی در سایت", "Address on the site"],
+    "address-later": ["نشانی پس از انتشار", "Address once it is published"],
+    "no-address": ["صفحه‌ای از خودش ندارد", "It has no page of its own"],
+    "entry-above": ["نوشتهٔ بالاتر", "Entry above"],
+    "at-the-top": ["در بالاترین سطح است", "It is at the top"],
+    "above-unnamed": ["باز کردن نوشتهٔ بالاتر", "Open the entry above"],
+    "search-in-every": [
+      "در همهٔ زبان‌ها جستجو می‌شود؛ بهترین نتیجه اول می‌آید",
+      "Searches every language; the best match comes first"
     ]
   },
   "ops": []

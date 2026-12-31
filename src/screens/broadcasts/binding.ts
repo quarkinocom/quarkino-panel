@@ -21,7 +21,6 @@ import type {
 } from "@/lib/pages/binding";
 
 import {
-  audienceName,
   audienceOf,
   audienceText,
   channelOf,
@@ -249,12 +248,12 @@ const fields: FieldBindings = {
       pick: (answer: Answer<"listBroadcasts">) => answer.availableAudiences,
       // One whose parameters the form cannot ask for is offered only to the draft
       // already saved with it, whose parameters stay.
-      choice: (audience: Audience, _page: PageParams, about: unknown, { words }: Reading) =>
+      choice: (audience: Audience, _page: PageParams, about: unknown) =>
         audience.takesParams &&
         audience.key !== WITH_IDENTITY &&
         (about as Broadcast | undefined)?.audience.key !== audience.key
           ? null
-          : { value: audience.key, label: audienceName(audience, words) },
+          : { value: audience.key, label: audience.label },
     },
   },
   provider: {

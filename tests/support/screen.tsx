@@ -57,6 +57,8 @@ export interface ScreenOptions extends PanelRenderOptions {
   capabilities?: readonly string[];
   /** The id of the workspace they act in, as records carry it. */
   workspaceId?: string;
+  /** Whether that is the instance's own organisation. */
+  atRoot?: boolean;
   /** What the address carries after its `?`. */
   search?: string;
   /** Answers before the fixtures do. `null` leaves it to them. */
@@ -74,6 +76,7 @@ export function renderScreen(ui: React.ReactNode, options: ScreenOptions = {}) {
     permissions = ["currencies.*"],
     capabilities = [],
     workspaceId,
+    atRoot,
     search = "",
     answer,
     ...panel
@@ -119,7 +122,7 @@ export function renderScreen(ui: React.ReactNode, options: ScreenOptions = {}) {
     );
   }
 
-  const access = { workspace: null, workspaceId, capabilities, permissions };
+  const access = { workspace: null, workspaceId, atRoot, capabilities, permissions };
   const view = renderPanel(
     <Address>
       <SessionSeedProvider seed={{ session: OPERATOR, hasCredential: true, access }}>

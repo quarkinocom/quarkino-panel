@@ -4,7 +4,7 @@ import type { FormDialogBinding, ListBinding, PageBinding } from "@/lib/pages/bi
 
 import { ApplyDialog } from "./ApplyDialog";
 import { ImportPage } from "./ImportPage";
-import { type Importer } from "./imports";
+import { matchedBy, type Importer } from "./imports";
 import { NotPreviewableDialog } from "./NotPreviewableDialog";
 import { PickDialog } from "./PickDialog";
 import { StopDialog } from "./StopDialog";
@@ -26,7 +26,7 @@ const list: ListBinding<Importer> = {
       value: (importer) => importer.label ?? importer.key ?? "",
     },
     key: { value: (importer) => importer.key },
-    match: { value: (importer) => importer.matchColumns?.join(", ") },
+    match: { value: matchedBy },
     cols: { value: (importer) => importer.columns?.length ?? 0 },
   },
 };

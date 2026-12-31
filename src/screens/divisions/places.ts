@@ -41,36 +41,14 @@ export const divisionAt = (id: string) => ({
 });
 
 export const levelName = (level: string, { words }: Reading) => words(`level.${level}`);
-/**
- * The continents every install is seeded with, by the English name the seed
- * gives them. One an operator renamed, or added, keeps the name they gave it.
- */
-const SEEDED_CONTINENTS: Readonly<Record<string, string>> = {
-  Africa: "africa",
-  Antarctica: "antarctica",
-  Asia: "asia",
-  Europe: "europe",
-  "North America": "north-america",
-  Oceania: "oceania",
-  "South America": "south-america",
-};
 
 interface Named {
   name: string;
   displayName?: string;
-  level?: string | null;
 }
 
-/**
- * A place's name as the operator reads it: the server's, in their language. The
- * server has no other name for a seeded continent than its English one.
- */
-export function placeName(place: Named, words: (key: string) => string): string {
-  const { name, displayName = name, level } = place;
-  const seeded =
-    level === "CONTINENT" && displayName === name ? SEEDED_CONTINENTS[name] : undefined;
-  return seeded ? words(`continent.${seeded}`) : displayName;
-}
+/** A place's name in the reader's language, or the one it was given where it has none there. */
+export const placeName = ({ name, displayName }: Named): string => displayName || name;
 
 /** The rows an import wrote are held under this, and the rest by a pack or by nobody. */
 const IMPORTED = "custom:";
@@ -86,8 +64,7 @@ export const retiredChip = ({ words }: Pick<Reading, "words">): Chip => ({
 export const holdsMore = ({ level, childCount }: Place) =>
   level !== "NEIGHBOURHOOD" && childCount !== 0;
 
-export const pathOf = (above: readonly Named[], words?: (key: string) => string) =>
-  above.map((place) => (words ? placeName(place, words) : place.name)).join(" › ");
+export const pathOf = (above: readonly Named[]) => above.map(placeName).join(" › ");
 
 /** The most that `reorderDivisions` takes at once, and so the most worth reading. */
 export const MOST = 500;

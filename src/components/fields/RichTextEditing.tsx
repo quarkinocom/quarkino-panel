@@ -13,7 +13,7 @@ import EditorSurface from "@/components/ui/editor-surface";
 import type { FieldControlProps } from "@/lib/forms/registry";
 import { constraintsOf } from "@/lib/forms/validate";
 import { sanitizeHtml } from "@/lib/html/sanitize";
-import { isServed, type MediaAsset } from "@/lib/media/policy";
+import { isServed, sizeAddress, type MediaAsset } from "@/lib/media/policy";
 
 import { asText, insertionsOf } from "./options";
 import { useFieldServices } from "./services";
@@ -146,7 +146,7 @@ function alignmentsOf(raw: unknown): readonly EditorAlignment[] | undefined {
  * names the file in its own addresses, and a rebuilt one could drop that.
  */
 function srcOf(asset: MediaAsset): string | null {
-  return asset.variants?.full?.url ?? asset.url;
+  return sizeAddress(asset, "full");
 }
 
 /**
@@ -162,7 +162,7 @@ function imageOf(asset: MediaAsset, locale: string): EditorImage | null {
   return {
     id: asset.id,
     src,
-    thumbnail: asset.variants?.thumb?.url ?? asset.variants?.card?.url ?? src,
+    thumbnail: asset.variants?.thumb?.url ?? sizeAddress(asset, "card") ?? src,
     name: asset.originalName,
     alt: asset.altText?.[locale] ?? undefined,
     ...(width ? { width } : {}),

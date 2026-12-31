@@ -570,6 +570,7 @@ test("what an operator may do arrives with the workspace it was answered for", (
   });
   // Two vocabularies, never folded into one: `can()` reads the first only.
   assert.deepEqual(access, {
+    atRoot: false,
     workspace: "acme",
     workspaceId: "o1",
     capabilities: ["content:read"],

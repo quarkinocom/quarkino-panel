@@ -22,6 +22,9 @@ const state = (
   key,
   name,
   nameKey: `order_state.${key}`,
+  // Its name in the request's language, and as it was written once somebody named it.
+  label: name,
+  labelKey: more.nameKey === null ? null : `order_state.${key}`,
   category,
   sortOrder,
   isEntry: false,
@@ -44,6 +47,8 @@ const move = (
 ): Transition => ({
   key,
   label,
+  localizedLabel: label,
+  labelKey: `order_transition.${key}`,
   fromKey,
   toKey,
   sortOrder,
@@ -203,7 +208,13 @@ export function orderWorkflowAnswers(): FixtureAnswer[] {
       saveOrderWorkflowState,
       ({ body }) => {
         const { key, name, category, sortOrder = 0, ...more } = body as State;
-        const next = state(key!, name!, category!, sortOrder, { nameKey: null, ...more });
+        const nameKey = more.nameKey ?? null;
+        const next = state(key!, name!, category!, sortOrder, {
+          ...more,
+          nameKey,
+          label: name,
+          labelKey: nameKey,
+        });
         return change({ states: put(workflow.states, next) });
       },
     ],

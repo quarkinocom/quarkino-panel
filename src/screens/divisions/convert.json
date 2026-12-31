@@ -27,10 +27,6 @@
       "why": "A sample; the binding writes the place's own ancestors."
     },
     {
-      "at": "views.detail.tabs.names",
-      "why": "Translated names are written by setDivisionTranslation and answered by no operation, so there is nothing to list."
-    },
-    {
       "at": "dialogs.move.dry",
       "why": "No operation counts what a move takes along."
     },
@@ -146,13 +142,6 @@
     "nothing-inside": ["چیزی درون این مکان نیست", "Nothing is inside this place"],
     "top": ["بالاترین سطح است", "This is the top level"],
     "nothing-to-order": ["کمتر از دو مکان اینجاست", "There are fewer than two places here"],
-    "continent.africa": ["آفریقا", "Africa"],
-    "continent.antarctica": ["جنوبگان", "Antarctica"],
-    "continent.asia": ["آسیا", "Asia"],
-    "continent.europe": ["اروپا", "Europe"],
-    "continent.north-america": ["آمریکای شمالی", "North America"],
-    "continent.oceania": ["اقیانوسیه", "Oceania"],
-    "continent.south-america": ["آمریکای جنوبی", "South America"],
     "count.COUNTRY": ["کشور", "Countries"],
     "count.PROVINCE": ["استان", "Provinces"],
     "count.CITY": ["شهر", "Cities"],
@@ -296,7 +285,9 @@
     "history-by": ["{name}: {what}", "{name}: {what}"],
     "history-system": ["سیستم", "The system"],
     "history-none": ["هنوز چیزی ثبت نشده است", "Nothing recorded yet"],
-    "history-hidden": ["دیدن گزارش کارها در نقش شما نیست", "Your role may not read the audit log"]
+    "history-hidden": ["دیدن گزارش کارها در نقش شما نیست", "Your role may not read the audit log"],
+    "no-names": ["به هیچ زبان دیگری نامی ندارد.", "It has no name in any language."],
+    "name-now": ["نام کنونی به این زبان: {name}", "Its name in this language now: {name}"]
   },
   "add": [
     {

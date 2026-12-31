@@ -15,7 +15,7 @@ import type { CustomDialogProps } from "@/lib/pages/binding";
 import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 
-import { thumbOf, type Asset } from "./media";
+import { pictureOf, type Asset } from "./media";
 
 const nothing = () => {};
 
@@ -90,7 +90,7 @@ export function UploadDialog({ onClose }: CustomDialogProps) {
                   id: asset.id,
                   name: asset.originalName,
                   size: asset.sizeBytes,
-                  preview: thumbOf(asset) ?? undefined,
+                  preview: pictureOf(asset, "thumb") ?? undefined,
                   kind: asset.kind,
                 }))}
               />

@@ -26,6 +26,9 @@ const role = (
   id: `role_${key}`,
   key,
   name,
+  label: more.name ?? name,
+  labelKey: more.isSystem === false ? null : `role.${key}.name`,
+  localizedDescription: more.description ?? null,
   level,
   userCount,
   capabilities,
@@ -164,6 +167,8 @@ export function roleAnswers(): FixtureAnswer[] {
             {
               key: "super_admin",
               name: "Super admin",
+              label: "Super admin",
+              labelKey: "role.super_admin.name",
               level: 80,
               coversVia: allowed ? "users:manage" : null,
             },

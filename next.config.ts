@@ -66,6 +66,17 @@ const nextConfig: NextConfig = {
    */
   productionBrowserSourceMaps: false,
 
+  /** The stocktakes have an item of their own in the menu, and once were under the inventory. */
+  async redirects() {
+    return [
+      {
+        source: "/commerce/inventory/stocktakes/:path*",
+        destination: "/commerce/stocktakes/:path*",
+        permanent: true,
+      },
+    ];
+  },
+
   /**
    * The headers that do not change per request.
    *

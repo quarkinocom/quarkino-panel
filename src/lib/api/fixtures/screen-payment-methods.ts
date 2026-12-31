@@ -82,6 +82,8 @@ const provider = (
   credentialFields,
   settingFields,
   registrations: REGISTRATIONS[key] ?? null,
+  // Of these, a person pays back what the gateways of Iran took.
+  supportsRefund: key === "stripe" || key === "offline",
 });
 
 /**

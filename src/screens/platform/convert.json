@@ -201,6 +201,42 @@
     {
       "at": "views.vendors.tabs.suggestion-quality.main.how-much-of-each-action-was-kept.actions.reload",
       "why": "The page reads it when the tab opens."
+    },
+    {
+      "at": "dialogs.vendorNew.fields.endpoint",
+      "why": "The credentials and the settings are the ones the chosen adapter declares."
+    },
+    {
+      "at": "dialogs.vendorNew.fields.apiKey",
+      "why": "The credentials and the settings are the ones the chosen adapter declares."
+    },
+    {
+      "at": "dialogs.vendorNew.fields.model",
+      "why": "The credentials and the settings are the ones the chosen adapter declares."
+    },
+    {
+      "at": "dialogs.vendorNew.fields.timeoutMs",
+      "why": "The credentials and the settings are the ones the chosen adapter declares."
+    },
+    {
+      "at": "dialogs.vendorNew.fields.pricePerMillionMinor",
+      "why": "The credentials and the settings are the ones the chosen adapter declares."
+    },
+    {
+      "at": "dialogs.vendorEdit.fields.endpoint",
+      "why": "The credentials and the settings are the ones the chosen adapter declares."
+    },
+    {
+      "at": "dialogs.vendorEdit.fields.model",
+      "why": "The credentials and the settings are the ones the chosen adapter declares."
+    },
+    {
+      "at": "dialogs.vendorEdit.fields.apiKey",
+      "why": "The credentials and the settings are the ones the chosen adapter declares."
+    },
+    {
+      "at": "dialogs.vendorNew.fields.providerKey.options.http-json",
+      "why": "The adapters are the ones the server lists for the purpose."
     }
   ],
   "text": {
@@ -247,18 +283,11 @@
       "کلیدش هم پاک می‌شود. اگر ارائه‌دهنده‌ی دیگری برای «{purpose}» نباشد، این بخش از دستیار کار نمی‌کند. گزارش هزینه‌های قبلی می‌ماند.",
       "Its key goes too. With no other vendor for “{purpose}”, that part of the assistant stops. The record of past costs stays."
     ],
-    "dialogs.vendorNew.fields.endpoint.help": [
-      "نشانی‌ای که قالب JSON خود هسته را می‌فهمد. سرویس‌های معمول هوش مصنوعی این قالب را ندارند و یک پل کوچک جلوی آن‌ها لازم است.",
-      "An address that speaks the core’s own JSON. An ordinary AI service does not, and needs a small bridge in front of it."
-    ],
-    "dialogs.vendorEdit.fields.endpoint.help": [
-      "نشانی‌ای که قالب JSON خود هسته را می‌فهمد. سرویس‌های معمول هوش مصنوعی این قالب را ندارند و یک پل کوچک جلوی آن‌ها لازم است.",
-      "An address that speaks the core’s own JSON. An ordinary AI service does not, and needs a small bridge in front of it."
-    ],
     "dialogs.recordNode.body": [
       "مرحله در خط زمان همین رکورد ثبت می‌شود. تا کسی تأییدش نکند، به مشتری خبری نمی‌رود.",
       "The step goes on this record’s timeline. The customer is told nothing until somebody confirms it."
-    ]
+    ],
+    "dialogs.vendorTry.title": ["آزمایش «{name}»", "Try “{name}”"]
   },
   "words": {
     "type-user": ["کاربر", "User"],
@@ -387,29 +416,67 @@
     "to-features": ["رفتن به قابلیت‌ها", "Go to Features"],
     "switch-on": ["روشن کردن", "Switch on"],
     "enter-key": ["وارد کردن کلید", "Enter the key"],
-    "no-test": [
-      "درخواست آزمایشی وجود ندارد. وقتی همه آماده شد، روی یک نوشتهٔ پیش‌نویس یک پیشنهاد بگیرید: هر درخواست هزینه دارد.",
-      "There is no test request. Once ready, ask for one suggestion on a draft entry: each request costs money."
-    ],
     "stored": ["ذخیره شده · {fields}", "Stored · {fields}"],
     "missing": ["وارد نشده · {fields}", "Missing · {fields}"],
     "no-credentials": ["لازم ندارد", "None needed"],
     "no-vendors": ["هنوز ارائه‌دهنده‌ای نیست", "No vendor yet"],
     "position": ["{provider} · جایگزین {place, number}", "{provider} · fallback {place, number}"],
     "quality.none": ["هنوز درخواستی نبوده است", "Nothing has been asked yet"],
-    "quality.minor": [
-      "{amount}، به کوچک‌ترین واحد ارز گزارش",
-      "{amount}, in the smallest unit of the reporting currency"
-    ],
     "quality.nothing-kept": ["چیزی پذیرفته نشده", "Nothing kept"],
     "ready.unknown": ["روشن؛ قابلیتش را نمی‌بینید", "On; you may not see its feature"],
-    "endpoint-shape": [
-      "یک نشانی کامل که با https:// شروع می‌شود.",
-      "A whole address that starts with https://."
+    "search-history": ["جستجو در تاریخچه‌ی تغییرات", "Search change history"],
+    "try-each": [
+      "برای مطمئن شدن، در فهرست پایین «آزمایش حساب» را بزنید. ممکن است هزینهٔ ناچیزی داشته باشد.",
+      "To be sure of one, press “Try the account” in the list below. It may cost a trifle."
     ],
-    "search-history": ["جستجو در تاریخچه‌ی تغییرات", "Search change history"]
+    "try-now": ["آزمایش", "Try it"],
+    "try-again": ["آزمایش دوباره", "Try again"],
+    "try-worked": ["حساب کار می‌کند", "The account works"],
+    "try-blocked": ["درخواستی فرستاده نشد", "Nothing was sent"],
+    "try-failed": ["آزمایش موفق نبود", "The try did not work"],
+    "try-billed": ["سرویس برای این آزمایش هزینه حساب کرد.", "The service charged for this try."],
+    "try-not-billed": ["هزینه‌ای حساب نشد.", "Nothing was charged."],
+    "try-trace": ["شناسهٔ پیگیری در لاگ سرور", "To find it in the server's log"],
+    "key-kept": ["خالی یعنی همان قبلی", "Empty keeps the old one"],
+    "key-help": [
+      "رمزنگاری‌شده ذخیره می‌شود و دیگر نمایش داده نمی‌شود.",
+      "Stored encrypted and never shown again."
+    ],
+    "price-in": [
+      "به {currency} و یک قیمت برای ورودی و خروجی.",
+      "In {currency}, one price for what is sent and what comes back."
+    ],
+    "usual": ["اگر خالی بماند: {value}.", "Left empty: {value}."],
+    "account-key": ["اعتبارنامه", "Credentials"],
+    "account-settings": ["تنظیمات سرویس", "The service’s settings"],
+    "adapters-unread": ["نوع‌های اتصال خوانده نشد", "The kinds of connection could not be read"],
+    "adapters-help": [
+      "صفحه را دوباره باز کنید. تا آن وقت فقط نام، ترتیب و روشن بودن ذخیره می‌شود.",
+      "Open the page again. Until then only the name, the position and the switch are saved."
+    ],
+    "adapter-unknown": [
+      "این نوع اتصال دیگر روی این سامانه نیست.",
+      "This kind of connection is no longer on this instance."
+    ],
+    "adapter-silent": [
+      "این نوع اتصال تنظیماتش را اعلام نکرده است. آنچه ذخیره شده می‌ماند.",
+      "This kind of connection does not declare its settings. What is stored stays."
+    ],
+    "copy": ["کپی", "Copy"],
+    "copied": ["کپی شد", "Copied"]
   },
   "add": [
+    {
+      "to": "views.vendors.tabs.0.main.0.rowActions",
+      "entry": {
+        "label": ["آزمایش حساب", "Try the account"],
+        "icon": "play",
+        "to": "dialog:vendorTry",
+        "op": "verifyAutomationProvider",
+        "perm": "settings.edit"
+      },
+      "why": "The design was drawn before there was a way to try one."
+    },
     {
       "to": "views.vendors.tabs.0.main.0.rowActions",
       "entry": {
@@ -456,31 +523,49 @@
     {
       "to": "dialogs.vendorEdit.fields",
       "entry": {
-        "k": "timeoutMs",
-        "label": ["مهلت پاسخ (میلی‌ثانیه)", "Timeout (ms)"],
-        "type": "number"
-      },
-      "why": "Set when it was added, and changed only here."
-    },
-    {
-      "to": "dialogs.vendorEdit.fields",
-      "entry": {
-        "k": "pricePerMillionMinor",
-        "label": ["قیمت هر یک میلیون واحد", "Price per million units"],
-        "type": "number",
-        "help": ["به کوچک‌ترین واحد پول", "In minor units of the currency"]
-      },
-      "why": "Set when it was added, and changed only here."
-    },
-    {
-      "to": "dialogs.vendorEdit.fields",
-      "entry": {
         "k": "position",
         "label": ["ترتیب", "Position"],
         "type": "number",
         "help": ["۰ یعنی اصلی؛ بقیه جایگزین‌اند", "0 is the primary; the rest are fallbacks"]
       },
       "why": "Which one is the primary is changed only here."
+    },
+    {
+      "to": "dialogs.vendorNew.fields",
+      "index": 4,
+      "entry": {
+        "k": "account",
+        "label": ["حساب", "Account"],
+        "type": "text"
+      },
+      "why": "The credentials and the settings are the ones the chosen adapter declares."
+    },
+    {
+      "to": "dialogs.vendorEdit.fields",
+      "index": 1,
+      "entry": {
+        "k": "account",
+        "label": ["حساب", "Account"],
+        "type": "text"
+      },
+      "why": "The credentials and the settings are the ones the chosen adapter declares."
+    },
+    {
+      "to": "dialogs",
+      "key": "vendorTry",
+      "entry": {
+        "icon": "play",
+        "title": ["آزمایش حساب", "Try the account"],
+        "body": [
+          "یک درخواست خیلی کوچک به این سرویس فرستاده می‌شود و جوابش دور ریخته می‌شود. ممکن است هزینهٔ ناچیزی داشته باشد.",
+          "One very small request is sent to this service and its answer is thrown away. It may cost a trifle."
+        ],
+        "confirm": {
+          "label": ["آزمایش", "Try it"],
+          "op": "verifyAutomationProvider"
+        }
+      },
+      "why": "The design was drawn before there was a way to try one."
     }
   ]
 }

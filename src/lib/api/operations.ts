@@ -30,6 +30,12 @@ export interface Operation {
   access?: OperationAccess;
   /** Its shape may change in a minor release of the backend. */
   experimental?: true;
+  /**
+   * The whole instance's, so an operator acting for one organisation is refused.
+   * `all_orgs` lets in whoever holds its permission for every organisation too;
+   * `root` only whoever acts in the instance's own.
+   */
+  instanceOnly?: "all_orgs" | "root";
   /** How its list is asked for, where it is a paged one. */
   list?: ListEndpoint;
   /** It answers a file, not JSON. */
@@ -42,6 +48,8 @@ export interface Operation {
 export interface Held {
   capabilities: readonly string[];
   permissions: readonly string[];
+  /** Whether they act in the instance's own organisation. Left out where it is not known. */
+  atRoot?: boolean;
 }
 
 const SCOPES = new Set(["own", "all", "all_orgs"]);
@@ -66,6 +74,20 @@ export function covers(held: string, wanted: string): boolean {
   );
 }
 
+const EVERY_ORGANIZATION = ":all_orgs";
+
+/**
+ * Whether an operation is refused for where the operator acts, and not for what
+ * they hold. Where that is not known, the server says.
+ */
+export function runElsewhere({ instanceOnly, access }: Operation, held: Held | null): boolean {
+  if (!instanceOnly || held?.atRoot !== false) return false;
+  if (instanceOnly === "root" || access?.kind !== "permission") return true;
+  return !held.permissions.some(
+    (grant) => grant.endsWith(EVERY_ORGANIZATION) && covers(grant, access.permission),
+  );
+}
+
 /**
  * - `yes` and `no`: draw the control, or do not.
  * - `ask-target`: the operation alone cannot say; the record can.
@@ -87,6 +109,7 @@ export function offerOf(
   accepted: readonly string[] = [],
 ): Offer {
   if (operation.experimental && !accepted.includes(operation.id)) return "no";
+  if (runElsewhere(operation, held)) return "no";
   const access = operation.access;
   switch (access?.kind) {
     case "permission":

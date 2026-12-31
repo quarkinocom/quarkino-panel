@@ -583,12 +583,13 @@ export const config: PageConfig = {
                   label: "views.detail.tabs.overview.side.customer.rows.order-language.label",
                   kind: "text",
                 },
-                {
-                  id: "agreed-terms",
-                  label: "views.detail.tabs.overview.side.customer.rows.agreed-terms.label",
-                  kind: "text",
-                },
               ],
+            },
+            {
+              id: "the-customer-s-agreement",
+              type: "list",
+              title: "views.detail.tabs.overview.side.the-customer-s-agreement.title",
+              items: [],
             },
             {
               id: "delivery",

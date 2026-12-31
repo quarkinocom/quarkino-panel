@@ -7,7 +7,17 @@ import type { RawResponse } from "../transport.ts";
 import persian from "./core-words.fa.json" with { type: "json" };
 
 const WORDS: Readonly<Record<string, string>> = persian;
-const WORDED = new Set(["label", "description", "meaning"]);
+const WORDED = new Set([
+  "label",
+  "description",
+  "meaning",
+  "hint",
+  "reason",
+  "deltaLabel",
+  "displayName",
+  "localizedLabel",
+  "localizedDescription",
+]);
 
 function said(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(said);

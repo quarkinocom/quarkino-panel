@@ -376,6 +376,24 @@ test("counts by status are rows with a colour and a bar, read by their number", 
   assert.ok(rows[0]!.querySelector(".bg-foreground-subtle"), "a draft row is not neutral");
 });
 
+test("a status the server words itself is shown so, and coloured by its key", async () => {
+  const item = (key: string, label: string, value: number) => ({
+    label,
+    labelKey: `content_widget.content_by_status.item.${key}`,
+    value,
+  });
+  const items = [item("draft", "پیش‌نویس", 0), item("published", "منتشرشده", 45)];
+  const worded = { ...contentByStatus, data: { kind: "list", items } };
+  show({
+    locale: "fa",
+    answer: ({ path }) => (path === "/admin/dashboard/" ? board([worded]) : null),
+  });
+  const rows = within(await card("Content by status")).getAllByRole("listitem");
+  assert.equal(rows.length, 2);
+  assert.match(rows[1]!.textContent ?? "", /^منتشرشده\s*۴۵$/);
+  assert.ok(rows[1]!.querySelector(".bg-success"), "a published row is not green");
+});
+
 test("in Persian, the status rows use the panel's words", async () => {
   show({
     locale: "fa",
@@ -416,7 +434,7 @@ test("readiness says all is well in one line, and otherwise which check is not",
               state: "down",
               checks: [
                 { name: "Database", state: "ok" },
-                { name: "Redis", state: "down", detail: "timeout" },
+                { name: "Redis", label: "Cache", state: "down", detail: "timeout" },
               ],
             }),
           ])

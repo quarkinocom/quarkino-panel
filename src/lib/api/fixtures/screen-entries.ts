@@ -14,6 +14,7 @@ import {
   getEntry,
   getEntryInheritance,
   getEntrySpecs,
+  getEntryTerms,
   getEntryTranslationCoverage,
   getEntryTranslationGroup,
   getEntryTranslationJob,
@@ -41,6 +42,7 @@ import {
   setEntryParent,
   setEntryPrice,
   setEntrySpecs,
+  setEntryTerms,
   translateEntry,
   unlinkEntryTranslation,
   unpinEntry,
@@ -52,6 +54,7 @@ import {
 import type { Answer, Body, Row } from "../shapes.ts";
 import { ok, paged, refuse, type FixtureAnswer, type FixtureRequest } from "./screen-answers.ts";
 import { PRODUCTS } from "./screen-inventory.ts";
+import { termsById } from "./screen-taxonomies.ts";
 
 type Entry = NonNullable<Answer<"getEntry">["entry"]>;
 type Block = NonNullable<Entry["blocks"]>[number];
@@ -74,6 +77,8 @@ const entry = (id: string, contentTypeId: string, title: string, more: Partial<E
   locale: "en",
   status: "DRAFT",
   isTemplate: false,
+  parentId: null,
+  path: `/${title.toLowerCase().replace(/\s+/g, "-")}`,
   data: {},
   seo: null,
   sortOrder: 0,
@@ -403,6 +408,7 @@ export function entryAnswers(): FixtureAnswer[] {
   const layouts = structuredClone(LAYOUTS);
   const prices = structuredClone(PRICES);
   const specs = new Map<string, Specs>([["ent_1", structuredClone(SPECS)]]);
+  const terms: Record<string, string[]> = { ent_1: ["trm_2"], ent_2: ["trm_3"] };
   const versions = new Map<string, Version[]>();
   const jobs = new Map<string, Job>();
   let made = 0;
@@ -606,6 +612,22 @@ export function entryAnswers(): FixtureAnswer[] {
           ? ok({ entry: entry(id, "cty_1", product, {}) })
           : withEntry((found) => ok({ entry: found }))(request);
       },
+    ],
+    [
+      getEntryTerms,
+      withEntry(({ id }) => {
+        const termIds = terms[id!] ?? [];
+        // One of the samples has a term of a vocabulary this operator may not read.
+        return ok({ termIds, terms: termsById(termIds), hasWithheld: id === "ent_2" });
+      }),
+    ],
+    [
+      setEntryTerms,
+      withEntry(({ id }, { body }) => {
+        const { termIds } = body as Body<"setEntryTerms">;
+        terms[id!] = [...termIds];
+        return ok({ termIds });
+      }),
     ],
     [
       updateEntry,

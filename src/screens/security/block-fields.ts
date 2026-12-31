@@ -4,7 +4,7 @@ import type { FormValues } from "@/lib/forms/types";
 import type { FieldBindings, Reading } from "@/lib/pages/binding";
 
 import { isV6, networkOf, sizeOf, TARGET } from "./address";
-import { EVERY_ACTION, sensitiveLabel } from "./security";
+import { EVERY_ACTION } from "./security";
 
 const text = (value: unknown) => String(value ?? "").trim();
 
@@ -28,7 +28,7 @@ export const blockFields: FieldBindings = {
       pick: ({ actions }: Answer<"listSensitiveActions">) => [EVERY, ...actions],
       choice: ({ key, label }: Sensitive, _page, _about, { words }) => ({
         value: key,
-        label: key === EVERY_ACTION ? words("every-action") : sensitiveLabel(key, label, words),
+        label: key === EVERY_ACTION ? words("every-action") : label,
       }),
     },
   },
