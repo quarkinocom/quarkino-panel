@@ -5,9 +5,9 @@ import { CardContent } from "@/components/ui/card";
 import { FactList } from "@/components/ui/fact-list";
 import { getUser } from "@/lib/api/generated/quarkino-operations";
 import type { Answer } from "@/lib/api/shapes";
+import { formatDateTime } from "@/lib/format";
 import { usePersonHref } from "@/lib/navigation/usePersonHref";
 import { BlockCard } from "@/lib/pages/block-card";
-import { Cell } from "@/lib/pages/cells";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import { nameOf } from "../users/users";
@@ -23,7 +23,7 @@ const CHANNELS: readonly string[] = ["phone", "in_person", "email"];
  */
 export function OrderAgreement({ record: order }: { record: Order }) {
   const { offered, reading } = usePage();
-  const { words } = reading;
+  const { locale, words } = reading;
   const personHref = usePersonHref();
   const { agreedTerms, consentAcceptedAt, consentChannel, consentDocVersion } = order;
   const by = order.consentRecordedByUserId;
@@ -74,7 +74,7 @@ export function OrderAgreement({ record: order }: { record: Order }) {
             {
               id: "at",
               label: words("agreed-at"),
-              value: consentAcceptedAt ? <Cell kind="date" value={consentAcceptedAt} /> : undefined,
+              value: consentAcceptedAt ? formatDateTime(consentAcceptedAt, { locale }) : undefined,
               missingReason: none,
             },
             ...(by

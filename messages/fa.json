@@ -7479,7 +7479,9 @@
           "super_admin": "مدیر ارشد",
           "editor": "ویراستار",
           "fulfillment": "پردازش سفارش",
-          "support": "پشتیبانی"
+          "support": "پشتیبانی",
+          "support_agent": "کارشناس پشتیبانی",
+          "support_lead": "سرپرست پشتیبانی"
         }
       }
     },

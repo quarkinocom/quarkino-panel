@@ -7479,7 +7479,9 @@
           "super_admin": "Super admin",
           "editor": "Editor",
           "fulfillment": "Fulfillment",
-          "support": "Support"
+          "support": "Support",
+          "support_agent": "Support agent",
+          "support_lead": "Support lead"
         }
       }
     },

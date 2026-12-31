@@ -1,12 +1,14 @@
 import type { Words } from "@/lib/pages/binding";
 
-/** The five roles core seeds, by key, with the English name it stores for each. */
+/** The roles core seeds, by key, with the English name it stores for each. */
 const SEEDED: Readonly<Record<string, string>> = {
   developer: "Developer",
   super_admin: "Super admin",
   editor: "Editor",
   fulfillment: "Fulfillment",
   support: "Support",
+  support_agent: "Support agent",
+  support_lead: "Support lead",
 };
 
 /** A role's name in the reader's language, or the one an operator gave it. */

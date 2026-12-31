@@ -286,7 +286,9 @@
     "system-roles.super_admin": ["مدیر ارشد", "Super admin"],
     "system-roles.editor": ["ویراستار", "Editor"],
     "system-roles.fulfillment": ["پردازش سفارش", "Fulfillment"],
-    "system-roles.support": ["پشتیبانی", "Support"]
+    "system-roles.support": ["پشتیبانی", "Support"],
+    "system-roles.support_agent": ["کارشناس پشتیبانی", "Support agent"],
+    "system-roles.support_lead": ["سرپرست پشتیبانی", "Support lead"]
   },
   "kinds": [
     {

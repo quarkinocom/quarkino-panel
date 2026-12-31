@@ -101,7 +101,7 @@ function FactValue({ fact, types }: { fact: Fact; types?: ReadonlyMap<string, st
   if (typeName) return <span dir="auto">{typeName}</span>;
   switch (fact.is) {
     case "code":
-      return <CodeWord value={fact.value} />;
+      return fact.said ? <span dir="auto">{fact.said}</span> : <CodeWord value={fact.value} />;
     case "number":
       return <NumberValue value={fact.value} />;
     case "percent":

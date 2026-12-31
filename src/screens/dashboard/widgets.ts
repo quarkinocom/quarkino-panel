@@ -101,7 +101,9 @@ export const layoutBody = (
 
 /** One field of a record, as the kind of thing its name and its value say it is. */
 export type Fact =
-  | { is: "text" | "code"; name: string; value: string }
+  | { is: "text"; name: string; value: string }
+  /** `said` is the server's own word for it, in the reader's language. */
+  | { is: "code"; name: string; value: string; said?: string }
   | { is: "number" | "percent"; name: string; value: number }
   | { is: "money"; name: string; value: number; currency: string }
   | { is: "time"; name: string; value: string }
@@ -136,6 +138,11 @@ export function factsOf(record: Readonly<Data>): Fact[] {
     Object.entries(record).some(([name, value]) => isMoney(name) && typeof value === "number");
   return Object.entries(record).flatMap(([name, value]): Fact[] => {
     if (value === null || value === undefined || value === "") return [];
+    // The message a label was read from: a key to know the label by, and nothing to show.
+    if (name === "labelKey" && "label" in record) return [];
+    if (name === "label" && typeof value === "string" && typeof record.labelKey === "string") {
+      return [{ is: "code", name, value: record.labelKey.split(".").at(-1)!, said: value }];
+    }
     if (name === "currency" && spent) return [];
     if (isMoney(name)) {
       return typeof value === "number" && currency ? [{ is: "money", name, value, currency }] : [];
@@ -149,7 +156,7 @@ export function factsOf(record: Readonly<Data>): Fact[] {
     }
     if (typeof value !== "string") return [];
     if (name === "at" || name.endsWith("At")) return [{ is: "time", name, value }];
-    return [{ is: CODES.has(name) ? "code" : "text", name, value }];
+    return [CODES.has(name) ? { is: "code", name, value } : { is: "text", name, value }];
   });
 }
 
