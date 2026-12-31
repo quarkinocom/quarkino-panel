@@ -5,7 +5,17 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      # One at a time they bring a second copy of the parts they share: 45 KB more
+      # on every page, and two layers that do not know of each other.
+      radix:
+        patterns:
+          - "@radix-ui/*"
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns:
+          - "*"
