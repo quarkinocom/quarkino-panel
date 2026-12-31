@@ -269,12 +269,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The configured model vendors (credentials as field names only) */
+        /**
+         * The configured model vendors (credentials as field names only)
+         * @description Beside the rows, `adapters` are what a new row may name: for each purpose, the credentials and the settings its form asks for. `usageCurrency` is the currency a price is given in.
+         */
         get: operations["listAutomationProviders"];
         put?: never;
         /**
          * Configure a model vendor for translation, assist or vision
-         * @description The adapter must be registered for the purpose, and a row may be enabled only once every credential its adapter declares is present. Credentials are encrypted on write and never returned.
+         * @description The adapter must be registered for the purpose, and a row may be enabled only once every credential and every required setting its adapter declares is present (`adapters` of the list). Credentials are encrypted on write and never returned.
          */
         post: operations["createAutomationProvider"];
         delete?: never;
@@ -302,9 +305,29 @@ export interface paths {
         head?: never;
         /**
          * Change a model vendor's configuration
-         * @description An omitted or empty credential keeps its stored value. Enabling re-checks that every required credential is present.
+         * @description An omitted or empty credential keeps its stored value; `settings` is replaced whole. Enabling re-checks that every required credential and setting is present.
          */
         patch: operations["updateAutomationProvider"];
+        trace?: never;
+    };
+    "/admin/automation/providers/{id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Try a model vendor's account with the smallest request of its purpose
+         * @description Works for a row that is not enabled. One word is translated or written, or one tiny picture described, by the row's own adapter and model, and the answer is thrown away. The vendor may charge for it: `billed` says so, and it is in the usage ledger and counts towards the hourly allowance. Always 200: `blockedBy` when nothing was sent, `reason` when the vendor was asked and it did not work. It neither puts the vendor on cooldown nor takes it off.
+         */
+        post: operations["verifyAutomationProvider"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/admin/automation/suggestion-quality": {
@@ -316,7 +339,7 @@ export interface paths {
         };
         /**
          * What each assist action cost, and how much of it was kept
-         * @description Per action key, from the usage ledger: calls, how many answers were accepted, edited or discarded, and how many nobody acted on (counted, never inferred), the total spend in minor units, and the spend per KEPT answer.
+         * @description Per action key, from the usage ledger: calls, how many answers were accepted, edited or discarded, and how many nobody acted on (counted, never inferred), and the spend, in total and per KEPT answer: in `costs` per currency as the ledger has it, and as one figure converted into `currencyCode`.
          */
         get: operations["getSuggestionQuality"];
         put?: never;
@@ -490,7 +513,7 @@ export interface paths {
         put?: never;
         /**
          * Run a bulk action across ids (partial-success, per-record results)
-         * @description Runs a registered, capability-gated action for each id in isolation. Returns HTTP 200 with per-record `results` even when some ids fail. `dryRun` rehearses: it answers which ids would succeed and which would fail, with the real run's keys, and writes nothing.
+         * @description Runs a registered, capability-gated action for each id in isolation. Returns HTTP 200 with per-record `results` even when some ids fail. `dryRun` rehearses: it answers which ids would succeed and which would fail, with the real run's keys, and writes nothing. The resource `users` is the instance's: an operator who does not speak for it is 403 `user.instance_only`.
          */
         post: operations["runBulkAction"];
         delete?: never;
@@ -506,7 +529,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the bulk actions the admin may run on a resource */
+        /**
+         * List the bulk actions the admin may run on a resource
+         * @description The actions of `users` are the instance's: an operator who does not speak for it is 403 `user.instance_only`. Every other resource answers.
+         */
         get: operations["listBulkActions"];
         put?: never;
         post?: never;
@@ -2547,7 +2573,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * An entry's terms, of every vocabulary
+         * @description What `PUT` replaces: the terms its taxonomy fields set and those set directly, a vocabulary's together, by name. A retired term is in it, with `isActive: false`.
+         */
+        get: operations["getEntryTerms"];
         /** Set an entry's taxonomy term assignments */
         put: operations["setEntryTerms"];
         post?: never;
@@ -4307,7 +4337,7 @@ export interface paths {
         put?: never;
         /**
          * Restore a recorded value
-         * @description Only for models declared restorable — one at launch, and every refusal says why. The restore is recorded as a NEW change with operation RESTORE; the change it undoes is never removed, because a history that can be rewound is not evidence.
+         * @description Only for models declared restorable — one at launch, and every refusal says why. The restore is recorded as a NEW change with operation RESTORE; the change it undoes is never removed, because a history that can be rewound is not evidence. Only from the root organisation: a value that could be restored is 403 `history.restore_belongs_to_the_instance` from inside another.
          */
         post: operations["restoreHistoryValue"];
         delete?: never;
@@ -4634,8 +4664,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * The kinds of record the caller may translate
-         * @description Every kind the translation surface opens for this operator, with its fields. A kind left out is one they lack the capability for (403 on every other operation here) or one of a module that is off (404). Any operator may ask: with no such capability the list is empty.
+         * The kinds of record the caller may translate, and into which languages
+         * @description Every kind the translation surface opens for this operator, with its fields. A kind left out is one they lack the capability for (403 on every other operation here) or one of a module that is off (404). `locales` is the languages that are on, for whoever may translate one of them or a system message (`messages:manage`). Any operator may ask: with no such capability both are empty.
          */
         get: operations["listTranslatableTypes"];
         put?: never;
@@ -4655,7 +4685,10 @@ export interface paths {
         };
         /** Read a record's translatable fields (source + per-locale values) */
         get: operations["getTranslatableFields"];
-        /** Upsert a record's translations for a locale (atomic, multi-field) */
+        /**
+         * Upsert a record's translations for a locale (atomic, multi-field)
+         * @description A type every organisation shares (content types and fields, vocabularies and terms, spec forms, form questions) is the instance's to translate: an operator who does not speak for it is 403 `translation.rows_are_the_instances`.
+         */
         put: operations["saveTranslations"];
         post?: never;
         delete?: never;
@@ -6935,7 +6968,7 @@ export interface paths {
         put?: never;
         /**
          * Create a customer from the desk
-         * @description Through the SAME service the users screen uses, and no other — a second user-creation path is how an instance ends up with two kinds of person. No password is set, no session is issued, and nothing resembling a token comes back. A duplicate email or phone is refused rather than minting a second account. A phone is kept unproved until its owner signs in with a code sent to it. Business tax facts go through the existing tax-profile service, which format-checks the VAT id and confirms it remotely where a provider is installed — reverse charge then applies only if THAT said so.
+         * @description Through the SAME service the users screen uses, and no other — a second user-creation path is how an instance ends up with two kinds of person. No password is set, no session is issued, and nothing resembling a token comes back. A duplicate email or phone is refused rather than minting a second account. A phone is kept unproved until its owner signs in with a code sent to it. Business tax facts go through the existing tax-profile service, which format-checks the VAT id and confirms it remotely where a provider is installed — reverse charge then applies only if THAT said so. `tax` is for an operator who speaks for the instance: with it, anyone else is 403 `user.instance_only`.
          */
         post: operations["createDeskCustomer"];
         delete?: never;
@@ -8733,10 +8766,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the saved views visible to the admin for a resource */
+        /**
+         * List the saved views visible to the admin for a resource
+         * @description The views of the list `users` are for an operator who speaks for the instance, as that list is: anyone else is 403 `user.instance_only`.
+         */
         get: operations["listSavedViews"];
         put?: never;
-        /** Create a saved view */
+        /**
+         * Create a saved view
+         * @description The views of the list `users` are for an operator who speaks for the instance, as that list is: anyone else is 403 `user.instance_only`.
+         */
         post: operations["createSavedView"];
         delete?: never;
         options?: never;
@@ -9018,7 +9057,10 @@ export interface paths {
         delete: operations["deleteSetting"];
         options?: never;
         head?: never;
-        /** Update a setting (meta and/or value; value re-validated by type) */
+        /**
+         * Update a setting (meta and/or value; value re-validated by type)
+         * @description Inside an organisation this writes its own answer, and `value` is all it may send: any other field is 403 `settings.only_the_instance_may_define_settings`, and a setting it may not answer for itself is 403 `settings.this_setting_belongs_to_the_instance`.
+         */
         patch: operations["updateSetting"];
         trace?: never;
     };
@@ -15582,7 +15624,7 @@ export interface paths {
         };
         /**
          * Stream a media asset or one of its variants
-         * @description Variant is one of webp/thumb/card/full (images) or omitted / `original` for the raw file.
+         * @description Variant is one of webp/thumb/card/full (images) or omitted / `original` for the raw file. The original is kept for a year; a size is asked about again, unless its address names its version.
          */
         get: operations["streamMedia"];
         put?: never;
@@ -15602,9 +15644,29 @@ export interface paths {
         };
         /**
          * Stream a media asset or one of its variants
-         * @description Variant is one of webp/thumb/card/full (images) or omitted / `original` for the raw file.
+         * @description Variant is one of webp/thumb/card/full (images) or omitted / `original` for the raw file. The original is kept for a year; a size is asked about again, unless its address names its version.
          */
         get: operations["streamMediaVariant"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/media/{assetId}/{variant}/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stream a size of a picture, under an address that names it
+         * @description What `variants.<size>.url` is. `name` ends in the size's version, and with the current one the answer is kept for a year; the rest of it is for people and search engines.
+         */
+        get: operations["streamNamedMediaVariant"];
         put?: never;
         post?: never;
         delete?: never;
@@ -18812,7 +18874,15 @@ export interface components {
             cancelledAt?: string | null;
             closedAt?: string | null;
             closedByAdminId?: string | null;
+            /** @description When consent was given or recorded. Null on an unfinished draft. */
+            consentAcceptedAt?: string | null;
+            /** @description The `consent.channel` an operator gave when finalising. Null when the customer agreed themselves. */
+            consentChannel?: string | null;
+            /** @description The version of the text agreed to. On an order an operator finalised, the `consent.docVersion` they gave: free text, not a published version's id. */
+            consentDocVersion?: string | null;
             consentMethod?: string | null;
+            /** @description The operator who recorded the consent. Null when the customer agreed themselves. */
+            consentRecordedByUserId?: string | null;
             couponCode?: string | null;
             couponCodes?: string[];
             /** Format: date-time */
@@ -19151,8 +19221,8 @@ export interface components {
                         format?: "webp" | "avif" | "jpeg" | "png";
                         height: number;
                         /**
-                         * @description Null when the asset is private: a variant is opened through a signed link.
-                         * @example https://api.example.com/media/clx.../card
+                         * @description Use it as it is. Its last part ends in the size's version, so the answer is kept for a year, and a new cut has a new address. Null when the asset is private: a variant is opened through a signed link.
+                         * @example https://api.example.com/media/clx.../card/blue-vase-3f9a1c0b7d2e4f68.webp
                          */
                         url: string | null;
                         width: number;
@@ -19188,8 +19258,8 @@ export interface components {
                     format?: "webp" | "avif" | "jpeg" | "png";
                     height: number;
                     /**
-                     * @description Null when the asset is private: a variant is opened through a signed link.
-                     * @example https://api.example.com/media/clx.../card
+                     * @description Use it as it is. Its last part ends in the size's version, so the answer is kept for a year, and a new cut has a new address. Null when the asset is private: a variant is opened through a signed link.
+                     * @example https://api.example.com/media/clx.../card/blue-vase-3f9a1c0b7d2e4f68.webp
                      */
                     url: string | null;
                     width: number;
@@ -19208,6 +19278,48 @@ export interface components {
              * @enum {string}
              */
             status: "PENDING" | "CLEAN" | "INFECTED" | "SKIPPED" | "FAILED";
+        };
+        AutomationAdapter: {
+            /** @description The keys of `credentials`: all required, all write-only. */
+            credentialFields: {
+                /** @description In the request's language. */
+                label: string;
+                /** @description Null for a word only the adapter has. */
+                labelKey: string | null;
+                name: string;
+            }[];
+            /** @description In the request's language. */
+            label: string;
+            /** @description Null for a word only the adapter has. */
+            labelKey: string | null;
+            /** @description Whether a call, a test included, reaches a vendor that charges for it. */
+            metered: boolean;
+            /** @description What a row's `providerKey` names. */
+            providerKey: string;
+            /** @enum {string} */
+            purpose: "translation" | "assist" | "vision";
+            /** @description The keys of `settings` it reads. A value of the wrong type, range or shape is a 422, and a row is not enabled without the required ones. Null for an adapter that declares nothing. */
+            settingFields: {
+                /** @description What the adapter itself uses when the setting is left out. */
+                default?: string | number | boolean;
+                /** @description In the request's language. */
+                hint: string | null;
+                hintKey: string | null;
+                /** @enum {string} */
+                kind: "text" | "secret" | "number" | "boolean" | "select";
+                /** @description In the request's language. */
+                label: string;
+                /** @description Null for a word only the adapter has. */
+                labelKey: string | null;
+                max?: number;
+                min?: number;
+                name: string;
+                pattern?: string;
+                patternMessageKey?: string;
+                required: boolean;
+                /** @enum {string} */
+                type: "string" | "number" | "boolean";
+            }[] | null;
         };
         AutomationProvider: {
             /** Format: date-time */
@@ -19359,7 +19471,28 @@ export interface components {
             } | null;
             giftPackagingOptions: {
                 image: {
+                    /** @description The original's, in pixels. */
+                    height?: number | null;
                     url: string;
+                    /** @description Its sizes by name, as on `Asset`. Absent for a picture that is an address somewhere else. */
+                    variants?: {
+                        [key: string]: {
+                            /**
+                             * @description The encoding the bytes at `url` are in; absent on a variant made before it was settable, which is webp.
+                             * @enum {string}
+                             */
+                            format?: "webp" | "avif" | "jpeg" | "png";
+                            height: number;
+                            /**
+                             * @description Use it as it is. Its last part ends in the size's version, so the answer is kept for a year, and a new cut has a new address. Null when the asset is private: a variant is opened through a signed link.
+                             * @example https://api.example.com/media/clx.../card/blue-vase-3f9a1c0b7d2e4f68.webp
+                             */
+                            url: string | null;
+                            width: number;
+                        };
+                    };
+                    /** @description The original's, in pixels. */
+                    width?: number | null;
                 } | null;
                 key: string;
                 name: string;
@@ -19371,7 +19504,28 @@ export interface components {
                 compareAtMinor?: number | null;
                 image: {
                     alt?: string;
+                    /** @description The original's, in pixels. */
+                    height?: number | null;
                     url: string;
+                    /** @description Its sizes by name, as on `Asset`. Absent for a picture that is an address somewhere else. */
+                    variants?: {
+                        [key: string]: {
+                            /**
+                             * @description The encoding the bytes at `url` are in; absent on a variant made before it was settable, which is webp.
+                             * @enum {string}
+                             */
+                            format?: "webp" | "avif" | "jpeg" | "png";
+                            height: number;
+                            /**
+                             * @description Use it as it is. Its last part ends in the size's version, so the answer is kept for a year, and a new cut has a new address. Null when the asset is private: a variant is opened through a signed link.
+                             * @example https://api.example.com/media/clx.../card/blue-vase-3f9a1c0b7d2e4f68.webp
+                             */
+                            url: string | null;
+                            width: number;
+                        };
+                    };
+                    /** @description The original's, in pixels. */
+                    width?: number | null;
                 } | null;
                 lineKey: string;
                 lineTotalMinor: number;
@@ -19437,7 +19591,28 @@ export interface components {
                 compareAtMinor?: number | null;
                 image: {
                     alt?: string;
+                    /** @description The original's, in pixels. */
+                    height?: number | null;
                     url: string;
+                    /** @description Its sizes by name, as on `Asset`. Absent for a picture that is an address somewhere else. */
+                    variants?: {
+                        [key: string]: {
+                            /**
+                             * @description The encoding the bytes at `url` are in; absent on a variant made before it was settable, which is webp.
+                             * @enum {string}
+                             */
+                            format?: "webp" | "avif" | "jpeg" | "png";
+                            height: number;
+                            /**
+                             * @description Use it as it is. Its last part ends in the size's version, so the answer is kept for a year, and a new cut has a new address. Null when the asset is private: a variant is opened through a signed link.
+                             * @example https://api.example.com/media/clx.../card/blue-vase-3f9a1c0b7d2e4f68.webp
+                             */
+                            url: string | null;
+                            width: number;
+                        };
+                    };
+                    /** @description The original's, in pixels. */
+                    width?: number | null;
                 } | null;
                 lineKey: string;
                 lineTotalMinor: number;
@@ -19913,7 +20088,28 @@ export interface components {
             id: string;
             image: {
                 alt?: string;
+                /** @description The original's, in pixels. */
+                height?: number | null;
                 url: string;
+                /** @description Its sizes by name, as on `Asset`. Absent for a picture that is an address somewhere else. */
+                variants?: {
+                    [key: string]: {
+                        /**
+                         * @description The encoding the bytes at `url` are in; absent on a variant made before it was settable, which is webp.
+                         * @enum {string}
+                         */
+                        format?: "webp" | "avif" | "jpeg" | "png";
+                        height: number;
+                        /**
+                         * @description Use it as it is. Its last part ends in the size's version, so the answer is kept for a year, and a new cut has a new address. Null when the asset is private: a variant is opened through a signed link.
+                         * @example https://api.example.com/media/clx.../card/blue-vase-3f9a1c0b7d2e4f68.webp
+                         */
+                        url: string | null;
+                        width: number;
+                    };
+                };
+                /** @description The original's, in pixels. */
+                width?: number | null;
             } | null;
             kind?: string;
             kindAvailable?: boolean;
@@ -20095,6 +20291,10 @@ export interface components {
             path: string;
             sortOrder: number;
             sourceKey?: string | null;
+            /** @description The name written in each language, by its code: what `PUT …/translations/{locale}` wrote, or a division pack. A language with none is absent. On the list, the search and the single read. */
+            translations?: {
+                [key: string]: string;
+            };
             /** Format: date-time */
             updatedAt?: string;
         };
@@ -20179,6 +20379,10 @@ export interface components {
             path: string;
             sortOrder: number;
             sourceKey?: string | null;
+            /** @description The name written in each language, by its code: what `PUT …/translations/{locale}` wrote, or a division pack. A language with none is absent. On the list, the search and the single read. */
+            translations?: {
+                [key: string]: string;
+            };
             /** Format: date-time */
             updatedAt?: string;
         };
@@ -20199,6 +20403,10 @@ export interface components {
             isTemplate?: boolean;
             locale?: string;
             machineFields?: components["schemas"]["MachineWrittenField"][];
+            /** @description The entry above it (`PUT /admin/entries/{id}/parent`); null at the top, and in a type whose entries do not nest. */
+            parentId?: string | null;
+            /** @description Its address on the site, as its canonical and the sitemap state it. On an entry that is not published, the one it will have. Null when its type has no pages of its own (`isRoutable` false), and on a template. */
+            path?: string | null;
             /**
              * Format: date-time
              * @description When the piece was pinned, in every language of it. Null: it is not pinned.
@@ -20681,6 +20889,8 @@ export interface components {
             createdAt: string;
             /** @description Null: routed to no team. */
             departmentId: string | null;
+            /** @description Whether the caller follows it (`POST` and `DELETE …/participants`). */
+            following: boolean;
             id: string;
             isOpen: boolean;
             isSpam: boolean;
@@ -20705,7 +20915,7 @@ export interface components {
             organizationId: string;
             /** @description How far the caller has read, in `seq` (`POST …/receipts`); 0 before they have. */
             readSeq: number;
-            /** @description What the requester was called when they wrote. */
+            /** @description What to call the requester, the panel's `requester.name`: the name they gave when they wrote, else the one their site gave for them, else, for an operator of the instance, their account's. Null: none of these, or an account's that the caller may not read. */
             requesterName: string | null;
             tags: string[];
             /** @description `lastSeq − readSeq`, at least 0: the caller's own count, notes included. */
@@ -20747,6 +20957,8 @@ export interface components {
                 createdAt: string;
                 /** @description Null: routed to no team. */
                 departmentId: string | null;
+                /** @description Whether the caller follows it (`POST` and `DELETE …/participants`). */
+                following: boolean;
                 id: string;
                 isOpen: boolean;
                 isSpam: boolean;
@@ -20771,7 +20983,7 @@ export interface components {
                 organizationId: string;
                 /** @description How far the caller has read, in `seq` (`POST …/receipts`); 0 before they have. */
                 readSeq: number;
-                /** @description What the requester was called when they wrote. */
+                /** @description What to call the requester, the panel's `requester.name`: the name they gave when they wrote, else the one their site gave for them, else, for an operator of the instance, their account's. Null: none of these, or an account's that the caller may not read. */
                 requesterName: string | null;
                 tags: string[];
                 /** @description `lastSeq − readSeq`, at least 0: the caller's own count, notes included. */
@@ -21673,7 +21885,28 @@ export interface components {
             id: string;
             image?: {
                 alt?: string;
+                /** @description The original's, in pixels. */
+                height?: number | null;
                 url: string;
+                /** @description Its sizes by name, as on `Asset`. Absent for a picture that is an address somewhere else. */
+                variants?: {
+                    [key: string]: {
+                        /**
+                         * @description The encoding the bytes at `url` are in; absent on a variant made before it was settable, which is webp.
+                         * @enum {string}
+                         */
+                        format?: "webp" | "avif" | "jpeg" | "png";
+                        height: number;
+                        /**
+                         * @description Use it as it is. Its last part ends in the size's version, so the answer is kept for a year, and a new cut has a new address. Null when the asset is private: a variant is opened through a signed link.
+                         * @example https://api.example.com/media/clx.../card/blue-vase-3f9a1c0b7d2e4f68.webp
+                         */
+                        url: string | null;
+                        width: number;
+                    };
+                };
+                /** @description The original's, in pixels. */
+                width?: number | null;
             } | null;
             kind?: string;
             kindAvailable?: boolean;
@@ -21732,6 +21965,10 @@ export interface components {
                 isInitial?: boolean;
                 isTerminal?: boolean;
                 key?: string;
+                /** @description What the state is called in the request's language: a translation somebody wrote, else the built-in word while `name` is still the one it came with, else `name`. `name` is what a form edits. */
+                label?: string;
+                /** @description The message of `label`; null for a name or a translation somebody wrote. */
+                labelKey?: string | null;
                 name?: string;
                 nameKey?: string | null;
                 paid?: boolean;
@@ -21747,6 +21984,10 @@ export interface components {
                 guardKeys?: string[];
                 key?: string;
                 label?: string;
+                /** @description The message of `localizedLabel`; null for a label an operator wrote. */
+                labelKey?: string | null;
+                /** @description `label` in the request's language while it is the one the move came with; a label an operator wrote, as it is. */
+                localizedLabel?: string;
                 postEffectKeys?: string[];
                 preEffectKeys?: string[];
                 requiredCapability?: string | null;
@@ -21841,7 +22082,28 @@ export interface components {
             lines: {
                 image: {
                     alt?: string;
+                    /** @description The original's, in pixels. */
+                    height?: number | null;
                     url: string;
+                    /** @description Its sizes by name, as on `Asset`. Absent for a picture that is an address somewhere else. */
+                    variants?: {
+                        [key: string]: {
+                            /**
+                             * @description The encoding the bytes at `url` are in; absent on a variant made before it was settable, which is webp.
+                             * @enum {string}
+                             */
+                            format?: "webp" | "avif" | "jpeg" | "png";
+                            height: number;
+                            /**
+                             * @description Use it as it is. Its last part ends in the size's version, so the answer is kept for a year, and a new cut has a new address. Null when the asset is private: a variant is opened through a signed link.
+                             * @example https://api.example.com/media/clx.../card/blue-vase-3f9a1c0b7d2e4f68.webp
+                             */
+                            url: string | null;
+                            width: number;
+                        };
+                    };
+                    /** @description The original's, in pixels. */
+                    width?: number | null;
                 } | null;
                 quantity: number;
                 title: string;
@@ -21856,6 +22118,20 @@ export interface components {
             statusCategory: "PENDING" | "PROCESSING" | "COMPLETED" | "CANCELLED" | "REFUNDED";
             statusLabel: string;
             trackingCode: string | null;
+        };
+        PictureSize: {
+            /**
+             * @description The encoding the bytes at `url` are in; absent on a variant made before it was settable, which is webp.
+             * @enum {string}
+             */
+            format?: "webp" | "avif" | "jpeg" | "png";
+            height: number;
+            /**
+             * @description Use it as it is. Its last part ends in the size's version, so the answer is kept for a year, and a new cut has a new address. Null when the asset is private: a variant is opened through a signed link.
+             * @example https://api.example.com/media/clx.../card/blue-vase-3f9a1c0b7d2e4f68.webp
+             */
+            url: string | null;
+            width: number;
         };
         Price: {
             amountMinor: number;
@@ -21895,10 +22171,7 @@ export interface components {
                 [key: string]: unknown;
             };
             id: string;
-            image: {
-                alt?: string;
-                url: string;
-            } | null;
+            image: components["schemas"]["ProductImage"];
             onSale: boolean;
             price: components["schemas"]["Price"];
             /** @description Deprecated (M29 T29.9) — minor units of `price.currency`. Use `price`. */
@@ -21929,6 +22202,18 @@ export interface components {
             price: components["schemas"]["Price"];
             saleWindow: components["schemas"]["SaleWindow"];
         };
+        ProductImage: {
+            alt?: string;
+            /** @description The original's, in pixels. */
+            height?: number | null;
+            url: string;
+            /** @description Its sizes by name, as on `Asset`. Absent for a picture that is an address somewhere else. */
+            variants?: {
+                [key: string]: components["schemas"]["PictureSize"];
+            };
+            /** @description The original's, in pixels. */
+            width?: number | null;
+        } | null;
         ProductUnit: {
             /** @enum {string} */
             availability: "in_stock" | "reserved" | "sold";
@@ -22138,8 +22423,29 @@ export interface components {
             };
             href?: string | null;
             icon?: {
+                /** @description The original's, in pixels. */
+                height?: number | null;
                 slug?: string;
                 url?: string;
+                /** @description Its sizes by name, as on `Asset`. Absent for a picture that is an address somewhere else. */
+                variants?: {
+                    [key: string]: {
+                        /**
+                         * @description The encoding the bytes at `url` are in; absent on a variant made before it was settable, which is webp.
+                         * @enum {string}
+                         */
+                        format?: "webp" | "avif" | "jpeg" | "png";
+                        height: number;
+                        /**
+                         * @description Use it as it is. Its last part ends in the size's version, so the answer is kept for a year, and a new cut has a new address. Null when the asset is private: a variant is opened through a signed link.
+                         * @example https://api.example.com/media/clx.../card/blue-vase-3f9a1c0b7d2e4f68.webp
+                         */
+                        url: string | null;
+                        width: number;
+                    };
+                };
+                /** @description The original's, in pixels. */
+                width?: number | null;
             } | null;
             label: string;
             /** @enum {string} */
@@ -22152,8 +22458,29 @@ export interface components {
             count?: number;
             description?: string | null;
             icon?: {
+                /** @description The original's, in pixels. */
+                height?: number | null;
                 slug?: string;
                 url?: string;
+                /** @description Its sizes by name, as on `Asset`. Absent for a picture that is an address somewhere else. */
+                variants?: {
+                    [key: string]: {
+                        /**
+                         * @description The encoding the bytes at `url` are in; absent on a variant made before it was settable, which is webp.
+                         * @enum {string}
+                         */
+                        format?: "webp" | "avif" | "jpeg" | "png";
+                        height: number;
+                        /**
+                         * @description Use it as it is. Its last part ends in the size's version, so the answer is kept for a year, and a new cut has a new address. Null when the asset is private: a variant is opened through a signed link.
+                         * @example https://api.example.com/media/clx.../card/blue-vase-3f9a1c0b7d2e4f68.webp
+                         */
+                        url: string | null;
+                        width: number;
+                    };
+                };
+                /** @description The original's, in pixels. */
+                width?: number | null;
             } | null;
             /** @description Open by design — a term's metadata is operator-defined per taxonomy, for the storefront that renders it */
             metadata?: {
@@ -22432,7 +22759,13 @@ export interface components {
             id: string;
             isSystem: boolean;
             key: string;
+            /** @description `name` in the request's language while it is the one a system role was made with; a name an operator wrote, as it is. Show this, and edit `name`. */
+            label?: string;
+            /** @description The message of `label`; null for a name an operator wrote. */
+            labelKey?: string | null;
             level: number;
+            /** @description `description`, by the same rule. */
+            localizedDescription?: string | null;
             name: string;
             sortOrder: number;
             userCount: number;
@@ -23135,6 +23468,9 @@ export interface components {
                 expiresAt: string | null;
                 id: string;
                 key: string;
+                /** @description The role's `label`, as `GET /admin/roles` says it. */
+                label?: string;
+                labelKey?: string | null;
                 level: number;
                 name: string;
             }[];
@@ -23815,6 +24151,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The same actions in the same order, each with the name a row gives it in the request's language. */
+                        actionLabels: {
+                            /** @example user.deactivate */
+                            action: string;
+                            /** @example User deactivate */
+                            actionLabel: string;
+                            /** @example kernel_audit.user.deactivate */
+                            actionLabelKey: string | null;
+                        }[];
                         /** @description Every action this instance records, as `action` filters it. A row names its own in `actionLabel`. */
                         actions: string[];
                         /** @description The kinds of record the kernel files an entry against, as `targetType` filters them. A module may use one more of its own. */
@@ -24292,7 +24637,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description Every adapter this instance has, of the asked purpose or of all three. */
+                        adapters: components["schemas"]["AutomationAdapter"][];
                         providers: components["schemas"]["AutomationProvider"][];
+                        /** @description The currency of `pricePerMillionMinor`, and of the cost of every call from now on (the setting `automation_usage_currency`). */
+                        usageCurrency: string;
                     };
                 };
             };
@@ -24574,6 +24923,79 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
+    verifyAutomationProvider: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
+                "X-Organization"?: components["parameters"]["ActingOrganization"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Whether this try was charged for, as far as the vendor said. */
+                        billed: boolean;
+                        /**
+                         * @description What stopped it before the vendor was called; null when it was called.
+                         * @enum {string|null}
+                         */
+                        blockedBy: "no_provider" | "credentials_missing" | "settings_missing" | "feature_off" | "rate_limited" | null;
+                        /** @description What finds the log line of a try that failed at the vendor. */
+                        correlationId: string | null;
+                        /** @description The same in words, in the request's language. Never the vendor's own. */
+                        error: string | null;
+                        ok: boolean;
+                        /**
+                         * @description What went wrong at the vendor; null when nothing did, or it was not called.
+                         * @enum {string|null}
+                         */
+                        reason: "auth" | "connection" | "timeout" | "refused" | "rate_limited" | "unavailable" | "unusable_answer" | "unknown" | null;
+                    };
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
     getSuggestionQuality: {
         parameters: {
             query?: never;
@@ -24599,11 +25021,23 @@ export interface operations {
                             accepted: number;
                             actionKey: string;
                             calls: number;
-                            /** @description Total spend over the answers kept (accepted + edited); null with none. */
+                            /** @description `costMinorTotal` over the answers kept (accepted + edited) in the currencies it counts; null with none. */
                             costMinorPerKept: number | null;
+                            /** @description `costs` converted into `currencyCode` at today's rates, without `leftOutCurrencies`. */
                             costMinorTotal: number;
+                            /** @description What the ledger recorded, one entry per currency. Nothing converted. */
+                            costs: {
+                                /** @description Over the answers kept (accepted + edited) among the calls priced in this currency; null with none. */
+                                costMinorPerKept: number | null;
+                                costMinorTotal: number;
+                                currencyCode: string;
+                            }[];
+                            /** @description The currency of `costMinorTotal` and `costMinorPerKept`: the one the instance reports spend in. */
+                            currencyCode: string;
                             discarded: number;
                             edited: number;
+                            /** @description Currencies with no rate into `currencyCode`: in `costs`, in neither figure above. */
+                            leftOutCurrencies: string[];
                             meanEditedSimilarity: number | null;
                             /** @description Answers nobody acted on. Counted out loud, never inferred as discards. */
                             unknown: number;
@@ -24678,13 +25112,21 @@ export interface operations {
                     "application/json": {
                         /** @description Every audience a broadcast can be sent to on this instance: the ones its composed modules declare. */
                         availableAudiences: {
+                            /** @description In the request's language. */
                             description: string;
+                            /** @description The message `description` came from; null when it is a literal. */
+                            descriptionKey: string | null;
                             key: string;
+                            /** @description In the request's language. */
                             label: string;
+                            /** @description The message `label` came from; null when it is a literal. */
+                            labelKey: string | null;
                             /** @description The values a parameter can take, by the parameter's name, with a label in the request's language: `provider` of `with_identity` is the identity providers composed here. A parameter not named takes what `description` says. */
                             paramOptions: {
                                 [key: string]: {
                                     label: string;
+                                    /** @description The message `label` came from. */
+                                    labelKey?: string;
                                     value: string;
                                 }[];
                             };
@@ -26253,6 +26695,12 @@ export interface operations {
                             createdAt?: string;
                             entryId?: string | null;
                             entryTitle?: string | null;
+                            /** @description The form the case's type names today (`config.case.formSlug`): a case keeps none of its own. Null when the type names none, or one of another organisation. */
+                            form?: {
+                                id: string;
+                                slug: string;
+                                title: string;
+                            } | null;
                             id?: string;
                             ownerEmail?: string | null;
                             status?: string;
@@ -26421,6 +26869,12 @@ export interface operations {
                         editableByCustomer?: boolean;
                         entryId?: string | null;
                         entryTitle?: string | null;
+                        /** @description The form the case's type names today (`config.case.formSlug`): a case keeps none of its own. Null when the type names none, or one of another organisation. */
+                        form?: {
+                            id: string;
+                            slug: string;
+                            title: string;
+                        } | null;
                         id?: string;
                         labels?: components["schemas"]["RecordLabel"][];
                         ownerEmail?: string | null;
@@ -26633,7 +27087,10 @@ export interface operations {
     };
     downloadCaseDocument: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The `token` the download-token operation of this document answered. Needed: without one the answer is 400 `case.download_token_required`. */
+                token?: string;
+            };
             header?: {
                 /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
@@ -32392,6 +32849,8 @@ export interface operations {
                             eligible: boolean;
                             freeShipping: boolean;
                             giftProductIds: string[];
+                            /** @description `reasonKey`'s sentence, in the request's language. Present when `reasonKey` is. */
+                            reason?: string;
                             reasonKey?: string;
                             /** @description Open by design — the parameters of `reasonKey`'s message, which differ per reason and are only interpolated, never interpreted */
                             reasonParams?: {
@@ -36252,6 +36711,7 @@ export interface operations {
                 status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
                 isTemplate?: boolean;
                 locale?: string;
+                /** @description Words of an entry, the best match first. Searches every language, each by its own rules; with `locale`, that one. Two translations of one entry are two rows. */
                 q?: string;
                 /** @description `only`: soft-deleted entries only (the trash); `include`: live and deleted together. Absent, deleted entries are not listed. Requires `content.*.destroy`. */
                 deleted?: "only" | "include";
@@ -39079,6 +39539,84 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
+    getEntryTerms: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
+                "X-Organization"?: components["parameters"]["ActingOrganization"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description True when the entry has terms of a vocabulary whose field the caller may not read: they are left out here, and a `PUT` of this list would remove them. */
+                        hasWithheld: boolean;
+                        /** @description The ids of `terms`, as `PUT` takes them. */
+                        termIds: string[];
+                        terms: {
+                            depth: number;
+                            /** @description The name in the request's language. */
+                            displayName: string;
+                            id: string;
+                            isActive: boolean;
+                            /** @description As it was written. `q` searches this and the slug. */
+                            name: string;
+                            parentId: string | null;
+                            slug: string;
+                            /** @description The vocabulary it belongs to: two terms of one name are told apart by it. */
+                            taxonomy: {
+                                id: string;
+                                isActive: boolean;
+                                key: string;
+                                name: string;
+                            };
+                        }[];
+                    };
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
     setEntryTerms: {
         parameters: {
             query?: never;
@@ -41302,6 +41840,8 @@ export interface operations {
                             label?: string;
                             labelKey?: string | null;
                             mayIncludePersonal?: boolean;
+                            /** @description The `resource` of the saved views whose filters this exporter takes (`savedViewId` on the request), as `GET /admin/saved-views?resource=` names it. Null: it takes none. */
+                            savedViewResource?: string | null;
                         }[];
                     };
                 };
@@ -41364,6 +41904,11 @@ export interface operations {
                 content: {
                     "application/json": {
                         job?: {
+                            /**
+                             * @description How an import was applied, as its result records it (`importResult.mode`). Null on an export, before the apply has ended, and where the apply broke off without a result.
+                             * @enum {string|null}
+                             */
+                            applyMode?: "all_or_nothing" | "best_effort" | null;
                             columnKeys?: string[];
                             /** Format: date-time */
                             createdAt?: string;
@@ -41547,6 +42092,11 @@ export interface operations {
                 content: {
                     "application/json": {
                         jobs?: {
+                            /**
+                             * @description How an import was applied, as its result records it (`importResult.mode`). Null on an export, before the apply has ended, and where the apply broke off without a result.
+                             * @enum {string|null}
+                             */
+                            applyMode?: "all_or_nothing" | "best_effort" | null;
                             columnKeys?: string[];
                             /** Format: date-time */
                             createdAt?: string;
@@ -41647,6 +42197,11 @@ export interface operations {
                 content: {
                     "application/json": {
                         job?: {
+                            /**
+                             * @description How an import was applied, as its result records it (`importResult.mode`). Null on an export, before the apply has ended, and where the apply broke off without a result.
+                             * @enum {string|null}
+                             */
+                            applyMode?: "all_or_nothing" | "best_effort" | null;
                             columnKeys?: string[];
                             /** Format: date-time */
                             createdAt?: string;
@@ -43940,6 +44495,8 @@ export interface operations {
                 createdFrom?: string;
                 /** @description Only rows whose `createdAt` is strictly before this instant. ISO 8601 date or date-time; a date alone is UTC midnight. **Exclusive**, so `createdTo=2026-08-25` ends at the close of 24 August. Half-open ranges tile: two adjacent ranges cover everything once and nothing twice. */
                 createdTo?: string;
+                /** @description Only the form with this slug, exactly as written. One nobody has, or another organisation's, is an empty page. */
+                slug?: string;
                 /** @description Only the records carrying the label with this key. A label that does not exist matches nothing; one kept for other operators narrows as any other. */
                 label?: string;
                 /** @description 1-based page number. */
@@ -45500,7 +46057,7 @@ export interface operations {
                             organizationId: string;
                             /** @description How far the caller has read, in `seq` (`POST …/receipts`); 0 before they have. */
                             readSeq: number;
-                            /** @description What the requester was called when they wrote. */
+                            /** @description What to call the requester, the panel's `requester.name`: the name they gave when they wrote, else the one their site gave for them, else, for an operator of the instance, their account's. Null: none of these, or an account's that the caller may not read. */
                             requesterName: string | null;
                             /** @description The chat session that has not ended, or null: at most one per conversation. */
                             session: {
@@ -50272,7 +50829,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    /** @description The replacement text. Trimmed, then held to at most 1,000 characters, to the `en` base's placeholders exactly, and to no markup unless the base has it. */
+                    /** @description The replacement text, at most 1,000 characters, trimmed. Held to the `en` base's placeholders exactly, and to no markup unless the base has it. */
                     message: string;
                 };
             };
@@ -50724,6 +51281,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The languages that are on, in their stored order: what a record can be translated into. Empty for whoever may translate neither a record nor a system message. Which others there are, and switching one on, are `GET` and `PUT /admin/i18n/locales`, for `locales:manage`. */
+                        locales: {
+                            code: string;
+                            /** @description The language a record falls back to. */
+                            default: boolean;
+                            /** @enum {string} */
+                            direction: "ltr" | "rtl";
+                            /** @description The language's name in English. */
+                            name: string;
+                            /** @description The language's own name. */
+                            nativeName: string;
+                        }[];
                         types: {
                             entityType: string;
                             fields: {
@@ -51134,6 +51703,8 @@ export interface operations {
                                 label?: string;
                                 labelKey?: string | null;
                                 readOnly?: boolean;
+                                /** @description Whether a file without this column is refused. It is about the column, not its cells: a blank cell is each row's own matter. A column the importer adds for `columnParams`, or for the instance's own fields, is not listed here and its template has it. */
+                                required?: boolean;
                                 type?: string;
                             }[];
                             description?: string;
@@ -51141,6 +51712,8 @@ export interface operations {
                             key?: string;
                             label?: string;
                             labelKey?: string | null;
+                            /** @description True when a file needs only one of `matchColumns`, whichever; none of them is then `required` by itself. False: it needs them all. */
+                            matchAnyOf?: boolean;
                             matchColumns?: string[];
                         }[];
                     };
@@ -53187,6 +53760,15 @@ export interface operations {
             };
             /** @description Standard error envelope returned by every failing request. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -62991,6 +63573,10 @@ export interface operations {
                     isInitial?: boolean;
                     isTerminal?: boolean;
                     key: string;
+                    /** @description Ignored: what the read says of the row, taken so that it can be sent back whole. */
+                    label?: string | null;
+                    /** @description Ignored: what the read says of the row, taken so that it can be sent back whole. */
+                    labelKey?: string | null;
                     name: string;
                     nameKey?: string | null;
                     paid?: boolean;
@@ -63162,6 +63748,10 @@ export interface operations {
                     guardKeys?: string[];
                     key: string;
                     label: string;
+                    /** @description Ignored: what the read says of the row, taken so that it can be sent back whole. */
+                    labelKey?: string | null;
+                    /** @description Ignored: what the read says of the row, taken so that it can be sent back whole. */
+                    localizedLabel?: string | null;
                     postEffectKeys?: string[];
                     preEffectKeys?: string[];
                     requiredCapability?: string | null;
@@ -65672,6 +66262,10 @@ export interface operations {
                         availableMoves: {
                             key: string;
                             label: string;
+                            /** @description The message of `localizedLabel`; null for a label an operator wrote. */
+                            labelKey: string | null;
+                            /** @description `label` in the request's language while it is the one the move came with; a label an operator wrote, as it is. */
+                            localizedLabel: string;
                             status: string;
                         }[];
                         labels?: components["schemas"]["RecordLabel"][];
@@ -68879,6 +69473,8 @@ export interface operations {
                                 /** @enum {string} */
                                 type: "text" | "multiline" | "url" | "boolean";
                             }[] | null;
+                            /** @description Whether an order's refund is asked of this provider. False: a person gives the money back and records it. `offline` takes the refund and moves no money: a person does. */
+                            supportsRefund: boolean;
                         }[];
                         /** @description Total rows matching the query, across all pages — not the length of this page. */
                         total: number;
@@ -69922,6 +70518,9 @@ export interface operations {
                             /** @description The grant in THIS role that covers the permission, or null if none does. */
                             coversVia: string | null;
                             key: string;
+                            /** @description The role's `label`, as `GET /admin/roles` says it. */
+                            label?: string;
+                            labelKey?: string | null;
                             level: number;
                             name: string;
                         }[];
@@ -73120,6 +73719,8 @@ export interface operations {
                             } | null;
                             model: string;
                             owner: string;
+                            /** @description The setting `windowDays` is read from (`GET /admin/settings/`); null where the period is fixed in code, or nothing purges the table. */
+                            settingKey: string | null;
                             windowDays: number | null;
                         }[];
                     };
@@ -74828,7 +75429,10 @@ export interface operations {
                             escalationMinutes: number[];
                             failClosedOnStoreOutage?: boolean;
                             key: string;
+                            /** @description In the request's language. */
                             label: string;
+                            /** @description The message `label` came from. */
+                            labelKey: string;
                             threshold: number;
                             windowMinutes: number;
                         }[];
@@ -81130,6 +81734,9 @@ export interface operations {
                     "application/json": {
                         actions: {
                             action: string;
+                            /** @description The action's name in the request's language, as the audit log's rows give it. */
+                            actionLabel: string;
+                            actionLabelKey: string | null;
                             /** Format: date-time */
                             at: string;
                             id: string;
@@ -91605,10 +92212,7 @@ export interface operations {
                         brands: {
                             /** @description The brand's entry id: what `?brand=` on `/catalog/products` takes. */
                             id: string;
-                            logo: {
-                                alt?: string;
-                                url: string;
-                            } | null;
+                            logo: components["schemas"]["ProductImage"];
                             slug: string;
                             title: string;
                         }[];
@@ -91718,10 +92322,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         collections: {
-                            cover: {
-                                alt?: string;
-                                url: string;
-                            } | null;
+                            cover: components["schemas"]["ProductImage"];
                             excerpt: string | null;
                             /** @description The collection's entry id: what `?collectionId=` on `/catalog/products` takes. */
                             id: string;
@@ -97943,7 +98544,10 @@ export interface operations {
     };
     uploadMyCaseDocument: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Which paper it is: the `type` of an entry of the case's checklist, such as `identity`. `other` when it is left out. */
+                type?: string;
+            };
             header?: {
                 /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
@@ -98101,7 +98705,10 @@ export interface operations {
     };
     downloadMyCaseDocument: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The `token` the download-token operation of this document answered. Needed: without one the answer is 400 `case.download_token_required`. */
+                token?: string;
+            };
             header?: {
                 /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
@@ -105947,10 +106554,7 @@ export interface operations {
                     "application/json": {
                         items: {
                             email: string | null;
-                            image: {
-                                alt?: string;
-                                url: string;
-                            } | null;
+                            image: components["schemas"]["ProductImage"];
                             /** Format: date-time */
                             joinedAt: string;
                             /** Format: date-time */
@@ -107005,6 +107609,54 @@ export interface operations {
             path: {
                 assetId: string;
                 variant: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The asset's bytes, under its own type. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+            /** @description Default Response */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    streamNamedMediaVariant: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                assetId: string;
+                variant: string;
+                /**
+                 * @description The picture's name and the size's version. Any other text answers the same bytes, and is asked about again each time.
+                 * @example blue-vase-3f9a1c0b7d2e4f68.webp
+                 */
+                name: string;
             };
             cookie?: never;
         };

@@ -2,5 +2,5 @@
 import type { Operation } from "../../operations.ts";
 
 export const listFeatures = {"id":"listFeatures","method":"GET","path":"/admin/features/","access":{"kind":"permission","permission":"features.list"}} as const satisfies Operation;
-export const setFeatures = {"id":"setFeatures","method":"PUT","path":"/admin/features/","access":{"kind":"permission","permission":"features.config"}} as const satisfies Operation;
-export const updateFeature = {"id":"updateFeature","method":"PATCH","path":"/admin/features/{key}","access":{"kind":"permission","permission":"features.config"}} as const satisfies Operation;
+export const setFeatures = {"id":"setFeatures","method":"PUT","path":"/admin/features/","access":{"kind":"permission","permission":"features.config"},"instanceOnly":"all_orgs"} as const satisfies Operation;
+export const updateFeature = {"id":"updateFeature","method":"PATCH","path":"/admin/features/{key}","access":{"kind":"permission","permission":"features.config"},"instanceOnly":"all_orgs"} as const satisfies Operation;

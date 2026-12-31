@@ -5,7 +5,6 @@ import * as React from "react";
 
 import { useToast } from "@/components/ui/toast";
 
-import { sharedOperations } from "@/config/backend";
 import { localSections, navSections } from "@/config/navigation";
 import { navigationIcons } from "@/config/navigation-icons";
 import { useSession } from "@/lib/api/react/SessionProvider";
@@ -77,7 +76,6 @@ export function ShellNavigation({ children }: { children: React.ReactNode }) {
       status={status}
       retry={retry}
       pin={session === null ? undefined : pin}
-      shared={sharedOperations}
     >
       {children}
     </NavigationProvider>

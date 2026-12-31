@@ -15,7 +15,7 @@ import { useSession } from "@/lib/api/react/SessionProvider";
 import { useStepUpGate } from "@/lib/api/react/step-up";
 import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
 import { formatMoney, formatNumber } from "@/lib/format";
-import { useSharedScreen } from "@/lib/navigation/NavigationProvider";
+import { useReadOnlyScreen } from "@/lib/navigation/NavigationProvider";
 import { usePersonHref } from "@/lib/navigation/usePersonHref";
 
 import type {
@@ -131,8 +131,8 @@ export function PageProvider({
   const [leavingFrom, setLeavingFrom] = React.useState<string | null>(null);
   const leaving = leavingFrom !== null && leavingFrom === pathname;
   const queryClient = useQueryClient();
-  const { offers, signOut } = useSession();
-  const shared = useSharedScreen(config.nav);
+  const { offers, elsewhere, signOut } = useSession();
+  const readOnly = useReadOnlyScreen(config.nav);
   const person = usePersonHref();
   const { switchLocale } = useSwitchLocale();
   /** The keys of the attempts nobody has heard the end of, by what they ask. */
@@ -236,10 +236,9 @@ export function PageProvider({
       },
       signOut: () => void signOut(),
     },
-    offered: (operation) =>
-      !operation || (offers(operation) !== "no" && !shared.refuses(operation)),
-    readOnly: shared.readOnly,
-    runElsewhere: (operation) => operation !== undefined && shared.refuses(operation),
+    offered: (operation) => !operation || offers(operation) !== "no",
+    readOnly,
+    runElsewhere: (operation) => operation !== undefined && elsewhere(operation),
     hrefOf: (action, subject) => {
       const elsewhere = binding.actions?.[action.id]?.href;
       if (elsewhere) return elsewhere(subject?.record, params, { person });

@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { actingWorkspace } from "@/lib/workspace/resolve";
 import { useWorkspace } from "@/lib/workspace/WorkspaceProvider";
 import { isAppError } from "../app-error";
-import { offerOf, type Offer, type Operation } from "../operations";
+import { offerOf, runElsewhere, type Offer, type Operation } from "../operations";
 import { can, canAll, canAny, type Access, type Session } from "../session/capabilities";
 import { signOut as signOutAndLeave } from "./session-refresh";
 import { useSessionSeed } from "./session-seed";
@@ -30,6 +30,8 @@ interface SessionContextValue {
   canAny: (capabilities: readonly string[]) => boolean;
   /** Whether to draw the control that calls this operation. */
   offers: (operation: Operation) => Offer;
+  /** Whether it is refused for the organisation they act in, and not for what they hold. */
+  elsewhere: (operation: Operation) => boolean;
   signOut: () => Promise<void>;
   /** The id of the workspace the operator acts in, as records carry it, where the backend says it. */
   workspaceId: string | null;
@@ -140,6 +142,7 @@ export function SessionProvider({
       canAll: (capabilities) => canAll(session, capabilities),
       canAny: (capabilities) => canAny(session, capabilities),
       offers: (operation) => offerOf(operation, access, experimental),
+      elsewhere: (operation) => runElsewhere(operation, access),
       workspaceId: access?.workspaceId ?? null,
       signOut,
     }),

@@ -114,6 +114,8 @@ export interface Access {
   workspace: string | null;
   /** The id its records carry, which is not the name a request gives it. */
   workspaceId?: string | null;
+  /** Whether it is the instance's own. Left out where the backend does not say. */
+  atRoot?: boolean;
   /** The coarse vocabulary. What navigation and `can()` compare. */
   capabilities: readonly string[];
   /** The fine one, which operations name. Compared by `covers()`, never by equality. */
@@ -127,6 +129,7 @@ export function readAccess(body: unknown): Access | null {
   return {
     workspace: asString(asRecord(record.organization)?.key),
     workspaceId: asString(asRecord(record.organization)?.id),
+    ...rootOf(asRecord(record.organization)?.isRoot),
     capabilities: strings(record.capabilities),
     permissions: strings(record.permissions),
   };
@@ -139,6 +142,7 @@ export function restoreAccess(value: unknown): Access | null {
   return {
     workspace: asString(record.workspace),
     workspaceId: asString(record.workspaceId),
+    ...rootOf(record.atRoot),
     capabilities: strings(record.capabilities),
     permissions: strings(record.permissions),
   };
@@ -161,6 +165,8 @@ export function readWorkspaces(body: unknown): readonly Workspace[] | null {
       return id ? [{ id, name: asString(entry?.name) ?? id }] : [];
     });
 }
+
+const rootOf = (value: unknown) => (typeof value === "boolean" ? { atRoot: value } : {});
 
 const strings = (value: unknown): readonly string[] =>
   Object.freeze([
