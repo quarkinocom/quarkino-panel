@@ -187,10 +187,10 @@ test("the command palette opens from anywhere and reaches a screen", async ({ pa
   const palette = page.getByRole("combobox");
   await expect(palette).toBeFocused();
 
-  await palette.fill("Catalogue");
+  await palette.fill("Upload policies");
   await page.keyboard.press("Enter");
 
-  await expect(page).toHaveURL(/\/catalog(\?|$)/);
+  await expect(page).toHaveURL(/\/system\/upload-policies(\?|$)/);
 });
 
 /**
