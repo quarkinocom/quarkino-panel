@@ -5,7 +5,7 @@ import * as React from "react";
 
 import { useToast } from "@/components/ui/toast";
 
-import { localSections, navSections } from "@/config/navigation";
+import { navSections } from "@/config/navigation";
 import { navigationIcons } from "@/config/navigation-icons";
 import { useSession } from "@/lib/api/react/SessionProvider";
 import { isAppError } from "@/lib/api/app-error";
@@ -49,12 +49,8 @@ export function ShellNavigation({ children }: { children: React.ReactNode }) {
     [navigation],
   );
   const quickCreate = React.useMemo(() => quickCreateFrom(navigation), [navigation]);
-  // Until the server's menu is here, the sidebar draws skeleton rows and
-  // nothing else: the panel's own pages alone would be a menu of one wrong entry.
-  const sections = React.useMemo(
-    () => (session === null ? navSections : navigation ? [...served, ...localSections] : NONE),
-    [session, served, navigation],
-  );
+  // Until the server's menu is here, the sidebar draws skeleton rows and nothing else.
+  const sections = session === null ? navSections : served;
 
   // A tree already here outlives a refresh that failed: yesterday's menu still
   // opens doors, and the count in it is a minute old rather than gone.
