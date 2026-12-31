@@ -8,7 +8,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { TaxScreen } from "../../src/screens/tax/TaxScreen.tsx";
-import { renderScreen } from "../support/screen.tsx";
+import { renderScreen, steppingUp } from "../support/screen.tsx";
 
 const as = { permissions: ["tax.*"] };
 const hub = <TaxScreen view="hub" />;
@@ -394,8 +394,9 @@ test("the check opens on the customer it was reached from", async () => {
   assert.equal(asked.query?.userId, "usr_negar");
 });
 
-test("a number's form is checked, and nothing is saved", async () => {
-  renderScreen(customer("usr_negar"), asStaff);
+test("a number's form is checked, a fresh factor given where it is asked, and nothing is saved", async () => {
+  const { ui, answer } = steppingUp(customer("usr_negar"));
+  const { sent } = renderScreen(ui, { ...asStaff, answer });
   await screen.findByText("Number: form only");
   const menu = screen
     .getAllByRole("button")
@@ -409,6 +410,7 @@ test("a number's form is checked, and nothing is saved", async () => {
   fireEvent.submit(dialog.querySelector("form")!);
   assert.ok(await within(dialog).findByText("Valid"));
   assert.ok(within(dialog).getByText(/^Nothing is stored/));
+  assert.equal(writes(sent).length, 2);
 });
 
 test("the exemption is held for one who may not confirm tax details, and sent back as it is", async () => {

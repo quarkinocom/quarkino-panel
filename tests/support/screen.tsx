@@ -23,6 +23,7 @@ import { createScreenFixtures } from "../../src/lib/api/fixtures/screens.ts";
 import { ApiProvider } from "../../src/lib/api/react/ApiProvider.tsx";
 import { SessionProvider } from "../../src/lib/api/react/SessionProvider.tsx";
 import { SessionSeedProvider } from "../../src/lib/api/react/session-seed.tsx";
+import { StepUpGateProvider } from "../../src/lib/api/react/step-up.ts";
 import type { Session } from "../../src/lib/api/session/capabilities.ts";
 import {
   ApiClient,
@@ -70,6 +71,31 @@ export const refusal = (status: number, code: string, message = "Refused."): Raw
   status,
   body: { error: { code, message } },
 });
+
+/**
+ * A backend whose first write asks for a fresh factor, and an operator who gives it:
+ * `ask` is what the dialog would do, which this stands in for.
+ */
+export function steppingUp(ui: React.ReactNode, ask: () => void = () => {}) {
+  let proven = false;
+  const gate = {
+    adapter: {
+      factor: "password" as const,
+      required: (error: unknown) => (error as { code?: string }).code === "STEP_UP_REQUIRED",
+      exchange: async () => ({ granted: true as const }),
+    },
+    ask: async () => {
+      ask();
+      proven = true;
+      return true;
+    },
+  };
+  return {
+    ui: <StepUpGateProvider value={gate}>{ui}</StepUpGateProvider>,
+    answer: ({ method }: RequestSpec) =>
+      method === "GET" || proven ? null : refusal(403, "STEP_UP_REQUIRED", "Prove it again."),
+  };
+}
 
 export function renderScreen(ui: React.ReactNode, options: ScreenOptions = {}) {
   const {

@@ -15,6 +15,7 @@ import {
   uploadHelpdeskConversationAttachment,
 } from "@/lib/api/generated/quarkino-operations";
 import { useApi } from "@/lib/api/react/hooks";
+import { useStepUpRun } from "@/lib/api/react/step-up";
 import type { Answer } from "@/lib/api/shapes";
 import { cn } from "@/lib/cn";
 import { PageIcon } from "@/lib/pages/icons";
@@ -52,6 +53,7 @@ export function Composer({
   const { offered, perform, reading } = usePage();
   const { words } = reading;
   const api = useApi();
+  const withStepUp = useStepUpRun();
   const toast = useToast();
   const draft = useDraft(id);
   const [sending, setSending] = React.useState(false);
@@ -88,11 +90,13 @@ export function Composer({
         const body = new FormData();
         body.append("file", file);
         try {
-          const answer = await api.request<Answer<"uploadHelpdeskConversationAttachment">>({
-            method: uploadHelpdeskConversationAttachment.method,
-            path: fillPath(uploadHelpdeskConversationAttachment.path, { id }),
-            body,
-          });
+          const answer = await withStepUp(() =>
+            api.request<Answer<"uploadHelpdeskConversationAttachment">>({
+              method: uploadHelpdeskConversationAttachment.method,
+              path: fillPath(uploadHelpdeskConversationAttachment.path, { id }),
+              body,
+            }),
+          );
           settle({
             id: answer.id,
             name: answer.name,

@@ -108,8 +108,15 @@ export const useStepUpGate = (): StepUpGate | null => React.useContext(StepUpCon
  *
  * Cancelling fails the action with the error that asked, so the screen's own
  * failure path runs and nothing it holds is thrown away.
+ *
+ * `beforeAsk` runs right before the dialog opens, for an action holding
+ * something that would cover it, like a tab opened in the click.
  */
-export async function runWithStepUp<T>(run: () => Promise<T>, gate: StepUpGate | null): Promise<T> {
+export async function runWithStepUp<T>(
+  run: () => Promise<T>,
+  gate: StepUpGate | null,
+  beforeAsk?: () => void,
+): Promise<T> {
   if (!gate) return run();
   let reason: StepUpReason = "required";
   for (let round = 0; ; round++) {
@@ -117,8 +124,19 @@ export async function runWithStepUp<T>(run: () => Promise<T>, gate: StepUpGate |
       return await run();
     } catch (error) {
       if (round >= 2 || !gate.adapter.required(error)) throw error;
+      beforeAsk?.();
       if (!(await gate.ask(reason))) throw error;
       reason = "expired";
     }
   }
+}
+
+/**
+ * The same for a write an operator pressed for that is no `useApiMutation`, because
+ * its answer may not be kept or it goes out several at once. A write nobody pressed
+ * for, like a heartbeat, does not use it: a dialog out of nowhere is no answer.
+ */
+export function useStepUpRun(): <T>(run: () => Promise<T>, beforeAsk?: () => void) => Promise<T> {
+  const gate = useStepUpGate();
+  return React.useCallback((run, beforeAsk) => runWithStepUp(run, gate, beforeAsk), [gate]);
 }

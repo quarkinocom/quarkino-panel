@@ -112,6 +112,14 @@ export const sizeOf = (
 export const writtenIn = (text: Readonly<Record<string, string>>): string[] =>
   Object.keys(text).filter((code) => text[code]!.trim() !== "");
 
+/** An empty tab for a file still to come, or `null` where the browser blocks it. */
+export function blankTab(): Window | null {
+  const tab = window.open("", "_blank");
+  // `noopener` would leave nothing to point at the file, so the tab is cut off here.
+  if (tab) tab.opener = null;
+  return tab;
+}
+
 /**
  * Where a private file's link is opened.
  *

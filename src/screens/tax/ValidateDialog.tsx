@@ -7,6 +7,7 @@ import { Heading, HeadingLevelProvider } from "@/components/ui/heading-level";
 import { Modal, ModalBody } from "@/components/ui/modal";
 import { validateVatId } from "@/lib/api/generated/quarkino-operations";
 import { useApi } from "@/lib/api/react/hooks";
+import { useStepUpRun } from "@/lib/api/react/step-up";
 import type { Answer } from "@/lib/api/shapes";
 import type { CustomDialogProps } from "@/lib/pages/binding";
 import { Cell } from "@/lib/pages/cells";
@@ -25,6 +26,7 @@ export function ValidateDialog({ onClose }: CustomDialogProps) {
   const { words } = reading;
   const tPages = useTranslations("pages");
   const api = useApi();
+  const withStepUp = useStepUpRun();
   const [result, setResult] = React.useState<Result | null>(null);
   const dialog = config.dialogs.validate!;
   return (
@@ -44,11 +46,13 @@ export function ValidateDialog({ onClose }: CustomDialogProps) {
           onSubmit={async ({ vatId }) => {
             setResult(null);
             setResult(
-              await api.request<Result>({
-                method: validateVatId.method,
-                path: validateVatId.path,
-                body: { vatId: String(vatId).trim() },
-              }),
+              await withStepUp(() =>
+                api.request<Result>({
+                  method: validateVatId.method,
+                  path: validateVatId.path,
+                  body: { vatId: String(vatId).trim() },
+                }),
+              ),
             );
           }}
         />

@@ -7,11 +7,12 @@ import { isAppError } from "@/lib/api/app-error";
 import { mintMediaPrivateLink } from "@/lib/api/generated/quarkino-operations";
 import { useBackendAddress } from "@/lib/api/react/backend-address";
 import { useApi } from "@/lib/api/react/hooks";
+import { useStepUpRun } from "@/lib/api/react/step-up";
 import type { Answer } from "@/lib/api/shapes";
 import { usePage } from "@/lib/pages/PageProvider";
 import { fillPath } from "@/lib/pages/schema";
 
-import { privateLinkHref, type Asset } from "./media";
+import { blankTab, privateLinkHref, type Asset } from "./media";
 
 /**
  * Opens a private file through a link that lasts a few minutes.
@@ -32,6 +33,7 @@ export function OpenPrivately({
   label?: string;
 }) {
   const api = useApi();
+  const withStepUp = useStepUpRun();
   const backend = useBackendAddress();
   const { offered, reading } = usePage();
   const { words } = reading;
@@ -42,16 +44,24 @@ export function OpenPrivately({
 
   const open = async () => {
     setFailure(null);
-    const tab = window.open("", "_blank");
-    // `noopener` would leave nothing to point at the file, so the tab is cut off here.
-    if (tab) tab.opener = null;
+    let tab = blankTab();
+    let asked = false;
     setBusy(true);
     try {
-      const link = await api.request<Answer<"mintMediaPrivateLink">>({
-        method: mintMediaPrivateLink.method,
-        path: fillPath(mintMediaPrivateLink.path, { id: asset.id }),
-        body: {},
-      });
+      const link = await withStepUp(
+        () =>
+          api.request<Answer<"mintMediaPrivateLink">>({
+            method: mintMediaPrivateLink.method,
+            path: fillPath(mintMediaPrivateLink.path, { id: asset.id }),
+            body: {},
+          }),
+        () => {
+          // An empty tab in front of the panel would hide the question.
+          tab?.close();
+          asked = true;
+        },
+      );
+      if (asked) tab = blankTab();
       const href = privateLinkHref(link.url, backend, window.location.origin);
       if (!tab || !href) {
         tab?.close();

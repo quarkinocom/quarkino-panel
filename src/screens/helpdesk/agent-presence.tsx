@@ -21,6 +21,7 @@ import {
   putHelpdeskMeStatus,
 } from "@/lib/api/generated/quarkino-operations";
 import { useApi, useDetail } from "@/lib/api/react/hooks";
+import { useStepUpRun } from "@/lib/api/react/step-up";
 import type { Answer } from "@/lib/api/shapes";
 import { cn } from "@/lib/cn";
 
@@ -98,6 +99,7 @@ export function PresenceDot() {
 function StatusChoice() {
   const t = useTranslations("agent-status");
   const api = useApi();
+  const withStepUp = useStepUpRun();
   const toast = useToast();
   const standing = useStanding();
   const [setting, setSetting] = React.useState<Status | null>(null);
@@ -108,11 +110,13 @@ function StatusChoice() {
   const change = async (next: Status) => {
     setSetting(next);
     try {
-      await api.request({
-        method: putHelpdeskMeStatus.method,
-        path: putHelpdeskMeStatus.path,
-        body: { status: next },
-      });
+      await withStepUp(() =>
+        api.request({
+          method: putHelpdeskMeStatus.method,
+          path: putHelpdeskMeStatus.path,
+          body: { status: next },
+        }),
+      );
       await refetch();
     } catch (error) {
       if (!isAppError(error)) throw error;
