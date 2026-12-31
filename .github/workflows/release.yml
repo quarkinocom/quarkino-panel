@@ -1,0 +1,204 @@
+name: Release
+
+# Cuts a release of the panel (docs/RELEASING.md). A person decides when, and
+# which version: Actions → Release → Run workflow, on `main`.
+#
+#   check    the version is one, nothing else holds it, and the merge queue
+#            tested this very commit.
+#   image    the runtime image, built once with the version in it, pushed by
+#            digest with no tag, and started.
+#   publish  the git tag and the GitHub release, then that digest tagged on
+#            GHCR. Never rebuilt.
+#
+# A run that fails half-way is run again on the same commit: what is done stays.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The version, without a v: 1.0.0-rc.1, 1.0.0"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# One at a time, and never cancelled half-way: that could leave a tag with no image.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      image: ${{ steps.names.outputs.image }}
+      core: ${{ steps.names.outputs.core }}
+      prerelease: ${{ steps.names.outputs.prerelease }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The version, and who else has it
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::A release is cut on main, not on $GITHUB_REF."; exit 1
+          fi
+          if ! [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-rc\.[1-9][0-9]*)?$ ]]; then
+            echo "::error::Not a version: write X.Y.Z or X.Y.Z-rc.N, without a v."; exit 1
+          fi
+          tagged=$(git rev-parse -q --verify "refs/tags/v$VERSION^{commit}" || true)
+          if [ -n "$tagged" ] && [ "$tagged" != "$GITHUB_SHA" ]; then
+            echo "::error::v$VERSION is on $tagged already: a version is cut once."; exit 1
+          fi
+      - name: The merge queue tested this commit
+        run: |
+          passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=merge_group&status=success" --jq .total_count)
+          if [ "$passed" -lt 1 ]; then
+            echo "::error::No green run of the merge queue on $GITHUB_SHA."; exit 1
+          fi
+      - name: Names
+        id: names
+        run: |
+          # The core the journeys walk the panel through is the one it is made for.
+          core=$(grep -oE 'default: v[0-9][0-9A-Za-z.-]*' .github/workflows/journeys.yml | head -1 | cut -d' ' -f2)
+          test -n "$core"
+          {
+            # GHCR names are lower-case; the repository's may not be.
+            echo "image=ghcr.io/${GITHUB_REPOSITORY,,}"
+            echo "core=$core"
+            case "$VERSION" in *-*) echo "prerelease=true" ;; *) echo "prerelease=false" ;; esac
+          } >> "$GITHUB_OUTPUT"
+
+  image:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      # The provenance: which workflow built this digest, and from which commit.
+      id-token: write
+      attestations: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      # No tag: nothing names it before it has been started. No provenance or
+      # SBOM in its index either, so the digest is the image's own manifest.
+      - name: Build, and push by digest
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          provenance: false
+          sbom: false
+          build-args: |
+            BUILD_VERSION=${{ inputs.version }}
+          labels: |
+            org.opencontainers.image.title=Quarkino Panel
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.version=${{ inputs.version }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=Apache-2.0
+          outputs: type=image,name=${{ needs.check.outputs.image }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha
+      - name: The image serves /signin
+        env:
+          IMAGE: ${{ needs.check.outputs.image }}@${{ steps.build.outputs.digest }}
+        run: |
+          docker run -d --name panel -e API_FIXTURES=1 "$IMAGE"
+          for _ in $(seq 1 30); do
+            if docker exec panel node -e "fetch('http://127.0.0.1:3000/signin').then(r => process.exit(r.ok || r.status === 307 ? 0 : 1)).catch(() => process.exit(1))"; then
+              echo "The image serves."; exit 0
+            fi
+            sleep 2
+          done
+          docker logs panel
+          exit 1
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-name: ${{ needs.check.outputs.image }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+          create-storage-record: false
+
+  publish:
+    needs: [check, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      IMAGE: ${{ needs.check.outputs.image }}
+      DIGEST: ${{ needs.image.outputs.digest }}
+      CORE: ${{ needs.check.outputs.core }}
+      PRERELEASE: ${{ needs.check.outputs.prerelease }}
+    steps:
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      # A version's own tag is written once. The moving ones follow stable
+      # releases alone, so nobody on `latest` is given a candidate.
+      - name: Tag the tested image
+        id: tag
+        run: |
+          have=$(skopeo inspect --format '{{.Digest}}' "docker://$IMAGE:$VERSION" 2>/dev/null || true)
+          if [ -n "$have" ]; then
+            # A run again on the same commit: the image of the first one stands.
+            revision=$(skopeo inspect --format '{{index .Labels "org.opencontainers.image.revision"}}' "docker://$IMAGE:$VERSION")
+            if [ "$revision" != "$GITHUB_SHA" ]; then
+              echo "::error::$IMAGE:$VERSION is from $revision: a release's image is never replaced."; exit 1
+            fi
+            DIGEST=$have
+          else
+            skopeo copy --preserve-digests "docker://$IMAGE@$DIGEST" "docker://$IMAGE:$VERSION"
+          fi
+          if [ "$PRERELEASE" = false ]; then
+            for tag in "${VERSION%.*}" "${VERSION%%.*}" latest; do
+              skopeo copy --preserve-digests "docker://$IMAGE@$DIGEST" "docker://$IMAGE:$tag"
+            done
+          fi
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+      - name: The git tag and the release
+        env:
+          TAGGED: ${{ steps.tag.outputs.digest }}
+        run: |
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "v$VERSION is released already."; exit 0
+          fi
+          {
+            echo "Made for Quarkino Core \`$CORE\`."
+            echo
+            echo '```'
+            echo "$IMAGE:$VERSION"
+            echo "$IMAGE@$TAGGED"
+            echo '```'
+          } > notes.md
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "v$VERSION" --notes-file notes.md --generate-notes \
+            --prerelease="$PRERELEASE"
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"

@@ -29,8 +29,8 @@ Passkeys are tied to an address as well. Before anybody registers one, set
 ## Day to day
 
 - **A new version**: redeploy the Stack. With `PANEL_IMAGE` on `main` that brings the newest build;
-  with a commit's tag, change the tag first. The old container serves until the new one is healthy.
-- **Going back**: set `PANEL_IMAGE` to the earlier commit's tag and redeploy. The panel stores
+  with a release's or a commit's tag, change the tag first. The old container serves until the new one is healthy.
+- **Going back**: set `PANEL_IMAGE` to the earlier tag and redeploy. The panel stores
   nothing, so there is no data to move.
 
 ## When something is wrong

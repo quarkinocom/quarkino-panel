@@ -41,7 +41,10 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm run build
+# What an error report calls this build: the release, or the commit. Empty is the
+# package's own version.
+ARG BUILD_VERSION=""
+RUN BUILD_VERSION="$BUILD_VERSION" npm run build
 
 # ---- runtime ----------------------------------------------------------------
 FROM node:24.19-bookworm-slim AS runtime
