@@ -434,7 +434,7 @@ test("readiness says all is well in one line, and otherwise which check is not",
               state: "down",
               checks: [
                 { name: "Database", state: "ok" },
-                { name: "Redis", state: "down", detail: "timeout" },
+                { name: "Redis", label: "Cache", state: "down", detail: "timeout" },
               ],
             }),
           ])

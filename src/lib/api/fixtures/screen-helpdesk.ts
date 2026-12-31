@@ -173,7 +173,6 @@ function held(
       assignee: null,
       isOpen: true,
       isSpam: false,
-      following: false,
       tags: [],
       unread: 0,
       readSeq: last?.seq ?? 0,
@@ -515,7 +514,7 @@ export function helpdeskAnswers(): FixtureAnswer[] {
     followUps: ticket?.number === 7 ? [{ conversationId: "cnv_invoice", number: 14 }] : [],
   });
   const opened = (one: Held): Opened => ({
-    conversation: one.conversation,
+    conversation: { ...one.conversation, following: false },
     requester: one.requester,
     ticket: one.ticket,
     session: one.session,

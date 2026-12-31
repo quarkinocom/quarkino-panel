@@ -1075,13 +1075,13 @@
     ],
     "no-terms": ["این نوشته دسته‌ای ندارد.", "This entry has no terms."],
     "retired-term": ["بازنشسته", "Retired"],
-    "terms-withheld-title": ["بعضی دسته‌ها را نمی‌بینی", "Some terms are hidden from you"],
+    "terms-withheld-title": ["بعضی دسته‌ها را نمی‌بینید", "Some terms are hidden from you"],
     "terms-withheld": [
-      "این نوشته دسته‌هایی دارد که اجازهٔ دیدنشان را نداری. با ذخیره، آن‌ها از نوشته برداشته می‌شوند.",
+      "این نوشته دسته‌هایی دارد که اجازهٔ دیدنشان را ندارید. با ذخیره، آن‌ها از نوشته برداشته می‌شوند.",
       "This entry has terms you may not see. Saving takes them off the entry."
     ],
     "terms-withheld-list": [
-      "دسته‌هایی هم هست که اجازهٔ دیدنشان را نداری.",
+      "دسته‌هایی هم هست که اجازهٔ دیدنشان را ندارید.",
       "It has other terms that you may not see."
     ],
     "address-on-site": ["نشانی در سایت", "Address on the site"],

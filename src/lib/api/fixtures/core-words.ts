@@ -14,6 +14,7 @@ const WORDED = new Set([
   "hint",
   "reason",
   "deltaLabel",
+  "displayName",
   "localizedLabel",
   "localizedDescription",
 ]);

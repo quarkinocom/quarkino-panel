@@ -233,14 +233,23 @@ const shipped = () => ({
       {
         key: "pending_payment",
         name: "Awaiting payment",
+        label: "در انتظار پرداخت",
         nameKey: "order_state.pending_payment",
         category: "PENDING",
         sortOrder: 10,
       },
-      { key: "paid", name: "Settled", nameKey: null, category: "PROCESSING", sortOrder: 20 },
+      {
+        key: "paid",
+        name: "Settled",
+        label: "Settled",
+        nameKey: null,
+        category: "PROCESSING",
+        sortOrder: 20,
+      },
       {
         key: "cancelled",
         name: "Cancelled",
+        label: "لغوشده",
         nameKey: "order_state.cancelled",
         category: "CANCELLED",
         sortOrder: 70,
@@ -250,6 +259,7 @@ const shipped = () => ({
       {
         key: "settle_payment",
         label: "Payment received",
+        localizedLabel: "تسویهٔ پرداخت",
         fromKey: "pending_payment",
         toKey: "paid",
         allowAdmin: true,

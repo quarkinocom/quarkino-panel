@@ -233,6 +233,13 @@ export const config: PageConfig = {
                   to: "dialog:vendorDelete",
                 },
                 {
+                  id: "try-the-account",
+                  label: "views.vendors.tabs.vendors.main.vendors.rowActions.try-the-account.label",
+                  icon: "play",
+                  operation: verifyAutomationProvider,
+                  to: "dialog:vendorTry",
+                },
+                {
                   id: "switch-on",
                   label: "views.vendors.tabs.vendors.main.vendors.rowActions.switch-on.label",
                   icon: "play",

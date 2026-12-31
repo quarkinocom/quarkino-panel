@@ -272,7 +272,11 @@
     "view-not-taken": ["این فهرست نمای ذخیره‌شده نمی‌گیرد.", "This list takes no saved view."],
     "f-mode": ["شیوهٔ اعمال", "How it was applied"],
     "mode-all_or_nothing": ["همه یا هیچ", "All or nothing"],
-    "mode-best_effort": ["هر ردیفی که درست بود", "Each row that was right"]
+    "mode-best_effort": ["هر ردیفی که درست بود", "Each row that was right"],
+    "pick-list-first-view": [
+      "اول یک فهرست انتخاب کنید؛ نماهای ذخیره‌شده‌اش اینجا می‌آید.",
+      "Choose a list first; its saved views appear here."
+    ]
   },
   "ids": {},
   "kinds": [],

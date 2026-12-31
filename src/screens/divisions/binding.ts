@@ -124,7 +124,7 @@ const names: TableBlockBinding<PlaceNamed> = {
   kind: "table",
   operation: getDivision,
   pick: ({ division: { id, translations } }: Answer<"getDivision">) =>
-    Object.entries(translations).map(([locale, name]) => ({ id, locale, name })),
+    Object.entries(translations ?? {}).map(([locale, name]) => ({ id, locale, name })),
   rowId: ({ locale }) => locale,
   rowName: ({ name }) => name,
   empty: "no-names",
@@ -345,7 +345,7 @@ const translation: FormDialogBinding<Division | PlaceNamed> = {
   },
   initial: (about) => ("locale" in about ? { locale: about.locale, name: about.name } : {}),
   says: ({ locale }, about, { words }) => {
-    const now = "locale" in about ? undefined : about.translations[String(locale)];
+    const now = "locale" in about ? undefined : about.translations?.[String(locale)];
     return now ? words("name-now", { name: now }) : null;
   },
   request: ({ locale, name }, _page, { id }) => ({

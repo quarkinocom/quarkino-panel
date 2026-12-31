@@ -141,8 +141,8 @@ test("a visit's page says that reads are not recorded, and lists its acts oldest
   renderScreen(visit("vis_1"), as);
   assert.ok(await screen.findByText("Acts recorded: 3; reads are only counted"));
   assert.ok(screen.getByText(/This visit read 56 records, 20 of them personal/));
-  // The visit's answer has no label for an act: the panel's word, over the code.
-  assert.ok((await screen.findAllByText("Deleted")).length > 0);
+  // The server's own words for an act, over its code.
+  assert.ok(await screen.findByText("Deleted an address"));
   assert.ok(screen.getByText("address.delete"));
 });
 

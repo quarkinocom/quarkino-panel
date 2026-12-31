@@ -405,7 +405,7 @@ test("an entry is found, read, edited, laid out and compared", async ({ page, co
   await expect(page.getByText("What is new this spring, and how it was made.")).toBeVisible();
   await passesAxe(page);
   for (const [tab, seen] of [
-    ["Specs", "180 g/m²"],
+    ["Terms and specs", "180 g/m²"],
     ["Prices", "Wholesale, toman"],
     ["Translations", "Persian"],
     ["References", "Summer plans"],

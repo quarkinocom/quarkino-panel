@@ -455,7 +455,7 @@
       "Open the page again. Until then only the name, the position and the switch are saved."
     ],
     "adapter-unknown": [
-      "این نوع اتصال دیگر روی این نمونه نیست.",
+      "این نوع اتصال دیگر روی این سامانه نیست.",
       "This kind of connection is no longer on this instance."
     ],
     "adapter-silent": [
@@ -466,6 +466,17 @@
     "copied": ["کپی شد", "Copied"]
   },
   "add": [
+    {
+      "to": "views.vendors.tabs.0.main.0.rowActions",
+      "entry": {
+        "label": ["آزمایش حساب", "Try the account"],
+        "icon": "play",
+        "to": "dialog:vendorTry",
+        "op": "verifyAutomationProvider",
+        "perm": "settings.edit"
+      },
+      "why": "The design was drawn before there was a way to try one."
+    },
     {
       "to": "views.vendors.tabs.0.main.0.rowActions",
       "entry": {
@@ -538,17 +549,6 @@
         "type": "text"
       },
       "why": "The credentials and the settings are the ones the chosen adapter declares."
-    },
-    {
-      "to": "views.vendors.tabs.0.main.0.rowActions",
-      "entry": {
-        "label": ["آزمایش حساب", "Try the account"],
-        "icon": "play",
-        "to": "dialog:vendorTry",
-        "op": "verifyAutomationProvider",
-        "perm": "settings.edit"
-      },
-      "why": "The design was drawn before there was a way to try one."
     },
     {
       "to": "dialogs",

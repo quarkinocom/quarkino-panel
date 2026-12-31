@@ -45,7 +45,7 @@ export function OrderAgreement({ record: order }: { record: Order }) {
     <BlockCard>
       <CardContent>
         <FactList
-          columns="one"
+          columns={1}
           items={[
             {
               id: "version",

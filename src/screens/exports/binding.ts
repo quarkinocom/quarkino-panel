@@ -160,7 +160,7 @@ const create: FormBinding<Preset> = {
       follows: true,
       required: false,
       config: ({ words }, _about, values) => ({
-        prompt: words("pick-list-first-rows"),
+        prompt: words("pick-list-first-view"),
         list: values.definitionKey,
       }),
     },

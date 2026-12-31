@@ -190,11 +190,11 @@ test("the screen is Persian for a Persian reader", async () => {
   assert.ok(await screen.findByRole("heading", { level: 1, name: "پیام‌های انبوه" }));
 });
 
-test("a new broadcast offers the audiences it can fill in, named in the panel's words", async () => {
+test("a new broadcast offers the audiences it can fill in, named as the server names them", async () => {
   renderScreen(<BroadcastsScreen view="form" />, as);
   const audience = await screen.findByRole("combobox", { name: /^Audience/ });
   await userEvent.setup().click(audience);
-  assert.ok(await screen.findByRole("option", { name: "Every customer" }));
+  assert.ok(await screen.findByRole("option", { name: "All users" }));
   // Core lists the values this one takes, so the form asks for one of them.
   fireEvent.change(audience, { target: { value: "with_identity" } });
   assert.ok(await screen.findByRole("option", { name: "Google" }));
@@ -215,7 +215,7 @@ test("with no channel switched on, the new broadcast says so and leads to settin
 
 test("with a channel to send on, the new broadcast asks nothing about channels", async () => {
   renderScreen(<BroadcastsScreen view="form" />, as);
-  await screen.findByRole("option", { name: "Every customer" });
+  await screen.findByRole("option", { name: "All users" });
   await waitFor(() => assert.equal(screen.queryByText("No channel to send on"), null));
 });
 

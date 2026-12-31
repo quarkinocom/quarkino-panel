@@ -268,3 +268,5 @@ export const bindingFor = (adapters: AdaptersRead): PageBinding => ({
     restore,
   },
 });
+
+export const binding: PageBinding = bindingFor({ loading: false, failed: false });

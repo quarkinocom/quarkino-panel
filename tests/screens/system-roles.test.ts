@@ -3,40 +3,26 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { resourceName } from "../../src/screens/roles/resources.ts";
-import { roleDescription, roleKeyName, roleName } from "../../src/screens/roles/system-roles.ts";
+import { roleKeyName, roleName, storedRoleName } from "../../src/screens/roles/system-roles.ts";
 
 const words = (key: string) => `«${key}»`;
 
-test("a seeded role still called what it was seeded as is said in the panel's words", () => {
-  assert.equal(roleName({ key: "support", name: "Support" }, words), "«system-roles.support.name»");
-  assert.equal(
-    roleDescription(
-      {
-        key: "editor",
-        name: "Editor",
-        description: "Content, media, forms, menus, taxonomy and specs.",
-      },
-      words,
-    ),
-    "«system-roles.editor.description»",
-  );
+test("a role goes by the server's label, and by its name where it has none", () => {
+  assert.equal(roleName({ label: "پشتیبانی", name: "Support" }), "پشتیبانی");
+  assert.equal(roleName({ name: "Help desk" }), "Help desk");
 });
 
-test("a renamed seeded role and a role of the operator's own keep their names", () => {
-  assert.equal(roleName({ key: "support", name: "Help desk" }, words), "Help desk");
-  assert.equal(roleName({ key: "qa_role", name: "Support" }, words), "Support");
+test("a stored name is said in the panel's words while nobody has renamed the role", () => {
   assert.equal(
-    roleDescription({ key: "support", name: "Support", description: "Ours." }, words),
-    "Ours.",
+    storedRoleName({ key: "support", name: "Support" }, words),
+    "«system-roles.support»",
   );
-  assert.equal(
-    roleDescription({ key: "support", name: "Support", description: null }, words),
-    null,
-  );
+  assert.equal(storedRoleName({ key: "support", name: "Help desk" }, words), "Help desk");
+  assert.equal(storedRoleName({ key: "qa_role", name: "Support" }, words), "Support");
 });
 
 test("a role known only by its key is named when it is seeded, and keyed when it is not", () => {
-  assert.equal(roleKeyName("super_admin", words), "«system-roles.super_admin.name»");
+  assert.equal(roleKeyName("super_admin", words), "«system-roles.super_admin»");
   assert.equal(roleKeyName("qa_role", words), "qa_role");
 });
 

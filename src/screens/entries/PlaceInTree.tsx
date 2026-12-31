@@ -20,7 +20,7 @@ export function PlaceInTree({ record }: { record: Entry }) {
     <BlockCard>
       <CardContent>
         <FactList
-          columns="one"
+          columns={1}
           items={[
             {
               id: "above",

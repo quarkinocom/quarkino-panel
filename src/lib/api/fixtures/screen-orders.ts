@@ -548,6 +548,10 @@ export function orderAnswers(): FixtureAnswer[] {
     delete row.handedOverByUserId;
     delete row.refundSupported;
     delete row.customerUserId;
+    delete row.consentAcceptedAt;
+    delete row.consentDocVersion;
+    delete row.consentChannel;
+    delete row.consentRecordedByUserId;
     // What an operator wrote on a step is on the order's own page alone.
     return { ...row, events: events?.map(({ note: _note, ...event }) => event) };
   };

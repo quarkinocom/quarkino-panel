@@ -28314,6 +28314,9 @@
                     "remove": {
                       "label": "Remove"
                     },
+                    "try-the-account": {
+                      "label": "Try the account"
+                    },
                     "switch-on": {
                       "label": "Switch on",
                       "toast": "Vendor switched on"
