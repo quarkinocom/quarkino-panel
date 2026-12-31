@@ -7,7 +7,7 @@ import { emptyListQuery } from "@/lib/api/list-query";
 import { useApi } from "@/lib/api/react/hooks";
 import type { Answer } from "@/lib/api/shapes";
 import { registerField, type FieldControlProps } from "@/lib/forms/registry";
-import { isServed } from "@/lib/media/policy";
+import { isServed, sizeAddress } from "@/lib/media/policy";
 import { usePage } from "@/lib/pages/PageProvider";
 import { fillPath } from "@/lib/pages/schema";
 
@@ -65,8 +65,7 @@ function ImageField({ field, value, onChange, onBlur, disabled }: FieldControlPr
   );
 
   const picture = chosen?.id === value ? chosen : null;
-  const thumb =
-    !any && picture && isServed(picture) && (picture.variants.thumb?.url ?? picture.url);
+  const thumb = !any && picture && isServed(picture) && sizeAddress(picture, "thumb");
   return (
     <div className="flex items-center gap-3">
       {thumb && (

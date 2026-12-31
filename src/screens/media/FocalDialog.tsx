@@ -11,6 +11,7 @@ import { useToast } from "@/components/ui/toast";
 import { isAppError } from "@/lib/api/app-error";
 import { setMediaFocalPoint } from "@/lib/api/generated/quarkino-operations";
 import type { Body } from "@/lib/api/shapes";
+import { sizeAddress } from "@/lib/media/policy";
 import type { CustomDialogProps } from "@/lib/pages/binding";
 import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
@@ -89,7 +90,7 @@ export function FocalDialog({ record, onClose }: CustomDialogProps) {
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- the backend's own address */}
             <img
-              src={asset.variants.full?.url ?? asset.url ?? undefined}
+              src={sizeAddress(asset, "full") ?? undefined}
               alt=""
               onError={() => setUnseen(true)}
               className="rounded-item max-h-80 max-w-full"

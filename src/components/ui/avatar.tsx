@@ -160,6 +160,8 @@ export function Avatar({
           src={image}
           alt={hidden ? "" : name}
           onError={() => setBroken(true)}
+          // A server's picture comes at a size of its own, from a host known only at run time.
+          unoptimized={/^https?:/.test(image)}
           className="h-full w-full rounded-full object-cover"
         />
       ) : (

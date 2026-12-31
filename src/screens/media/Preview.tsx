@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
 import { CopyButton } from "@/components/ui/copy-button";
 import { setMediaPoster } from "@/lib/api/generated/quarkino-operations";
-import { isServed } from "@/lib/media/policy";
+import { isServed, sizeAddress } from "@/lib/media/policy";
 import { PageIcon } from "@/lib/pages/icons";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import { BlockCard } from "@/lib/pages/block-card";
@@ -31,7 +31,7 @@ function Picture({ asset }: { asset: Asset }) {
         controls
         preload="none"
         src={asset.url}
-        poster={asset.poster?.url ?? undefined}
+        poster={(asset.poster && sizeAddress(asset.poster, "full")) ?? undefined}
         aria-label={asset.originalName}
         className={frame}
       />
@@ -46,7 +46,7 @@ function Picture({ asset }: { asset: Asset }) {
 /** A picture, or a line saying there is none to show where the file cannot be had. */
 function Still({ asset, className }: { asset: Asset; className: string }) {
   const { reading } = usePage();
-  const src = asset.variants.full?.url ?? asset.url ?? undefined;
+  const src = sizeAddress(asset, "full") ?? undefined;
   const [failed, setFailed] = React.useState<string>();
   if (!src || failed === src) {
     return <p className="text-theme-sm text-foreground-muted">{reading.words("preview-failed")}</p>;

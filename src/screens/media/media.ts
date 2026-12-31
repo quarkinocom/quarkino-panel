@@ -6,7 +6,7 @@ import {
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Row } from "@/lib/api/shapes";
 import { formatNumber } from "@/lib/format";
-import { isServed } from "@/lib/media/policy";
+import { isServed, sizeAddress } from "@/lib/media/policy";
 import type { Chip, Reading, RecordSource, RowSource } from "@/lib/pages/binding";
 import type { PageIconName } from "@/lib/pages/icons";
 
@@ -93,13 +93,10 @@ export const addressOf = (one: Pick<Asset, "scan" | "url">): string | null =>
 
 const isPicture = (kind: string) => kind === "IMAGE" || kind === "SVG";
 
-/** The smallest picture there is of a file, or nothing where it has none. */
-export const thumbOf = (asset: Asset): string | null => {
-  const { kind, url, variants, poster } = asset;
-  if (!isServed(asset)) return null;
-  return isPicture(kind)
-    ? (variants.thumb?.url ?? url)
-    : (poster?.variants.thumb?.url ?? poster?.url ?? null);
+/** A picture of the file at that size, or nothing where it has none. */
+export const pictureOf = (asset: Asset, size: "thumb" | "card"): string | null => {
+  const shown = isPicture(asset.kind) ? asset : asset.poster;
+  return isServed(asset) && shown ? sizeAddress(shown, size) : null;
 };
 
 /** A picture's width by its height, in the reader's own digits. */

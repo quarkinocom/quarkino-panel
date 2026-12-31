@@ -47,6 +47,19 @@ export interface MediaAsset {
 export const isServed = ({ scan }: { scan?: { status: string } }): boolean =>
   scan === undefined || scan.status === "CLEAN" || scan.status === "SKIPPED";
 
+/**
+ * The address of one of a picture's sizes, exactly as the server gave it, or the
+ * picture's own where it has no such size. Never built or changed here: it holds
+ * the file's name and the version of the cut, and a cache keeps each for a year.
+ *
+ * `thumb` is for a row, `card` for a grid and `full` for a preview. An upload
+ * policy decides which there are, so none may be taken for granted.
+ */
+export const sizeAddress = (
+  { url, variants }: Pick<MediaAsset, "url" | "variants">,
+  size: "thumb" | "card" | "full",
+): string | null => variants?.[size]?.url ?? url;
+
 export interface UploadPolicy {
   minFiles?: number;
   maxFiles?: number;

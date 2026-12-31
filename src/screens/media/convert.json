@@ -172,6 +172,14 @@
     "views.detail.tabs.sizes.main.sizes-cut-by-the-upload-policy.note": [
       "اندازه‌ها WebP هستند، مگر سیاست بارگذاری قالب دیگری بخواهد؛ آن وقت قالب کنار نامش می‌آید.",
       "Sizes are WebP unless the upload policy asks for another format, which then stands beside the name."
+    ],
+    "views.describe.sections.for-someone-who-cannot-see-it.fields.title.help": [
+      "حداکثر ۲۰۰ نویسه. این عنوان در آدرس عکس هم می‌آید؛ اگر خالی باشد، نام فایل می‌آید.",
+      "Up to 200 characters. The title is in the picture’s address too; left empty, the file’s name is."
+    ],
+    "views.detail.tabs.overview.side.a-new-crop-shows-at-once.body": [
+      "هر بُرش نشانی خودش را دارد، پس هیچ‌کس بُرش قبلی را نمی‌بیند. نشانی‌ای که کپی کرده‌اید با بُرش تازه عوض می‌شود.",
+      "Each cut has an address of its own, so nobody is shown the one before. An address you copied changes with a new cut."
     ]
   },
   "words": {

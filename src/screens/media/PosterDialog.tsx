@@ -21,7 +21,7 @@ import { DialogHeading } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 import { useRows } from "@/lib/pages/PageTable";
 
-import { addressOf, pictures, scanOf, signOf, sizeOf, thumbOf, type Asset } from "./media";
+import { addressOf, pictures, scanOf, signOf, sizeOf, pictureOf, type Asset } from "./media";
 
 /** A picture of the library, for a video to show before it plays. */
 export function PosterDialog({ record, onClose }: CustomDialogProps) {
@@ -92,7 +92,7 @@ export function PosterDialog({ record, onClose }: CustomDialogProps) {
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element -- the backend's own address
                 <img
-                  src={thumbOf(picture) ?? undefined}
+                  src={pictureOf(picture, "card") ?? undefined}
                   alt=""
                   loading="lazy"
                   className="bg-surface-sunken rounded-item h-24 w-full object-cover"

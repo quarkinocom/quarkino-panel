@@ -1,9 +1,14 @@
 "use client";
+import { useQueryClient } from "@tanstack/react-query";
+import * as React from "react";
+
 import { Button } from "@/components/ui/button";
 import { FactList, type Fact } from "@/components/ui/fact-list";
 import { StatusChip } from "@/components/ui/status-chip";
 import {
+  getMedia,
   getUploadPolicy,
+  listMedia,
   regenerateUploadPolicyRenditions,
 } from "@/lib/api/generated/quarkino-operations";
 import { usePoll } from "@/lib/api/react/usePoll";
@@ -16,6 +21,9 @@ import { fillPath } from "@/lib/pages/schema";
 import { rebuilding, type PolicyDetail, type Regeneration } from "./policies";
 
 const TONES = { queued: "neutral", running: "info", done: "success", failed: "danger" } as const;
+
+/** The reads of the library, whichever screen asked: a query is named `<screen>/<operation>`. */
+const PICTURES = new RegExp(`/(${listMedia.id}|${getMedia.id})\\b`);
 
 /** How the last rebuild stands, asked about again until it ends. */
 function Standing({ record, own }: { record: PolicyDetail; own: Regeneration }) {
@@ -35,6 +43,15 @@ function Standing({ record, own }: { record: PolicyDetail; own: Regeneration }) 
   // The answer to an older request says nothing of the one the page has read since.
   const last = asked && rebuilding(own) && asked.requestedAt >= own.requestedAt ? asked : own;
   const waiting = rebuilding(last);
+  // Every size it cut again has a new address, and the pictures read before it have the old.
+  const finished = rebuilding(own) && last.status === "done";
+  const client = useQueryClient();
+  React.useEffect(() => {
+    if (!finished) return;
+    void client.invalidateQueries({
+      predicate: ({ queryKey }) => PICTURES.test(String(queryKey[2])),
+    });
+  }, [client, finished]);
   const { counts } = last;
 
   const at = (id: string, when: string | null, missing: string): Fact => ({
