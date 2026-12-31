@@ -55,8 +55,7 @@ for (const [width, height] of [
     expect(printed.chrome).toEqual({
       sidebar: "none",
       header: "none",
-      // This page is under a menu entry, and those have no bottom bar at all.
-      bottomBar: "absent",
+      bottomBar: "none",
       layers: "none",
     });
     expect(printed.columnOffset).toBe("0px");

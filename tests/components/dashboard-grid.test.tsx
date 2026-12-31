@@ -18,7 +18,11 @@ import test from "node:test";
 
 import { fireEvent, screen } from "@testing-library/react";
 
-import { DashboardGrid, registerBaseWidgetKinds } from "../../src/components/ui/dashboard-grid.tsx";
+import {
+  columnsOf,
+  DashboardGrid,
+  registerBaseWidgetKinds,
+} from "../../src/components/ui/dashboard-grid.tsx";
 import { clearWidgetKinds, registerWidgetKind } from "../../src/lib/dashboard/registry.ts";
 import type { DashboardWidget } from "../../src/lib/dashboard/types.ts";
 import { renderPanel } from "../support/render.tsx";
@@ -288,4 +292,13 @@ test("a board that says its age once leaves each card without its own, and keeps
   assert.equal(screen.queryByText(/Cached/), null);
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   assert.deepEqual(asked, ["b"]);
+});
+
+test("the last card of a row takes what the next one leaves, and the last row is as it was", () => {
+  const spans = (...sizes: ("S" | "M" | "L" | "XL")[]) =>
+    columnsOf(sizes.map((size) => ({ size })));
+  assert.deepEqual(spans("M", "M", "S", "S", "S", "M"), [6, 6, 3, 3, 6, 6]);
+  assert.deepEqual(spans("L", "XL", "S"), [12, 12, 3]);
+  assert.deepEqual(spans("S", "S", "S", "S"), [3, 3, 3, 3]);
+  assert.deepEqual(spans(), []);
 });

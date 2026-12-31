@@ -9,13 +9,8 @@ import { Box, LayoutGrid } from "lucide-react";
  *
  * The menu is the server's: `GET /admin/navigation/`, already filtered for the
  * operator and already in their language (`src/layout/ShellNavigation.tsx`).
- * Two things here are not:
- *
- * - `localSections`, which the panel serves itself and the server cannot know
- *   about. They follow the server's tree.
- * - `navSections`, the whole tree of a panel with no backend configured.
- *
- * Both carry `labelKey`, never a label.
+ * What is here is `navSections`, the whole tree of a panel with no backend
+ * configured. It carries `labelKey`, never a label.
  */
 export type NavItem = NavEntry;
 
@@ -28,7 +23,10 @@ const navItems: NavItem[] = [
   },
 ];
 
-/** The component catalogue, for the people who build the panel's screens. */
+/**
+ * The component catalogue, for the people who build the panel's screens. An
+ * operator's menu does not offer it: they reach it by its address.
+ */
 const catalogItems: NavItem[] = [
   {
     icon: <Box />,
@@ -38,13 +36,9 @@ const catalogItems: NavItem[] = [
   },
 ];
 
-export const localSections: NavSection[] = [
-  { key: "catalog", titleKey: "catalog", icon: <Box />, items: catalogItems },
-];
-
 export const navSections: NavSection[] = [
   { key: "main", titleKey: "menu", items: navItems },
-  ...localSections,
+  { key: "catalog", titleKey: "catalog", icon: <Box />, items: catalogItems },
 ];
 
 /**

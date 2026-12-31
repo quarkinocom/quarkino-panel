@@ -42,12 +42,32 @@ import {
  * order. Building a drag-anywhere canvas would be building something the
  * server cannot keep.
  */
-const SPAN: Record<WidgetSize, string> = {
-  S: "sm:col-span-3",
-  M: "sm:col-span-6",
-  L: "sm:col-span-9",
-  XL: "sm:col-span-12",
+const COLUMNS: Record<WidgetSize, number> = { S: 3, M: 6, L: 9, XL: 12 };
+
+const SPAN: Record<number, string> = {
+  3: "sm:col-span-3",
+  6: "sm:col-span-6",
+  9: "sm:col-span-9",
+  12: "sm:col-span-12",
 };
+
+/**
+ * The columns each card takes. Where the next card does not fit beside it, the
+ * last of a row takes what is left, so no row has a hole in it. The last row
+ * keeps its sizes: nothing follows it that would show one.
+ */
+export function columnsOf(widgets: readonly Pick<DashboardWidget, "size">[]): number[] {
+  const columns = widgets.map(({ size }) => COLUMNS[size]);
+  let filled = 0;
+  widgets.forEach(({ size }, index) => {
+    if (filled + COLUMNS[size] > 12) {
+      columns[index - 1]! += 12 - filled;
+      filled = 0;
+    }
+    filled += COLUMNS[size];
+  });
+  return columns;
+}
 
 /** A message key and its values, never a sentence. */
 export interface ArrangeAction {
@@ -137,6 +157,7 @@ export function DashboardGrid({
   ...props
 }: DashboardGridProps) {
   const t = useTranslations("dashboard.grid");
+  const columns = columnsOf(widgets);
 
   if (loading) {
     return (
@@ -145,8 +166,8 @@ export function DashboardGrid({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
           {/* Shaped like the arrangement rather than a spinner in a rectangle:
             the cards that are coming are the cards that are held open. */}
-          {widgets.map((widget) => (
-            <div key={widget.key} className={cn("col-span-1", SPAN[widget.size])}>
+          {widgets.map((widget, index) => (
+            <div key={widget.key} className={cn("col-span-1", SPAN[columns[index]!])}>
               <div className="border-border bg-surface rounded-surface flex flex-col gap-3 border p-4">
                 <Skeleton className="h-4 w-28" />
                 <SkeletonText lines={2} />
@@ -163,7 +184,7 @@ export function DashboardGrid({
       <RangeStrip range={range} onRangeChange={onRangeChange} />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
         {widgets.map((widget, index) => (
-          <div key={widget.key} className={cn("col-span-1", SPAN[widget.size])}>
+          <div key={widget.key} className={cn("col-span-1", SPAN[columns[index]!])}>
             <WidgetCard
               widget={widget}
               onRefresh={onRefresh}

@@ -56,6 +56,7 @@ const CORE_NAMES = [
   "shield",
   "shield-check",
   "shopping-bag",
+  "sparkles",
   "star",
   "table",
   "tags",

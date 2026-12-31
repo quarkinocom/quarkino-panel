@@ -28,3 +28,15 @@ test("a Latin title and subtitle keep the row's side and isolate their own words
   }
   view.unmount();
 });
+
+test("in a box that guesses its direction, a Persian line that opens on Latin is not turned", () => {
+  const view = renderPanel(
+    <div dir="auto">
+      <Cell kind="title" value={{ title: "پذیرش", subtitle: "SVG: تا ۱۵ مگابایت" }} />
+    </div>,
+    { locale: "fa" },
+  );
+  const line = view.getByText(/تا ۱۵ مگابایت/);
+  assert.equal(line.closest("[dir]")!.getAttribute("dir"), "rtl");
+  view.unmount();
+});

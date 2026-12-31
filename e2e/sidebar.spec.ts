@@ -140,12 +140,12 @@ test("the rail names every item, and a keyboard opens a section beside it", asyn
 
 test("the sidebar marks the page it is on, and only that one", async ({ page, consoleErrors }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/catalog");
+  await page.goto("/content/media");
   const sidebar = page.locator("#app-sidebar");
-  // A top-level entry: the one link a screen reader is told is this page.
+  // The one link a screen reader is told is this page.
   const current = sidebar.locator('a[aria-current="page"]');
   await expect(current).toHaveCount(1);
-  await expect(current).toHaveAttribute("href", "/catalog");
+  await expect(current).toHaveAttribute("href", "/content/media");
 
   await page.goto("/");
   await expect(sidebar.locator('a[aria-current="page"]')).toHaveCount(1);

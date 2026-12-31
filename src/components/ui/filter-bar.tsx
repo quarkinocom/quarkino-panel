@@ -265,7 +265,7 @@ export function FilterBar({
             loading={searching}
             placeholder={searchPlaceholder ?? t("search")}
             aria-label={searchPlaceholder ?? t("search")}
-            className="h-10 max-md:h-11 max-md:min-w-0 max-md:flex-1 md:w-64"
+            className="h-10 placeholder:text-ellipsis max-md:h-11 max-md:min-w-0 max-md:flex-1 md:w-80"
           />
         )}
 

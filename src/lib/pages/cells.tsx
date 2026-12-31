@@ -107,7 +107,12 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
     // direction: a line that were `dir="auto"` itself would put "VAT 22%" on
     // the left of a Persian row, since `start` is then its own.
     const words = (
-      <span className="flex min-w-0 flex-col">
+      <span
+        // Said, not inherited: a fact's value sits in a `dir="auto"`, which reads
+        // past isolated words, and so finds no direction of its own here.
+        dir={locale.startsWith("fa") ? "rtl" : "ltr"}
+        className="flex min-w-0 flex-col"
+      >
         <span className="text-foreground text-start font-medium">
           <bdi>{one.title}</bdi>
         </span>
